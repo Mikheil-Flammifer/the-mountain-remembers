@@ -9,7 +9,7 @@ const CameraRig = preload("res://actors/player/third_person_camera.gd")
 const InteractionComponent = preload("res://actors/components/interaction_component.gd")
 const Interactable = preload("res://interaction/interactable.gd")
 const JOURNAL = preload("res://story/journal_catalog.tres")
-const CHOICE_ACTIONS: Array[StringName] = [&"toggle_hat", &"toggle_sword", &"toggle_shield"]
+const CHOICE_KEYS := [KEY_1, KEY_2, KEY_3]
 
 signal mode_changed(mode: StringName)
 
@@ -43,11 +43,23 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_echo() or ui.is_confirmation_open():
 		return
+	# Settings owns the same control gate while no story panel is open.
+	if _mode.is_empty() and camera_rig.is_modal_blocked():
+		return
 	if not _mode.is_empty():
 		if event.is_action_pressed("release_mouse"):
 			close_modal()
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("open_journal"):
+			return
+		# Choice numbers stay independent of equipment bindings.
+		if _mode == &"dialogue" and not _choices.is_empty() and event is InputEventKey and event.pressed:
+			var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+			var choice_index := CHOICE_KEYS.find(code)
+			if choice_index >= 0:
+				choose_dialogue(choice_index)
+				get_viewport().set_input_as_handled()
+				return
+		if event.is_action_pressed("open_journal"):
 			if _mode == &"journal":
 				close_modal()
 			get_viewport().set_input_as_handled()
@@ -55,12 +67,6 @@ func _input(event: InputEvent) -> void:
 			if _mode == &"dialogue" and _choices.is_empty():
 				advance_dialogue()
 			get_viewport().set_input_as_handled()
-		elif _mode == &"dialogue":
-			for index in CHOICE_ACTIONS.size():
-				if event.is_action_pressed(CHOICE_ACTIONS[index]):
-					choose_dialogue(index)
-					get_viewport().set_input_as_handled()
-					return
 		# Enter, Tab, arrow keys, and pointer events belong to the focused UI.
 		return
 	if event.is_action_pressed("open_journal"):
@@ -71,7 +77,7 @@ func _input(event: InputEvent) -> void:
 
 
 func start_dialogue(data: Resource) -> bool:
-	if not _mode.is_empty() or not data is DialogueData:
+	if not _mode.is_empty() or camera_rig.is_modal_blocked() or not data is DialogueData:
 		return false
 	var definition := data as DialogueData
 	var errors := definition.validate()
@@ -103,7 +109,7 @@ func choose_dialogue(index: int) -> bool:
 
 
 func open_journal() -> bool:
-	if not _mode.is_empty():
+	if not _mode.is_empty() or camera_rig.is_modal_blocked():
 		return false
 	_begin_modal(&"journal")
 	_refresh_journal()

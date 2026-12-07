@@ -13,3 +13,5 @@ Godot 4.7.2's built-in Open Sans font was checked and lacks Georgian glyphs. The
 Upstream font project and license: https://github.com/notofonts/georgian
 
 Use Georgian's standard locale code **`ka`**, not `ge`. All text files are UTF-8. Input action names, resource paths, item IDs, discovery IDs, and saved JSON keys are language-neutral and must not be translated.
+
+Game settings (F1) use the same bilingual catalogue and font. Gameplay key hints are formatted from the live InputMap. The game preferences are saved separately in `user://game_settings.cfg`; changing them does not alter language or journal data.

@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const CameraController = preload("res://actors/player/third_person_camera.gd")
 const CameraOverlay = preload("res://ui/camera_dead_zone_overlay.gd")
+const InputLabels = preload("res://settings/input_labels.gd")
 
 @onready var fps_label: Label = %FpsLabel
 @onready var mouse_status: Label = %MouseStatus
@@ -14,6 +15,10 @@ var _camera_controller: CameraController
 
 
 func _ready() -> void:
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings != null:
+		settings.connect("bindings_changed", _refresh_binding_hints)
+		settings.connect("menu_changed", _on_settings_menu_changed)
 	_capture_static_sources($Screen)
 	%LanguageButton.pressed.connect(_cycle_language)
 	_refresh_translations()
@@ -39,6 +44,8 @@ func _refresh_equipment() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_camera_controller) and _camera_controller.is_modal_blocked():
+		return
 	if event.is_action_pressed("toggle_camera_debug") and not event.is_echo():
 		camera_overlay.visible = not camera_overlay.visible
 		get_viewport().set_input_as_handled()
@@ -48,9 +55,10 @@ func _refresh_status() -> void:
 	var current_fps := Engine.get_frames_per_second()
 	fps_label.text = tr("%d FPS") % current_fps if current_fps > 0 else tr("-- FPS")
 	if is_instance_valid(_camera_controller) and _camera_controller.is_modal_blocked():
-		mouse_status.text = tr("Story panel open  |  Close the panel to return to exploration")
+		var settings := get_node_or_null("/root/GameSettings")
+		mouse_status.text = tr("Settings open  |  Apply or cancel to return") if settings != null and settings.call("is_menu_open") else tr("Story panel open  |  Close the panel to return to exploration")
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		mouse_status.text = tr("Mouse captured  |  Esc releases cursor  |  R returns to the start")
+		mouse_status.text = tr("Mouse captured  |  Esc releases cursor  |  %s returns to the start") % InputLabels.key_label(&"reset_player")
 	else:
 		mouse_status.text = tr("Click the game view to control Xizane  |  Movement pauses while the cursor is free")
 
@@ -82,6 +90,30 @@ func _translate_source_controls(node: Node) -> void:
 
 func _refresh_translations() -> void:
 	_translate_source_controls($Screen)
+	_refresh_binding_hints()
 	%LanguageButton.tooltip_text = tr("Switch language [F8]")
 	_refresh_status()
 	_refresh_equipment()
+
+
+func _refresh_binding_hints() -> void:
+	var move_keys := PackedStringArray()
+	for action in [&"move_forward", &"move_left", &"move_backward", &"move_right"]:
+		move_keys.append(InputLabels.key_label(action))
+	var controls: Label = $Screen/BottomMargin/ControlsPanel/ControlRows/Controls
+	controls.text = tr("%s Move   %s Run   %s Jump   Mouse Look   Wheel Zoom   %s Interact   %s Journal   F1 Settings   F3 Camera zone") % [
+		"/".join(move_keys), InputLabels.key_label(&"sprint"), InputLabels.key_label(&"jump"),
+		InputLabels.key_label(&"interact"), InputLabels.key_label(&"open_journal")
+	]
+	var gear: Label = $Screen/BottomMargin/ControlsPanel/ControlRows/EquipmentRow/EquipmentControls
+	gear.text = tr("Toggle: %s Headgear   %s Sword   %s Shield   %s Garment\nStyle: %s Shield   %s Garment   %s Sword   %s Headgear\nF7 Weapon parts   F9 Credits") % [
+		InputLabels.key_label(&"toggle_hat"), InputLabels.key_label(&"toggle_sword"),
+		InputLabels.key_label(&"toggle_shield"), InputLabels.key_label(&"toggle_tunic"),
+		InputLabels.key_label(&"cycle_shield"), InputLabels.key_label(&"cycle_garment"),
+		InputLabels.key_label(&"cycle_sword"), InputLabels.key_label(&"cycle_head")
+	]
+	_refresh_status()
+
+
+func _on_settings_menu_changed(_open: bool) -> void:
+	_refresh_status()

@@ -45,6 +45,8 @@ func _resolve_actor() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_camera) and _camera.call("is_modal_blocked"):
+		return
 	if not InputMap.has_action("toggle_asset_credits"):
 		return
 	if not event.is_action_pressed("toggle_asset_credits") or event.is_echo():

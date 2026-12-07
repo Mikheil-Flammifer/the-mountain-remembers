@@ -24,6 +24,7 @@ signal control_state_changed(active: bool)
 @onready var spring_arm: SpringArm3D = $Pitch/SpringArm3D
 @onready var camera: Camera3D = $Pitch/SpringArm3D/Camera3D
 
+var _settings: Node
 var _controls_enabled: bool = false
 var _window_focused: bool = true
 var _headless: bool = false
@@ -42,6 +43,7 @@ var _visibility_query := PhysicsRayQueryParameters3D.new()
 
 func _ready() -> void:
 	_headless = DisplayServer.get_name() == "headless"
+	_settings = get_node_or_null("/root/GameSettings")
 	_follow_target = get_parent() as Node3D
 	_focus_offset = position
 	# Keep scene ownership, but stop inheriting every movement of the body.
@@ -174,17 +176,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if is_control_active():
+			var zoom_multiplier: float = _settings.call("camera_zoom_scale") if is_instance_valid(_settings) else 1.0
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-				spring_arm.spring_length = maxf(minimum_distance, spring_arm.spring_length - zoom_step)
+				spring_arm.spring_length = maxf(minimum_distance, spring_arm.spring_length - zoom_step * zoom_multiplier)
 				get_viewport().set_input_as_handled()
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				spring_arm.spring_length = minf(maximum_distance, spring_arm.spring_length + zoom_step)
+				spring_arm.spring_length = minf(maximum_distance, spring_arm.spring_length + zoom_step * zoom_multiplier)
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and is_control_active():
 		# screen_relative avoids sensitivity changing with viewport/UI stretch.
-		rotation.y = wrapf(rotation.y - event.screen_relative.x * mouse_sensitivity, -PI, PI)
+		var motion_scale: Vector2 = _settings.call("camera_motion_scale") if is_instance_valid(_settings) else Vector2.ONE
+		rotation.y = wrapf(rotation.y - event.screen_relative.x * mouse_sensitivity * motion_scale.x, -PI, PI)
 		pitch_pivot.rotation.x = clampf(
-			pitch_pivot.rotation.x - event.screen_relative.y * mouse_sensitivity,
+			pitch_pivot.rotation.x - event.screen_relative.y * mouse_sensitivity * motion_scale.y,
 			deg_to_rad(minimum_pitch_degrees),
 			deg_to_rad(maximum_pitch_degrees)
 		)

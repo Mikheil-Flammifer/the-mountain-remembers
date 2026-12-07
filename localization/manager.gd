@@ -24,6 +24,10 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Do not let F8 interrupt keyboard capture in the settings menu.
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings != null and settings.call("is_menu_open"):
+		return
 	# Language switching must also work while a dialogue/confirmation is open.
 	if event.is_action_pressed("cycle_language") and not event.is_echo():
 		cycle_language()

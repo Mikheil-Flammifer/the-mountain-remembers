@@ -19,7 +19,11 @@ godot --editor --path . --rendering-method gl_compatibility
 
 Close the running game and editor before pulling. If Git refuses because of local changes, preserve them and inspect the message before continuing. Press **F5** in Godot and click inside the game window if the cursor is free.
 
-## Controls
+## Game settings
+
+Press **F1** in exploration (main scene or standalone Jvari). The menu includes window/fullscreen, VSync, FPS cap, separate camera X/Y inversion, camera and zoom sensitivity, master/music/effects/ambience volume, and physical-key reassignment for gameplay actions. Apply & save stores preferences in `user://game_settings.cfg`. Escape or Cancel discards unapplied changes; Reset to defaults is staged until applied. Existing dialogue and journal panels must be closed before opening settings. Fixed F1/Esc/F3/F7/F8/F9 shortcuts remain available as before outside settings. Dialogue choices stay on 1–3 independently of equipment keys. See [settings behavior and testing](docs/technical/game-settings.md).
+
+## Controls (defaults)
 
 | Input | Action |
 |---|---|

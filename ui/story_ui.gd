@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Story presentation only. The session owns input, progression, and mouse capture.
 
+const InputLabels = preload("res://settings/input_labels.gd")
+
 signal advance_requested
 signal choice_requested(index: int)
 signal close_requested
@@ -52,6 +54,9 @@ func _ready() -> void:
 	%ResetJournalButton.pressed.connect(_on_reset_pressed)
 	%RetrySaveButton.pressed.connect(func() -> void: retry_save_requested.emit())
 	reset_confirmation.confirmed.connect(_on_reset_confirmed)
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings != null:
+		settings.connect("bindings_changed", _refresh_binding_hints)
 	_capture_static_sources(screen)
 	_refresh_translations()
 	_layout_modals()
@@ -60,7 +65,7 @@ func _ready() -> void:
 
 func show_prompt(text: String) -> void:
 	_prompt_text = text
-	prompt_label.text = tr("E  ·  %s") % tr(text) if not text.is_empty() else ""
+	prompt_label.text = tr("%s  ·  %s") % [InputLabels.key_label(&"interact"), tr(text)] if not text.is_empty() else ""
 	prompt_panel.visible = current_mode == &"" and not text.is_empty()
 
 
@@ -247,7 +252,8 @@ func _refresh_translations() -> void:
 	# Update presentation in place: do not re-enter a dialogue node, award its
 	# discoveries again, reset the scroll, or steal the current keyboard focus.
 	_translate_source_controls(screen)
-	prompt_label.text = tr("E  ·  %s") % tr(_prompt_text) if not _prompt_text.is_empty() else ""
+	_refresh_binding_hints()
+	prompt_label.text = tr("%s  ·  %s") % [InputLabels.key_label(&"interact"), tr(_prompt_text)] if not _prompt_text.is_empty() else ""
 	objective_label.text = tr(_objective_source)
 	speaker_label.text = tr(_speaker_source)
 	dialogue_text.text = tr(_dialogue_source)
@@ -259,4 +265,12 @@ func _refresh_translations() -> void:
 	reset_confirmation.dialog_text = tr("Clear all recorded discoveries?\nThis starts a new journal.")
 	reset_confirmation.ok_button_text = tr("Reset journal")
 	reset_confirmation.cancel_button_text = tr("Keep journal")
+	_request_layout()
+
+
+func _refresh_binding_hints() -> void:
+	%JournalButton.text = tr("Journal  [%s]") % InputLabels.key_label(&"open_journal")
+	continue_button.text = tr("Continue  [%s / Enter]") % InputLabels.key_label(&"interact")
+	journal_close_button.text = tr("Close  [%s / Esc]") % InputLabels.key_label(&"open_journal")
+	prompt_label.text = tr("%s  ·  %s") % [InputLabels.key_label(&"interact"), tr(_prompt_text)] if not _prompt_text.is_empty() else ""
 	_request_layout()

@@ -1,0 +1,275 @@
+extends Node
+## Local player preferences, independent of story progress and language.
+## InputMap remains the single source of gameplay input.
+
+const Menu = preload("res://ui/settings_menu.gd")
+const ACTION_LABELS := {
+	"move_forward": "Move forward",
+	"move_backward": "Move backward",
+	"move_left": "Move left",
+	"move_right": "Move right",
+	"sprint": "Run",
+	"jump": "Jump",
+	"interact": "Interact / continue dialogue",
+	"open_journal": "Open / close journal",
+	"reset_player": "Return to start",
+	"toggle_hat": "Toggle headgear",
+	"toggle_sword": "Toggle sword",
+	"toggle_shield": "Toggle shield",
+	"toggle_tunic": "Toggle garment",
+	"cycle_shield": "Cycle shield style",
+	"cycle_garment": "Cycle garment style",
+	"cycle_sword": "Cycle sword style",
+	"cycle_head": "Cycle headgear style",
+}
+const RESERVED_KEYS := [KEY_ESCAPE, KEY_F1, KEY_F3, KEY_F7, KEY_F8, KEY_F9]
+const VOLUME_BUSES := {"master_volume": "Master", "music_volume": "Music", "sfx_volume": "SFX", "ambience_volume": "Ambience"}
+
+signal bindings_changed
+signal menu_changed(open: bool)
+
+var settings_path: String = "user://game_settings.cfg"
+var preferences: Dictionary = {}
+var _defaults: Dictionary = {}
+var _menu: Menu
+var _camera: Node
+var _menu_open := false
+
+
+func _ready() -> void:
+	# Capture project defaults before changing InputMap. Non-key bindings are
+	# retained when a keyboard action is changed.
+	var bindings := {}
+	for action: String in ACTION_LABELS:
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				bindings[action] = int(event.physical_keycode if event.physical_keycode != 0 else event.keycode)
+				break
+	_defaults = {
+		"fullscreen": false,
+		"vsync": true,
+		"max_fps": 0,
+		"invert_x": false,
+		"invert_y": false,
+		"camera_speed": 1.0,
+		"zoom_speed": 1.0,
+		"master_volume": 1.0,
+		"music_volume": 1.0,
+		"sfx_volume": 1.0,
+		"ambience_volume": 1.0,
+		"bindings": bindings,
+	}
+	preferences = _defaults.duplicate(true)
+	# Headless integration tests use the project controls, not a player's saved
+	# bindings. A settings test explicitly loads its own isolated fixture.
+	if DisplayServer.get_name() != "headless":
+		load_preferences()
+	else:
+		_apply_runtime()
+	_menu = Menu.new()
+	_menu.name = "SettingsMenu"
+	add_child(_menu)
+
+
+func get_action_labels() -> Dictionary:
+	return ACTION_LABELS.duplicate()
+
+
+func get_defaults() -> Dictionary:
+	return _defaults.duplicate(true)
+
+
+func get_preferences() -> Dictionary:
+	return preferences.duplicate(true)
+
+
+func is_menu_open() -> bool:
+	return _menu_open
+
+
+func camera_motion_scale() -> Vector2:
+	var speed := float(preferences.get("camera_speed", 1.0))
+	return Vector2(
+		-speed if preferences.get("invert_x", false) else speed,
+		-speed if preferences.get("invert_y", false) else speed
+	)
+
+
+func camera_zoom_scale() -> float:
+	return float(preferences.get("zoom_speed", 1.0))
+
+
+func is_bindable_key(code: int) -> bool:
+	return code > 0 and not RESERVED_KEYS.has(code) and not OS.get_keycode_string(code).is_empty()
+
+
+func assign_key(draft: Dictionary, action: String, code: int) -> bool:
+	if not ACTION_LABELS.has(action) or not is_bindable_key(code):
+		return false
+	var bindings: Dictionary = draft.get("bindings", {})
+	if not bindings.has(action):
+		return false
+	var previous := int(bindings[action])
+	# Swap the existing owner rather than leaving an action unbound or causing
+	# two gameplay actions to trigger from the same physical key.
+	for other: String in ACTION_LABELS:
+		if other != action and int(bindings.get(other, 0)) == code:
+			bindings[other] = previous
+			break
+	bindings[action] = code
+	return true
+
+
+func load_preferences() -> Error:
+	var config := ConfigFile.new()
+	var result := config.load(settings_path)
+	var loaded := get_defaults()
+	if result == OK:
+		for field in _defaults:
+			if field != "bindings":
+				loaded[field] = config.get_value("game", field, _defaults[field])
+		for action: String in ACTION_LABELS:
+			loaded["bindings"][action] = config.get_value("keyboard", action, _defaults["bindings"][action])
+	elif result != ERR_FILE_NOT_FOUND:
+		push_warning("Game preferences could not be read; using defaults. The file will not be overwritten.")
+	preferences = _sanitize(loaded)
+	_apply_runtime()
+	return result
+
+
+func apply_and_save(draft: Dictionary) -> Error:
+	var clean := _sanitize(draft)
+	var config := ConfigFile.new()
+	var result := config.load(settings_path)
+	if result != OK and result != ERR_FILE_NOT_FOUND:
+		return result
+	for field in clean:
+		if field != "bindings":
+			config.set_value("game", field, clean[field])
+	for action: String in ACTION_LABELS:
+		config.set_value("keyboard", action, clean["bindings"][action])
+	result = config.save(settings_path)
+	if result != OK:
+		return result
+	preferences = clean
+	_apply_runtime()
+	return OK
+
+
+func _sanitize(values: Dictionary) -> Dictionary:
+	var clean := get_defaults()
+	for field in ["fullscreen", "vsync", "invert_x", "invert_y"]:
+		var value: Variant = values.get(field, clean[field])
+		if value is bool:
+			clean[field] = value
+	var fps: Variant = values.get("max_fps", 0)
+	if fps is int and [0, 30, 60, 120].has(fps):
+		clean["max_fps"] = fps
+	for field in ["camera_speed", "zoom_speed"]:
+		clean[field] = _finite_number(values.get(field, 1.0), 1.0, 0.25, 3.0)
+	for field in VOLUME_BUSES:
+		clean[field] = _finite_number(values.get(field, 1.0), 1.0, 0.0, 1.0)
+	var raw: Variant = values.get("bindings", {})
+	if raw is Dictionary:
+		var candidate := {}
+		var used := {}
+		for action: String in ACTION_LABELS:
+			var code: Variant = raw.get(action, clean["bindings"][action])
+			if not code is int or not is_bindable_key(code) or used.has(code):
+				# Recover the whole keyboard layout so a partial/invalid save
+				# can never introduce duplicate keys or missing actions.
+				return clean
+			used[code] = true
+			candidate[action] = code
+		clean["bindings"] = candidate
+	return clean
+
+
+func _finite_number(value: Variant, fallback: float, minimum: float, maximum: float) -> float:
+	if not (value is float or value is int):
+		return fallback
+	var number := float(value)
+	return clampf(number, minimum, maximum) if is_finite(number) else fallback
+
+
+func _apply_runtime() -> void:
+	_apply_bindings()
+	for field in VOLUME_BUSES:
+		var bus_name: String = VOLUME_BUSES[field]
+		var bus := AudioServer.get_bus_index(bus_name)
+		if bus < 0:
+			AudioServer.add_bus()
+			bus = AudioServer.bus_count - 1
+			AudioServer.set_bus_name(bus, bus_name)
+			AudioServer.set_bus_send(bus, "Master")
+		var volume := float(preferences[field])
+		AudioServer.set_bus_mute(bus, volume <= 0.0)
+		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(0.0001, volume)))
+	if DisplayServer.get_name() != "headless":
+		Engine.max_fps = int(preferences["max_fps"])
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if preferences["vsync"] else DisplayServer.VSYNC_DISABLED)
+		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if preferences["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != mode:
+			DisplayServer.window_set_mode(mode)
+
+
+func _apply_bindings() -> void:
+	for action: String in ACTION_LABELS:
+		Input.action_release(action)
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				InputMap.action_erase_event(action, event)
+		var key := InputEventKey.new()
+		key.physical_keycode = int(preferences["bindings"][action])
+		InputMap.action_add_event(action, key)
+		Input.action_release(action)
+	bindings_changed.emit()
+
+
+func open_menu() -> bool:
+	if _menu_open:
+		return false
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var camera := scene.get_node_or_null("Xizane/CameraRig")
+	# Never stack settings over a story panel (the camera's existing modal
+	# gate has one owner). It also works in the standalone Jvari scene.
+	if camera == null or not camera.has_method("is_modal_blocked") or camera.call("is_modal_blocked"):
+		return false
+	_camera = camera
+	_menu_open = true
+	_camera.call("set_modal_blocked", true)
+	_menu.open(self, get_preferences(), get_defaults())
+	menu_changed.emit(true)
+	return true
+
+
+func close_menu() -> void:
+	if not _menu_open:
+		return
+	_menu.close()
+	_menu_open = false
+	if is_instance_valid(_camera):
+		_camera.call("set_modal_blocked", false)
+	_camera = null
+	menu_changed.emit(false)
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	if _menu_open and _menu.handle_key(event):
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_echo():
+		return
+	if event.is_action_pressed("open_settings"):
+		if _menu_open:
+			close_menu()
+		else:
+			open_menu()
+		get_viewport().set_input_as_handled()
+	elif _menu_open and event.is_action_pressed("release_mouse"):
+		close_menu()
+		get_viewport().set_input_as_handled()
