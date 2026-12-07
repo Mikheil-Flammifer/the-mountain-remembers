@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/prototype_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/camera_dead_zone_overlay.gd" id="2_camera_overlay"]
+
+[ext_resource type="Script" path="res://ui/player_hud.gd" id="3_player_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleControls"]
 content_margin_left = 18.0
@@ -51,6 +53,17 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_camera_overlay")
 
+[node name="PlayerHUD" type="Control" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_player_hud")
+
 [node name="TopMargin" type="MarginContainer" parent="Screen"]
 layout_mode = 1
 anchors_preset = 10
@@ -72,6 +85,7 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Screen/TopMargin/TopRow/TitleColumn"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.94, 0.91, 0.84, 1)
@@ -82,6 +96,7 @@ theme_override_font_sizes/font_size = 22
 text = "THE MOUNTAIN REMEMBERS"
 
 [node name="Subtitle" type="Label" parent="Screen/TopMargin/TopRow/TitleColumn"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.8, 0.83, 0.8, 1)
@@ -115,7 +130,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.7, 0.76, 0.74, 1)
 theme_override_font_sizes/font_size = 12
-text = "0.5 s sample"
+text = "F3 · Debug"
 horizontal_alignment = 2
 
 [node name="LanguageButton" type="Button" parent="Screen/TopMargin/TopRow/StatsPanel/StatsColumn"]
@@ -126,11 +141,12 @@ text = "English / ქართული  ·  F8"
 tooltip_text = "Switch language [F8]"
 
 [node name="BottomMargin" type="MarginContainer" parent="Screen"]
+visible = false
 layout_mode = 1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
+offset_left = 240.0
 offset_top = -186.0
 offset_right = -24.0
 offset_bottom = -24.0

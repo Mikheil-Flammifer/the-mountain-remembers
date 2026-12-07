@@ -5,6 +5,7 @@ const CameraController = preload("res://actors/player/third_person_camera.gd")
 const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const PlayerStats = preload("res://actors/components/player_stats.gd")
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
 	&"toggle_sword": &"right_hand",
@@ -28,6 +29,7 @@ const EQUIPMENT_ACTIONS := {
 @onready var visual_root: HumanoidVisual = $VisualRoot
 @onready var camera_rig: CameraController = $CameraRig
 @onready var equipment: EquipmentComponent = $EquipmentComponent
+@onready var stats: PlayerStats = $PlayerStats
 
 signal returned_to_spawn
 
@@ -66,9 +68,9 @@ func _physics_process(delta: float) -> void:
 	if controls_active:
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := camera_rig.movement_direction(input_vector)
-	var speed := walk_speed
-	if controls_active and Input.is_action_pressed("sprint"):
-		speed = sprint_speed
+	var sprint_requested := controls_active and not input_vector.is_zero_approx() and Input.is_action_pressed("sprint")
+	var sprinting := sprint_requested and stats.can_sprint()
+	var speed := sprint_speed if sprinting else walk_speed
 	var target_velocity := Vector2(direction.x, direction.z) * speed
 	var horizontal_velocity := Vector2(velocity.x, velocity.z)
 	var acceleration := air_acceleration
@@ -93,7 +95,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	# Actual travel drives locomotion: pushing into a wall should return to idle.
 	var real_motion := get_real_velocity()
-	visual_root.set_motion_state(Vector2(real_motion.x, real_motion.z).length(), is_on_floor(), velocity.y, delta)
+	var travel_speed := Vector2(real_motion.x, real_motion.z).length()
+	stats.update_stamina(delta, sprinting and travel_speed > 0.1, sprint_requested)
+	visual_root.set_motion_state(travel_speed, is_on_floor(), velocity.y, delta)
 	if not direction.is_zero_approx():
 		var local_direction := global_basis.inverse() * direction
 		var target_yaw := atan2(-local_direction.x, -local_direction.z)

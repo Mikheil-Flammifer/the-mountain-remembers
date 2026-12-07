@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://items/definitions/georgian_straight_sword.tres" id="13_sword_straight"]
 [ext_resource type="Resource" path="res://items/definitions/khevsur_warrior_mail.tres" id="14_mail"]
 [ext_resource type="Resource" path="res://items/definitions/khevsur_mail_coif.tres" id="15_coif"]
+
+[ext_resource type="Script" path="res://actors/components/player_stats.gd" id="16_stats"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
 radius = 0.3
@@ -43,6 +45,9 @@ shape = SubResource("CapsuleCollision")
 [node name="EquipmentComponent" type="Node" parent="."]
 script = ExtResource("4_equipment")
 starting_items = Array[ExtResource("5_item")]([ExtResource("15_coif"), ExtResource("7_sword"), ExtResource("8_shield"), ExtResource("14_mail")])
+
+[node name="PlayerStats" type="Node" parent="."]
+script = ExtResource("16_stats")
 
 [node name="CameraRig" type="Node3D" parent="."]
 position = Vector3(0, 1.35, 0)

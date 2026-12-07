@@ -106,9 +106,9 @@ theme = SubResource("StoryTheme")
 [node name="ObjectivePanel" type="PanelContainer" parent="Screen"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 96.0
+offset_top = 148.0
 offset_right = 574.0
-offset_bottom = 167.0
+offset_bottom = 219.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("SmallPanelStyle")
 

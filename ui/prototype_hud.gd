@@ -4,11 +4,15 @@ extends CanvasLayer
 const CameraController = preload("res://actors/player/third_person_camera.gd")
 const CameraOverlay = preload("res://ui/camera_dead_zone_overlay.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
+const PlayerHUD = preload("res://ui/player_hud.gd")
+const PlayerStats = preload("res://actors/components/player_stats.gd")
+const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 
 @onready var fps_label: Label = %FpsLabel
 @onready var mouse_status: Label = %MouseStatus
 @onready var camera_overlay: CameraOverlay = %CameraDeadZoneOverlay
 @onready var equipment_status: Label = %EquipmentStatus
+@onready var player_hud: PlayerHUD = %PlayerHUD
 
 var _equipment_component: Node
 var _camera_controller: CameraController
@@ -31,6 +35,7 @@ func _resolve_actor() -> void:
 		_camera_controller = scene.get_node_or_null("Xizane/CameraRig") as CameraController
 		camera_overlay.set_camera_controller(_camera_controller)
 		_equipment_component = scene.get_node_or_null("Xizane/EquipmentComponent")
+		player_hud.set_actor(scene.get_node_or_null("Xizane/PlayerStats") as PlayerStats, _equipment_component as EquipmentComponent)
 	if is_instance_valid(_equipment_component):
 		_equipment_component.connect("equipment_changed", _refresh_equipment)
 		_refresh_equipment()
@@ -48,6 +53,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("toggle_camera_debug") and not event.is_echo():
 		camera_overlay.visible = not camera_overlay.visible
+		$Screen/BottomMargin.visible = camera_overlay.visible
 		get_viewport().set_input_as_handled()
 
 
@@ -97,6 +103,7 @@ func _refresh_translations() -> void:
 
 
 func _refresh_binding_hints() -> void:
+	player_hud.queue_redraw()
 	var move_keys := PackedStringArray()
 	for action in [&"move_forward", &"move_left", &"move_backward", &"move_right"]:
 		move_keys.append(InputLabels.key_label(action))

@@ -23,6 +23,10 @@ Close the running game and editor before pulling. If Git refuses because of loca
 
 Press **F1** in exploration (main scene or standalone Jvari/Svetitskhoveli preview). The menu includes window/fullscreen, VSync, FPS cap, separate camera X/Y inversion, camera and zoom sensitivity, master/music/effects/ambience volume, and physical-key reassignment for gameplay actions. Apply & save stores preferences in `user://game_settings.cfg`. Escape or Cancel discards unapplied changes; Reset to defaults is staged until applied. Existing dialogue and journal panels must be closed before opening settings. Fixed F1/Esc/F3/F7/F8/F9 shortcuts remain available as before outside settings. Dialogue choices stay on 1–3 independently of equipment keys. See [settings behavior and testing](docs/technical/game-settings.md).
 
+## Player vitals and equipment HUD
+
+Xizane starts with 100 health and 100 stamina. The upper-left red and olive bars track live values; the three attribute levels (health, strength and endurance) start at 1. Sprinting drains stamina, which recovers after a short rest; release the sprint key after exhaustion to run again. The lower-left round slots reflect the equipped shield (left) and sword (right), with a reserved slot above. The existing 2/3 and 5/7 equipment controls still work and display their current remapped key hints. F3 reveals the original controls and camera debug zone. See [player vitals and progression](docs/technical/player-vitals.md). XP, upgrade costs, combat, death and stat persistence are not yet designed.
+
 ## Controls (defaults)
 
 | Input | Action |
@@ -39,7 +43,7 @@ Press **F1** in exploration (main scene or standalone Jvari/Svetitskhoveli previ
 | Escape | Close a story panel; otherwise release the cursor |
 | Left-click in game | Capture the cursor and resume control |
 | R | Return to the starting position and reset the camera |
-| F3 | Show or hide the camera follow rectangle and focus dot |
+| F3 | Show or hide the camera follow rectangle, focus dot and prototype controls |
 | 1 / 2 / 3 / 4 while exploring | Toggle headgear / sword / shield / garment |
 | 5 / 6 / 7 while exploring | Switch shield / garment / sword design |
 | 8 while exploring | Switch between the mail coif and traveller's hat |

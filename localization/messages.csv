@@ -236,3 +236,10 @@ F7 იარაღის ნაწილები   F9 ავტორები"
 Cathedral entrance,Cathedral entrance,ტაძრის შესასვლელი
 Enter Svetitskhoveli,Enter Svetitskhoveli,სვეტიცხოველში შესვლა
 Leave Svetitskhoveli,Leave Svetitskhoveli,სვეტიცხოვლიდან გასვლა
+Health,Health,ჯანმრთელობა
+Stamina,Stamina,გამძლეობა
+Health %d · Strength %d · Endurance %d,Health %d · Strength %d · Endurance %d,ჯანმრთელობა %d · ძალა %d · გამძლეობა %d
+Shield,Shield,ფარი
+Sword,Sword,ხმალი
+Reserved,Reserved,დარეზერვებული
+F3 · Debug,F3 · Debug,F3 · გამართვა
