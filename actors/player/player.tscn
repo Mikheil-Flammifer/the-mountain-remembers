@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://items/definitions/traveller_sword.tres" id="7_sword"]
 [ext_resource type="Resource" path="res://items/definitions/round_shield.tres" id="8_shield"]
 [ext_resource type="Resource" path="res://items/definitions/traveller_tunic.tres" id="9_tunic"]
+[ext_resource type="Script" path="res://actors/components/interaction_component.gd" id="10_interaction"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
 radius = 0.3
@@ -53,3 +54,6 @@ current = true
 near = 0.08
 far = 120.0
 fov = 65.0
+
+[node name="InteractionComponent" type="Node3D" parent="."]
+script = ExtResource("10_interaction")

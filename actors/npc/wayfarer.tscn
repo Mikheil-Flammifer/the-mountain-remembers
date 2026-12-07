@@ -1,0 +1,56 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://actors/npc/wayfarer.gd" id="1_actor"]
+[ext_resource type="PackedScene" path="res://actors/humanoid/humanoid_visual.tscn" id="2_visual"]
+[ext_resource type="Script" path="res://actors/components/equipment_component.gd" id="3_equipment"]
+[ext_resource type="Script" path="res://items/equipment_item.gd" id="4_item"]
+[ext_resource type="Resource" path="res://items/definitions/traveller_hat.tres" id="5_hat"]
+[ext_resource type="Resource" path="res://items/definitions/traveller_tunic.tres" id="6_tunic"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="7_interactable"]
+[ext_resource type="Resource" path="res://story/dialogues/wayfarer.tres" id="8_dialogue"]
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="TargetShape"]
+radius = 0.45
+
+[node name="Wayfarer" type="StaticBody3D"]
+rotation = Vector3(0, 3.1415927, 0)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_actor")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BodyShape")
+
+[node name="VisualRoot" parent="." instance=ExtResource("2_visual")]
+
+[node name="EquipmentComponent" type="Node" parent="."]
+script = ExtResource("3_equipment")
+starting_items = Array[ExtResource("4_item")]([ExtResource("5_hat"), ExtResource("6_tunic")])
+
+[node name="InteractionTarget" type="Area3D" parent="."]
+position = Vector3(0, 1.15, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_interactable")
+interaction_id = &"wayfarer"
+prompt_text = "Talk to wayfarer"
+dialogue = ExtResource("8_dialogue")
+collision_body_path = NodePath("..")
+
+[node name="Collision" type="CollisionShape3D" parent="InteractionTarget"]
+shape = SubResource("TargetShape")
+
+[node name="NameLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.15, 0)
+billboard = 1
+pixel_size = 0.005
+font_size = 32
+outline_size = 8
+modulate = Color(0.88, 0.82, 0.65, 1)
+text = "Wayfarer"

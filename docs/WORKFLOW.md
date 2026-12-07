@@ -17,13 +17,15 @@ Development baseline: Godot 4.7.2 standard edition, GDScript, Compatibility rend
 Close the running game and Godot editor before pulling, so the editor cannot save an older in-memory scene over an incoming file.
 
 ```powershell
-Set-Location "D:\Portfolio\the-mountain-remembers"
+Set-Location $env:TMR_PROJECT
 git status --short
 git pull --ff-only origin main
 godot --editor --path . --rendering-method gl_compatibility
 ```
 
 Press F5 in Godot. Click inside the game window if the pointer is free.
+
+The author's persistent `TMR_PROJECT` variable is `D:\Portfolio\the-mountain-remembers`; Git and Godot command discovery were confirmed working in a new PowerShell session. New project milestones do not require reinstalling those tools.
 
 If Git reports local changes that would be overwritten, stop and retain the message. Preserve any local scene or script changes intentionally; do not use `reset --hard`, delete the repository, or force-push as a routine fix. Commit/push the author's intended changes or agree a resolution before continuing.
 

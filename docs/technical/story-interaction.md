@@ -1,0 +1,65 @@
+# First story interaction
+
+Milestone 3 adds a short narrative loop to the existing development courtyard: approach a wayfarer, ask about Samdzivari, inspect an unsigned route sketch, and retain both discoveries in a journal. The wayfarer and note can be visited in either order.
+
+## Narrative status
+
+All new wording is **Story draft**, visibly labelled in dialogue and journal panels. The wayfarer recalls an unnamed woman asking about the northern road. The unsigned sketch shows a rough route toward the mountains. Neither establishes that the woman was Samdzivari or that the sketch belonged to her. These are proposed interaction beats; they do not resolve the bridge accusation, Cucqira's role, Dali's vision, or the original story's missing chronology.
+
+The courtyard is still a test course. Historical Mtskheta, architecture, costume, routes, and specific cultural details need separate research and author review before being presented as such.
+
+## Components and data ownership
+
+| Component | Responsibility |
+|---|---|
+| `Interactable` | Area target with ID, prompt, dialogue resource, focus point, and optional owning collision body |
+| `InteractionComponent` | Local overlap cache, target selection, and fresh validation when E is pressed |
+| `DialogueData` | Immutable conversation graph: entry, repeat entry, text, choices, links, requirements, discoveries |
+| `StorySession` | Active conversation/node, choice filtering, modal state, input routing, objective/UI updates |
+| `StoryProgress` | Per-session discovery IDs and versioned disk persistence |
+| `JournalCatalog` | Authored entry text and objectives derived from known discoveries |
+| `StoryUI` | Prompt, objective, dialogue, journal, buttons, and reset confirmation |
+
+There are no new global autoloads. Main-scene instances own their runtime state. The wayfarer reuses the player's humanoid and equipment component with hat and tunic, but has no weapons. Item, rig, and material definitions remain shared; animation and loadout state are independent.
+
+## Selection and controls
+
+The player's single detection area caches targets through enter/exit signals. Selection checks that local list at 10 Hz; it does not search the full scene every frame. A target must be within 2.7 m of the player's torso, inside an 80-degree half-angle from camera yaw, on screen, and visible along a world-layer ray. The player must be grounded with active controls. A small selection preference reduces switching between nearly equal targets.
+
+Pressing E immediately rechecks the currently displayed target. A newly obstructed, distant, or behind-the-player target is rejected instead of opening a different interaction. The player's body and the target's own solid body are excluded from that target's line-of-sight query. Solid geometry is layer 1; player body is layer 2; interaction areas are layer 3 (bitmask 4).
+
+E advances a dialogue node with no choices. Number keys 1–3 select displayed choices; Enter activates the focused button and Tab/arrows navigate. J opens/closes the journal, and Escape closes a story panel. J does not interrupt an active conversation. Reset confirmation owns its keyboard events until dismissed.
+
+`CameraRig.set_modal_blocked()` is the common gameplay gate. It releases mouse capture and clears movement/equipment actions on entry and exit. Player movement, jump, reset, equipment changes, orbit, and zoom remain blocked while a panel is open. Gravity and idle animation continue. Closing restores capture after one blocked physics step, only if it was active before the panel and the application has not lost focus. That extra step prevents a just-pressed closing choice from also changing equipment or jumping. The existing explicit click-to-resume behavior survives window focus changes.
+
+This gate is necessary because [Godot's Input state](https://docs.godotengine.org/en/stable/classes/class_input.html) is independent of whether a GUI consumed an event. Handling a number-key dialogue choice alone would not prevent the player from polling that same key as an equipment action.
+
+## Authoring another conversation
+
+Create a `.tres` using `story/dialogue_data.gd` and assign it to an `Interactable`. The graph uses string node IDs and dictionaries. Each node supplies `speaker` and `text`, then either a `next` link or up to three `choices`. An empty link closes the conversation. A choice has `text`, `next`, and an optional `requires` discovery ID. A node may list `discoveries` to award when its text is shown.
+
+Use `repeat_discovery` and `repeat_entry` to select a return greeting after a discovery has been earned. The coordinator validates links and data types before opening, and copies runtime choice lists so resource data never changes. Include an unconditional reply when using conditional choices. Progress is awarded only on its authored node: canceling the opening greeting does not award the wayfarer's account.
+
+Add journal wording to `journal_catalog.tres`. The current objective logic intentionally handles only this two-discovery demonstration; it is not a general quest framework. Unknown saved discovery IDs survive load/save even if this build has no matching journal text.
+
+## Persistence
+
+The only persisted state is the discovered-ID list in `user://story_progress_v1.json`, under Godot's local application data directory. It is separate from the repository and survives Git pulls. Position, equipment, dialogue position, and camera state are not saved in this milestone.
+
+The version-1 JSON contains `version` and `discoveries`. It permits at most 128 IDs, each up to 128 characters, and a 64 KiB file. New discoveries autosave; repeats do not duplicate entries or write again. Save status appears in the journal, with **Retry save** for a temporary write failure.
+
+Writes use a sibling temporary file, flush and close it, back up an existing file, then perform a checked rename. Ordinary successful updates keep the previous file as `.bak`. This reduces partial-write exposure but is not a guarantee against all filesystem or power failures. See [Godot FileAccess](https://docs.godotengine.org/en/stable/classes/class_fileaccess.html) for file handling behavior.
+
+A missing file starts an empty journal. Malformed, oversized, unreadable, or unsupported-version data is preserved and blocks autosave. New discoveries still work in memory and the UI explains that they are unsaved. **Reset journal** requires confirmation, archives an existing file under a unique `.before-reset-<process>-<time>.bak` name, and clears memory only after writing the empty replacement succeeds. It resets discoveries only. Ordinary write failures also retain in-memory progress; retry after the cause is resolved.
+
+## Cost and scope
+
+Target selection is limited to cached nearby areas; save work is event-driven; dialogue has no per-frame text animation. The stationary NPC polls distance every half second and advances its idle rig only within 18 m. The note is several simple meshes on a primitive bench. No AI navigation, extra dynamic lights, cloth simulation, or per-item rigid bodies are introduced.
+
+These are cost-conscious choices, not measured performance guarantees. The author's MX330 machine remains the place to check actual readability, frame times, and Compatibility rendering.
+
+## Verification
+
+`tests/story_progress_smoke.gd` exercises real filesystem persistence, idempotence, backup/reset behavior, malformed/newer/oversized files, preserved unknown IDs, and write failures. `tests/story_smoke.gd` exercises the real main scene, E/J/Escape/choice events, both discovery orders, cancellation, repeat dialogue, input gating, capture restoration, and selection obstruction. Both use isolated temporary user-data folders and leave the normal journal untouched.
+
+Headless checks verify behavior and computed UI bounds. The author should still check on Windows: prompt reach, readable text and buttons, returning to play after closing panels, tabbing away and back, and discoveries surviving a full restart.

@@ -1,0 +1,207 @@
+extends CanvasLayer
+## Story presentation only. The session owns input, progression, and mouse capture.
+
+signal advance_requested
+signal choice_requested(index: int)
+signal close_requested
+signal journal_requested
+signal reset_journal_requested
+signal retry_save_requested
+
+var current_mode: StringName = &""
+var choice_count: int = 0
+
+@onready var screen: Control = $Screen
+@onready var prompt_panel: PanelContainer = %PromptPanel
+@onready var prompt_label: Label = %PromptLabel
+@onready var objective_label: Label = %ObjectiveLabel
+@onready var modal_backdrop: ColorRect = %ModalBackdrop
+@onready var dialogue_panel: PanelContainer = %DialoguePanel
+@onready var dialogue_badge: PanelContainer = %DialogueDraftBadge
+@onready var speaker_label: Label = %SpeakerLabel
+@onready var dialogue_text: Label = %DialogueText
+@onready var dialogue_scroll: ScrollContainer = %DialogueScroll
+@onready var choices_box: VBoxContainer = %ChoicesBox
+@onready var continue_button: Button = %ContinueButton
+@onready var journal_panel: PanelContainer = %JournalPanel
+@onready var journal_badge: PanelContainer = %JournalDraftBadge
+@onready var journal_entries: VBoxContainer = %JournalEntries
+@onready var journal_scroll: ScrollContainer = %JournalScroll
+@onready var save_status_label: Label = %SaveStatusLabel
+@onready var journal_close_button: Button = %JournalCloseButton
+@onready var reset_confirmation: ConfirmationDialog = $ResetConfirmation
+
+var _prompt_text: String = ""
+var _dialogue_generation: int = 0
+var _layout_pending: bool = false
+
+
+func _ready() -> void:
+	screen.resized.connect(_request_layout)
+	dialogue_panel.minimum_size_changed.connect(_request_layout)
+	journal_panel.minimum_size_changed.connect(_request_layout)
+	%JournalButton.pressed.connect(func() -> void: journal_requested.emit())
+	continue_button.pressed.connect(_on_continue_pressed)
+	%DialogueCloseButton.pressed.connect(func() -> void: close_requested.emit())
+	journal_close_button.pressed.connect(func() -> void: close_requested.emit())
+	%ResetJournalButton.pressed.connect(_on_reset_pressed)
+	%RetrySaveButton.pressed.connect(func() -> void: retry_save_requested.emit())
+	reset_confirmation.confirmed.connect(_on_reset_confirmed)
+	_layout_modals()
+	close_modal()
+
+
+func show_prompt(text: String) -> void:
+	_prompt_text = text
+	prompt_label.text = text
+	prompt_panel.visible = current_mode == &"" and not text.is_empty()
+
+
+func show_objective(text: String) -> void:
+	objective_label.text = text
+
+
+func show_dialogue(speaker: String, text: String, choices: Array[String], is_draft: bool = true) -> void:
+	current_mode = &"dialogue"
+	_dialogue_generation += 1
+	choice_count = choices.size()
+	modal_backdrop.show()
+	dialogue_panel.show()
+	journal_panel.hide()
+	prompt_panel.hide()
+	dialogue_badge.visible = is_draft
+	speaker_label.text = speaker
+	dialogue_text.text = text
+	dialogue_scroll.scroll_vertical = 0
+	_clear_children(choices_box)
+	for index in choices.size():
+		var button := Button.new()
+		button.text = "%d.  %s" % [index + 1, choices[index]]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size.y = 42.0
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_on_choice_pressed.bind(index, _dialogue_generation))
+		choices_box.add_child(button)
+	continue_button.visible = choices.is_empty()
+	choices_box.visible = not choices.is_empty()
+	_request_layout()
+	_focus_dialogue.call_deferred(_dialogue_generation)
+
+
+func show_journal(entries: Array[Dictionary], save_status: String, is_draft: bool = true) -> void:
+	current_mode = &"journal"
+	_dialogue_generation += 1
+	choice_count = 0
+	modal_backdrop.show()
+	dialogue_panel.hide()
+	journal_panel.show()
+	prompt_panel.hide()
+	journal_badge.visible = is_draft
+	_clear_children(journal_entries)
+	if entries.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "No discoveries recorded yet.\n\nSpeak with the wayfarer or inspect the bench."
+		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_label.add_theme_color_override("font_color", Color(0.73, 0.78, 0.74))
+		journal_entries.add_child(empty_label)
+	else:
+		for entry in entries:
+			var heading := Label.new()
+			heading.text = str(entry.get("title", "Discovery"))
+			heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			heading.add_theme_font_size_override("font_size", 21)
+			heading.add_theme_color_override("font_color", Color(0.88, 0.75, 0.5))
+			journal_entries.add_child(heading)
+			var body := Label.new()
+			body.text = str(entry.get("body", ""))
+			body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			journal_entries.add_child(body)
+			var spacer := Control.new()
+			spacer.custom_minimum_size.y = 10.0
+			journal_entries.add_child(spacer)
+	set_save_status(save_status)
+	journal_scroll.scroll_vertical = 0
+	_request_layout()
+	_focus_journal.call_deferred()
+
+
+func set_save_status(text: String) -> void:
+	save_status_label.text = text
+
+
+func close_modal() -> void:
+	current_mode = &""
+	choice_count = 0
+	_dialogue_generation += 1
+	reset_confirmation.hide()
+	modal_backdrop.hide()
+	dialogue_panel.hide()
+	journal_panel.hide()
+	prompt_panel.visible = not _prompt_text.is_empty()
+	var focus := screen.get_viewport().gui_get_focus_owner()
+	if focus != null and screen.is_ancestor_of(focus):
+		focus.release_focus()
+
+
+func is_confirmation_open() -> bool:
+	return reset_confirmation.visible
+
+
+func _on_continue_pressed() -> void:
+	if current_mode == &"dialogue" and choice_count == 0:
+		advance_requested.emit()
+
+
+func _on_choice_pressed(index: int, generation: int) -> void:
+	if current_mode == &"dialogue" and generation == _dialogue_generation and index < choice_count:
+		choice_requested.emit(index)
+
+
+func _on_reset_pressed() -> void:
+	if current_mode != &"journal":
+		return
+	reset_confirmation.popup_centered(Vector2i(460, 180))
+	reset_confirmation.get_cancel_button().grab_focus()
+
+
+func _on_reset_confirmed() -> void:
+	if current_mode == &"journal":
+		reset_journal_requested.emit()
+
+
+func _focus_dialogue(generation: int) -> void:
+	if current_mode != &"dialogue" or generation != _dialogue_generation:
+		return
+	if choice_count > 0:
+		(choices_box.get_child(0) as Button).grab_focus()
+	else:
+		continue_button.grab_focus()
+
+
+func _focus_journal() -> void:
+	if current_mode == &"journal" and not is_confirmation_open():
+		journal_close_button.grab_focus()
+
+
+func _clear_children(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
+func _request_layout() -> void:
+	if _layout_pending:
+		return
+	_layout_pending = true
+	_layout_modals.call_deferred()
+
+
+func _layout_modals() -> void:
+	_layout_pending = false
+	var available := screen.size
+	var panel_width := minf(780.0, maxf(320.0, available.x - 48.0))
+	var panel_height := minf(490.0, maxf(320.0, available.y - 100.0))
+	for panel in [dialogue_panel, journal_panel]:
+		panel.size = Vector2(panel_width, panel_height)
+		panel.position = (available - panel.size) * 0.5

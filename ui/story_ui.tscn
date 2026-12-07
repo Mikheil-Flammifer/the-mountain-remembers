@@ -1,0 +1,355 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://ui/story_ui.gd" id="1_story"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+content_margin_left = 26.0
+content_margin_top = 22.0
+content_margin_right = 26.0
+content_margin_bottom = 22.0
+bg_color = Color(0.055, 0.075, 0.075, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.44, 0.29, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="SmallPanelStyle"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.055, 0.075, 0.075, 0.92)
+border_width_left = 3
+border_color = Color(0.67, 0.53, 0.33, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="BadgeStyle"]
+content_margin_left = 9.0
+content_margin_top = 5.0
+content_margin_right = 9.0
+content_margin_bottom = 5.0
+bg_color = Color(0.25, 0.21, 0.14, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.12, 0.16, 0.15, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.22, 0.25, 0.21, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="ButtonFocus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.63, 0.38, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="Theme" id="StoryTheme"]
+default_font_size = 18
+Label/colors/font_color = Color(0.91, 0.89, 0.81, 1)
+Button/colors/font_color = Color(0.92, 0.9, 0.82, 1)
+Button/colors/font_hover_color = Color(1, 0.96, 0.85, 1)
+Button/colors/font_pressed_color = Color(1, 0.96, 0.85, 1)
+Button/styles/normal = SubResource("ButtonNormal")
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/pressed = SubResource("ButtonHover")
+Button/styles/focus = SubResource("ButtonFocus")
+
+[node name="StoryUI" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_story")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("StoryTheme")
+
+[node name="ObjectivePanel" type="PanelContainer" parent="Screen"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 96.0
+offset_right = 574.0
+offset_bottom = 167.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SmallPanelStyle")
+
+[node name="ObjectiveRow" type="HBoxContainer" parent="Screen/ObjectivePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="ObjectiveColumn" type="VBoxContainer" parent="Screen/ObjectivePanel/ObjectiveRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="ObjectiveHeading" type="Label" parent="Screen/ObjectivePanel/ObjectiveRow/ObjectiveColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.77, 0.65, 0.43, 1)
+theme_override_font_sizes/font_size = 12
+text = "THE SEARCH  /  STORY DRAFT"
+
+[node name="ObjectiveLabel" type="Label" parent="Screen/ObjectivePanel/ObjectiveRow/ObjectiveColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+text = "Speak with the wayfarer near the bench."
+autowrap_mode = 3
+
+[node name="JournalButton" type="Button" parent="Screen/ObjectivePanel/ObjectiveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "Journal  [J]"
+
+[node name="PromptPanel" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -200.0
+offset_right = 300.0
+offset_bottom = -154.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SmallPanelStyle")
+
+[node name="PromptLabel" type="Label" parent="Screen/PromptPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 19
+text = "E  Talk to wayfarer"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ModalBackdrop" type="ColorRect" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.015, 0.025, 0.025, 0.72)
+
+[node name="DialoguePanel" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 250.0
+offset_top = 115.0
+offset_right = 1030.0
+offset_bottom = 605.0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="DialogueColumn" type="VBoxContainer" parent="Screen/DialoguePanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="Screen/DialoguePanel/DialogueColumn"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SpeakerLabel" type="Label" parent="Screen/DialoguePanel/DialogueColumn/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.89, 0.75, 0.49, 1)
+theme_override_font_sizes/font_size = 24
+text = "Wayfarer"
+
+[node name="DialogueDraftBadge" type="PanelContainer" parent="Screen/DialoguePanel/DialogueColumn/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("BadgeStyle")
+
+[node name="Text" type="Label" parent="Screen/DialoguePanel/DialogueColumn/HeaderRow/DialogueDraftBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.75, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "STORY DRAFT"
+
+[node name="DialogueScroll" type="ScrollContainer" parent="Screen/DialoguePanel/DialogueColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DialogueText" type="Label" parent="Screen/DialoguePanel/DialogueColumn/DialogueScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+theme_override_constants/line_spacing = 5
+text = "Looking for someone?"
+autowrap_mode = 3
+
+[node name="ChoicesBox" type="VBoxContainer" parent="Screen/DialoguePanel/DialogueColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FooterRow" type="HBoxContainer" parent="Screen/DialoguePanel/DialogueColumn"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ContinueButton" type="Button" parent="Screen/DialoguePanel/DialogueColumn/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Continue  [E / Enter]"
+
+[node name="DialogueCloseButton" type="Button" parent="Screen/DialoguePanel/DialogueColumn/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Close  [Esc]"
+
+[node name="JournalPanel" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 250.0
+offset_top = 115.0
+offset_right = 1030.0
+offset_bottom = 605.0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="JournalColumn" type="VBoxContainer" parent="Screen/JournalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="Screen/JournalPanel/JournalColumn"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Screen/JournalPanel/JournalColumn/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.89, 0.75, 0.49, 1)
+theme_override_font_sizes/font_size = 24
+text = "Xizane's journal"
+
+[node name="JournalDraftBadge" type="PanelContainer" parent="Screen/JournalPanel/JournalColumn/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("BadgeStyle")
+
+[node name="Text" type="Label" parent="Screen/JournalPanel/JournalColumn/HeaderRow/JournalDraftBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.75, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "STORY DRAFT"
+
+[node name="JournalScroll" type="ScrollContainer" parent="Screen/JournalPanel/JournalColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="JournalEntries" type="VBoxContainer" parent="Screen/JournalPanel/JournalColumn/JournalScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SaveStatusLabel" type="Label" parent="Screen/JournalPanel/JournalColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.78, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+text = "Journal progress is saved automatically."
+autowrap_mode = 3
+
+[node name="FooterRow" type="HBoxContainer" parent="Screen/JournalPanel/JournalColumn"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ResetJournalButton" type="Button" parent="Screen/JournalPanel/JournalColumn/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Reset journal…"
+
+[node name="FooterSpacer" type="Control" parent="Screen/JournalPanel/JournalColumn/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RetrySaveButton" type="Button" parent="Screen/JournalPanel/JournalColumn/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Retry save"
+
+[node name="JournalCloseButton" type="Button" parent="Screen/JournalPanel/JournalColumn/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Close  [J / Esc]"
+
+[node name="ResetConfirmation" type="ConfirmationDialog" parent="."]
+title = "Reset journal"
+initial_position = 2
+size = Vector2i(460, 180)
+min_size = Vector2i(360, 160)
+exclusive = true
+dialog_text = "Clear all recorded discoveries?\nThis starts a new journal."
+dialog_autowrap = true
+ok_button_text = "Reset journal"
+cancel_button_text = "Keep journal"

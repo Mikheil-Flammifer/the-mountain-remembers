@@ -2,7 +2,7 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: a movement and modular-character prototype.** Xizane now uses a simple humanoid skeleton with basic movement animation, a skinned tunic, and removable hat, sword, and shield. The courtyard and character art remain development placeholders; dialogue, researched historical locations, and production art are later milestones.
+**Current build: movement, modular characters, and the first story interaction.** Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character art remain development placeholders. The conversation is explicitly marked **Story draft**; it does not establish new story canon or reconstruct historical Mtskheta.
 
 ## Open and play
 
@@ -11,7 +11,7 @@ Use **Godot 4.7.2 standard edition** with GDScript and the **Compatibility** ren
 On the author's Windows machine:
 
 ```powershell
-Set-Location "D:\Portfolio\the-mountain-remembers"
+Set-Location $env:TMR_PROJECT
 git status --short
 git pull --ff-only origin main
 godot --editor --path . --rendering-method gl_compatibility
@@ -28,13 +28,27 @@ Close the running game and editor before pulling. If Git refuses because of loca
 | Space | Jump while grounded |
 | Move mouse | Orbit the camera |
 | Mouse wheel | Zoom in or out |
-| Escape | Release the cursor and stop movement input |
+| E | Interact with the prompted NPC/object; continue dialogue without choices |
+| J | Open or close the journal |
+| 1 / 2 / 3 during dialogue | Select the displayed dialogue choice |
+| Enter / Tab / arrow keys | Activate or navigate dialogue/journal buttons |
+| Escape | Close a story panel; otherwise release the cursor |
 | Left-click in game | Capture the cursor and resume control |
 | R | Return to the starting position and reset the camera |
 | F3 | Show or hide the camera follow rectangle and focus dot |
-| 1 / 2 / 3 / 4 | Toggle hat / sword / shield / tunic |
+| 1 / 2 / 3 / 4 while exploring | Toggle hat / sword / shield / tunic |
 
 Controls are based on physical key positions. Leaving the game window releases control; click again after returning. Gravity still operates while movement input is released. Falling below the course automatically returns the character to the start.
+
+## First story interaction
+
+Walk diagonally forward-left from the starting position toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.
+
+The wayfarer remembers a woman asking about the northern road but does not know her name. The unsigned sketch does not prove it belonged to Samdzivari. Both are proposed leads for testing the interaction system, not confirmed events from the author's original plot.
+
+Press **J** to review discoveries. New discoveries save automatically and remain after restarting the game. Repeat conversations do not duplicate entries. Dialogue and the journal suspend movement, gear toggles, mouse orbit, and zoom; closing a panel restores the prior control state. If you switch away from the game, click to resume after closing the panel.
+
+Only journal discoveries are saved in this milestone. Position, outfit, and an unfinished conversation restart with the scene. **Reset journal** requires confirmation and clears only discoveries; **Retry save** retries saving if the disk was temporarily unavailable. The journal displays save status and preserves an unreadable or newer-version save until you explicitly choose to replace it. See [dialogue, interactions, and persistence](docs/technical/story-interaction.md).
 
 ## Modular character and equipment
 
@@ -62,7 +76,9 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 6. Press R, and separately walk off the open edge behind the starting area to test recovery.
 7. Press F3. Tap A/D, then hold them: the view should hold during small movements and begin following as the dot crosses an edge. Try a jump and the ramp, then orbit/zoom near the doorway and corners. Resize the game window and check that the overlay still follows the dot correctly.
 8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the tunic and hand equipment. Use 1–4 to remove and restore each item, including while moving.
-9. Report movement/animation feel, camera behavior, clipping, and the displayed FPS, including whether you were running inside the editor or an exported build.
+9. Approach the wayfarer, open with E, and close the greeting with Escape. No discovery should be awarded until you hear his account. Reopen and choose a reply. Movement, equipment keys, and camera orbit should stay blocked while reading.
+10. Inspect the bench note, check J, then stop and restart the game. Both discoveries and the completed objective should remain. Try Reset journal, cancel once, then confirm if you want to test the note-first order.
+11. Report dialogue readability, interaction reach, movement/animation feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
 
 The HUD updates its FPS readout every half second. This is a quick diagnostic, not a benchmark of the finished game. No Windows/MX330 performance claim is made from headless checks.
 
@@ -75,6 +91,15 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 | `actors/humanoid/humanoid_visual.tscn` | Saved skeleton, body regions, sockets, and animation |
 | `actors/humanoid/humanoid_visual.gd` | Locomotion blending and garment/coverage handling |
 | `actors/components/equipment_component.gd` | Per-actor loadout and event-driven visual swaps |
+| `actors/components/interaction_component.gd` | Cached nearby targets, selection, range/facing/line-of-sight checks |
+| `interaction/interactable.gd` | Reusable NPC/object interaction target |
+| `actors/npc/wayfarer.tscn` | Stationary NPC using the same humanoid and equipment components |
+| `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
+| `story/dialogues/` | Shared, authored conversation resources |
+| `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
+| `story/story_progress.gd` | Versioned journal save/load and failure handling |
+| `story/journal_catalog.tres` | Journal wording and discovery-based objectives |
+| `ui/story_ui.tscn` | Interaction prompt, objective, dialogue, journal, and reset confirmation |
 | `items/definitions/` | Shared hat, sword, shield, and tunic data |
 | `tools/build_humanoid.gd` | Offline source recipe for the prototype character assets |
 | `actors/player/third_person_camera.gd` | Mouse capture, orbit, zoom, soft follow zone, and collision safety |
@@ -84,8 +109,10 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 | `tests/movement_smoke.gd` | Headless integration checks using the actual player and course |
 | `tests/camera_follow_smoke.gd` | Projection, follow, depth, reset, and corner-clearance checks |
 | `tests/humanoid_smoke.gd` | Skin bindings, animation, attachments, equipment, and actor independence |
+| `tests/story_smoke.gd` | Real input, dialogue branches, selection, modal controls, and journal integration |
+| `tests/story_progress_smoke.gd` | Save/load, backups, invalid/future data, and write failures in isolated test folders |
 
-World geometry is on collision layer 1. The player occupies layer 2 and collides with layer 1; the camera also tests layer 1 and excludes the player explicitly. The actor's visual facing is separate from its collision body and camera yaw.
+World geometry and solid NPC bodies are on collision layer 1. The player occupies layer 2 and collides with layer 1; the camera also tests layer 1 and excludes the player explicitly. Interaction areas use layer 3 (mask value 4) and add no solid collision. The actor's visual facing is separate from its collision body and camera yaw.
 
 The current visual is a simple development mannequin. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Final clothing, texture work, polished animation, and historically researched costume design remain future art work.
 
@@ -98,6 +125,8 @@ godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
 godot_console --headless --path . --script res://tests/humanoid_smoke.gd
+godot_console --headless --path . --script res://tests/story_progress_smoke.gd
+godot_console --headless --path . --script res://tests/story_smoke.gd
 ```
 
 On Linux, use `godot` in place of `godot_console`. The smoke check exercises real physics behavior in the course and exits nonzero on failure. It does not render a window or establish visual quality or target-hardware performance.
@@ -108,6 +137,7 @@ On Linux, use `godot` in place of `godot_console`. The smoke check exercises rea
 - [Playable milestones](docs/ROADMAP.md)
 - [Technical and visual design brief](docs/technical/visual-performance-brief.md)
 - [Modular humanoid and equipment guide](docs/technical/modular-humanoid.md)
+- [Dialogue, interactions, and persistence](docs/technical/story-interaction.md)
 - [Engine version](docs/technical/godot-version.txt)
 - [Prototype validation and remaining local checks](docs/technical/prototype-validation.md)
 - [Instructions for future development agents](AGENTS.md)

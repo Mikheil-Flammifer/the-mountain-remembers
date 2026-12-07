@@ -22,11 +22,13 @@ The first implementation provides a native Godot humanoid, saved keyframe clips,
 
 Acceptance: items can change without replacing movement or camera code; skin deformation stays correct; equipment adds no unnecessary rigid bodies. This is a small outfit demonstration, not a full inventory or crafting system.
 
-## 3. One narrative interaction
+## 3. One narrative interaction — first prototype
 
 Add an interactable object and one conversation with an NPC, using data-driven dialogue. Show a clue about Samdzivari and retain that discovery across a save/load. Any new story wording remains a proposal until the author confirms it.
 
 Acceptance: the player approaches, sees a prompt, interacts, learns something, and can resume without losing progress. Input correctly switches between movement and dialogue.
+
+The courtyard now includes a wayfarer and a folded note on a bench. E opens an authored conversation or inspection; J shows a journal. Either discovery order works, repeated discoveries are idempotent, and discovered IDs persist in a versioned local save. A confirmation protects journal reset. Dialogue text remains visibly marked as a story draft. See [the interaction and save design](technical/story-interaction.md).
 
 ## 4. Compact Mtskheta opening
 
@@ -46,4 +48,6 @@ Only after the opening works, extend into the next connected area. The author's 
 
 ## Current priorities
 
-Collect movement, camera, animation, and equipment feedback from the author's MX330 development machine. Correct any visible deformation or clipping, then build the first interaction and dialogue milestone. Expensive effects, combat breadth, full cloth, crafting, a seamless world, and detailed models of every landmark remain outside the current milestone.
+The author accepted the movement/character setup with “YES IT IS good” on December 7, 2026. This is qualitative play feedback, not a measured performance result. The current local acceptance step is the first story interaction: prompt clarity, dialogue readability, both discovery orders, control handoff, and persistence after restarting.
+
+After that interaction works locally, build the compact Mtskheta opening around a short playable route and confirm its story beats with the author. Expensive effects, combat breadth, full cloth, crafting, a seamless world, and detailed models of every landmark remain outside the current milestone.

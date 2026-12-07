@@ -1,0 +1,336 @@
+extends SceneTree
+## Exercises the actual scene, input routing, dialogue graph, and journal UI.
+## The save path is replaced before _ready; the player's journal is never used.
+
+const MAIN = preload("res://scenes/main/main.tscn")
+const DialogueData = preload("res://story/dialogue_data.gd")
+const WAYFARER = preload("res://story/dialogues/wayfarer.tres")
+const FOLDED_NOTE = preload("res://story/dialogues/folded_note.tres")
+const CATALOG = preload("res://story/journal_catalog.tres")
+const NPC_APPROACH := Vector3(-4.8, 0.03, 5.1)
+const NOTE_APPROACH := Vector3(-6.65, 0.03, 5.65)
+
+var _failures: Array[String] = []
+var _test_root: String
+var _scene: Node3D
+var _player: CharacterBody3D
+var _camera: Node3D
+var _interaction: Node3D
+var _session: Node
+var _progress: Node
+var _ui: CanvasLayer
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	_test_root = "user://story_smoke_%s_%s" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var created := DirAccess.make_dir_recursive_absolute(_test_root)
+	_check(created == OK, "The isolated test directory must be writable.")
+	_test_dialogue_validation()
+	await _create_scene()
+	await _test_target_revalidation()
+	await _test_witness_then_note()
+	await _test_journal_and_modal_input()
+	await _destroy_scene()
+	await _create_scene()
+	_check(_progress.has_discovery(&"witness_lead") and _progress.has_discovery(&"folded_note"), "Restart must reload both journal discoveries.")
+	await _test_reset_confirmation()
+	await _test_note_then_witness()
+	await _destroy_scene()
+	_remove_test_tree(_test_root)
+	_check(not DirAccess.dir_exists_absolute(_test_root), "The integration test must remove only its own save directory.")
+	if _failures.is_empty():
+		print("PASS: story integration smoke (graph validation, real NPC/note interaction, range/LOS revalidation, E/J/Escape/numeric input, choices/repeats, both discovery orders, modal controls/focus, journal reload and confirmed reset).")
+		quit(0)
+	else:
+		for failure in _failures:
+			push_error("FAIL: %s" % failure)
+		quit(1)
+
+
+func _test_dialogue_validation() -> void:
+	_check(WAYFARER.validate().is_empty() and FOLDED_NOTE.validate().is_empty(), "Both authored dialogue graphs must remain valid.")
+	var malformed := DialogueData.new()
+	malformed.dialogue_id = &"validation_fixture"
+	malformed.nodes = {"start": {"text": "Fixture", "next": 123, "choices": [{"text": "Exit", "next": ""}]}}
+	# Previously the int/String conflict check threw and validate() returned an
+	# empty array, letting malformed data through the session's validation gate.
+	_check(malformed.validate().has("Dialogue next link is invalid: start"), "A non-string next link with choices must return validation errors without throwing.")
+	for invalid_id: String in [" invalid ", "clue\nhidden", "x".repeat(129)]:
+		malformed.nodes = {"start": {"text": "Fixture", "discoveries": [invalid_id]}}
+		_check(not malformed.validate().is_empty(), "A discovery must obey the persisted ID format.")
+		malformed.nodes = {"start": {"text": "Fixture", "choices": [{"text": "Exit", "requires": invalid_id}]}}
+		_check(not malformed.validate().is_empty(), "A conditional choice must require a valid discovery ID.")
+		malformed.nodes = {"start": {"text": "Fixture"}}
+		malformed.repeat_entry = &"start"
+		malformed.repeat_discovery = StringName(invalid_id)
+		_check(not malformed.validate().is_empty(), "A repeat greeting must require a valid discovery ID.")
+		malformed.repeat_entry = &""
+		malformed.repeat_discovery = &""
+	malformed.repeat_entry = &"start"
+	_check(not malformed.validate().is_empty(), "A configured repeat entry must name the discovery that unlocks it.")
+
+
+func _create_scene() -> void:
+	_scene = MAIN.instantiate()
+	_progress = _scene.get_node("StoryProgress")
+	_progress.save_path = _test_root.path_join("journal.json")
+	root.add_child(_scene)
+	current_scene = _scene
+	_player = _scene.get_node("Xizane")
+	_camera = _player.get_node("CameraRig")
+	_interaction = _player.get_node("InteractionComponent")
+	_session = _scene.get_node("StorySession")
+	_ui = _scene.get_node("StoryUI")
+	_camera.capture_mouse()
+	await _ticks(12)
+
+
+func _destroy_scene() -> void:
+	if _session.get_mode() != &"":
+		_session.close_modal()
+	_scene.queue_free()
+	await process_frame
+	await process_frame
+
+
+func _approach(position: Vector3) -> void:
+	_player.global_position = position
+	_player.velocity = Vector3.ZERO
+	_camera.reset_view()
+	await _ticks(12)
+	_interaction.refresh_target()
+
+
+func _test_target_revalidation() -> void:
+	await _approach(NPC_APPROACH)
+	_check(_is_target(&"wayfarer"), "The actual courtyard wayfarer must have an approach prompt.")
+	_player.global_position = Vector3(2, 0.03, 5.1)
+	var distant_request: bool = _interaction.request_interaction()
+	_check(not distant_request and _session.get_mode() == &"", "An old prompt must not permit interaction after leaving reach.")
+	await _approach(NPC_APPROACH)
+	# Hold the cached prompt while physics registers a new obstruction. The input
+	# request itself must recheck line of sight, independent of the 10 Hz scan.
+	_interaction.set_physics_process(false)
+	var wall := StaticBody3D.new()
+	wall.position = Vector3(-4.8, 1.0, 4.1)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.0, 2.0, 0.2)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	wall.add_child(collision)
+	_scene.add_child(wall)
+	await _ticks(3)
+	var occluded_request: bool = _interaction.request_interaction()
+	_check(not occluded_request and _session.get_mode() == &"", "An obstructed cached target must be rejected at interaction time.")
+	wall.queue_free()
+	_interaction.set_physics_process(true)
+	await _ticks(3)
+
+
+func _test_witness_then_note() -> void:
+	await _approach(NPC_APPROACH)
+	await _tap_key(KEY_E)
+	_check(_session.get_mode() == &"dialogue" and _session.get_current_node_id() == &"start", "E must open the wayfarer greeting.")
+	_check(not _camera.is_control_active(), "Dialogue must block player control.")
+	_check(_session.get_available_choices().size() == 2, "The sketch choice must stay hidden before the note is read.")
+	_check(not _progress.has_discovery(&"witness_lead"), "The greeting must not award an unheard account.")
+	await _tap_key(KEY_ESCAPE)
+	_check(_session.get_mode() == &"" and not _progress.has_discovery(&"witness_lead"), "Escape at the greeting must close without earning a discovery.")
+	_check(_camera.is_control_active(), "Closing dialogue must restore prior control capture.")
+	_interaction.refresh_target()
+	await _tap_key(KEY_E)
+	var sword_before: Resource = _player.get_node("EquipmentComponent").get_equipped_item(&"right_hand")
+	await _tap_key(KEY_2)
+	_check(_session.get_mode() == &"" and not _progress.has_discovery(&"witness_lead"), "The numbered Leave choice must close without awarding an account.")
+	_check(_player.get_node("EquipmentComponent").get_equipped_item(&"right_hand") == sword_before, "A numbered closing choice must not leak into a same-frame equipment toggle.")
+	_interaction.refresh_target()
+	await _tap_key(KEY_E)
+	var invalid_choice: bool = _session.choose_dialogue(-1)
+	_check(not invalid_choice, "An invalid choice index must not advance dialogue.")
+	await _tap_key(KEY_1)
+	_check(_session.get_current_node_id() == &"account" and _progress.has_discovery(&"witness_lead"), "Numeric choice 1 must display and record the witness account.")
+	_check(_ui.dialogue_text.text.contains("never learned her name"), "The presented account must retain its uncertainty.")
+	var ignored_advance: bool = _session.advance_dialogue()
+	_check(not ignored_advance, "Continue must not skip a required choice.")
+	var chose_bench: bool = _session.choose_dialogue(0)
+	_check(chose_bench and _session.get_current_node_id() == &"bench", "The graph API must follow the selected branch.")
+	await _tap_key(KEY_E)
+	_check(_session.get_current_node_id() == &"resolve", "E must advance a node without choices.")
+	await _tap_key(KEY_E)
+	_check(_session.get_mode() == &"" and _camera.is_control_active(), "The final E must close dialogue and resume exploration.")
+	_interaction.refresh_target()
+	await _tap_key(KEY_E)
+	_check(_session.get_current_node_id() == &"return", "The wayfarer must use the repeat greeting after his account.")
+	await _tap_key(KEY_ESCAPE)
+	_check(_progress.get_discoveries().size() == 1, "Repeating a conversation must not duplicate journal entries.")
+	await _approach(NOTE_APPROACH)
+	_check(_is_target(&"folded_note"), "The bench's own collision must not hide its note prompt.")
+	await _tap_key(KEY_E)
+	_check(_session.get_current_node_id() == &"inspect" and _progress.has_discovery(&"folded_note"), "Inspecting the actual note must record its visible clue.")
+	await _tap_key(KEY_E)
+	await _tap_key(KEY_E)
+	_check(_progress.get_discoveries().size() == 2, "Witness-first exploration must retain both clues.")
+	_check(_ui.objective_label.text == CATALOG.objective_complete, "The objective must reflect both discoveries.")
+
+
+func _test_journal_and_modal_input() -> void:
+	await _tap_key(KEY_J)
+	_check(_session.get_mode() == &"journal" and _ui.current_mode == &"journal", "J must open the journal through real input.")
+	var journal_text := ""
+	for child in _ui.journal_entries.get_children():
+		if child is Label:
+			journal_text += child.text + "\n"
+	_check(journal_text.contains("The wayfarer's account") and journal_text.contains("An unsigned route sketch"), "The journal must show both authored entries.")
+	_check(_ui.save_status_label.text == _progress.get_status_text(), "Journal save status must reflect actual persistence state.")
+	var position_before := _player.global_position
+	var yaw_before := _camera.rotation.y
+	var pitch_before: float = _camera.pitch_pivot.rotation.x
+	var zoom_before: float = _camera.spring_arm.spring_length
+	var equipment := _player.get_node("EquipmentComponent")
+	var loadout: Array[Resource] = []
+	var slots: Array[StringName] = [&"head", &"right_hand", &"left_hand", &"garment"]
+	for slot in slots:
+		loadout.append(equipment.get_equipped_item(slot))
+	_send_key(KEY_W, true)
+	_send_key(KEY_SHIFT, true)
+	# Space is also Godot's ui_accept and intentionally activates a focused UI
+	# button. Poll the jump action directly to test the gameplay gate itself.
+	Input.action_press("jump")
+	await _ticks(3)
+	Input.action_release("jump")
+	for key in [KEY_R, KEY_1, KEY_2, KEY_3, KEY_4]:
+		await _tap_key(key)
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(120, 80)
+	motion.screen_relative = motion.relative
+	Input.parse_input_event(motion)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	Input.parse_input_event(wheel)
+	Input.flush_buffered_events()
+	await _ticks(3)
+	_send_key(KEY_W, false)
+	_send_key(KEY_SHIFT, false)
+	_check(_player.global_position.distance_to(position_before) < 0.03, "Journal input must not walk, jump, or reset the player.")
+	_check(is_equal_approx(_camera.rotation.y, yaw_before) and is_equal_approx(_camera.pitch_pivot.rotation.x, pitch_before), "Journal input must not orbit the camera.")
+	_check(is_equal_approx(_camera.spring_arm.spring_length, zoom_before), "Journal input must not zoom the camera.")
+	for index in slots.size():
+		_check(equipment.get_equipped_item(slots[index]) == loadout[index], "Journal choice keys must not toggle equipment: %s" % slots[index])
+	# Modal input stops intentional movement, not world physics.
+	_player.position.y += 0.8
+	await _ticks(45)
+	_check(_player.is_on_floor(), "Gravity must continue while the journal is open.")
+	await _tap_key(KEY_SPACE)
+	_check(_session.get_mode() == &"" and _player.is_on_floor(), "Space activating the focused Close button must not leak into a gameplay jump.")
+	await _tap_key(KEY_J)
+	await _tap_key(KEY_J)
+	_check(_session.get_mode() == &"" and _camera.is_control_active(), "J must close the journal and restore prior capture.")
+	_camera.release_mouse()
+	await _tap_key(KEY_J)
+	await _tap_key(KEY_ESCAPE)
+	_check(_session.get_mode() == &"" and not _camera.is_control_active(), "A journal opened with released controls must close with controls still released.")
+	_camera.capture_mouse()
+	var opened: bool = _session.open_journal()
+	_check(opened, "The public journal API must open from exploration.")
+	root.focus_exited.emit()
+	root.focus_entered.emit()
+	_session.close_modal()
+	_check(not _camera.is_control_active(), "Losing and regaining focus during a modal must not recapture control.")
+	_camera.capture_mouse()
+
+
+func _test_reset_confirmation() -> void:
+	await _tap_key(KEY_J)
+	var reset_button := _ui.get_node("%ResetJournalButton") as Button
+	reset_button.pressed.emit()
+	await _ticks(2)
+	_check(_ui.is_confirmation_open() and _progress.get_discoveries().size() == 2, "New Journal must ask for confirmation without clearing progress.")
+	_ui.reset_confirmation.get_cancel_button().pressed.emit()
+	await _ticks(2)
+	_check(not _ui.is_confirmation_open() and _progress.get_discoveries().size() == 2, "Cancel must retain all discoveries.")
+	reset_button.pressed.emit()
+	await _ticks(2)
+	_ui.reset_confirmation.get_ok_button().pressed.emit()
+	await _ticks(2)
+	_check(_progress.get_discoveries().is_empty(), "Confirming New Journal must clear the current journal.")
+	_check(_ui.objective_label.text == CATALOG.objective_start, "New Journal must restore the starting objective.")
+	var archived := false
+	for filename in DirAccess.get_files_at(_test_root):
+		if filename.begins_with("journal.json.before-reset-"):
+			archived = true
+	_check(archived, "New Journal must retain a copy of the prior save.")
+	await _tap_key(KEY_ESCAPE)
+	_check(_session.get_mode() == &"", "Escape after reset must return to exploration.")
+	# A native confirmation window can generate focus exit/entry. Resume with an
+	# explicit capture as a player click would; focus changes never recapture.
+	_camera.capture_mouse()
+
+
+func _test_note_then_witness() -> void:
+	await _approach(NOTE_APPROACH)
+	await _tap_key(KEY_E)
+	_check(_progress.has_discovery(&"folded_note") and not _progress.has_discovery(&"witness_lead"), "The note must work before talking to the wayfarer.")
+	_check(_ui.objective_label.text == CATALOG.objective_after_note, "Note-first exploration must point back to the wayfarer.")
+	_session.close_modal()
+	await _approach(NPC_APPROACH)
+	await _tap_key(KEY_E)
+	_check(_session.get_current_node_id() == &"start" and _session.get_available_choices().size() == 3, "Reading the note must unlock its conversation choice.")
+	await _tap_key(KEY_2)
+	_check(_session.get_current_node_id() == &"sketch" and _progress.has_discovery(&"witness_lead"), "Numeric choice 2 must follow the unlocked sketch branch and record the account.")
+	await _tap_key(KEY_E)
+	await _tap_key(KEY_E)
+	_check(_progress.get_discoveries().size() == 2 and _ui.objective_label.text == CATALOG.objective_complete, "Note-first exploration must reach the same completed journal.")
+	var opened: bool = _session.start_dialogue(WAYFARER)
+	_check(opened and _session.get_current_node_id() == &"return", "The dialogue API must also select the repeat entry.")
+	var nested: bool = _session.open_journal()
+	_check(not nested and _session.get_mode() == &"dialogue", "Opening a second modal must not replace an active conversation.")
+	_session.close_modal()
+
+
+func _is_target(id: StringName) -> bool:
+	var target: Node = _interaction.get_current_target()
+	return target != null and target.interaction_id == id
+
+
+func _send_key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _tap_key(key: Key) -> void:
+	_send_key(key, true)
+	await _ticks(2)
+	_send_key(key, false)
+	await _ticks(2)
+
+
+func _ticks(count: int) -> void:
+	for _tick in count:
+		await physics_frame
+		await process_frame
+
+
+func _remove_test_tree(path: String) -> void:
+	if path != _test_root and not path.begins_with(_test_root + "/"):
+		_failures.append("Cleanup refused a path outside this test directory.")
+		return
+	for file in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file))
+	for directory in DirAccess.get_directories_at(path):
+		_remove_test_tree(path.path_join(directory))
+	DirAccess.remove_absolute(path)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)

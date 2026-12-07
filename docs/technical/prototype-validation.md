@@ -1,4 +1,4 @@
-# Character, movement, and camera prototype validation
+# Prototype validation
 
 Checked December 7, 2026, using `4.7.2.stable.official.ed1daf0bf` in the Linux development environment.
 
@@ -10,6 +10,8 @@ Checked December 7, 2026, using `4.7.2.stable.official.ed1daf0bf` in the Linux d
 - Actual-course movement integration check: completed with exit 0.
 - Camera follow integration check: completed with exit 0.
 - Humanoid integration check: completed with exit 0, including real skin/animation data, equipment lifecycle, shared resources, and independent actors.
+- Story persistence smoke: completed with exit 0, using isolated save folders.
+- Story interaction integration smoke: completed with exit 0, including real key events, both discovery orders, modal control handoff, journal reload, and reset confirmation.
 - A synthetic F3 input/resize check confirmed overlay toggling, camera-reference resolution, unchanged mouse capture, and disabled frame processing while hidden.
 - Git whitespace/diff check: clean.
 
@@ -91,3 +93,24 @@ CPU-skinned geometry from the actual saved scene was exported for five poses: id
 A separate 64-sample-per-clip flat-floor probe found the sword remained above the ground, with about 5.4 cm minimum clearance during running. The interpolated running feet can dip about 2 mm below the reference floor. Terrain-aware foot placement is not implemented.
 
 These offline previews inspect geometry and sampled deformation. They are not Godot screenshots, a visual review of every frame or outfit combination, or an MX330 benchmark. Check garment clearance, foot contact on slopes, animation transitions, equipment placement, and HUD layout in the author's Windows game before treating the character as production-ready.
+
+## First story interaction checks
+
+The next milestone adds a wayfarer, bench note, authored conversation graph, objectives, and a persistent discovery journal to the same main scene. The new narrative is marked Story draft throughout the UI. The original movement, camera, and humanoid suites were rerun after integration and passed with the measurements above unchanged.
+
+Commands:
+
+```sh
+godot --headless --path . --script res://tests/story_progress_smoke.gd
+godot --headless --path . --script res://tests/story_smoke.gd
+```
+
+The persistence suite uses real files in uniquely named temporary `user://` directories. It checks missing-file startup; autosave and reload; idempotent discoveries; both discovery orders; preserved unknown IDs; malformed, future-version, invalid, and oversized data; previous-file backups; explicit reset archives; transient write failures and successful retry; and a failed backup leaving the original file intact. It removes only its test folders and never reads or writes the player's normal journal.
+
+The integrated suite instantiates the actual main scene with an isolated save path. Physical E/J/Escape and numbered-choice input exercises the wayfarer and note, cancellation before learning the account, conditional and repeat branches, either discovery order, objective changes, journal contents, scene destruction/recreation with retained discoveries, and reset confirmation/cancellation. A target moved out of reach and a new wall placed across a cached prompt are rejected immediately when interaction is requested.
+
+Modal checks cover movement, jump, reset, all four equipment actions, mouse orbit, zoom, continued gravity, restoration of prior capture, and focus loss. A closing numbered dialogue choice originally could toggle the sword because Godot's `is_action_just_pressed()` edge survived `action_release()` in that physics interval. Deferring capture until the player has skipped the next physics step fixes the reproduction. Permanent regressions check physical **2** closing the greeting without removing the sword and **Space** activating the focused journal Close button without causing a gameplay jump.
+
+A separate headless UI geometry probe checked modal bounds at **1280 × 720** and **960 × 540**, initial button focus, choice indices, stale-button rejection, long journal scrolling, reset/cancel and retry signals, and prompt restoration. It caught and fixed a transient text-wrapping layout expansion. These checks inspect runtime layout dimensions and event behavior, not rendered pixels.
+
+The combined editor import and main-scene startup complete without errors. Source script UID files are included. The author should now check dialogue readability, prompt placement/reach, mouse handoff around the confirmation popup, and save persistence after a full Windows restart of the game. This milestone adds no target-hardware performance claim; the author's prior “good” feedback is qualitative and contains no FPS or frame-time measurement.

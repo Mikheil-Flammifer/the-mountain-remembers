@@ -89,7 +89,7 @@ theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.07, 0.9)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 15
-text = "Character prototype  /  movement and equipment"
+text = "Story prototype  /  courtyard lead"
 
 [node name="StatsPanel" type="PanelContainer" parent="Screen/TopMargin/TopRow"]
 layout_mode = 2
@@ -147,7 +147,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.94, 0.91, 0.84, 1)
 theme_override_font_sizes/font_size = 16
-text = "WASD  Move     Shift  Run     Space  Jump     Mouse  Look     Wheel  Zoom     F3  Camera zone"
+text = "WASD Move   Shift Run   Space Jump   Mouse Look   Wheel Zoom   E Interact   J Journal   F3 Camera zone"
 autowrap_mode = 3
 
 [node name="EquipmentRow" type="HBoxContainer" parent="Screen/BottomMargin/ControlsPanel/ControlRows"]

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://story/dialogue_data.gd" id="1_dialogue"]
+
+[resource]
+script = ExtResource("1_dialogue")
+dialogue_id = &"courtyard_wayfarer"
+entry = &"start"
+repeat_entry = &"return"
+repeat_discovery = &"witness_lead"
+is_draft = true
+nodes = {
+"start": {
+"speaker": "Wayfarer",
+"text": "Looking for someone?",
+"choices": [
+{"text": "My sister. Her name is Samdzivari.", "next": "account"},
+{"text": "I found this sketch on the bench.", "next": "sketch", "requires": "folded_note"},
+{"text": "I will come back later.", "next": ""}
+]
+},
+"account": {
+"speaker": "Wayfarer",
+"text": "A young woman stopped here and asked about the northern road. I never learned her name. I cannot promise she was your sister.",
+"discoveries": PackedStringArray("witness_lead"),
+"choices": [
+{"text": "Is there anything else I can look at?", "next": "bench"},
+{"text": "Thank you. I will keep looking.", "next": ""}
+]
+},
+"bench": {
+"speaker": "Wayfarer",
+"text": "There is a folded scrap beneath a stone on that bench. Someone drew a road on it. Whether it belonged to her, I do not know.",
+"next": "resolve"
+},
+"resolve": {
+"speaker": "Xizane",
+"text": "Then I will look for myself.",
+"next": ""
+},
+"sketch": {
+"speaker": "Wayfarer",
+"text": "That line climbs toward the mountains. The young woman asked about the northern road, but she gave me no name. A sketch and a memory are a beginning, not an answer.",
+"discoveries": PackedStringArray("witness_lead"),
+"next": "resolve"
+},
+"return": {
+"speaker": "Wayfarer",
+"text": "I wish I could tell you more. I remember the question about the road, but I do not know who she was.",
+"choices": [
+{"text": "Where was the folded scrap?", "next": "bench"},
+{"text": "Can you tell me about this sketch?", "next": "sketch", "requires": "folded_note"},
+{"text": "I will leave you to your journey.", "next": ""}
+]
+}
+}

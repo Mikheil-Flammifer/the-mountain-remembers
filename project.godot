@@ -74,6 +74,20 @@ toggle_tunic={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":52)]
 }
+interact={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+open_journal={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":74)]
+}
+
+[layer_names]
+
+3d_physics/layer_1="World"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Interaction targets"
 
 [rendering]
 
