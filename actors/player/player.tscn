@@ -1,55 +1,21 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
+[ext_resource type="PackedScene" path="res://actors/humanoid/humanoid_visual.tscn" id="3_visual"]
+[ext_resource type="Script" path="res://actors/components/equipment_component.gd" id="4_equipment"]
+[ext_resource type="Script" path="res://items/equipment_item.gd" id="5_item"]
+[ext_resource type="Resource" path="res://items/definitions/traveller_hat.tres" id="6_hat"]
+[ext_resource type="Resource" path="res://items/definitions/traveller_sword.tres" id="7_sword"]
+[ext_resource type="Resource" path="res://items/definitions/round_shield.tres" id="8_shield"]
+[ext_resource type="Resource" path="res://items/definitions/traveller_tunic.tres" id="9_tunic"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
 radius = 0.3
 height = 1.8
 
-[sub_resource type="StandardMaterial3D" id="ClothMaterial"]
-albedo_color = Color(0.17, 0.29, 0.37, 1)
-roughness = 1.0
-
-[sub_resource type="CapsuleMesh" id="BodyMesh"]
-material = SubResource("ClothMaterial")
-radius = 0.28
-height = 1.35
-radial_segments = 12
-rings = 4
-
-[sub_resource type="StandardMaterial3D" id="SkinMaterial"]
-albedo_color = Color(0.72, 0.54, 0.4, 1)
-roughness = 1.0
-
-[sub_resource type="SphereMesh" id="HeadMesh"]
-material = SubResource("SkinMaterial")
-radius = 0.18
-height = 0.36
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="TrimMaterial"]
-albedo_color = Color(0.77, 0.56, 0.25, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="FacingMarkerMesh"]
-material = SubResource("TrimMaterial")
-size = Vector3(0.12, 0.3, 0.05)
-
-[sub_resource type="BoxMesh" id="BootMesh"]
-material = SubResource("ClothMaterial")
-size = Vector3(0.18, 0.25, 0.25)
-
 [sub_resource type="SphereShape3D" id="CameraShape"]
 radius = 0.2
-
-[sub_resource type="SphereMesh" id="NoseMesh"]
-material = SubResource("SkinMaterial")
-radius = 0.05
-height = 0.1
-radial_segments = 8
-rings = 4
 
 [node name="Xizane" type="CharacterBody3D"]
 collision_layer = 2
@@ -62,31 +28,11 @@ script = ExtResource("1_player")
 position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleCollision")
 
-[node name="VisualRoot" type="Node3D" parent="."]
+[node name="VisualRoot" parent="." instance=ExtResource("3_visual")]
 
-[node name="Body" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.8, 0)
-mesh = SubResource("BodyMesh")
-
-[node name="Head" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 1.57, 0)
-mesh = SubResource("HeadMesh")
-
-[node name="Nose" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 1.57, -0.18)
-mesh = SubResource("NoseMesh")
-
-[node name="FacingMarker" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 1.0, -0.275)
-mesh = SubResource("FacingMarkerMesh")
-
-[node name="LeftBoot" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(-0.13, 0.125, 0)
-mesh = SubResource("BootMesh")
-
-[node name="RightBoot" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0.13, 0.125, 0)
-mesh = SubResource("BootMesh")
+[node name="EquipmentComponent" type="Node" parent="."]
+script = ExtResource("4_equipment")
+starting_items = Array[ExtResource("5_item")]([ExtResource("6_hat"), ExtResource("7_sword"), ExtResource("8_shield"), ExtResource("9_tunic")])
 
 [node name="CameraRig" type="Node3D" parent="."]
 position = Vector3(0, 1.35, 0)

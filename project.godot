@@ -58,6 +58,22 @@ toggle_camera_debug={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":4194334)]
 }
+toggle_hat={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":49)]
+}
+toggle_sword={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":50)]
+}
+toggle_shield={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":51)]
+}
+toggle_tunic={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":52)]
+}
 
 [rendering]
 

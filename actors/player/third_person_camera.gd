@@ -224,7 +224,7 @@ func _on_focus_exited() -> void:
 	_window_focused = false
 	release_mouse()
 	# Prevent held controls from sticking when the application regains focus.
-	for action in [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"reset_player"]:
+	for action in [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"reset_player", &"toggle_hat", &"toggle_sword", &"toggle_shield", &"toggle_tunic"]:
 		Input.action_release(action)
 
 

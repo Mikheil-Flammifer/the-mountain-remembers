@@ -1,0 +1,128 @@
+# Modular humanoid prototype
+
+This milestone replaces the capsule-shaped visual placeholder with a small humanoid rig, movement animation, and interchangeable equipment. The existing player controller, camera, and course remain the playable test environment.
+
+The model is a development mannequin with a restrained cloth/leather/metal palette. Its outfit is an original placeholder for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress or final character art.
+
+## Try it
+
+Run the main scene, click to capture control, and use the existing movement controls. The initial loadout includes all four demonstration items.
+
+| Key | Action |
+|---|---|
+| 1 | Remove or restore the hat |
+| 2 | Remove or restore the sword |
+| 3 | Remove or restore the shield |
+| 4 | Remove or restore the tunic |
+| R | Reset position, camera, and movement animation; keep the current loadout |
+| F3 | Show or hide the existing camera follow zone |
+
+Equipment keys operate while player control is captured. The HUD reports the current loadout. Restarting the scene restores the default loadout; saving inventory or outfit state is outside this milestone.
+
+Walk, run, jump, turn, climb the ramp, and push against a wall. The movement cycle follows actual horizontal travel after collision handling, so pushing into a wall should blend toward idle. Orbit the camera to inspect the front and sides, then remove the tunic to compare the underlying body regions.
+
+The sword and shield currently demonstrate attachment and equipment changes. Attack, block, damage, inventory, and loot behavior have not been added.
+
+## Composition and ownership
+
+| Part | Responsibility |
+|---|---|
+| `items/equipment_item.gd` and the four definition resources | Shared item ID, display name, slot, visual scene, and body coverage data |
+| `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
+| `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
+| `actors/humanoid/humanoid_visual.gd` | Animation parameters, garment compatibility, and body visibility |
+| `actors/player/player.gd` | Movement, player input, and delivery of actual travel data to the visual |
+
+The visual and equipment components do not read player input. A future NPC can use the same visual rig and item definitions while a different controller supplies motion and equipment decisions.
+
+The actor owns the mutable loadout. Shared item, mesh, material, skin, and animation resources are treated as immutable. Changing one actor's outfit must not change another actor's outfit.
+
+## Rigid attachments and a deforming garment
+
+The hat uses the head socket. The sword and shield use hand sockets. These are ordinary BoneAttachment3D nodes that copy bone transforms; they do not override the skeleton's pose. [1]
+
+Each rigid demonstration item is assembled into one visual mesh rather than giving every decorative part a script or physics body. A sword can retain blade/guard/grip/pommel as authoring concepts while rendering as one assembled object.
+
+The tunic is a skinned mesh with bone weights and inverse bind transforms. It uses the same Skeleton3D as the body. MeshInstance3D explicitly references that skeleton and its Skin resource. A garment needs matching transforms and weights in addition to matching bone names. [2][3]
+
+The default tunic covers the `torso`, `upper_arms`, and `upper_legs` body regions. Equipping it hides those underlying regions; removing it restores them. The component recomputes the union of coverage from all equipped definitions after a change, avoiding conflicting visibility decisions when more clothing is added later.
+
+An equipment replacement is prepared and checked before the current visual is removed. Invalid slots, missing scenes, and incompatible garment bindings are rejected without discarding the previous item.
+
+## Animation
+
+The saved rig includes basic idle, walk, run, and airborne animation. AnimationTree owns blending and playback; AnimationPlayer holds the authored clips. Godot recommends keeping playback under AnimationTree when the two are linked. [4]
+
+The player supplies real horizontal speed, floor state, vertical speed, and the physics step duration after `move_and_slide()`. The visual advances the tree manually once for that update. This keeps the visual's motion tied to gameplay movement while allowing the same rig to be driven by another controller.
+
+These are simple prototype keyframes. Ground-aware foot placement, polished starts/stops/turns, facial animation, combat poses, cloth, hair simulation, and procedural secondary motion remain later work. Clothing deforms through the skeleton; it has no independent cloth simulation.
+
+## Authoring convention
+
+- One Godot unit represents one meter. Feet start at local Y = 0, up is +Y, and the character faces -Z.
+- Body and garment geometry share the skeleton's coordinate system. Keep mesh and garment-container transforms at identity for this prototype.
+- Preserve the bone hierarchy, rest transforms, skin bind mapping, and scale when making a compatible garment.
+- Rigid items are authored around the relevant socket origin. Put grip or hat offsets in the item asset rather than in the movement controller.
+- Give garments explicit coverage metadata. Do not hide the whole body merely because a tunic is equipped.
+- Importing a future Blender `.glb` asset requires checking this convention after import, including its visible facing and rest-pose deformation. An arbitrary external rig is not automatically compatible.
+
+The prototype rig identifier is `mountain_humanoid_v1`. Its 18 bones are `root`, `pelvis`, `spine`, `chest`, `neck`, `head`, plus left/right `upper_arm`, `forearm`, `hand`, `thigh`, `shin`, and `foot`. Bone names and rest positions in the generator are the source convention.
+
+| Slot | Node | Item convention |
+|---|---|---|
+| `head` | `Skeleton3D/HeadSocket` | Head-bone origin; local +Y up |
+| `right_hand` | `Skeleton3D/RightHandSocket` | Grip at origin; sword blade extends along local -Y |
+| `left_hand` | `Skeleton3D/LeftHandSocket` | Grip at origin; carried shield face points along local -X |
+| `garment` | `GarmentSocket` | Identity transform and actor-space skinned geometry |
+
+`tools/build_humanoid.gd` is the source recipe for the current native Godot assets. It builds geometry, skin data, clips, and packed scenes offline and saves them into `actors/humanoid/`. The game loads those saved resources; it does not rebuild meshes each frame or on character spawn. ArrayMesh supports vertex, bone-index, and weight arrays used by this authoring step. [5]
+
+To regenerate the prototype assets after deliberately changing the recipe:
+
+```powershell
+godot_console --headless --path . --script res://tools/build_humanoid.gd
+godot_console --headless --path . --editor --import
+```
+
+Regeneration replaces the generated assets. Make intentional edits in the generator, or first preserve direct asset edits. Blender is not required to run this version of the project.
+
+## Performance decisions
+
+The prototype uses one skeleton per actor, a small set of coarse body regions, one shared opaque vertex-color material, and one mesh per rigid item. Covered body regions are hidden. Equipment changes are event-driven, and neither the item definitions nor the equipment component need a frame callback. There are no extra equipment collision bodies, cloth solvers, or per-part physics constraints.
+
+Measured from the current saved assets:
+
+| Asset measure | Count |
+|---|---:|
+| Bones in the shared humanoid rig | 18 |
+| Complete body, including regions hidden by clothing | 908 triangles |
+| Tunic | 340 triangles |
+| Hat / sword / shield | 168 / 100 / 200 triangles |
+| Default dressed actor, after coverage hiding | 1,444 triangles across 9 visible mesh surfaces |
+| Shared palette material / body-and-tunic Skin resources | 1 / 1 |
+
+The visible surface count is not a measured draw-call or frame-rate result; render passes and the rest of the scene also contribute. The palette and Skin are external resources so saved scenes reuse the same loaded objects instead of embedding separate copies in each item.
+
+Separate body regions cost more render submissions than a single combined body, but enable clothing coverage and reuse. This small fixed set is a deliberate prototype tradeoff. Later asset work should measure the complete dressed actor before adding more materials, outfit layers, skeleton modifiers, or independently rendered details.
+
+No LOD system or finished-game performance guarantee is introduced by this milestone. The low-end target still requires an exported Windows build, representative art, and measurements on named hardware.
+
+## Verification
+
+The focused integration test is:
+
+```powershell
+godot_console --headless --path . --script res://tests/humanoid_smoke.gd
+```
+
+It checks real asset bindings and animation/equipment behavior. The existing movement and camera suites remain regression checks. See the [validation record](prototype-validation.md) for the checks actually completed and their limitations.
+
+The author's Windows play test should inspect feet, elbows, shoulders, tunic hem, sword clearance, shield placement, blend transitions, and outfit changes in the actual game renderer. CPU-deformed asset previews can reveal shape problems, but cannot establish Godot GPU skinning, in-game lighting, or MX330 performance.
+
+## Primary documentation
+
+1. BoneAttachment3D: https://docs.godotengine.org/en/stable/classes/class_boneattachment3d.html
+2. MeshInstance3D skeleton and skin properties: https://docs.godotengine.org/en/stable/classes/class_meshinstance3d.html
+3. Skeleton3D pose/rest conventions: https://docs.godotengine.org/en/stable/classes/class_skeleton3d.html
+4. AnimationTree playback ownership: https://docs.godotengine.org/en/stable/classes/class_animationtree.html
+5. ArrayMesh geometry and skin arrays: https://docs.godotengine.org/en/stable/tutorials/3d/procedural_geometry/arraymesh.html

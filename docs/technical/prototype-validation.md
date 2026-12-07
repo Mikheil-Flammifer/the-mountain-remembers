@@ -1,4 +1,4 @@
-# Movement and camera prototype validation
+# Character, movement, and camera prototype validation
 
 Checked December 7, 2026, using `4.7.2.stable.official.ed1daf0bf` in the Linux development environment.
 
@@ -9,6 +9,7 @@ Checked December 7, 2026, using `4.7.2.stable.official.ed1daf0bf` in the Linux d
 - Main scene startup for 120 iterations: completed with exit 0.
 - Actual-course movement integration check: completed with exit 0.
 - Camera follow integration check: completed with exit 0.
+- Humanoid integration check: completed with exit 0, including real skin/animation data, equipment lifecycle, shared resources, and independent actors.
 - A synthetic F3 input/resize check confirmed overlay toggling, camera-reference resolution, unchanged mouse capture, and disabled frame processing while hidden.
 - Git whitespace/diff check: clean.
 
@@ -58,3 +59,35 @@ Small lateral/vertical changes within the follow rectangle hold the camera pivot
 The checks above do not render frames. They do not verify perceived mouse sensitivity, camera composition, clipping of every visible corner, HUD appearance, focus behavior in Godot's embedded game window, or performance on the author's GeForce MX330.
 
 Run the prototype at 1280 x 720. Test the controls, doorway, ramp, camera near walls, Escape/click, window focus, and reset. Use F3 to inspect short movements within the follow rectangle, longer runs beyond it, jumps, camera orbit, and zoom. Check camera extension after leaving an obstruction and overlay alignment after resizing the window. Report camera feel and the FPS sample together with the run mode (editor or exported game). A representative art scene and an exported build are needed before setting minimum hardware requirements.
+
+## Modular humanoid checks
+
+Command:
+
+```sh
+godot --headless --path . --script res://tests/humanoid_smoke.gd
+```
+
+Final output:
+
+```text
+Humanoid motion: walk=3.20 m/s, run=5.50 m/s, maximum leg rotation change=0.502 rad
+Humanoid skin checks: vertices=3744, tunic multi-weight vertices=984, maximum rest error=0.000024 m, animated tunic displacement=0.197 m
+PASS: humanoid integration smoke (shared rig, bind/weight data, deformation, locomotion, wall idle, airborne, attachments, coverage, equipment lifecycle, actor independence).
+```
+
+The suite inspects the actual 18-bone rig, shared Skin and material object identities, valid bind indices and weights, and CPU reconstruction of the rest pose. It exercises movement-driven limb animation, wall contact returning toward idle, airborne blending during a real jump, and the rigid sockets following their bones. The measured tunic displacement demonstrates actual skeletal deformation rather than a rigid attachment.
+
+Equipment checks perform three remove/re-equip cycles for each of the four actions, for 24 input-driven changes. They verify coverage restoration, stable node and physics-body counts, removal of previous visual instances, absence of per-item processing, and input gating while the cursor is released. Invalid item/garment replacements retain the existing outfit. A second actor shares definitions and source resources while retaining independent equipment, body visibility, and animation state.
+
+The complete source geometry contains 1,716 triangles; the default dressed actor shows 1,444 triangles across 9 mesh surfaces after hiding the tunic's covered body regions. These are asset counts, not a GPU benchmark or a guarantee of final-game frame rate. See [the character guide](modular-humanoid.md) for the asset breakdown.
+
+The original movement and camera suites were rerun after character integration and still pass with the recorded movement, camera-follow, corner-clearance, and rapid-orbit results above.
+
+### Offline asset geometry review
+
+CPU-skinned geometry from the actual saved scene was exported for five poses: idle, walk, run, airborne, and idle with equipment removed. Front and three-quarter views were inspected in Blender 4.3.2 using CPU Cycles. This caught a tunic-hem clipping problem during motion. The lower-panel weights were changed to follow their own thigh; refreshed walk/run/airborne front views confirmed that the protruding leg patch was removed. The exported poses contain no degenerate triangles or triangle/normal direction mismatches.
+
+A separate 64-sample-per-clip flat-floor probe found the sword remained above the ground, with about 5.4 cm minimum clearance during running. The interpolated running feet can dip about 2 mm below the reference floor. Terrain-aware foot placement is not implemented.
+
+These offline previews inspect geometry and sampled deformation. They are not Godot screenshots, a visual review of every frame or outfit combination, or an MX330 benchmark. Check garment clearance, foot contact on slopes, animation transitions, equipment placement, and HUD layout in the author's Windows game before treating the character as production-ready.

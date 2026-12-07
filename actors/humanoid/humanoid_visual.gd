@@ -1,0 +1,118 @@
+extends Node3D
+## Shared visual foundation. Movement/input and equipment ownership stay outside this scene.
+## Source geometry is built offline by tools/build_humanoid.gd, never at runtime.
+
+const RIG_ID: StringName = &"mountain_humanoid_v1"
+const REGION_NODES: Dictionary[StringName, StringName] = {
+	&"head": &"Head", &"torso": &"Torso", &"upper_arms": &"UpperArms",
+	&"forearms": &"Forearms", &"hands": &"Hands", &"upper_legs": &"UpperLegs",
+	&"lower_legs": &"LowerLegs", &"feet": &"Feet",
+}
+const SOCKET_PATHS: Dictionary[StringName, NodePath] = {
+	&"head": ^"Skeleton3D/HeadSocket",
+	&"right_hand": ^"Skeleton3D/RightHandSocket",
+	&"left_hand": ^"Skeleton3D/LeftHandSocket",
+	&"garment": ^"GarmentSocket",
+}
+
+@export_range(1.0, 30.0, 0.5) var blend_response: float = 12.0
+
+var current_horizontal_speed: float = 0.0
+var is_grounded: bool = true
+var vertical_speed: float = 0.0
+var locomotion_blend: float = 0.0
+var airborne_blend: float = 0.0
+
+@onready var skeleton: Skeleton3D = $Skeleton3D
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var animation_tree: AnimationTree = $AnimationTree
+@onready var _body_regions: Node3D = $Skeleton3D/BodyRegions
+
+
+func _ready() -> void:
+	reset_motion()
+
+
+func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity: float, delta: float) -> void:
+	current_horizontal_speed = maxf(horizontal_speed, 0.0)
+	is_grounded = grounded
+	vertical_speed = vertical_velocity
+	var blend_weight := 1.0 - exp(-blend_response * maxf(delta, 0.0))
+	locomotion_blend = lerpf(locomotion_blend, current_horizontal_speed, blend_weight)
+	if current_horizontal_speed < 0.025 and locomotion_blend < 0.025:
+		locomotion_blend = 0.0
+	airborne_blend = lerpf(airborne_blend, 0.0 if grounded else 1.0, blend_weight)
+	animation_tree.set("parameters/Locomotion/blend_position", minf(locomotion_blend, 5.5))
+	# Authored cycles represent 2.4 m/s walking and 4.8 m/s running. Scale their
+	# cadence from measured travel; blocked movement returns to the idle blend.
+	var run_amount := clampf((locomotion_blend - 3.2) / 2.3, 0.0, 1.0)
+	var reference_speed := lerpf(2.4, 4.8, run_amount)
+	var cadence := clampf(current_horizontal_speed / reference_speed, 0.3, 1.8)
+	if locomotion_blend < 0.08:
+		cadence = 1.0
+	animation_tree.set("parameters/GaitSpeed/scale", cadence)
+	animation_tree.set("parameters/AirBlend/blend_amount", airborne_blend)
+	# The owner calls once after its collision-aware move. Manual processing
+	# avoids a second automatic animation tick and keeps this reusable by NPCs.
+	animation_tree.advance(maxf(delta, 0.0))
+
+
+func reset_motion() -> void:
+	current_horizontal_speed = 0.0
+	is_grounded = true
+	vertical_speed = 0.0
+	locomotion_blend = 0.0
+	airborne_blend = 0.0
+	animation_tree.set("parameters/Locomotion/blend_position", 0.0)
+	animation_tree.set("parameters/GaitSpeed/scale", 1.0)
+	animation_tree.set("parameters/AirBlend/blend_amount", 0.0)
+	animation_tree.set("parameters/ResetSeek/seek_request", 0.0)
+	animation_tree.advance(0.0)
+
+
+func get_equipment_socket(slot: StringName) -> Node3D:
+	if not SOCKET_PATHS.has(slot):
+		return null
+	return get_node_or_null(SOCKET_PATHS[slot]) as Node3D
+
+
+func configure_equipped_visual(instance: Node3D, slot: StringName) -> bool:
+	if instance == null or not SOCKET_PATHS.has(slot):
+		return false
+	var meshes := instance.find_children("*", "MeshInstance3D", true, false)
+	if instance is MeshInstance3D:
+		meshes.push_front(instance)
+	if meshes.is_empty() or not instance.find_children("*", "Skeleton3D", true, false).is_empty():
+		return false
+	if slot != &"garment":
+		for mesh: MeshInstance3D in meshes:
+			if mesh.skin != null:
+				return false
+		return true
+	if StringName(instance.get_meta("compatible_rig", &"")) != RIG_ID:
+		return false
+	# This first garment convention uses actor-space vertices and identity node
+	# transforms. A matching label alone is not enough: verify every inverse bind.
+	for mesh: MeshInstance3D in meshes:
+		if mesh.skin == null or mesh.skin.get_bind_count() != skeleton.get_bone_count():
+			return false
+		if not mesh.global_transform.is_equal_approx(skeleton.global_transform):
+			return false
+		for bind_index in mesh.skin.get_bind_count():
+			var bone_name := mesh.skin.get_bind_name(bind_index)
+			var bone_index := skeleton.find_bone(bone_name)
+			if bone_index < 0 or bone_name != skeleton.get_bone_name(bind_index):
+				return false
+			var expected_bind := skeleton.get_bone_global_rest(bone_index).affine_inverse()
+			if not mesh.skin.get_bind_pose(bind_index).is_equal_approx(expected_bind):
+				return false
+	# Apply only after all meshes have passed, so validation cannot partially bind.
+	for mesh: MeshInstance3D in meshes:
+		mesh.skeleton = mesh.get_path_to(skeleton)
+	return true
+
+
+func set_covered_regions(regions: PackedStringArray) -> void:
+	for region: StringName in REGION_NODES:
+		var mesh := _body_regions.get_node(NodePath(REGION_NODES[region])) as MeshInstance3D
+		mesh.visible = not regions.has(String(region))

@@ -121,6 +121,8 @@ Authored decomposition does not require a separate node, material, rigid body, o
 
 Add outfit coverage metadata: a long tunic can hide selected torso/upper-leg body regions; boots hide feet; a helmet can hide incompatible hair. Use a small set of meaningful regions, not hundreds of tiny pieces. Test the full allowed animation range for clipping.
 
+The first [modular humanoid prototype](modular-humanoid.md) now exercises this policy: one shared body/garment skeleton, rigid hat/sword/shield attachments, tunic coverage, per-actor equipped state, and shared item resources. The prototype assets are built offline and saved as native Godot text resources. They establish the component and skinning contract while final character art and historical costume research remain pending.
+
 ## 6. Natural motion without universal physics
 
 Start with authored locomotion and strong transitions. AnimationTree can blend animations and use state machines; its root-motion output can drive collision-aware movement. [S8]

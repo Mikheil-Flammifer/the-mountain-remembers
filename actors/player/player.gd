@@ -2,6 +2,14 @@ extends CharacterBody3D
 ## Small collision-aware movement controller; VisualRoot is replaceable art.
 
 const CameraController = preload("res://actors/player/third_person_camera.gd")
+const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
+const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
+const EQUIPMENT_ACTIONS := {
+	&"toggle_hat": &"head",
+	&"toggle_sword": &"right_hand",
+	&"toggle_shield": &"left_hand",
+	&"toggle_tunic": &"garment",
+}
 
 @export_range(0.5, 8.0) var walk_speed: float = 3.2
 @export_range(1.0, 12.0) var sprint_speed: float = 5.5
@@ -12,8 +20,9 @@ const CameraController = preload("res://actors/player/third_person_camera.gd")
 @export_range(1.0, 25.0) var turn_speed: float = 12.0
 @export var recovery_height: float = -20.0
 
-@onready var visual_root: Node3D = $VisualRoot
+@onready var visual_root: HumanoidVisual = $VisualRoot
 @onready var camera_rig: CameraController = $CameraRig
+@onready var equipment: EquipmentComponent = $EquipmentComponent
 
 var _spawn_transform: Transform3D
 var _initial_visual_yaw: float
@@ -33,6 +42,10 @@ func _physics_process(delta: float) -> void:
 	if controls_active and Input.is_action_just_pressed("reset_player"):
 		reset_to_spawn()
 		return
+	if controls_active:
+		for action: StringName in EQUIPMENT_ACTIONS:
+			if Input.is_action_just_pressed(action):
+				equipment.toggle_slot(EQUIPMENT_ACTIONS[action])
 
 	var input_vector := Vector2.ZERO
 	if controls_active:
@@ -63,6 +76,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_speed
 
 	move_and_slide()
+	# Actual travel drives locomotion: pushing into a wall should return to idle.
+	var real_motion := get_real_velocity()
+	visual_root.set_motion_state(Vector2(real_motion.x, real_motion.z).length(), is_on_floor(), velocity.y, delta)
 	if not direction.is_zero_approx():
 		var local_direction := global_basis.inverse() * direction
 		var target_yaw := atan2(-local_direction.x, -local_direction.z)
@@ -73,5 +89,6 @@ func reset_to_spawn() -> void:
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	visual_root.rotation.y = _initial_visual_yaw
+	visual_root.reset_motion()
 	camera_rig.reset_view()
 	reset_physics_interpolation()

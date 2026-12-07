@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Low-frequency diagnostics for the movement prototype, not a hardware benchmark.
+## Low-frequency diagnostics and event-driven equipment status for the prototype.
 
 const CameraController = preload("res://actors/player/third_person_camera.gd")
 const CameraOverlay = preload("res://ui/camera_dead_zone_overlay.gd")
@@ -7,18 +7,32 @@ const CameraOverlay = preload("res://ui/camera_dead_zone_overlay.gd")
 @onready var fps_label: Label = %FpsLabel
 @onready var mouse_status: Label = %MouseStatus
 @onready var camera_overlay: CameraOverlay = %CameraDeadZoneOverlay
+@onready var equipment_status: Label = %EquipmentStatus
+
+var _equipment_component: Node
 
 
 func _ready() -> void:
 	_refresh_status()
-	_resolve_camera.call_deferred()
+	_resolve_actor.call_deferred()
 
 
-func _resolve_camera() -> void:
+func _resolve_actor() -> void:
 	var scene := get_tree().current_scene
 	if scene != null:
 		var controller := scene.get_node_or_null("Xizane/CameraRig") as CameraController
 		camera_overlay.set_camera_controller(controller)
+		_equipment_component = scene.get_node_or_null("Xizane/EquipmentComponent")
+	if is_instance_valid(_equipment_component):
+		_equipment_component.connect("equipment_changed", _refresh_equipment)
+		_refresh_equipment()
+	else:
+		equipment_status.text = "Equipment unavailable"
+
+
+func _refresh_equipment() -> void:
+	if is_instance_valid(_equipment_component):
+		equipment_status.text = str(_equipment_component.call("get_summary"))
 
 
 func _input(event: InputEvent) -> void:

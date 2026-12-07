@@ -14,9 +14,11 @@ The prototype now includes the author's requested camera follow rectangle: small
 
 Acceptance: movement is camera-relative, diagonal travel is not faster, the actor lands and climbs the intended slope, releasing controls stops unintended movement, and camera behavior is acceptable around walls. Use the headless integration check for physics behavior and the author's Windows machine for visual/input feedback. A successful primitive scene is not proof of performance in the finished game.
 
-## 2. Modular character and animation
+## 2. Modular character and animation — first prototype
 
 Agree one humanoid skeleton and export convention. Replace the placeholder visuals with a simple authored body and basic idle/walk/run animation. Demonstrate a hat, sword, and shield as attachments and one compatible skinned garment. Hide covered body regions and test the combinations for clipping.
+
+The first implementation provides a native Godot humanoid, saved keyframe clips, rigid equipment sockets, a skinned tunic, coverage metadata, and event-driven equipment changes on keys 1–4. Item definitions are shared while loadouts and animation state remain per actor. See [the implementation and authoring convention](technical/modular-humanoid.md). This establishes a prototype rig convention, not a final production model or costume.
 
 Acceptance: items can change without replacing movement or camera code; skin deformation stays correct; equipment adds no unnecessary rigid bodies. This is a small outfit demonstration, not a full inventory or crafting system.
 
@@ -44,4 +46,4 @@ Only after the opening works, extend into the next connected area. The author's 
 
 ## Current priorities
 
-First collect movement/camera feedback from the author's MX330 development machine. Then establish the modular actor's scale, rig, and first few equipment pieces. Expensive effects, combat breadth, full cloth, crafting, a seamless world, and detailed models of every landmark are outside the current milestone.
+Collect movement, camera, animation, and equipment feedback from the author's MX330 development machine. Correct any visible deformation or clipping, then build the first interaction and dialogue milestone. Expensive effects, combat breadth, full cloth, crafting, a seamless world, and detailed models of every landmark remain outside the current milestone.

@@ -16,6 +16,7 @@
 - The user's current development GPU is an NVIDIA GeForce MX330; other machine specifications are not yet confirmed.
 - Prefer small connected areas, modular actors/equipment, simple collision, static lighting, reusable materials, and simplified/image-based distant scenery.
 - Treat visual detail, animation modifiers, AI, and physics as independent budgets. Do not put every decorative part in its own physics body or per-frame script.
+- Read docs/technical/modular-humanoid.md before changing the character. tools/build_humanoid.gd generates the saved native prototype assets offline; keep source and generated resources consistent. Animation uses actual collision-aware travel, and equipped state belongs to each actor rather than shared item resources.
 - Keep `.godot/` and generated builds out of Git. Preserve source UID files. Use Git LFS for the asset formats already configured in `.gitattributes`.
 
 ## Narrative and scope

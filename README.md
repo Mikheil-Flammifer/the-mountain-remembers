@@ -2,11 +2,11 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: a small movement prototype.** It provides a playable foundation for movement and camera feedback. The primitive courtyard and character are placeholders; authored animation, interchangeable equipment, dialogue, historical locations, and final art are future milestones.
+**Current build: a movement and modular-character prototype.** Xizane now uses a simple humanoid skeleton with basic movement animation, a skinned tunic, and removable hat, sword, and shield. The courtyard and character art remain development placeholders; dialogue, researched historical locations, and production art are later milestones.
 
 ## Open and play
 
-Use **Godot 4.7.2 standard edition** with GDScript and the **Compatibility** renderer. The starting viewport is 1280 x 720. The prototype uses built-in meshes and materials and has no external plugin or asset dependencies.
+Use **Godot 4.7.2 standard edition** with GDScript and the **Compatibility** renderer. The starting viewport is 1280 x 720. The prototype uses saved native Godot meshes, materials, and animations and has no external plugin or asset dependencies.
 
 On the author's Windows machine:
 
@@ -32,8 +32,17 @@ Close the running game and editor before pulling. If Git refuses because of loca
 | Left-click in game | Capture the cursor and resume control |
 | R | Return to the starting position and reset the camera |
 | F3 | Show or hide the camera follow rectangle and focus dot |
+| 1 / 2 / 3 / 4 | Toggle hat / sword / shield / tunic |
 
 Controls are based on physical key positions. Leaving the game window releases control; click again after returning. Gravity still operates while movement input is released. Falling below the course automatically returns the character to the start.
+
+## Modular character and equipment
+
+The humanoid visual is separate from movement and camera code. It uses one skeleton for the body and tunic, with bone sockets for the rigid hat, sword, and shield. The tunic hides the body regions it covers, then restores them when removed. The four item definitions are shared resources; each actor owns its own equipped state.
+
+Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. The sword and shield are visual attachment demonstrations; attack and block gameplay are not implemented.
+
+All four items start equipped. Keys 1–4 change them while the cursor is captured. R preserves the current loadout; restarting the scene restores the defaults. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
 
 ## Camera follow zone
 
@@ -52,7 +61,8 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 5. Press Escape while moving, then click to resume. Test switching away from the game and returning.
 6. Press R, and separately walk off the open edge behind the starting area to test recovery.
 7. Press F3. Tap A/D, then hold them: the view should hold during small movements and begin following as the dot crosses an edge. Try a jump and the ramp, then orbit/zoom near the doorway and corners. Resize the game window and check that the overlay still follows the dot correctly.
-8. Report movement feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
+8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the tunic and hand equipment. Use 1–4 to remove and restore each item, including while moving.
+9. Report movement/animation feel, camera behavior, clipping, and the displayed FPS, including whether you were running inside the editor or an exported build.
 
 The HUD updates its FPS readout every half second. This is a quick diagnostic, not a benchmark of the finished game. No Windows/MX330 performance claim is made from headless checks.
 
@@ -60,18 +70,24 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 
 | Path | Responsibility |
 |---|---|
-| `actors/player/player.tscn` | Reusable player scene with replaceable placeholder visuals |
+| `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `actors/player/player.gd` | Collision-aware walking, running, jumping, turning, and recovery |
+| `actors/humanoid/humanoid_visual.tscn` | Saved skeleton, body regions, sockets, and animation |
+| `actors/humanoid/humanoid_visual.gd` | Locomotion blending and garment/coverage handling |
+| `actors/components/equipment_component.gd` | Per-actor loadout and event-driven visual swaps |
+| `items/definitions/` | Shared hat, sword, shield, and tunic data |
+| `tools/build_humanoid.gd` | Offline source recipe for the prototype character assets |
 | `actors/player/third_person_camera.gd` | Mouse capture, orbit, zoom, soft follow zone, and collision safety |
 | `scenes/main/main.tscn` | Authored courtyard, ramps, collision, lighting, and player instance |
 | `ui/prototype_hud.tscn` | Controls and sampled FPS display |
 | `ui/camera_dead_zone_overlay.gd` | Optional F3 framing aid; no frame processing while hidden |
 | `tests/movement_smoke.gd` | Headless integration checks using the actual player and course |
 | `tests/camera_follow_smoke.gd` | Projection, follow, depth, reset, and corner-clearance checks |
+| `tests/humanoid_smoke.gd` | Skin bindings, animation, attachments, equipment, and actor independence |
 
 World geometry is on collision layer 1. The player occupies layer 2 and collides with layer 1; the camera also tests layer 1 and excludes the player explicitly. The actor's visual facing is separate from its collision body and camera yaw.
 
-The current visual body has no skeleton or limb animation. The next character milestone will replace `VisualRoot` with an authored rig while retaining the movement/camera foundation.
+The current visual is a simple development mannequin. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Final clothing, texture work, polished animation, and historically researched costume design remain future art work.
 
 ## Checks
 
@@ -81,6 +97,7 @@ From the repository root:
 godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
+godot_console --headless --path . --script res://tests/humanoid_smoke.gd
 ```
 
 On Linux, use `godot` in place of `godot_console`. The smoke check exercises real physics behavior in the course and exits nonzero on failure. It does not render a window or establish visual quality or target-hardware performance.
@@ -90,6 +107,7 @@ On Linux, use `godot` in place of `godot_console`. The smoke check exercises rea
 - [Working agreement and pull instructions](docs/WORKFLOW.md)
 - [Playable milestones](docs/ROADMAP.md)
 - [Technical and visual design brief](docs/technical/visual-performance-brief.md)
+- [Modular humanoid and equipment guide](docs/technical/modular-humanoid.md)
 - [Engine version](docs/technical/godot-version.txt)
 - [Prototype validation and remaining local checks](docs/technical/prototype-validation.md)
 - [Instructions for future development agents](AGENTS.md)
