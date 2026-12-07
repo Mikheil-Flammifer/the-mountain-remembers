@@ -1,35 +1,345 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[sub_resource type="PlaneMesh" id="GroundMesh"]
-size = Vector2(20, 20)
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://ui/prototype_hud.tscn" id="2_hud"]
 
-[sub_resource type="BoxShape3D" id="GroundCollision"]
-size = Vector3(20, 0.2, 20)
-
-[sub_resource type="BoxMesh" id="CubeMesh"]
+[sub_resource type="BoxMesh" id="UnitBox"]
 size = Vector3(1, 1, 1)
 
-[node name="Main" type="Node3D"]
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.43, 0.42, 0.37, 1)
+roughness = 1.0
 
-[node name="Ground" type="StaticBody3D" parent="."]
+[sub_resource type="StandardMaterial3D" id="Slate"]
+albedo_color = Color(0.23, 0.29, 0.31, 1)
+roughness = 1.0
 
-[node name="Mesh" type="MeshInstance3D" parent="Ground"]
-mesh = SubResource("GroundMesh")
+[sub_resource type="StandardMaterial3D" id="Earth"]
+albedo_color = Color(0.33, 0.34, 0.27, 1)
+roughness = 1.0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
-position = Vector3(0, -0.1, 0)
-shape = SubResource("GroundCollision")
+[sub_resource type="StandardMaterial3D" id="Marker"]
+albedo_color = Color(0.65, 0.52, 0.33, 1)
+roughness = 1.0
 
-[node name="TestCube" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.5, 0)
-mesh = SubResource("CubeMesh")
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(32, 0.5, 40)
+
+[sub_resource type="BoxShape3D" id="Shape2"]
+size = Vector3(0.6, 3, 40)
+
+[sub_resource type="BoxShape3D" id="Shape3"]
+size = Vector3(32, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape4"]
+size = Vector3(4, 0.35, 6.3245553)
+
+[sub_resource type="BoxShape3D" id="Shape5"]
+size = Vector3(5, 2, 4)
+
+[sub_resource type="BoxShape3D" id="Shape6"]
+size = Vector3(0.3, 0.4, 4)
+
+[sub_resource type="BoxShape3D" id="Shape7"]
+size = Vector3(1.6, 0.5, 1.6)
+
+[sub_resource type="BoxShape3D" id="Shape8"]
+size = Vector3(1.8, 1, 1.8)
+
+[sub_resource type="BoxShape3D" id="Shape9"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape10"]
+size = Vector3(0.8, 2.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape11"]
+size = Vector3(4.8, 0.7, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape12"]
+size = Vector3(0.6, 3, 8)
+
+[sub_resource type="BoxShape3D" id="Shape13"]
+size = Vector3(6.6, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape14"]
+size = Vector3(1.3, 0.7, 4)
+
+[sub_resource type="BoxShape3D" id="Shape15"]
+size = Vector3(0.25, 1.8, 4)
+
+[sub_resource type="Environment" id="CourtyardEnvironment"]
+background_mode = 1
+background_color = Color(0.27, 0.33, 0.37, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.64, 0.69, 0.72, 1)
+ambient_light_energy = 0.65
+
+[node name="MovementCourse" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("CourtyardEnvironment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -30, 0)
-light_energy = 1.0
+rotation_degrees = Vector3(-52, -32, 0)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 1.05
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 55.0
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 3, 6)
-rotation_degrees = Vector3(-25, 0, 0)
-current = true
+[node name="Course" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="Course"]
+position = Vector3(0, -0.25, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/Ground"]
+scale = Vector3(32, 0.5, 40)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Earth")
+cast_shadow = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Course/Ground"]
+shape = SubResource("Shape1")
+
+[node name="WestBoundary" type="StaticBody3D" parent="Course"]
+position = Vector3(-15.7, 1.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/WestBoundary"]
+scale = Vector3(0.6, 3, 40)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/WestBoundary"]
+shape = SubResource("Shape2")
+
+[node name="EastBoundary" type="StaticBody3D" parent="Course"]
+position = Vector3(15.7, 1.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/EastBoundary"]
+scale = Vector3(0.6, 3, 40)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/EastBoundary"]
+shape = SubResource("Shape2")
+
+[node name="NorthBoundary" type="StaticBody3D" parent="Course"]
+position = Vector3(0, 1.5, -23.7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/NorthBoundary"]
+scale = Vector3(32, 3, 0.6)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/NorthBoundary"]
+shape = SubResource("Shape3")
+
+[node name="Ramp" type="StaticBody3D" parent="Course"]
+position = Vector3(0, 0.83398042, -5.0553399)
+rotation = Vector3(0.32175055, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/Ramp"]
+scale = Vector3(4, 0.35, 6.3245553)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Slate")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/Ramp"]
+shape = SubResource("Shape4")
+
+[node name="HighPlatform" type="StaticBody3D" parent="Course"]
+position = Vector3(0, 1, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/HighPlatform"]
+scale = Vector3(5, 2, 4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/HighPlatform"]
+shape = SubResource("Shape5")
+
+[node name="PlatformWestRail" type="StaticBody3D" parent="Course"]
+position = Vector3(-2.35, 2.2, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/PlatformWestRail"]
+scale = Vector3(0.3, 0.4, 4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Slate")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/PlatformWestRail"]
+shape = SubResource("Shape6")
+
+[node name="PlatformEastRail" type="StaticBody3D" parent="Course"]
+position = Vector3(2.35, 2.2, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/PlatformEastRail"]
+scale = Vector3(0.3, 0.4, 4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Slate")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/PlatformEastRail"]
+shape = SubResource("Shape6")
+
+[node name="LowObstacle" type="StaticBody3D" parent="Course"]
+position = Vector3(5, 0.25, 4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/LowObstacle"]
+scale = Vector3(1.6, 0.5, 1.6)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/LowObstacle"]
+shape = SubResource("Shape7")
+
+[node name="MediumObstacle" type="StaticBody3D" parent="Course"]
+position = Vector3(8.5, 0.5, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/MediumObstacle"]
+scale = Vector3(1.8, 1, 1.8)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Slate")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/MediumObstacle"]
+shape = SubResource("Shape8")
+
+[node name="TallObstacle" type="StaticBody3D" parent="Course"]
+position = Vector3(11.5, 0.75, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/TallObstacle"]
+scale = Vector3(1.5, 1.5, 1.5)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/TallObstacle"]
+shape = SubResource("Shape9")
+
+[node name="ArchWestPier" type="StaticBody3D" parent="Course"]
+position = Vector3(6, 1.4, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/ArchWestPier"]
+scale = Vector3(0.8, 2.8, 1.4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/ArchWestPier"]
+shape = SubResource("Shape10")
+
+[node name="ArchEastPier" type="StaticBody3D" parent="Course"]
+position = Vector3(10, 1.4, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/ArchEastPier"]
+scale = Vector3(0.8, 2.8, 1.4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/ArchEastPier"]
+shape = SubResource("Shape10")
+
+[node name="ArchLintel" type="StaticBody3D" parent="Course"]
+position = Vector3(8, 3.15, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/ArchLintel"]
+scale = Vector3(4.8, 0.7, 1.4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Slate")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/ArchLintel"]
+shape = SubResource("Shape11")
+
+[node name="CameraWall" type="StaticBody3D" parent="Course"]
+position = Vector3(11, 1.5, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/CameraWall"]
+scale = Vector3(0.6, 3, 8)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/CameraWall"]
+shape = SubResource("Shape12")
+
+[node name="CameraBackWall" type="StaticBody3D" parent="Course"]
+position = Vector3(8, 1.5, -11.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/CameraBackWall"]
+scale = Vector3(6.6, 3, 0.6)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/CameraBackWall"]
+shape = SubResource("Shape13")
+
+[node name="WestBench" type="StaticBody3D" parent="Course"]
+position = Vector3(-13, 0.35, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/WestBench"]
+scale = Vector3(1.3, 0.7, 4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Slate")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/WestBench"]
+shape = SubResource("Shape14")
+
+[node name="WestBenchBack" type="StaticBody3D" parent="Course"]
+position = Vector3(-13.6, 0.9, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/WestBenchBack"]
+scale = Vector3(0.25, 1.8, 4)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/WestBenchBack"]
+shape = SubResource("Shape15")
+
+[node name="RouteMarkers" type="Node3D" parent="Course"]
+
+[node name="Marker1" type="MeshInstance3D" parent="Course/RouteMarkers"]
+position = Vector3(0, 0.007, 7)
+scale = Vector3(0.6, 0.014, 0.35)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Marker")
+cast_shadow = 0
+
+[node name="Marker2" type="MeshInstance3D" parent="Course/RouteMarkers"]
+position = Vector3(0, 0.007, 4)
+scale = Vector3(0.6, 0.014, 0.35)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Marker")
+cast_shadow = 0
+
+[node name="Marker3" type="MeshInstance3D" parent="Course/RouteMarkers"]
+position = Vector3(0, 0.007, 1)
+scale = Vector3(0.6, 0.014, 0.35)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Marker")
+cast_shadow = 0
+
+[node name="RampLabel" type="Label3D" parent="Course"]
+position = Vector3(0, 3, -11.5)
+billboard = 1
+modulate = Color(0.92, 0.87, 0.73, 1)
+pixel_size = 0.008
+font_size = 40
+outline_size = 8
+text = "SLOPE + PLATFORM"
+
+[node name="CameraLabel" type="Label3D" parent="Course"]
+position = Vector3(8, 4, -3)
+billboard = 1
+modulate = Color(0.92, 0.87, 0.73, 1)
+pixel_size = 0.008
+font_size = 40
+outline_size = 8
+text = "CAMERA CLEARANCE"
+
+[node name="JumpLabel" type="Label3D" parent="Course"]
+position = Vector3(8.5, 2.2, 5)
+billboard = 1
+modulate = Color(0.92, 0.87, 0.73, 1)
+pixel_size = 0.008
+font_size = 40
+outline_size = 8
+text = "JUMP HEIGHTS"
+
+[node name="Xizane" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0.1, 8)
+
+[node name="PrototypeHUD" parent="." instance=ExtResource("2_hud")]

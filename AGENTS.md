@@ -1,0 +1,27 @@
+# The Mountain Remembers
+
+## Working agreement
+
+- This is the user's Godot game project, developed collaboratively through GitHub.
+- Read README.md, docs/ROADMAP.md, docs/WORKFLOW.md, and docs/technical/visual-performance-brief.md for the current implementation and design decisions.
+- The user has authorized the assistant to commit and push completed project changes; the user pulls them into `D:\Portfolio\the-mountain-remembers` and tests locally.
+- Read the current remote state before updating it. Preserve the user's commits and use normal fast-forward updates; never force-push to resolve divergence.
+- Report the commit, what changed, how it was checked, and the local pull/run instructions. Do not claim hardware performance or visual testing that was not measured.
+
+## Technical baseline
+
+- Godot 4.7.2 standard edition, GDScript, Compatibility renderer.
+- Blender is an authoring tool; the runtime project should accept exported `.glb` assets without requiring Blender.
+- Initial low-quality target: 1280 x 720 at 30 FPS on a tested low-end reference PC. Dark Souls II is the hardware reference, not an achieved minimum specification.
+- The user's current development GPU is an NVIDIA GeForce MX330; other machine specifications are not yet confirmed.
+- Prefer small connected areas, modular actors/equipment, simple collision, static lighting, reusable materials, and simplified/image-based distant scenery.
+- Treat visual detail, animation modifiers, AI, and physics as independent budgets. Do not put every decorative part in its own physics body or per-frame script.
+- Keep `.godot/` and generated builds out of Git. Preserve source UID files. Use Git LFS for the asset formats already configured in `.gitattributes`.
+
+## Narrative and scope
+
+- The game is an exploration-led Georgian narrative adventure, not primarily a survival game.
+- Xizane searches for his sister Samdzivari, whose choice to remain in the mountains is central to the ending.
+- The opening is in Mtskheta; Jvari and a vision involving Dali follow. Other chapter locations and unconfirmed events remain proposals until established by the author.
+- Do not present invented historical customs, geography, story incidents, or performance budgets as confirmed facts.
+- Build and validate one small playable milestone at a time before expanding the full route.

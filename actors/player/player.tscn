@@ -1,0 +1,109 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
+radius = 0.3
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="ClothMaterial"]
+albedo_color = Color(0.17, 0.29, 0.37, 1)
+roughness = 1.0
+
+[sub_resource type="CapsuleMesh" id="BodyMesh"]
+material = SubResource("ClothMaterial")
+radius = 0.28
+height = 1.35
+radial_segments = 12
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="SkinMaterial"]
+albedo_color = Color(0.72, 0.54, 0.4, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="HeadMesh"]
+material = SubResource("SkinMaterial")
+radius = 0.18
+height = 0.36
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="TrimMaterial"]
+albedo_color = Color(0.77, 0.56, 0.25, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="FacingMarkerMesh"]
+material = SubResource("TrimMaterial")
+size = Vector3(0.12, 0.3, 0.05)
+
+[sub_resource type="BoxMesh" id="BootMesh"]
+material = SubResource("ClothMaterial")
+size = Vector3(0.18, 0.25, 0.25)
+
+[sub_resource type="SphereShape3D" id="CameraShape"]
+radius = 0.2
+
+[sub_resource type="SphereMesh" id="NoseMesh"]
+material = SubResource("SkinMaterial")
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 4
+
+[node name="Xizane" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.25
+floor_constant_speed = true
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleCollision")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 0.8, 0)
+mesh = SubResource("BodyMesh")
+
+[node name="Head" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.57, 0)
+mesh = SubResource("HeadMesh")
+
+[node name="Nose" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.57, -0.18)
+mesh = SubResource("NoseMesh")
+
+[node name="FacingMarker" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0, 1.0, -0.275)
+mesh = SubResource("FacingMarkerMesh")
+
+[node name="LeftBoot" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(-0.13, 0.125, 0)
+mesh = SubResource("BootMesh")
+
+[node name="RightBoot" type="MeshInstance3D" parent="VisualRoot"]
+position = Vector3(0.13, 0.125, 0)
+mesh = SubResource("BootMesh")
+
+[node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(0, 1.35, 0)
+script = ExtResource("2_camera")
+
+[node name="Pitch" type="Node3D" parent="CameraRig"]
+rotation = Vector3(-0.2617994, 0, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig/Pitch"]
+collision_mask = 1
+shape = SubResource("CameraShape")
+spring_length = 4.5
+margin = 0.12
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/Pitch/SpringArm3D"]
+position = Vector3(0, 0, 4.5)
+current = true
+near = 0.08
+far = 120.0
+fov = 65.0

@@ -1,0 +1,77 @@
+extends CharacterBody3D
+## Small collision-aware movement controller; VisualRoot is replaceable art.
+
+const CameraController = preload("res://actors/player/third_person_camera.gd")
+
+@export_range(0.5, 8.0) var walk_speed: float = 3.2
+@export_range(1.0, 12.0) var sprint_speed: float = 5.5
+@export_range(1.0, 40.0) var ground_acceleration: float = 18.0
+@export_range(1.0, 50.0) var ground_braking: float = 24.0
+@export_range(0.0, 20.0) var air_acceleration: float = 6.0
+@export_range(1.0, 10.0) var jump_speed: float = 5.0
+@export_range(1.0, 25.0) var turn_speed: float = 12.0
+@export var recovery_height: float = -20.0
+
+@onready var visual_root: Node3D = $VisualRoot
+@onready var camera_rig: CameraController = $CameraRig
+
+var _spawn_transform: Transform3D
+var _initial_visual_yaw: float
+
+
+func _ready() -> void:
+	_spawn_transform = global_transform
+	_initial_visual_yaw = visual_root.rotation.y
+
+
+func _physics_process(delta: float) -> void:
+	if global_position.y < recovery_height:
+		reset_to_spawn()
+		return
+
+	var controls_active := camera_rig.is_control_active()
+	if controls_active and Input.is_action_just_pressed("reset_player"):
+		reset_to_spawn()
+		return
+
+	var input_vector := Vector2.ZERO
+	if controls_active:
+		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var direction := camera_rig.movement_direction(input_vector)
+	var speed := walk_speed
+	if controls_active and Input.is_action_pressed("sprint"):
+		speed = sprint_speed
+	var target_velocity := Vector2(direction.x, direction.z) * speed
+	var horizontal_velocity := Vector2(velocity.x, velocity.z)
+	var acceleration := air_acceleration
+	if is_on_floor():
+		acceleration = ground_braking if input_vector.is_zero_approx() else ground_acceleration
+	if controls_active:
+		horizontal_velocity = horizontal_velocity.move_toward(target_velocity, acceleration * delta)
+	else:
+		# Releasing the pointer stops horizontal motion immediately; gravity still runs.
+		horizontal_velocity = Vector2.ZERO
+	velocity.x = horizontal_velocity.x
+	velocity.z = horizontal_velocity.y
+
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+		velocity.y = maxf(velocity.y, -35.0)
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
+	if controls_active and is_on_floor() and Input.is_action_just_pressed("jump"):
+		velocity.y = jump_speed
+
+	move_and_slide()
+	if not direction.is_zero_approx():
+		var local_direction := global_basis.inverse() * direction
+		var target_yaw := atan2(-local_direction.x, -local_direction.z)
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
+
+
+func reset_to_spawn() -> void:
+	global_transform = _spawn_transform
+	velocity = Vector3.ZERO
+	visual_root.rotation.y = _initial_visual_yaw
+	camera_rig.reset_view()
+	reset_physics_interpolation()

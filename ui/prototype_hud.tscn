@@ -1,0 +1,153 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/prototype_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleControls"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.065, 0.085, 0.09, 0.92)
+border_width_left = 3
+border_color = Color(0.67, 0.53, 0.33, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleStats"]
+content_margin_left = 14.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+bg_color = Color(0.065, 0.085, 0.09, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="PrototypeHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopMargin" type="MarginContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+mouse_filter = 2
+
+[node name="TopRow" type="HBoxContainer" parent="Screen/TopMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="TitleColumn" type="VBoxContainer" parent="Screen/TopMargin/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Screen/TopMargin/TopRow/TitleColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.07, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 22
+text = "THE MOUNTAIN REMEMBERS"
+
+[node name="Subtitle" type="Label" parent="Screen/TopMargin/TopRow/TitleColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.83, 0.8, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.07, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 15
+text = "Movement prototype  /  courtyard course"
+
+[node name="StatsPanel" type="PanelContainer" parent="Screen/TopMargin/TopRow"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleStats")
+
+[node name="StatsColumn" type="VBoxContainer" parent="Screen/TopMargin/TopRow/StatsPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FpsLabel" type="Label" parent="Screen/TopMargin/TopRow/StatsPanel/StatsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.84, 1)
+theme_override_font_sizes/font_size = 20
+text = "-- FPS"
+horizontal_alignment = 2
+
+[node name="SampleLabel" type="Label" parent="Screen/TopMargin/TopRow/StatsPanel/StatsColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.74, 1)
+theme_override_font_sizes/font_size = 12
+text = "0.5 s sample"
+horizontal_alignment = 2
+
+[node name="BottomMargin" type="MarginContainer" parent="Screen"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -112.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="ControlsPanel" type="PanelContainer" parent="Screen/BottomMargin"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleControls")
+
+[node name="ControlRows" type="VBoxContainer" parent="Screen/BottomMargin/ControlsPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Controls" type="Label" parent="Screen/BottomMargin/ControlsPanel/ControlRows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+text = "WASD  Move     Shift  Run     Space  Jump     Mouse  Look     Wheel  Zoom"
+autowrap_mode = 3
+
+[node name="MouseStatus" type="Label" parent="Screen/BottomMargin/ControlsPanel/ControlRows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.73, 0.79, 0.76, 1)
+theme_override_font_sizes/font_size = 14
+text = "Click the game view to control Xizane"
+autowrap_mode = 3
+
+[node name="RefreshTimer" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true
+
+[connection signal="timeout" from="RefreshTimer" to="." method="_refresh_status"]
