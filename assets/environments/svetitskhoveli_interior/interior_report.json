@@ -1,0 +1,15 @@
+{
+  "scope": "Original stylized interior, not a measured reconstruction",
+  "triangles": {
+    "stone": 4580,
+    "trim": 7848,
+    "floor": 1056,
+    "dark": 586,
+    "gold": 1032,
+    "paint": 226,
+    "window": 448,
+    "flame": 864
+  },
+  "collision_shapes": 37,
+  "total_triangles": 16640
+}

@@ -1,0 +1,129 @@
+extends SceneTree
+## Actual main scene, physical keys, modal gates, original actor and lighting.
+const MAIN = preload("res://scenes/main/main.tscn")
+const INTERIOR_PATH := "res://assets/environments/svetitskhoveli_interior/interior.tscn"
+
+var _failures: Array[String] = []
+var _scene: Node3D
+var _actor: CharacterBody3D
+var _rig: Node3D
+var _interaction: Node3D
+var _portal: Node3D
+var _dir: String
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	_dir = "user://cathedral_interior_%s_%s" % [OS.get_process_id(), Time.get_ticks_usec()]
+	_check(DirAccess.make_dir_recursive_absolute(_dir) == OK, "Isolated test path")
+	_scene = MAIN.instantiate() as Node3D
+	_scene.get_node("StoryProgress").set("save_path", _dir.path_join("journal.json"))
+	root.add_child(_scene)
+	current_scene = _scene
+	_actor = _scene.get_node("Xizane") as CharacterBody3D
+	_rig = _actor.get_node("CameraRig") as Node3D
+	_interaction = _actor.get_node("InteractionComponent") as Node3D
+	_portal = _scene.get_node("CathedralExterior/InteriorPortal") as Node3D
+	var camera := _rig.get_node("Pitch/SpringArm3D/Camera3D") as Camera3D
+	var sun := _scene.get_node("Sun") as DirectionalLight3D
+	var old_env := camera.environment
+	var old_sun := sun.visible
+	var spawn := _actor.global_position
+	var equipment := _actor.get_node("EquipmentComponent")
+	var sword: Resource = equipment.call("get_equipped_item", &"right_hand")
+	_rig.call("capture_mouse")
+	await _ticks(16)
+	await _tap(KEY_E)
+	_check(not _portal.call("is_inside_cathedral"), "E away from the door does not enter")
+	var entrance := _portal.get_node("Entrance") as Node3D
+	var approach := _portal.to_global(Vector3(-28.55, 0.08, 0))
+	var direction := entrance.global_position - approach
+	_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
+	await _ticks(18)
+	_interaction.call("refresh_target")
+	_check(_interaction.call("get_current_target") == entrance, "West door is selected at actual reach and sightline")
+	await _tap(KEY_E)
+	await _ticks(18)
+	_check(_portal.call("is_inside_cathedral"), "Physical E loads the cathedral interior")
+	var room := _scene.get_node_or_null("SvetitskhoveliInterior") as Node3D
+	if room == null:
+		_check(false, "Interior was instanced")
+	else:
+		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
+		_check(room.get_node("Architecture").get_child_count() == 8, "Eight static material meshes")
+		for part in room.get_node("Architecture").get_children():
+			var mesh_instance := part as MeshInstance3D
+			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
+		_check(room.get_node("Collision").get_child_count() == 37, "37 simple collision proxies")
+		_check(room.get_node("Lighting").get_child_count() == 7, "Seven fixed light fixtures")
+		_check(_scene.get_node("Xizane") == _actor and equipment.call("get_equipped_item", &"right_hand") == sword, "Actor and equipment preserved")
+		_check(camera.environment != old_env and not sun.visible, "Interior lighting is active")
+		_check(_actor.is_on_floor() and _rig.call("is_control_active"), "Indoor arrival is grounded and playable")
+		var first := room.to_local(_actor.global_position)
+		Input.action_press("move_forward")
+		await _ticks(110)
+		Input.action_release("move_forward")
+		_check(room.to_local(_actor.global_position).z < first.z - 3, "Walk forward down the nave")
+		_check(_actor.is_on_floor(), "Nave floor supports walking")
+		var q := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(6, 1, 7)), room.to_global(Vector3(6, 1, 3)), 1, [_actor.get_rid()])
+		_check(not _actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty(), "A crossing pier is solid")
+		await _tap(KEY_J)
+		_check(_scene.get_node("StorySession").call("get_mode") == &"journal", "Journal works indoors")
+		await _tap(KEY_ESCAPE)
+		_actor.call("place_at", room.to_global(Vector3(0, 0.08, 20.7)), PI)
+		await _ticks(18)
+		_interaction.call("refresh_target")
+		_check(_interaction.call("get_current_target") == room.get_node("Exit"), "Exit selected at actual reach")
+		await _tap(KEY_E)
+		await _ticks(18)
+		_check(not _portal.call("is_inside_cathedral"), "E returns outside")
+		_check(camera.environment == old_env and sun.visible == old_sun, "Original lighting restored")
+		_check(_actor.global_position.distance_to((_portal.get_node("OutsideReturn") as Marker3D).global_position) < 0.3, "Return position is outside west door")
+		_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
+		await _ticks(18)
+		await _tap(KEY_E)
+		await _ticks(18)
+		_check(_portal.call("is_inside_cathedral"), "Door can be reused")
+		await _tap(KEY_R)
+		await _ticks(18)
+		_check(not _portal.call("is_inside_cathedral") and _actor.global_position.distance_to(spawn) < 0.3, "R restores original spawn and unloads room")
+		_check(camera.environment == old_env and sun.visible == old_sun, "Reset restores outdoor lighting")
+	_check(not FileAccess.file_exists(_dir.path_join("journal.json")), "Door traversal writes no story discoveries")
+	current_scene = null
+	_scene.queue_free()
+	await process_frame
+	for file in DirAccess.get_files_at(_dir):
+		DirAccess.remove_absolute(_dir.path_join(file))
+	DirAccess.remove_absolute(_dir)
+	if _failures.is_empty():
+		print("PASS: cathedral doorway, traversal, lighting, actor persistence, exit and reset")
+		quit(0)
+	else:
+		for failure in _failures:
+			push_error("FAIL: " + failure)
+		quit(1)
+
+
+func _tap(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _ticks(3)
+
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+
+func _check(condition: bool, description: String) -> void:
+	if not condition:
+		_failures.append(description)

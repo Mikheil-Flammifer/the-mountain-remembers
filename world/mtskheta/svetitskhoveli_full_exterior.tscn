@@ -1,6 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn" id="1_complex"]
+[ext_resource type="Script" path="res://world/mtskheta/cathedral_portal.gd" id="2_portal"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="3_interactable"]
 
 [sub_resource type="StandardMaterial3D" id="Earth"]
 albedo_color = Color(0.63, 0.61, 0.35, 1)
@@ -27,6 +29,9 @@ size = Vector3(0.6, 4, 80.1)
 
 [sub_resource type="BoxShape3D" id="EastSouthBoundary"]
 size = Vector3(0.6, 4, 81.9)
+
+[sub_resource type="SphereShape3D" id="EntranceFocus"]
+radius = 0.5
 
 [node name="SvetitskhoveliFullExterior" type="Node3D"]
 metadata/scope = "Reusable full fortified exterior with an east approach opening; main and standalone scenes share this world geometry."
@@ -93,3 +98,32 @@ position = Vector3(-83.7, 2, 17)
 shape = SubResource("EastWestBoundary")
 
 [node name="Complex" parent="." instance=ExtResource("1_complex")]
+
+[node name="InteriorPortal" type="Node3D" parent="."]
+script = ExtResource("2_portal")
+
+[node name="Entrance" type="Area3D" parent="InteriorPortal"]
+position = Vector3(-26.9, 1.1, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_interactable")
+interaction_id = &"svetitskhoveli_enter"
+prompt_text = "Enter Svetitskhoveli"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteriorPortal/Entrance"]
+shape = SubResource("EntranceFocus")
+
+[node name="OutsideReturn" type="Marker3D" parent="InteriorPortal"]
+position = Vector3(-30, 0.08, 0)
+
+[node name="EntranceSign" type="Label3D" parent="InteriorPortal"]
+position = Vector3(-27, 2.8, 0)
+billboard = 1
+text = "Cathedral entrance"
+font_size = 36
+pixel_size = 0.009
+outline_size = 6
+modulate = Color(0.96, 0.87, 0.66, 1)
+outline_modulate = Color(0.12, 0.09, 0.06, 1)
+visibility_range_end = 20.0

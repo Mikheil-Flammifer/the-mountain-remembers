@@ -179,7 +179,9 @@ func _on_target_changed(target: Interactable) -> void:
 
 
 func _on_interacted(target: Interactable) -> void:
-	start_dialogue(target.dialogue)
+	# Non-dialogue doorway targets belong to their scene-local controller.
+	if target.dialogue != null:
+		start_dialogue(target.dialogue)
 
 
 func _refresh_progress() -> void:

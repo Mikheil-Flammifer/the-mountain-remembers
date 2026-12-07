@@ -57,3 +57,5 @@ godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
 ```
 
 The integration smoke check follows the actual main route, checks the floor seam and both gateway corridors, drives Xizane through the larger gate, and uses the original cathedral's local coordinates for facade collision and camera tests. The source credits, story save isolation and original reset behavior are retained. Local Godot import and rendered playtesting remain required.
+
+The full exterior now includes a west-door interaction into the [new separate interior](svetitskhoveli-interior.md). The exterior scan and solid cathedral collision remain unchanged. Both main F5 and the separate F6 full preview use the same portal.

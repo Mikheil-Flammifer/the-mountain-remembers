@@ -29,6 +29,8 @@ const EQUIPMENT_ACTIONS := {
 @onready var camera_rig: CameraController = $CameraRig
 @onready var equipment: EquipmentComponent = $EquipmentComponent
 
+signal returned_to_spawn
+
 var _spawn_transform: Transform3D
 var _initial_visual_yaw: float
 
@@ -104,4 +106,16 @@ func reset_to_spawn() -> void:
 	visual_root.rotation.y = _initial_visual_yaw
 	visual_root.reset_motion()
 	camera_rig.reset_view()
+	reset_physics_interpolation()
+	returned_to_spawn.emit()
+
+
+## Teleport the same actor through a door without changing spawn or loadout.
+func place_at(destination: Vector3, facing_yaw: float) -> void:
+	global_position = destination
+	velocity = Vector3.ZERO
+	visual_root.rotation.y = wrapf(facing_yaw - global_rotation.y, -PI, PI)
+	visual_root.reset_motion()
+	camera_rig.reset_view()
+	camera_rig.rotation.y = facing_yaw
 	reset_physics_interpolation()

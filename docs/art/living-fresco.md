@@ -39,3 +39,7 @@ Warm honey-limestone, subdued red clay and olive earth distinguish the living to
 ## Full fortified Svetitskhoveli option
 
 The author requested the complete fortified silhouette as a separate scene without removing the earlier simpler enclosure. The full option uses the same existing cathedral, source-calibrated wall profiles, towers, battlements, open arch gates and a reconstructed medieval palace area. The warm stone and muted clay are consistent with Golden Kartli. The surviving 1787 fortification style is an acknowledged artistic concession; no modern scan objects or later reconstructed palace/belfry are imported. See [full complex notes](../technical/svetitskhoveli-full-complex.md).
+
+## Cathedral interior — Golden Kartli
+
+The original, reusable interior uses warm limestone, muted blue/ochre painted panels, shadowed tall arches and restrained luminous candle/window accents. It is a stylized interpretation of the historical cross-domed, elongated cathedral, not a surveyed interior or a reproduction of specific surviving murals. See [interior scene and historical scope](../technical/svetitskhoveli-interior.md).

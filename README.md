@@ -49,7 +49,9 @@ Press **F1** in exploration (main scene or standalone Jvari/Svetitskhoveli previ
 
 Controls are based on physical key positions. Leaving the game window releases control; click again after returning. Gravity still operates while movement input is released. Falling below the course automatically returns the character to the start.
 
-## Svetitskhoveli exterior
+## Svetitskhoveli exterior and interior
+
+Walk around the cathedral to the **western entrance**, opposite the compound's eastern approach. A small Cathedral entrance marker identifies the interaction point. Face it from within reach until **E · Enter Svetitskhoveli** appears; press your current Interact key. Explore the nave, side aisles, dome, fresco-style decoration and sanctuary screen. Return to the inside of the same doorway and press E when **Leave Svetitskhoveli** appears. R still returns to the original spawn and restores outdoor lighting. The interior is original, period-inspired game art rather than a scan. See [interior architecture and doorway](docs/technical/svetitskhoveli-interior.md).
 
 Follow the **SVETITSKHOVELI / NORTH GATE** sign at the far end of the original courtyard. Walk through the stone arch, follow the ochre path and explore the full enclosure around the existing cathedral. **R** returns to the original spawn; **F9** shows the attribution in either language.
 
@@ -202,6 +204,7 @@ godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_full_smoke.gd
+godot_console --headless --path . --script res://tests/svetitskhoveli_interior_smoke.gd
 godot_console --headless --path . --script res://tests/humanoid_smoke.gd
 godot_console --headless --path . --script res://tests/khevsur_equipment_smoke.gd
 godot_console --headless --path . --script res://tests/georgian_swords_smoke.gd

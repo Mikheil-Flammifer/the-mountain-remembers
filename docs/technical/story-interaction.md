@@ -67,3 +67,5 @@ These are cost-conscious choices, not measured performance guarantees. The autho
 `tests/story_progress_smoke.gd` exercises real filesystem persistence, idempotence, backup/reset behavior, malformed/newer/oversized files, preserved unknown IDs, and write failures. `tests/story_smoke.gd` exercises the real main scene, E/J/Escape/choice events, both discovery orders, cancellation, repeat dialogue, input gating, capture restoration, and selection obstruction. Both use isolated temporary user-data folders and leave the normal journal untouched.
 
 Headless checks verify behavior and computed UI bounds. The author should still check on Windows: prompt reach, readable text and buttons, returning to play after closing panels, tabbing away and back, and discoveries surviving a full restart.
+
+The cathedral portal adds non-dialogue Interactable targets. StorySession retains input routing and prompt presentation but does not start a dialogue for targets with no dialogue definition. A scene-local controller handles entry/exit, temporarily owning the same modal gate. No discovery is awarded by traversal. See [cathedral interior](svetitskhoveli-interior.md).
