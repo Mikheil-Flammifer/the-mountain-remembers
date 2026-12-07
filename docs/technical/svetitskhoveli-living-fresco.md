@@ -16,7 +16,7 @@ The footprint is traced from the scan's calibrated top projection; height, secti
 ## Active resources
 
 - `historical_lods.gltf` and `historical_lods.bin`: byte-for-byte unchanged. Near 23,999, mid 7,000, far 2,199 triangles. Existing 60/115 m bands and cathedral collision unchanged.
-- `living_fresco.webp`: 2464 x 2464, 478,916 bytes; 20.3125% more linear resolution and about 44.75% more texels than the 2048 atlas. Reprojected from original 4096 texture and existing five UV projections. Not a claim of a quantified subjective visual-quality improvement. Warm pigments and edge-preserving filtering retain stone and roof detail. One material, VRAM compression and mipmaps, no new shader or runtime texture processing. Original atlas is retained.
+- `living_fresco.webp`: 2464 x 2464; 20.3125% more linear resolution and about 44.75% more texels than the 2048 atlas. Reprojected from original 4096 texture and existing five UV projections. Not a claim of a quantified subjective visual-quality improvement. Warm pigments and edge-preserving filtering retain stone and roof detail. The later texture refinement adds mild stone contrast and paints visible scan-derived window grids as dark recesses. One material, VRAM compression and mipmaps, no new shader or runtime texture processing. Original atlas is retained.
 - `enclosure.obj`, `enclosure.tscn`: 608 authored triangles, one opaque material, one 1024 px masonry texture (27,496 bytes), ten simple static collision proxies. The arch is open; overhead collision is simplified. No added simulation.
 - `world/mtskheta/svetitskhoveli_exterior.tscn`: instantiates the existing cathedral and separate enclosure, repositioned together at world Z=-104 so the scan-derived footprint fits the course. Flat prototype ground and path connect the original north gate to the new arch at X=6, Z≈-27.4. Outer invisible safety boundaries keep exploration on the ground. Main scene lighting is warmer; no story changes.
 
@@ -26,6 +26,7 @@ Extract the supplied archive's inner `source/svet-gltf_glb.zip`, and extract `sv
 
 ```powershell
 python tools/style_svetitskhoveli.py path/to/svet-gltf.glb assets/environments/svetitskhoveli
+python tools/refine_svetitskhoveli_surfaces.py --atlas-source assets/environments/svetitskhoveli/living_fresco.webp
 python tools/build_svetitskhoveli_enclosure.py assets/environments/svetitskhoveli
 ```
 

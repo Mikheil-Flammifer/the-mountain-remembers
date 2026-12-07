@@ -54,12 +54,19 @@ func _run() -> void:
 		_check(false, "Interior was instanced")
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
-		_check(room.get_node("Architecture").get_child_count() == 8, "Eight static material meshes")
+		_check(room.get_node("Architecture").get_child_count() == 11, "Eleven shared interior material meshes")
 		for part in room.get_node("Architecture").get_children():
 			var mesh_instance := part as MeshInstance3D
 			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
-		_check(room.get_node("Collision").get_child_count() == 37, "37 simple collision proxies")
-		_check(room.get_node("Lighting").get_child_count() == 7, "Seven fixed light fixtures")
+		_check(room.get_node("Collision").get_child_count() == 34, "34 simple collision proxies")
+		_check(room.get_node("Lighting").get_child_count() == 8, "Eight daylight and candle light sources")
+		for stand in ["WestVotiveSandTray", "EastVotiveSandTray", "AisleVotiveSandTray"]:
+			_check(room.get_node_or_null("Collision/" + stand) is CollisionShape3D, stand + " has a collision proxy")
+			_check(room.get_node_or_null("Lighting/" + stand) is OmniLight3D, stand + " casts local candlelight")
+		var sand := room.get_node("Architecture/Sand") as MeshInstance3D
+		_check((sand.material_override as StandardMaterial3D).albedo_texture != null, "Votive trays have textured sand")
+		var flame := room.get_node("Architecture/Flame") as MeshInstance3D
+		_check(flame.material_override is ShaderMaterial, "Beeswax flames use the shared flicker material")
 		_check(_scene.get_node("Xizane") == _actor and equipment.call("get_equipped_item", &"right_hand") == sword, "Actor and equipment preserved")
 		_check(camera.environment != old_env and not sun.visible, "Interior lighting is active")
 		_check(_actor.is_on_floor() and _rig.call("is_control_active"), "Indoor arrival is grounded and playable")

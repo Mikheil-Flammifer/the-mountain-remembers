@@ -2,7 +2,7 @@
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 function build(){
- const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","flame"];
+ const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","sand","wax","flame"], votiveLights=[];
  const fmt=v=>Math.abs(v)<.000001?"0":Number(v.toFixed(5)).toString(), sub=(a,b)=>a.map((v,i)=>v-b[i]), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
  for(const k of categories)meshes[k]={v:[],uv:[],n:[],f:[],vm:new Map(),um:new Map(),nm:new Map(),tri:0};
  function idx(a,map,values){const key=values.map(fmt).join(" ");if(!map.has(key)){map.set(key,a.length+1);a.push(key)}return map.get(key)}
@@ -21,6 +21,86 @@ function build(){
   if(name)collision.push({name,pos:[x,y,z],size:[w,h,d]});
  }
  function cylinder(k,x,y,z,r0,r1,h,n=8){const low=[],high=[];for(let i=0;i<n;i++){const t=i*2*PI/n;low.push([x+r0*Math.cos(t),y-h/2,z+r0*Math.sin(t)]);high.push([x+r1*Math.cos(t),y+h/2,z+r1*Math.sin(t)])}for(let i=0;i<n;i++){const j=(i+1)%n,t=(i+.5)*2*PI/n;face(k,[low[i],low[j],high[j],high[i]],null,[Math.cos(t),0,Math.sin(t)])}face(k,low,null,[0,-1,0]);face(k,high,null,[0,1,0])}
+ function profile(k, x, z, sections, sides = 16, oval = 1) {
+  // An open lathed profile: consecutive radius/height rings form the foot,
+  // stem and tray, including the inner lip crossing down below the sand.
+  const point = ([radius, height], angle) => [
+   x + radius * oval * Math.cos(angle), height, z + radius * Math.sin(angle)
+  ];
+  for (let j = 0; j < sections.length - 1; j++) {
+   const low = sections[j], high = sections[j + 1];
+   for (let i = 0; i < sides; i++) {
+    const a = i * 2 * PI / sides, b = (i + 1) * 2 * PI / sides;
+    face(k, [point(low, b), point(low, a), point(high, a), point(high, b)]);
+   }
+  }
+ }
+ function candle(x, y, z, height, radius, lit, lean, phase) {
+  const sides = 6;
+  const topX = x + lean;
+  const wax = [
+   [radius * 1.17, y, x], [radius, y + height * .13, x + lean * .13],
+   [radius * .84, y + height - .003, topX], [radius * .46, y + height, topX]
+  ];
+  const point = ([r, h, center], i) => {
+   const a = i * 2 * PI / sides;
+   return [center + r * Math.cos(a), h, z + r * Math.sin(a)];
+  };
+  for (let j = 0; j < wax.length - 1; j++) {
+   for (let i = 0; i < sides; i++) {
+    face("wax", [point(wax[j], i + 1), point(wax[j], i),
+     point(wax[j + 1], i), point(wax[j + 1], i + 1)]);
+   }
+  }
+  face("wax", Array.from({length: sides}, (_, i) => point(wax.at(-1), i)), null, [0, 1, 0]);
+  cylinder("dark", topX, y + height + .005, z, .0025, .002, .016, 4);
+  if (lit) flame(topX, y + height + .01, z, .048 + radius * .95, lean * .5, phase);
+ }
+ function flame(x, y, z, height, lean, phase) {
+  const width = height * .23, sides = 5;
+  const point = (r, h, i) => [
+   x + lean * h + r * width * Math.cos(i * 2 * PI / sides),
+   y + height * h, z + r * width * Math.sin(i * 2 * PI / sides)
+  ];
+  for (let i = 0; i < sides; i++) {
+   const base = point(.19, 0, i), nextBase = point(.19, 0, i + 1);
+   const belly = point(1, .32, i), nextBelly = point(1, .32, i + 1);
+   face("flame", [nextBase, base, belly, nextBelly], [[phase, 0], [phase, 0], [phase, .32], [phase, .32]]);
+   face("flame", [nextBelly, belly, point(0, 1, 0)], [[phase, .32], [phase, .32], [phase, 1]]);
+  }
+ }
+ function votiveStand(name, x, z, oval, yaw, count) {
+  profile("dark", x, z, [[.30, .015], [.30, .06], [.23, .14], [.13, .16], [.09, .23]]);
+  profile("gold", x, z, [[.088, .15], [.063, .31], [.049, .81], [.09, .86],
+   [.18, .92], [.50, .93], [.53, .95], [.53, 1.07], [.55, 1.078],
+   [.55, 1.093], [.514, 1.093], [.512, 1.025]], 24, oval);
+  // Visible sand below the lip. An off-centre fan avoids a perfectly flat disc.
+  const sandPoint = (angle) => [
+   x + .511 * oval * Math.cos(angle), 1.049 + .004 * Math.sin(3 * angle), z + .511 * Math.sin(angle)
+  ];
+  const sandUV = p => [(p[0] - x) * .92 + yaw, (p[2] - z) * .92 + .29];
+  for (let i = 0; i < 24; i++) {
+   const tri = [[x - .09, 1.064, z + .04], sandPoint(i * 2 * PI / 24), sandPoint((i + 1) * 2 * PI / 24)];
+   face("sand", tri, tri.map(sandUV), [0, 1, 0]);
+  }
+  for (let i = 0; i < count; i++) {
+   const angle = i * 2.399963 + yaw;
+   const radius = .405 * Math.sqrt((i + .52) / count);
+   const height = .09 + (i * 37 % 23) * .009;
+   const lit = i % 7 !== 4;
+   candle(x + oval * radius * Math.cos(angle), 1.054, z + radius * Math.sin(angle),
+    lit ? height : height * .35, .0095 + i % 3 * .0017, lit, (i % 5 - 2) * .007, (i + 2 * yaw) * .07);
+  }
+  // Raised cross studs are modeled into the bronze fascia where visitors see it.
+  for (const side of [-1, 1]) {
+   for (const [dx, dy] of [[0, 0], [0, -.022], [0, .022], [-.022, 0], [.022, 0]]) {
+    const zz = z + side * .529;
+    box("gold", x + dx, 1.015 + dy, zz, .015, .015, .012);
+   }
+  }
+  collision.push({name, pos: [x, .55, z], size: [1.10 * oval, 1.10, 1.10]});
+  votiveLights.push([name, [x, 1.36, z], [1, .61, .29], .80, 3.5]);
+ }
  function arch(k,cx,cz,spring,r,t,d,axis="x",n=16){
   const P=(rad,a,v)=>axis==="x"?[cx+rad*Math.cos(a),spring+rad*Math.sin(a),cz+v]:[cx+v,spring+rad*Math.sin(a),cz+rad*Math.cos(a)];
   for(let i=0;i<n;i++){const a=i*PI/n,b=(i+1)*PI/n,m=(a+b)/2;let p=P(r,a,-d/2),q=P(r,b,-d/2),s=P(r+t,a,-d/2),u=P(r+t,b,-d/2),p2=P(r,a,d/2),q2=P(r,b,d/2),s2=P(r+t,a,d/2),u2=P(r+t,b,d/2);
@@ -34,10 +114,21 @@ function build(){
   face(k,a.map(([u,v])=>P(u,v)),a.map(([u,v])=>uv(u,v)),normal);
   if(arched)for(let i=0;i<12;i++){const t=i*PI/12,b=(i+1)*PI/12,q=[[0,spring],[w/2*Math.cos(t),spring+w/2*Math.sin(t)],[w/2*Math.cos(b),spring+w/2*Math.sin(b)]];face(k,q.map(([u,v])=>P(u,v)),q.map(([u,v])=>uv(u,v)),normal)}
  }
- // Floor, masonry, aisles, and inlaid processional path.
+ // Staggered worn limestone flags. The collision floor stays flat.
  box("stone",0,-.24,-.5,24.7,.48,49.4,"Floor");
- for(let x=-12;x<12;x+=1.5)for(let z=-24.5;z<24;z+=1.5){const sh=(Math.round((z+24.5)/1.5)%2)*.35,a=Math.max(-12,x+sh),b=Math.min(12,x+sh+1.47),c=Math.min(23.78,z+1.47);if(b-a>.1&&c-z>.1)face("floor",[[a,.012,z+.02],[b,.012,z+.02],[b,.012,c],[a,.012,c]],null,[0,1,0])}
- for(const x of [-2.7,2.7]){box("trim",x,.019,3,.18,.013,39);box("dark",x+(x<0?-.15:.15),.02,3,.065,.013,39)}
+ for (let row = 0; row < 37; row++) {
+  const z = -24.5 + row * 1.30, shift = row % 2 * .63;
+  for (let col = -1; col < 20; col++) {
+   const x = -12 + col * 1.27 + shift;
+   const left = Math.max(-12, x + .012), right = Math.min(12, x + 1.258);
+   if (right - left < .06) continue;
+   const level = .011 + (col * col + row * 3) % 5 * .001;
+   const offset = (col * 13 + row * 5) % 17 * .143;
+   const flag = [[left,level,z+.013], [right,level,z+.013],
+    [right,level,z+1.281], [left,level,z+1.281]];
+   face("floor", flag, flag.map(v => [v[0] / 2.3 + offset, v[2] / 2.3 - offset]), [0,1,0]);
+  }
+ }
  for(const side of [-1,1]){
   box("stone",side*12.15,6.3,-.5,.65,12.6,49,side<0?"NorthWall":"SouthWall");
   box("trim",side*11.75,.32,-.5,.2,.64,48.5);box("trim",side*11.73,6.85,-.5,.25,.25,48.5);
@@ -46,13 +137,19 @@ function build(){
   vault(side*9.2,-24,-8,7.15,2.72,16);vault(side*9.2,4,23.6,7.15,2.72,16);
   for(const z of [-18,-11,-2,7,16,21]){
    const sx=side*11.77;
-   panel("paint",sx,1.7,z,3,3.95,"z",((Math.round(z)+24)%3+3)%3,[-side,0,0]);
-   arch("trim",sx-side*.13,z,4.15,1.5,.16,.21,"z",10);
-   for(const dz of [-1.58,1.58])box("trim",sx-side*.13,2.85,z+dz,.22,2.5,.17);
+   if (z === 16 || z === -11) {
+    panel("dark", sx - side * .03, 1.6, z, 2.04, 2.83, "z", 0, [-side, 0, 0]);
+    panel("paint", sx - side * .06, 1.68, z, 1.89, 2.65, "z", z === 16 ? 0 : 1, [-side, 0, 0]);
+   }
    panel("window",sx-side*.02,7.05,z,1.28,2.9,"z",0,[-side,0,0]);arch("trim",sx-side*.12,z,9.31,.64,.17,.23,"z",10);
    for(const dz of [-.75,.75])box("trim",sx-side*.12,8.18,z+dz,.23,2.25,.18);
   }
-  for(const z of [-13,9,17]){panel("window",side*6.14,10.2,z,1.25,2.6,"z",0,[-side,0,0]);arch("trim",side*6.03,z,12.175,.625,.14,.2,"z",10)}
+  for (const z of [-13, 9, 17]) {
+   panel("window", side*6.13, 10.15, z, 1.08, 2.59, "z", 0, [-side,0,0]);
+   arch("trim", side*6.03, z, 12.2, .54, .14, .2, "z", 10);
+   for (const offset of [-.61, .61]) box("trim", side*6.04, 11.17, z+offset, .27, 2.06, .14);
+   box("trim", side*6.05, 10.07, z, .29, .16, 1.47);
+  }
  }
  box("stone",0,8.5,24.12,24.8,17,.65,"WestWall");box("stone",0,8.5,-25.12,24.8,17,.65,"EastWall");
  panel("dark",0,.02,23.77,3.6,5.4,"x",0,[0,0,-1]);arch("trim",0,23.58,3.6,1.8,.38,.45,"x",16);
@@ -79,6 +176,18 @@ function build(){
   box("stone",s*11.97,14.45,-2,.55,6.5,12.1);arch("trim",s*11.66,-2,12,6,.22,.2,"z",16);panel("window",s*11.65,12.45,-2,1.5,3.4,"z",0,[-s,0,0]);
   for(const z of [-8,4])box("stone",s*9.2,12.5,z,5.6,5.1,.45);
  }
+ // Close the masonry above the four crossing arches up to the dome base.
+ for (const axis of ["x", "z"]) for (const side of [-1, 1]) {
+  const edge = axis === "x" ? -2 + side * 6 : side * 6;
+  const normal = axis === "x" ? [0, 0, -side] : [-side, 0, 0];
+  const point = (u, y) => axis === "x" ? [u, y, edge] : [edge, y, -2 + u];
+  for (let i = 0; i < 24; i++) {
+   const a = PI * i / 24, b = PI * (i + 1) / 24;
+   const u = 6 * Math.cos(a), v = 6 * Math.cos(b);
+   face("stone", [point(u, 12 + 6 * Math.sin(a)), point(v, 12 + 6 * Math.sin(b)),
+    point(v, 18.04), point(u, 18.04)], null, normal);
+  }
+ }
  // Square-to-circle transition, drum, twelve luminous window niches, dome.
  const N=48,CZ=-2,ring=(r,y,t)=>[r*Math.cos(t),y,CZ+r*Math.sin(t)];
  for(let i=0;i<N;i++){
@@ -95,53 +204,152 @@ function build(){
   for(let j=0;j<12;j++){const a=j*PI/12,b=(j+1)*PI/12;face("window",[P(0,24.25),P(.525*Math.cos(a),24.25+.525*Math.sin(a)),P(.525*Math.cos(b),24.25+.525*Math.sin(b))],null,n)}
   for(const side of [-1,1])face("trim",[P(side*.64,20.95),P(side*.49,20.95),P(side*.49,24.27),P(side*.64,24.27)],null,n);
  }
- // Deep apse, conch and painted registers.
- const az=-18,ar=6,ap=(rad,y,t)=>[rad*Math.cos(t),y,az-rad*Math.sin(t)];
- for(let i=0;i<32;i++){
-  const a=i*PI/32,b=(i+1)*PI/32,m=(a+b)/2;face("stone",[ap(ar,0,a),ap(ar,0,b),ap(ar,12,b),ap(ar,12,a)],null,[-Math.cos(m),0,Math.sin(m)]);
-  for(let j=0;j<10;j++){const t0=j*PI/20,t1=(j+1)*PI/20,P=(t,u)=>ap(ar*Math.cos(u),12+6*Math.sin(u),t),n=[-Math.cos(m)*Math.cos(t0),-Math.sin(t1),Math.sin(m)*Math.cos(t0)];if(j===9)face("stone",[P(a,t0),P(b,t0),[0,18,az]],null,n);else face("stone",[P(a,t0),P(b,t0),P(b,t1),P(a,t1)],null,n)}
+ for (const side of [-1, 1]) {
+  box("stone", side * 6.11, 12.26, -8.10, .62, 1.82, 1.02);
+  box("stone", side * 6.11, 12.23, 4.10, .62, 1.82, 1.02);
+  box("stone", side * 6.24, 12.52, -18.13, .50, 2.82, 1.70);
  }
- for(let i=0;i<11;i++){const t=(i+.5)*PI/11,x=5.77*Math.cos(t),z=az-5.77*Math.sin(t),n=[-Math.cos(t),0,Math.sin(t)],P=(u,y)=>[x-Math.sin(t)*u,y,z-Math.cos(t)*u],a=i%3/3,b=(i%3+1)/3;face("paint",[P(-.6,3.1),P(.6,3.1),P(.6,7),P(-.6,7)],[[a,0],[b,0],[b,1],[a,1]],n)}
- // Restrained sanctuary screen and altar. Nave and side aisles remain open.
- box("trim",0,.12,-18.1,11.5,.24,9.7);box("stone",0,.46,-14,11.6,.92,.36,"SanctuaryRail");
- for(const s of [-1,1])for(const x of [2,4.15]){const xx=s*x;box("dark",xx,1.58,-14,.1,2.28,.38);panel("paint",xx,.98,-13.76,1.7,2.42,"x",x===2?1:2,[0,0,1],false);box("gold",xx,.98,-13.74,1.75,.1,.1);box("gold",xx,3.41,-13.74,1.75,.1,.1)}
- box("dark",0,3.63,-14,11.4,.25,.5);
- for(const x of [-5.5,-3.1,-.9,.9,3.1,5.5]){box("dark",x,1.83,-14,.2,3.4,.36);box("gold",x,3.47,-14,.28,.13,.45)}
- arch("gold",0,-13.83,2.42,.9,.12,.18,"x",12);box("stone",0,.9,-19.6,2.2,1.32,1.45,"Altar");box("trim",0,1.59,-19.6,2.5,.18,1.67);
- // Unnamed burial slabs, candles and brass chandelier; no modern fixtures.
- for(const [x,z] of [[-3.9,9.3],[3.9,11.2],[-3.8,17.3],[3.8,18.1]]){box("trim",x,.032,z,1.22,.039,2.22);box("dark",x,.055,z,.055,.014,1.42);box("dark",x,.055,z-.25,.58,.014,.055)}
- for(const [x,z] of [[-4.15,16],[4.15,16],[-4.05,1.3],[4.05,1.3],[-3.2,-11],[3.2,-11]]){
-  cylinder("dark",x,.15,z,.52,.43,.3,10);cylinder("gold",x,.68,z,.085,.085,.87,8);cylinder("gold",x,1.17,z,.64,.64,.12,12);
-  for(let i=0;i<7;i++){const t=i*2*PI/7,xx=x+.43*Math.cos(t),zz=z+.43*Math.sin(t),h=.2+(i%3)*.07;cylinder("trim",xx,1.25+h/2,zz,.035,.033,h,5);cylinder("flame",xx,1.25+h+.07,zz,.048,.004,.14,5)}
-  collision.push({name:"CandleStand_"+collision.length,pos:[x,.64,z],size:[.85,1.28,.85]})
+ // Deep apse, with a recessed daylight opening under a mural curved onto the conch.
+ const az = -18, ar = 6;
+ const ap = (radius, y, t) => [radius * Math.cos(t), y, az - radius * Math.sin(t)];
+ const inward = t => [-Math.cos(t), 0, Math.sin(t)];
+ const windowHalf = .114, windowBottom = 3.85, windowSpring = 6.43;
+ const windowAngle = PI / 2;
+ const windowT = angle => windowAngle + windowHalf * Math.cos(angle);
+ const windowY = angle => windowSpring + .68 * Math.sin(angle);
+ const windowStart = windowAngle - windowHalf, windowEnd = windowAngle + windowHalf;
+ for (let i = 0; i < 16; i++) {
+  for (const [start, end] of [[0, windowStart], [windowEnd, PI]]) {
+   const a = start + (end - start) * i / 16, b = start + (end - start) * (i + 1) / 16;
+   face("stone", [ap(ar, 0, a), ap(ar, 0, b), ap(ar, 12, b), ap(ar, 12, a)],
+    null, inward((a + b) / 2));
+  }
+  const a = PI * (i + 1) / 16, b = PI * i / 16;
+  const t0 = windowT(a), t1 = windowT(b), y0 = windowY(a), y1 = windowY(b);
+  face("stone", [ap(ar, y0, t0), ap(ar, y1, t1), ap(ar, 12, t1), ap(ar, 12, t0)], null, [0,0,1]);
+  face("stone", [ap(ar, 0, t0), ap(ar, 0, t1), ap(ar, windowBottom, t1), ap(ar, windowBottom, t0)], null, [0,0,1]);
+  face("trim", [ap(ar+.34, y0, t0), ap(ar+.34, y1, t1), ap(ar, y1, t1), ap(ar, y0, t0)], null, [0,-1,0]);
  }
- for(let i=0;i<24;i++){const a=i*2*PI/24,b=(i+1)*2*PI/24,P=(r,y,t)=>[r*Math.cos(t),y,CZ+r*Math.sin(t)];face("gold",[P(2.82,7.76,a),P(2.82,7.76,b),P(2.82,7.96,b),P(2.82,7.96,a)],null,[Math.cos(a),0,Math.sin(a)]);face("gold",[P(2.48,7.94,a),P(2.82,7.94,a),P(2.82,7.94,b),P(2.48,7.94,b)],null,[0,1,0]);if(i%2===0){const x=2.65*Math.cos(a),z=CZ+2.65*Math.sin(a);cylinder("trim",x,8.12,z,.045,.042,.35,5);cylinder("flame",x,8.37,z,.055,.003,.14,5)}}
- for(const [x,z] of [[-2.65,CZ],[2.65,CZ],[0,CZ-2.65],[0,CZ+2.65]])cylinder("dark",x,13.5,z,.035,.035,11,6);
+ for (const t of [windowStart, windowEnd]) {
+  face("trim", [ap(ar, windowBottom, t), ap(ar+.34, windowBottom, t),
+   ap(ar+.34, windowSpring, t), ap(ar, windowSpring, t)], null, t < windowAngle ? [-1,0,0] : [1,0,0]);
+ }
+ panel("window", 0, windowBottom, -24.33, 1.50, 3.32, "x", 0, [0,0,1]);
+ box("trim", 0, windowBottom-.06, -24.13, 1.65, .12, .61);
+ for (let i = 0; i < 32; i++) {
+  const a = i * PI / 32, b = (i + 1) * PI / 32, m = (a + b) / 2;
+  for (let j = 0; j < 10; j++) {
+   const t0 = j * PI / 20, t1 = (j + 1) * PI / 20;
+   const point = (angle, sweep) => ap(ar * Math.cos(sweep), 12 + 6 * Math.sin(sweep), angle);
+   const normal = [-Math.cos(m)*Math.cos(t0), -Math.sin(t1), Math.sin(m)*Math.cos(t0)];
+   const band = [point(a, t0), point(b, t0)];
+   if (j === 9) band.push([0, 18, az]);
+   else band.push(point(b,t1), point(a,t1));
+   face("stone", band, null, normal);
+  }
+ }
+ const muralPoint = (u, v) => {
+  const y = 7.27 + 9.08 * v;
+  const radius = y <= 12 ? ar : Math.sqrt(ar * ar - (y - 12) ** 2);
+  return ap(radius - .058, y, PI / 2 + (.5 - u) * 1.60);
+ };
+ for (let row = 0; row < 28; row++) for (let col = 0; col < 24; col++) {
+  const u = col / 24, v = row / 28, du = 1 / 24, dv = 1 / 28;
+  const tex = [[u,v], [u+du,v], [u+du,v+dv], [u,v+dv]];
+  face("mural", tex.map(([x,y]) => muralPoint(x,y)), tex, [0,-.3,1]);
+ }
+ for (const side of [-1, 1]) for (const [x, z, art] of [[2.57,-23.33,0],[4.10,-22.43,1]]) {
+  panel("paint", side * x, 3.17, z + .13, 1.19, 3.38, "x", art, [0,0,1]);
+ }
+
+ // Timber sanctuary screen with recessed panels, carved posts and a central doorway.
+ box("trim",0,.10,-18.1,11.5,.20,9.7);
+ box("trim",0,.068,-13.67,11.55,.13,.47);
+ box("stone",0,.22,-14,11.6,.44,.39,"SanctuaryRail");
+ for (const side of [-1, 1]) for (const [x, art] of [[2.03,0],[4.17,1]]) {
+  const xx = side*x;
+  box("dark",xx,1.87,-14,2.02,2.81,.25);
+  box("gold",xx,.92,-13.83,1.64,.51,.08);
+  box("dark",xx,.92,-13.77,1.44,.37,.09);
+  panel("paint",xx,1.28,-13.81,1.54,1.82,"x",art,[0,0,1],false);
+  for (const dx of [-.84,.84]) box("gold",xx+dx,2.19,-13.83,.065,1.99,.10);
+ }
+ for (const x of [-5.46,-3.17,-.96,.96,3.17,5.46]) {
+  box("dark",x,1.78,-13.93,.18,3.26,.43);
+  box("gold",x,.48,-13.93,.30,.19,.48);
+  box("gold",x,3.12,-13.93,.30,.17,.48);
+ }
+ for (const [y, h, material] of [[3.22,.14,"gold"],[3.40,.29,"dark"],[3.57,.09,"gold"]]) {
+  box(material,0,y,-14,11.26,h,.40);
+ }
+ arch("gold",0,-13.77,2.15,.86,.115,.16,"x",12);
+ box("stone",0,.9,-19.6,2.2,1.32,1.45,"Altar");
+ box("trim",0,1.59,-19.6,2.5,.18,1.67);
+ for (const [x, z, width, depth] of [[-3.55,9.3,1.20,2.12],[3.55,11.2,1.12,1.92],[-3.55,17.3,1.13,2.02],[3.55,18.1,1.25,2.19]]) {
+  box("trim",x,.027,z,width,.036,depth);
+  box("dark",x,.046,z,.026,.006,1.21);
+  box("dark",x,.047,z-.22,.51,.006,.027);
+ }
+ votiveStand("WestVotiveSandTray", -4.27, 15.62, 1.24, .31, 22);
+ votiveStand("EastVotiveSandTray", 4.4, -10.75, 1.17, 1.79, 18);
+ votiveStand("AisleVotiveSandTray", 8.13, 5.2, 1.0, 2.53, 13);
+
+ // A small hanging oil lamp leaves the dome and the apse in clear view.
+ const lampX = -2.35, lampZ = -12.4;
+ profile("gold",lampX,lampZ,[[.035,4.72],[.22,4.80],[.28,4.93],[.28,5.0],[.22,5.0]],16);
+ cylinder("dark",lampX,4.94,lampZ,.19,.216,.045,12);
+ for (const side of [-1, 1]) {
+  const foot = lampX + side * .20, head = lampX + side * .014;
+  face("dark", [[foot-.009, 4.99, lampZ], [foot+.009, 4.99, lampZ],
+   [head+.009, 6.86, lampZ], [head-.009, 6.86, lampZ]], null, [0,0,1]);
+ }
+ cylinder("dark",lampX,12.06,lampZ,.012,.012,10.42,5);
+ flame(lampX, 4.97, lampZ, .09, .007, .64);
  for(const [z,y] of [[23.55,8.7],[-23.6,8.9]]){box("gold",0,y,z,.23,2.3,.13);box("gold",0,y+.35,z,1.42,.23,.13)}
  for(let i=0;i<12;i++){const a=(i+.5)*PI/12;collision.push({name:"Apse_"+i,pos:[ar*Math.cos(a),4,az-ar*Math.sin(a)],size:[.48,8,1.60],yaw:a})}
- const out={},report={scope:"Original stylized interior, not a measured reconstruction",triangles:{},collision_shapes:collision.length};
+ const out={},report={scope:"Period-inspired Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length};
  for(const k of categories){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
- report.total_triangles=Object.values(report.triangles).reduce((a,b)=>a+b,0);return {out,collision,report,categories}
+ report.total_triangles=Object.values(report.triangles).reduce((a,b)=>a+b,0);return {out,collision,report,categories,votiveLights}
 }
 function makeScene(b,dir){
- const v=a=>`Vector3(${a.map(x=>Number(x.toFixed(5))).join(", ")})`, mats={
- stone:'albedo_color = Color(0.89, 0.79, 0.65, 1)\nalbedo_texture = ExtResource("9_stone_tex")',
- trim:'albedo_color = Color(1, 0.91, 0.73, 1)\nalbedo_texture = ExtResource("9_stone_tex")',
- floor:'albedo_color = Color(0.68, 0.64, 0.54, 1)\nalbedo_texture = ExtResource("9_stone_tex")',
- dark:'albedo_color = Color(0.24, 0.17, 0.12, 1)',gold:'albedo_color = Color(0.63, 0.45, 0.24, 1)\nmetallic = 0.18',
- paint:'albedo_texture = ExtResource("10_fresco")\nalbedo_color = Color(1, 0.93, 0.82, 1)',
- window:'albedo_color = Color(0.83, 0.77, 0.57, 1)\nemission_enabled = true\nemission = Color(1, 0.86, 0.59, 1)\nemission_energy_multiplier = 0.72',
- flame:'albedo_color = Color(1, 0.68, 0.25, 1)\nemission_enabled = true\nemission = Color(1, 0.65, 0.22, 1)\nemission_energy_multiplier = 1.5'};
- const ext=b.categories.map((k,i)=>`[ext_resource type="ArrayMesh" path="res://${dir}/${k}.obj" id="${i+1}_${k}"]`).join("\n");
- const lights=[["WestNave",[0,7,16],[1,.81,.58],1.05,15],["Nave",[0,9,6],[1,.85,.65],1.2,18],["DomeDaylight",[0,22,-2],[.9,.89,.79],1.8,24],["Crossing",[0,8,-2],[1,.82,.59],1.05,17],["Sanctuary",[0,7,-16],[1,.76,.48],1.25,16],["NorthAisle",[-9,5,4],[1,.79,.57],.72,18],["SouthAisle",[9,5,4],[1,.79,.57],.72,18]];
- return `[gd_scene load_steps=${1+11+8+b.collision.length+1} format=3]
+ const v = a => `Vector3(${a.map(x=>Number(x.toFixed(5))).join(", ")})`;
+ const mats = {
+  stone:'albedo_color = Color(0.96, 0.935, 0.875, 1)\nalbedo_texture = ExtResource("limestone")',
+  trim:'albedo_color = Color(1, 0.976, 0.918, 1)\nalbedo_texture = ExtResource("limestone")',
+  floor:'albedo_texture = ExtResource("floor_tex")',
+  dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
+  gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
+  paint:'albedo_texture = ExtResource("icons")\nalbedo_color = Color(0.97, 0.90, 0.81, 1)',
+  window:'albedo_color = Color(0.86, 0.88, 0.83, 1)\nemission_enabled = true\nemission = Color(0.9, 0.93, 0.85, 1)\nemission_energy_multiplier = 0.68',
+  mural:'albedo_texture = ExtResource("apse")\nalbedo_color = Color(1, 0.976, 0.93, 0.97)\ntransparency = 1\ndepth_draw_mode = 2',
+  sand:'albedo_texture = ExtResource("sand_tex")',
+  wax:'albedo_color = Color(0.90, 0.65, 0.30, 1)'
+ };
+ const ext = b.categories.map(k => `[ext_resource type="ArrayMesh" path="res://${dir}/${k}.obj" id="mesh_${k}"]`).join("\n");
+ const lights = [
+  ["WestClerestory", [0, 10.0, 15], [1,.945,.837], .98, 18],
+  ["DrumDaylight", [0, 22, -2], [.94,.956,1], 1.9, 25],
+  ["CrossingDaylight", [0, 14, -1.5], [1,.96,.89], .75, 19],
+  ["ApseWindow", [0, 6.7, -21.8], [1,.945,.865], 1.36, 16],
+  ["VigilOilLamp", [-2.35, 5.06, -12.4], [1,.72,.44], .44, 3.4],
+  ...b.votiveLights
+ ];
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 9} format=3]
 
 ${ext}
-[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_full/fortress_stone.webp" id="9_stone_tex"]
-[ext_resource type="Texture2D" path="res://${dir}/fresco_panels.svg" id="10_fresco"]
-[ext_resource type="Script" path="res://interaction/interactable.gd" id="11_interactable"]
+[ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
+[ext_resource type="Texture2D" path="res://${dir}/floor_limestone.webp" id="floor_tex"]
+[ext_resource type="Texture2D" path="res://${dir}/fresco_panels.svg" id="icons"]
+[ext_resource type="Texture2D" path="res://${dir}/apse_fresco.webp" id="apse"]
+[ext_resource type="Texture2D" path="res://${dir}/votive_sand.webp" id="sand_tex"]
+[ext_resource type="Shader" path="res://${dir}/beeswax_flame.gdshader" id="flame_shader"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="interactable"]
 
-${b.categories.map(k=>`[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\ncull_mode = 2\nroughness = 0.9\n${mats[k]}`).join("\n\n")}
+${Object.entries(mats).map(([k, mat]) =>
+ `[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\nroughness = 0.9\n${mat}`).join("\n\n")}
+
+[sub_resource type="ShaderMaterial" id="Mat_flame"]
+shader = ExtResource("flame_shader")
 
 ${b.collision.map((c,i)=>`[sub_resource type="BoxShape3D" id="Shape_${i}"]\nsize = ${v(c.size)}`).join("\n\n")}
 
@@ -153,7 +361,7 @@ metadata/scope = "Original Living Fresco game interior, inspired by the elongate
 
 [node name="Architecture" type="Node3D" parent="."]
 
-${b.categories.map((k,i)=>`[node name="${k[0].toUpperCase()+k.slice(1)}" type="MeshInstance3D" parent="Architecture"]\nmesh = ExtResource("${i+1}_${k}")\nmaterial_override = SubResource("Mat_${k}")\ncast_shadow = 0`).join("\n\n")}
+${b.categories.map(k=>`[node name="${k[0].toUpperCase()+k.slice(1)}" type="MeshInstance3D" parent="Architecture"]\nmesh = ExtResource("mesh_${k}")\nmaterial_override = SubResource("Mat_${k}")\ncast_shadow = 0`).join("\n\n")}
 
 [node name="Collision" type="StaticBody3D" parent="."]
 collision_layer = 1
@@ -173,7 +381,7 @@ position = Vector3(0, 1.1, 22.45)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
-script = ExtResource("11_interactable")
+script = ExtResource("interactable")
 interaction_id = &"svetitskhoveli_exit"
 prompt_text = "Leave Svetitskhoveli"
 

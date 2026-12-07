@@ -8,15 +8,21 @@ The doorway uses the existing range, grounded-state, screen and line-of-sight se
 
 ## Original interior art
 
-Svetitskhoveli has an elongated three-nave plan, a dome on four piers and a deep eastern apse. The medieval western nave was altered during restoration, and the 1656 earthquake damaged the dome, which was later restored. Because the story's exact year is not fixed, the new scene is a Living Fresco / Golden Kartli artistic interpretation: six piers (four crossing supports and two western supports), high transverse arches, long barrel-vaulted nave, lower side aisles, a windowed drum, domical cap, curved apse, sanctuary screen, anonymous burial slabs and candle furniture. The paint texture is original simplified icon-inspired and ornamental artwork, not reproductions of dated historic frescoes; it does not assert a specific iconostasis or tomb arrangement in the intended year. The sanctuary rail is a physical low barrier; the public nave and aisles are walkable. No modern fixtures are modeled. The real exterior scan is not used as interior evidence.
+Svetitskhoveli's elongated three-nave plan, four crossing piers and deep eastern apse inform the room. The revised interior uses softly varied limestone, staggered floor flags, a timber sanctuary screen, and a new icon-inspired fresco curved over the apse window and onto the conch. The mural is original game artwork. The supplied photographs inform the framing and furnishings.
 
-Architectural reference: Erik Thunø, [Svetitskhoveli Cathedral, Medieval Black Sea Project (Princeton University)](https://medievalblackseaproject.princeton.edu/svetitskhoveli-cathedral-erik-thuno/). Source exterior attribution remains bumbeishvili, CC BY 4.0. The interior geometry and painted SVG are original project art; warm masonry uses the previously authored full-complex stone texture.
+Three brass votive stands sit beside the nave and in a side aisle. Thin beeswax tapers of different heights stand directly in textured sand, including a few spent stubs. A small suspended oil lamp replaces the large chandelier. Daylight at the clerestory, drum and apse gives the room depth, and the trays cast small pools of warm light. There are no modeled electric fixtures, ropes, tourist barriers or signs in the room. The furnishing locations and sanctuary screen are design choices for the game's 16th–17th-century setting. The exact historical interior varied with restorations and the 1656 earthquake.
+
+![Godot Compatibility renderer preview of the apse and the west votive tray](../previews/svetitskhoveli_interior.webp)
+
+Architectural reference is Erik Thunø's [Svetitskhoveli Cathedral entry in the Medieval Black Sea Project](https://medievalblackseaproject.princeton.edu/svetitskhoveli-cathedral-erik-thuno/). The reused exterior scan remains attributed to bumbeishvili under CC BY 4.0.
 
 ## Runtime design
 
-`res://assets/environments/svetitskhoveli_interior/interior.tscn` contains eight merged static material meshes, 16,640 triangles, 37 simple box collision proxies, seven non-shadow-casting static-position OmniLight3D fixtures, and no per-object scripts. Window panes and candles are emissive meshes; no particle systems, transparent beams, dynamic shadow maps or runtime mesh generation are used. The interior is loaded on entry, instanced beyond the exterior camera's far range, and freed on exit. The camera gets a local Environment override; the outdoor sun is temporarily hidden, not deleted. The exterior remains loaded, so this is not full streaming or proof of a performance target. The generated OBJ files and SVG ship with the game. Rebuild the OBJ geometry, scene and collision report together using `node tools/build_svetitskhoveli_interior.mjs`.
+The room uses eleven merged mesh instances, 21,363 authored triangles, 34 simple box collision proxies and eight non-shadow-casting lights with fixed positions. One shared shader varies the solid flame meshes. There are no particles, per-candle light nodes or runtime mesh builds. The room is loaded on entry, instanced beyond the exterior camera's far range and freed on exit. The camera gets a local Environment override and the outdoor sun is temporarily hidden during the visit.
 
-Static checks validate the generated mesh geometry, finite coordinates, UV and triangle indices, triangle budgets and scene dependencies. Local Godot import, rendering, actual camera clearance, collision and FPS remain required. Run:
+Rebuild the generated geometry, scene and report with `node tools/build_svetitskhoveli_interior.mjs`. Run `python tools/refine_svetitskhoveli_surfaces.py` with Pillow and NumPy to recreate the three tiled surface textures. The authored apse artwork ships as `apse_fresco.webp`.
+
+Godot 4.7.2 Compatibility was used to review rendered views of the nave, apse, drum and candle stand. The interior, full-complex and story smoke tests passed. The older exterior smoke still reports the same course-to-gate movement and credits-layout failures as the pre-change commit. Windows/MX330 FPS remains unmeasured. Run:
 
 ```powershell
 godot_console --headless --path . --editor --import
