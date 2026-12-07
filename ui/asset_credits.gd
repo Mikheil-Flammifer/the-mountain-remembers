@@ -83,5 +83,5 @@ func _refresh() -> void:
 	source_url.text = JVARI_SOURCE_URL if jvari_preview else SOURCE_URL
 	license_heading.text = tr("License: CC BY 4.0")
 	license_url.text = LICENSE_URL
-	changes.text = tr("Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized and restyled, approximate stone infill and plain cross added.") if jvari_preview else tr("Modified for The Mountain Remembers: cropped, mesh simplified, textures optimized, and converted for Godot.")
+	changes.text = tr("Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized and restyled, approximate stone infill and plain cross added.") if jvari_preview else tr("Modified for The Mountain Remembers: cropped, simplified, historically cleaned and restyled; scan-traced enclosure approximated.")
 	hint.text = tr("F9 hides this panel")

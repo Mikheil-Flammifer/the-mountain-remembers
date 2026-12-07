@@ -1,9 +1,9 @@
 [gd_resource type="StandardMaterial3D" load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli/historical_atlas.webp" id="1_atlas"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli/living_fresco.webp" id="1_atlas"]
 
 [resource]
-resource_name = "Svetitskhoveli historical exterior"
+resource_name = "Svetitskhoveli - Living Fresco / Golden Kartli"
 albedo_texture = ExtResource("1_atlas")
 roughness = 1.0
 metallic = 0.0

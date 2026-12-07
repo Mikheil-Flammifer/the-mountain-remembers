@@ -29,3 +29,9 @@ The swatches are a guide, not a limit on natural material variations. Use contro
 ![Offline comparison of the unchanged Jvari geometry](../previews/jvari_fresco.webp)
 
 The digitally painted color treatment is implemented in the actual reusable Jvari asset, not a concept-image substitute. See [the asset documentation](../technical/jvari.md) for mesh invariants, source, rebuilding, and limitations. Svetitskhoveli, the characters, and other regions are not restyled by this commit.
+
+## Second style implementation: Svetitskhoveli — Golden Kartli
+
+![Offline reprojected source crop, existing repaired end and actual enclosure mesh](../previews/svetitskhoveli_fresco.webp)
+
+Warm honey-limestone, subdued red clay and olive earth distinguish the living town's cathedral from Jvari's quieter exposed hill. The existing historical-cleanup cathedral geometry stays unchanged. The 2464 px atlas is natively reprojected from the supplied 4096 px scan; the 608-triangle stone enclosure follows its footprint without copying the later fortified appearance. See [the style and enclosure record](../technical/svetitskhoveli-living-fresco.md).

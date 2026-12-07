@@ -25,5 +25,16 @@
     "filename": "svetitskhoveli-cathedral-mtskheta-georgia.zip",
     "bytes": 59273070,
     "sha256": "fd93e4c53015c45f2fa4bcc92667fbfc10aa8b0ee15173c97f03cb0d393ba592"
+  },
+  "style_pass": {
+    "name": "The Living Fresco - Golden Kartli",
+    "geometry_preserved": true,
+    "atlas": "living_fresco.webp",
+    "atlas_dimensions": [
+      2464,
+      2464
+    ],
+    "source_glb_sha256": "ce8b34d974988b62b3dad61d48d1218c02d685d06c803579a74effa4dd06698e",
+    "enclosure": "Scan-traced footprint, authored simplified period-inspired stonework and open arch; no scan ground or modern surroundings."
   }
 }

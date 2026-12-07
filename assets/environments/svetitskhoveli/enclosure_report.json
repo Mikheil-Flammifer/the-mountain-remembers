@@ -1,0 +1,59 @@
+{
+  "footprint_cathedral_local_xz_m": [
+    [
+      -50.0,
+      -44.0
+    ],
+    [
+      65.0,
+      -40.0
+    ],
+    [
+      64.0,
+      74.0
+    ],
+    [
+      14.0,
+      78.0
+    ],
+    [
+      -59.0,
+      65.0
+    ],
+    [
+      -55.0,
+      6.0
+    ]
+  ],
+  "cathedral_world_z": -104.0,
+  "wall_height_m": 4.35,
+  "wall_thickness_m": 1.3,
+  "gate_center_cathedral_local_xz_m": [
+    6.0,
+    76.57534246575342
+  ],
+  "gate_clear_width_m": 6.8,
+  "gate_arch_apex_m": 6.699999999999999,
+  "triangles": 608,
+  "vertices": 1216,
+  "visual_mesh_surfaces": 1,
+  "texture": [
+    1024,
+    1024
+  ],
+  "texture_bytes": 27496,
+  "collision_shapes": 10,
+  "bounds": [
+    [
+      -60.23099136352539,
+      0.0,
+      -45.14103698730469
+    ],
+    [
+      66.23091125488281,
+      7.809999942779541,
+      78.95890045166016
+    ]
+  ],
+  "historical_scope": "The 1787 fortified wall is later than the setting. Trace the scan footprint only; simpler stone enclosure, coping and gateway are period-inspired gameplay approximations; later towers, bell tower, crenellations, adjacent modern buildings and scanned street clutter omitted."
+}

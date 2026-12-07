@@ -9,7 +9,7 @@
 - License: **Creative Commons Attribution 4.0 International (CC BY 4.0)** — https://creativecommons.org/licenses/by/4.0/
 - Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 
-The model and its texture are adapted for *The Mountain Remembers*. Changes include cropping the source scan, simplifying mesh geometry, optimizing textures, and conversion/preparation for Godot. The original creator does not endorse this adaptation.
+The model and its texture are adapted for *The Mountain Remembers*. Changes include cropping the source scan, simplifying mesh geometry, optimizing textures, and conversion/preparation for Godot. Subsequent passes exclude modern construction, approximate the obscured eastern end, reproject and stylize the texture in the Living Fresco style, and trace the enclosure footprint from the supplied scan. The new stone enclosure geometry and texture are authored approximations, not an exact reconstruction. The original creator does not endorse this adaptation.
 
 The Sketchfab model metadata was checked on December 7, 2026. It identifies license slug `by`, links to CC BY 4.0, and explicitly allows commercial use with credit. The original listing contains 2,977,420 faces and 1,490,332 vertices; optimized runtime measurements are recorded separately in the cathedral asset documentation. The small provenance record is [source_metadata.json](assets/environments/svetitskhoveli/source_metadata.json).
 

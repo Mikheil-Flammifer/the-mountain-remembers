@@ -1,5 +1,7 @@
 # Svetitskhoveli: optimized exterior landmark
 
+> Earlier optimization record. The active asset now uses the unchanged historical-cleanup LODs and Living Fresco atlas with the new enclosure; see [the current implementation](svetitskhoveli-living-fresco.md). The measurements and original placement below describe the earlier version.
+
 The author supplied **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, a downloadable Sketchfab photogrammetry model. This milestone crops and optimizes that scan into a reusable Godot landmark and connects an exterior inspection area to the prototype courtyard's north gate.
 
 The cathedral is a contemporary exterior scan adapted to the game. It is not a reconstruction of the building at a particular medieval date. There is no playable church interior in this asset, and placing it in the prototype does not add new story events or resolve the opening's outstanding narrative decisions.

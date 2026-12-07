@@ -47,19 +47,20 @@ Controls are based on physical key positions. Leaving the game window releases c
 
 ## Svetitskhoveli exterior
 
-Follow the **SVETITSKHOVELI / NORTH GATE** sign at the far end of the original courtyard. Pass through the opening and follow the pale path into the larger exterior area. Walk around the cathedral and use the mouse and wheel to inspect it. **R** still returns to the original spawn; **F9** shows the attribution in either language.
+Follow the **SVETITSKHOVELI / NORTH GATE** sign at the far end of the original courtyard. Walk through the stone arch, follow the ochre path and explore the full enclosure around the existing cathedral. **R** returns to the original spawn; **F9** shows the attribution in either language.
 
-![Optimized Svetitskhoveli and the prototype courtyard; actual saved Godot meshes rendered offline](docs/previews/svetitskhoveli.webp)
+![Living Fresco offline source-projection preview and actual enclosure mesh; not a Godot screenshot](docs/previews/svetitskhoveli_fresco.webp)
 
 | Distance version | Triangles | Texture |
 |---|---:|---|
-| Near | 31,996 | Shared 2048 × 2048 atlas |
-| Middle | 8,996 | Same atlas and material |
-| Far | 2,497 | Same atlas and material |
+| Near | 23,999 | Shared 2464 × 2464 Living Fresco atlas |
+| Middle | 7,000 | Same atlas and material |
+| Far | 2,199 | Same atlas and material |
+| Enclosure | 608 | One 1024 × 1024 masonry texture |
 
-The source has 2,977,420 triangles across the enclosed cathedral compound. The game retains the church and a small foundation margin; cropping and removing low ground debris leave 496,352 triangles before simplification. The original 4096-pixel photograph atlas is repacked onto the retained building before reducing it to 2048 pixels. Native distance ranges select a lighter mesh farther away. The asset uses simple collision, opaque mipmapped material, and saved compressed Godot meshes; there is no runtime mesh generation or additional simulation.
+The cathedral keeps its existing historical-cleanup geometry, LODs and collision. Its atlas was reprojected from the original 4096-pixel scan rather than simply enlarged: 20.3% greater linear resolution, warmer stone, clay roofs and softened photo noise. The new enclosing wall follows the scan's irregular footprint, with an authored open arch and simple collision. The present fortified enclosure was rebuilt in 1787, so its later towers, battlements, and modern buildings are not copied into the 16th–17th-century setting. The precise earlier wall is unknown; the wall height, gate and its gameplay location are approximations. No cars, scanned streets, modern surroundings or scaffolding are added.
 
-The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, adapted under **CC BY 4.0**. See [third-party notices](THIRD_PARTY_NOTICES.md) and [asset measurements, limitations, and rebuilding](docs/technical/svetitskhoveli.md). The photographic source contains modern, mixed-period fabric. This is a prototype exterior adaptation, not a dated medieval reconstruction or playable interior. Its apparent stone detail comes partly from photographed lighting; close-up detail and actual Windows frame time still need local review. The preview is an offline rendering of the saved meshes, not a Godot screenshot or performance measurement.
+The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, adapted under **CC BY 4.0**. See [third-party notices](THIRD_PARTY_NOTICES.md), [the current style/enclosure notes](docs/technical/svetitskhoveli-living-fresco.md) and [Living Fresco art guide](docs/art/living-fresco.md). The offline preview uses a reprojected source crop plus the existing repair and actual enclosure mesh; it is not a rendered runtime LOD or a performance benchmark. Godot import, local traversal and hardware FPS still need testing.
 
 ## First story interaction
 

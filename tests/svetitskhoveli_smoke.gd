@@ -66,6 +66,7 @@ func _run() -> void:
 	_check_assets()
 	_check_collision_shapes()
 	_check_ground_connection()
+	_check_enclosure()
 	await _check_gate_passage()
 	await _check_facade_and_camera()
 	await _check_credits()
@@ -133,7 +134,7 @@ func _check_assets() -> void:
 		_check(valid, "%s has finite, addressable textured geometry." % instance.name)
 	if first_material != null:
 		var texture := first_material.albedo_texture
-		_check(texture != null and texture.get_size() == Vector2(2048, 2048), "The whole landmark uses the authored 2048-pixel atlas.")
+		_check(texture != null and texture.get_size() == Vector2(2464, 2464), "The whole landmark uses the authored 2464-pixel Living Fresco atlas.")
 		if texture != null:
 			var image := texture.get_image()
 			_check(image != null and image.has_mipmaps(), "The runtime landmark texture includes distance-filtering mipmaps.")
@@ -183,9 +184,32 @@ func _check_collision_shapes() -> void:
 
 
 func _check_ground_connection() -> void:
-	for position in [Vector2(6, -23.7), Vector2(6, -27), Vector2(0, -35), Vector2(45, -70), Vector2(-45, -70), Vector2(0, -108)]:
+	for position in [Vector2(6, -23.7), Vector2(6, -27), Vector2(0, -35), Vector2(45, -70), Vector2(-45, -70), Vector2(0, -140)]:
 		var hit := _ray(Vector3(position.x, 5, position.y), Vector3(position.x, -3, position.y))
 		_check(not hit.is_empty() and absf((hit.get("position", Vector3(0, -10, 0)) as Vector3).y) < 0.03, "The gate/plaza route has continuous floor at %s." % position)
+
+
+func _check_enclosure() -> void:
+	var enclosure := _scene.get_node_or_null("CathedralExterior/Enclosure") as Node3D
+	_check(enclosure != null, "The existing cathedral has a separate scan-footprint enclosure.")
+	if enclosure == null:
+		return
+	var visual := enclosure.get_node_or_null("Visuals") as MeshInstance3D
+	_check(visual != null and visual.mesh != null, "Enclosure mesh is present.")
+	if visual != null and visual.mesh != null:
+		_check(visual.mesh.get_surface_count() == 1, "The enclosure has one material surface.")
+		var arrays := visual.mesh.surface_get_arrays(0)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var count := int((indices.size() if not indices.is_empty() else vertices.size()) / 3)
+		_check(count > 0 and count <= 1000, "The stone enclosure is lightweight.")
+		var material := visual.material_override as StandardMaterial3D
+		_check(material != null and material.albedo_texture != null and material.albedo_texture.get_size() == Vector2(1024, 1024), "The wall uses its single authored masonry texture.")
+	_check(enclosure.get_node("Collision").get_child_count() == 10, "The enclosure uses ten static collision proxies.")
+	_check(_ray(Vector3(6, 1, -24.1), Vector3(6, 1, -32)).is_empty(), "The entrance arch is traversable from the original gate.")
+	var wall_hit := _ray(Vector3(21, 1, -24.1), Vector3(21, 1, -34))
+	var wall_collider := wall_hit.get("collider") as Node
+	_check(wall_collider != null and enclosure.is_ancestor_of(wall_collider), "The wall beside the entrance has solid collision.")
 
 
 func _check_gate_passage() -> void:

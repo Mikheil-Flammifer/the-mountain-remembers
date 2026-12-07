@@ -1,0 +1,80 @@
+{
+  "style": "The Living Fresco - Golden Kartli",
+  "source_glb_sha256": "ce8b34d974988b62b3dad61d48d1218c02d685d06c803579a74effa4dd06698e",
+  "source_atlas": [
+    4096,
+    4096
+  ],
+  "previous_atlas": [
+    2048,
+    2048
+  ],
+  "atlas": [
+    2464,
+    2464
+  ],
+  "linear_resolution_increase_percent": 20.3125,
+  "texel_count_increase_percent": 44.7509765625,
+  "atlas_bytes": 478916,
+  "source_crop_triangles": 345687,
+  "existing_repair_triangles": 83,
+  "projections": [
+    {
+      "projection": "south",
+      "source_pixels": 439397,
+      "repair_pixels": 52742,
+      "slot": [
+        0,
+        0,
+        1146,
+        922
+      ]
+    },
+    {
+      "projection": "north",
+      "source_pixels": 439267,
+      "repair_pixels": 52630,
+      "slot": [
+        1232,
+        0,
+        2378,
+        922
+      ]
+    },
+    {
+      "projection": "east",
+      "source_pixels": 146637,
+      "repair_pixels": 139836,
+      "slot": [
+        0,
+        926,
+        596,
+        1848
+      ]
+    },
+    {
+      "projection": "west",
+      "source_pixels": 286640,
+      "repair_pixels": 53,
+      "slot": [
+        616,
+        926,
+        1207,
+        1848
+      ]
+    },
+    {
+      "projection": "top",
+      "source_pixels": 568686,
+      "repair_pixels": 98825,
+      "slot": [
+        1232,
+        926,
+        2464,
+        1589
+      ]
+    }
+  ],
+  "existing_mesh_blob": "9b48773ed231acd36f11a8e7080828e38ff28142",
+  "method": "Native re-projection from the 4096 px scan into the existing historical UV slots; reconstructed repair projections; restrained warm palette and edge-preserving filtering. Geometry, normals, UVs and indices remain unchanged."
+}
