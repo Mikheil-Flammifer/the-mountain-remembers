@@ -1,6 +1,6 @@
 # Game settings
 
-Press F1 in the main game or standalone Jvari exterior. F1 or Escape closes the settings overlay; Escape cancels a pending key capture first. Closing without Apply & save discards the draft. A settings panel cannot stack over dialogue, journal or confirmation; close the story panel first.
+Press F1 in the main game or standalone Jvari/Svetitskhoveli exterior preview. F1 or Escape closes the settings overlay; Escape cancels a pending key capture first. Closing without Apply & save discards the draft. A settings panel cannot stack over dialogue, journal or confirmation; close the story panel first.
 
 ## Options and defaults
 

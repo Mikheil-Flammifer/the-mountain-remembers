@@ -34,3 +34,5 @@ Reports `fresco_report.json` and `enclosure_report.json` record projection and g
 ## Verification and local review
 
 The source crop, atlas projections, wall mesh winding/normals/indices, budgets, open arch and offline source-projection preview were inspected; uploaded asset blobs are checked against local Git hashes. Preview is an offline render of the reprojected source crop, existing repair and actual enclosure mesh, not the exact imported runtime LOD or a Godot screenshot. The environment lacks a Godot executable; editor import, traversal, LOD transitions, lighting, collisions and FPS remain local checks. Run the updated `tests/svetitskhoveli_smoke.gd` after import and inspect the north-gate route in the main scene.
+
+**Later integration:** The author subsequently selected the full fortified complex for the main game. The simpler exterior and its assets remain unchanged as an alternative. See [full complex and current main route](svetitskhoveli-full-complex.md).

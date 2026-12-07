@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/story_ui.tscn" id="5_story_ui"]
 [ext_resource type="Script" path="res://story/story_session.gd" id="6_story_session"]
 [ext_resource type="PackedScene" path="res://ui/weapon_details.tscn" id="7_weapon_details"]
-[ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_exterior.tscn" id="8_cathedral"]
+[ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_full_exterior.tscn" id="8_cathedral"]
 [ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="9_credits"]
 
 [sub_resource type="BoxMesh" id="UnitBox"]
@@ -370,6 +370,8 @@ outline_size = 8
 text = "SVETITSKHOVELI\nNORTH GATE"
 
 [node name="CathedralExterior" parent="." instance=ExtResource("8_cathedral")]
+position = Vector3(22.1, 0, -116.9)
+rotation_degrees = Vector3(0, -90, 0)
 
 [node name="Xizane" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0.1, 8)

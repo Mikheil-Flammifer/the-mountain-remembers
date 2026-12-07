@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_full_exterior.tscn" id="1_exterior"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/prototype_hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="4_credits"]
+
+[sub_resource type="Environment" id="ExteriorEnvironment"]
+background_mode = 1
+background_color = Color(0.82, 0.82, 0.72, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.85, 0.79, 0.68, 1)
+ambient_light_energy = 0.72
+
+[sub_resource type="BoxShape3D" id="ApproachClosure"]
+size = Vector3(0.6, 4, 6)
+
+[node name="SvetitskhoveliFullPreview" type="Node3D"]
+metadata/scope = "Standalone inspection of the same full exterior used in the main game."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("ExteriorEnvironment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -32, 0)
+light_color = Color(1, 0.94, 0.81, 1)
+light_energy = 0.98
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 70.0
+
+[node name="Exterior" parent="." instance=ExtResource("1_exterior")]
+
+[node name="PreviewSafetyBoundary" type="StaticBody3D" parent="."]
+position = Vector3(92.7, 2, 16.1)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="PreviewSafetyBoundary"]
+shape = SubResource("ApproachClosure")
+
+[node name="Xizane" parent="." instance=ExtResource("2_player")]
+position = Vector3(79, 0.1, 16.1)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="PrototypeHUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="AssetCredits" parent="." instance=ExtResource("4_credits")]

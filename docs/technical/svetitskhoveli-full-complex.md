@@ -7,8 +7,9 @@ The author requested a separate complete complex that reuses the existing cathed
 ## Scenes
 
 - Reusable full complex: `res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn`. Its `Cathedral` child directly instances the existing `res://assets/environments/svetitskhoveli/svetitskhoveli.tscn` at its established ground-fit offset, Y=-1.2. The new `Fortifications` child provides the enclosure, towers, gates, roofed range, and remains.
-- Standalone walkable review: `res://world/mtskheta/svetitskhoveli_full_exterior.tscn`. Open it and press F6. Xizane starts outside the larger gate, with the usual controls and F9 source credit. Both gates lead into the courtyard.
-- The previous `svetitskhoveli_exterior.tscn`, simpler `enclosure.tscn`, cathedral scene, original meshes, textures, collision, and main scene remain untouched. F5 still runs the existing main route. No story changes.
+- Active exterior: `res://world/mtskheta/svetitskhoveli_full_exterior.tscn`. This contains only world geometry, paths, boundaries and the reusable full complex. The main scene directly instances it.
+- Standalone walkable review: `res://world/mtskheta/svetitskhoveli_full_preview.tscn`. Open it and press F6. Xizane starts outside the larger gate, with the usual controls and F9 source credit. Both gates lead into the courtyard. The preview closes the approach opening with a safety boundary.
+- F5 keeps the original course, player, camera, story, lighting and HUD. The full exterior is rotated -90 degrees around Y and positioned at (22.1, 0, -116.9). Its local +X approach faces the original course; the gate center at local Z=16.1 maps to world X=6. The two flat grounds overlap by 0.1 m at Y=0, and the 6 m opening in the exterior boundary aligns with the original course north-gate opening. The main gatehouse is approximately at world Z=-53.2. The second gate remains accessible by walking around the compound. The old `svetitskhoveli_exterior.tscn`, simpler enclosure, original cathedral and fortification assets remain unchanged. No story changes.
 
 ## Source and history
 
@@ -52,4 +53,7 @@ Offline checks: finite mesh positions, normalized normals, valid UVs/indices and
 
 ```powershell
 godot_console --headless --path . --script res://tests/svetitskhoveli_full_smoke.gd
+godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
 ```
+
+The integration smoke check follows the actual main route, checks the floor seam and both gateway corridors, drives Xizane through the larger gate, and uses the original cathedral's local coordinates for facade collision and camera tests. The source credits, story save isolation and original reset behavior are retained. Local Godot import and rendered playtesting remain required.

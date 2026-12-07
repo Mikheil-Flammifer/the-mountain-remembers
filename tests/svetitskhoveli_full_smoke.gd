@@ -2,7 +2,8 @@ extends SceneTree
 ## Separate compound smoke test: no player saves or story state are touched.
 const FULL := "res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn"
 const EXISTING := "res://assets/environments/svetitskhoveli/svetitskhoveli.tscn"
-const PREVIEW := "res://world/mtskheta/svetitskhoveli_full_exterior.tscn"
+const PREVIEW := "res://world/mtskheta/svetitskhoveli_full_preview.tscn"
+const EXTERIOR := "res://world/mtskheta/svetitskhoveli_full_exterior.tscn"
 var failures := 0
 
 func _initialize() -> void:
@@ -57,6 +58,7 @@ func _run() -> void:
 	_check(not _ray(world, Vector3(80, 1, 22), Vector3(53, 1, 22)).is_empty(), "Main gate pier is solid.")
 	_check(not _ray(world, Vector3(80, 1, 43), Vector3(53, 1, 43)).is_empty(), "Second gate pier is solid.")
 	_check(not _ray(world, Vector3(-78, 1, 65.4), Vector3(-53, 1, 65.4)).is_empty(), "Round tower is solid.")
+	_check(load(EXTERIOR) is PackedScene, "The reusable exterior loads.")
 	_check(load(PREVIEW) is PackedScene, "The separate walkable preview loads.")
 	compound.queue_free()
 	if failures == 0:

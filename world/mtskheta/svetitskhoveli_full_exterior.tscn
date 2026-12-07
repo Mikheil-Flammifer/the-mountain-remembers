@@ -1,16 +1,6 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn" id="1_complex"]
-[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://ui/prototype_hud.tscn" id="3_hud"]
-[ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="4_credits"]
-
-[sub_resource type="Environment" id="ExteriorEnvironment"]
-background_mode = 1
-background_color = Color(0.82, 0.82, 0.72, 1)
-ambient_light_source = 3
-ambient_light_color = Color(0.85, 0.79, 0.68, 1)
-ambient_light_energy = 0.72
 
 [sub_resource type="StandardMaterial3D" id="Earth"]
 albedo_color = Color(0.63, 0.61, 0.35, 1)
@@ -32,19 +22,14 @@ size = Vector3(177, 4, 0.6)
 [sub_resource type="BoxShape3D" id="EastWestBoundary"]
 size = Vector3(0.6, 4, 168)
 
+[sub_resource type="BoxShape3D" id="EastNorthBoundary"]
+size = Vector3(0.6, 4, 80.1)
+
+[sub_resource type="BoxShape3D" id="EastSouthBoundary"]
+size = Vector3(0.6, 4, 81.9)
+
 [node name="SvetitskhoveliFullExterior" type="Node3D"]
-metadata/scope = "Separate walkable full-complex inspection scene; the existing main route and simpler enclosure are unchanged."
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("ExteriorEnvironment")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -32, 0)
-light_color = Color(1, 0.94, 0.81, 1)
-light_energy = 0.98
-shadow_enabled = true
-directional_shadow_mode = 1
-directional_shadow_max_distance = 70.0
+metadata/scope = "Reusable full fortified exterior with an east approach opening; main and standalone scenes share this world geometry."
 
 [node name="Ground" type="StaticBody3D" parent="."]
 position = Vector3(4.5, -0.25, 17)
@@ -63,8 +48,8 @@ shape = SubResource("GroundShape")
 [node name="Paths" type="Node3D" parent="."]
 
 [node name="MainGatePath" type="MeshInstance3D" parent="Paths"]
-position = Vector3(64, 0.009, 16.1)
-scale = Vector3(56, 0.014, 5.5)
+position = Vector3(64.5, 0.009, 16.1)
+scale = Vector3(57, 0.014, 5.5)
 mesh = SubResource("UnitBox")
 material_override = SubResource("PathMaterial")
 cast_shadow = 0
@@ -95,20 +80,16 @@ shape = SubResource("NorthSouthBoundary")
 position = Vector3(4.5, 2, 100.7)
 shape = SubResource("NorthSouthBoundary")
 
-[node name="East" type="CollisionShape3D" parent="Boundary"]
-position = Vector3(92.7, 2, 17)
-shape = SubResource("EastWestBoundary")
+[node name="EastNorth" type="CollisionShape3D" parent="Boundary"]
+position = Vector3(92.7, 2, -26.95)
+shape = SubResource("EastNorthBoundary")
+
+[node name="EastSouth" type="CollisionShape3D" parent="Boundary"]
+position = Vector3(92.7, 2, 60.05)
+shape = SubResource("EastSouthBoundary")
 
 [node name="West" type="CollisionShape3D" parent="Boundary"]
 position = Vector3(-83.7, 2, 17)
 shape = SubResource("EastWestBoundary")
 
 [node name="Complex" parent="." instance=ExtResource("1_complex")]
-
-[node name="Xizane" parent="." instance=ExtResource("2_player")]
-position = Vector3(79, 0.1, 16.1)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="PrototypeHUD" parent="." instance=ExtResource("3_hud")]
-
-[node name="AssetCredits" parent="." instance=ExtResource("4_credits")]

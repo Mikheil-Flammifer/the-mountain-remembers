@@ -21,7 +21,7 @@ Close the running game and editor before pulling. If Git refuses because of loca
 
 ## Game settings
 
-Press **F1** in exploration (main scene or standalone Jvari). The menu includes window/fullscreen, VSync, FPS cap, separate camera X/Y inversion, camera and zoom sensitivity, master/music/effects/ambience volume, and physical-key reassignment for gameplay actions. Apply & save stores preferences in `user://game_settings.cfg`. Escape or Cancel discards unapplied changes; Reset to defaults is staged until applied. Existing dialogue and journal panels must be closed before opening settings. Fixed F1/Esc/F3/F7/F8/F9 shortcuts remain available as before outside settings. Dialogue choices stay on 1–3 independently of equipment keys. See [settings behavior and testing](docs/technical/game-settings.md).
+Press **F1** in exploration (main scene or standalone Jvari/Svetitskhoveli preview). The menu includes window/fullscreen, VSync, FPS cap, separate camera X/Y inversion, camera and zoom sensitivity, master/music/effects/ambience volume, and physical-key reassignment for gameplay actions. Apply & save stores preferences in `user://game_settings.cfg`. Escape or Cancel discards unapplied changes; Reset to defaults is staged until applied. Existing dialogue and journal panels must be closed before opening settings. Fixed F1/Esc/F3/F7/F8/F9 shortcuts remain available as before outside settings. Dialogue choices stay on 1–3 independently of equipment keys. See [settings behavior and testing](docs/technical/game-settings.md).
 
 ## Controls (defaults)
 
@@ -62,7 +62,7 @@ Follow the **SVETITSKHOVELI / NORTH GATE** sign at the far end of the original c
 | Far | 2,199 | Same atlas and material |
 | Enclosure | 608 | One 1024 × 1024 masonry texture |
 
-The cathedral keeps its existing historical-cleanup geometry, LODs and collision. Its atlas was reprojected from the original 4096-pixel scan rather than simply enlarged: 20.3% greater linear resolution, warmer stone, clay roofs and softened photo noise. The new enclosing wall follows the scan's irregular footprint, with an authored open arch and simple collision. The present fortified enclosure was rebuilt in 1787, so its later towers, battlements, and modern buildings are not copied into the 16th–17th-century setting. The precise earlier wall is unknown; the wall height, gate and its gameplay location are approximations. No cars, scanned streets, modern surroundings or scaffolding are added.
+The cathedral keeps its existing historical-cleanup geometry, LODs and collision. Its atlas was reprojected from the original 4096-pixel scan rather than simply enlarged: 20.3% greater linear resolution, warmer stone, clay roofs and softened photo noise. The new enclosing wall follows the scan's irregular footprint, with an authored open arch and simple collision. The earlier simpler wall remains available as a period-inspired alternative. At the author’s request, the active route now uses the full fortified complex described below; its later towers and battlements are an artistic interpretation of uncertain earlier forms, not a verified 16th–17th-century reconstruction. No cars, scanned streets, modern surroundings or scaffolding are added.
 
 The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, adapted under **CC BY 4.0**. See [third-party notices](THIRD_PARTY_NOTICES.md), [the current style/enclosure notes](docs/technical/svetitskhoveli-living-fresco.md) and [Living Fresco art guide](docs/art/living-fresco.md). The offline preview uses a reprojected source crop plus the existing repair and actual enclosure mesh; it is not a rendered runtime LOD or a performance benchmark. Godot import, local traversal and hardware FPS still need testing.
 
@@ -201,6 +201,7 @@ godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
+godot_console --headless --path . --script res://tests/svetitskhoveli_full_smoke.gd
 godot_console --headless --path . --script res://tests/humanoid_smoke.gd
 godot_console --headless --path . --script res://tests/khevsur_equipment_smoke.gd
 godot_console --headless --path . --script res://tests/georgian_swords_smoke.gd
@@ -237,8 +238,8 @@ A separate, period-inspired exterior landmark is available in `res://world/mtskh
 
 The Jvari landmark now uses **The Living Fresco — Sacred Hill** art direction: warm painterly stone and clay, with softened photo detail, matching LOD colors, and unchanged geometry. [Regional art direction](docs/art/living-fresco.md) · [before/after preview](docs/previews/jvari_fresco.webp).
 
-## Svetitskhoveli — full fortified complex (separate scene)
+## Svetitskhoveli — full fortified complex (active in main)
 
 ![Full Living Fresco complex, offline preview](docs/previews/svetitskhoveli_full.webp)
 
-The reusable `assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn` instances the existing cathedral unchanged and adds a scan-calibrated full enclosure, six round tower interpretations, two rectangular projections, battlements, two open gateways and a medieval palace area. Open `world/mtskheta/svetitskhoveli_full_exterior.tscn` and press F6 to inspect it. The old simpler enclosure, existing main scene and cathedral remain unchanged. The fortified appearance is an explicit artistic choice: the surviving walls were rebuilt in 1787, and uncertain earlier features are approximated. Modern scan objects are excluded. [Technical and historical notes](docs/technical/svetitskhoveli-full-complex.md).
+The reusable `assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn` instances the existing cathedral unchanged and adds a scan-calibrated full enclosure, six round tower interpretations, two rectangular projections, battlements, two open gateways and a medieval palace area. F5 now reaches the complete fortified complex through the original courtyard north gate. The main scene instances `world/mtskheta/svetitskhoveli_full_exterior.tscn`, rotated to line up the main gate with the original path. For standalone inspection, open `world/mtskheta/svetitskhoveli_full_preview.tscn` and press F6. The old simpler exterior and cathedral assets remain available and unchanged. The fortified appearance is an explicit artistic choice: the surviving walls were rebuilt in 1787, and uncertain earlier features are approximated. Modern scan objects are excluded. [Technical and historical notes](docs/technical/svetitskhoveli-full-complex.md).
