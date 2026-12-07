@@ -90,6 +90,10 @@ cycle_sword={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":55)]
 }
+cycle_head={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":56)]
+}
 toggle_weapon_details={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":4194338)]

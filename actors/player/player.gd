@@ -23,6 +23,7 @@ const EQUIPMENT_ACTIONS := {
 @export var shield_variants: Array[EquipmentItem] = []
 @export var garment_variants: Array[EquipmentItem] = []
 @export var sword_variants: Array[EquipmentItem] = []
+@export var head_variants: Array[EquipmentItem] = []
 
 @onready var visual_root: HumanoidVisual = $VisualRoot
 @onready var camera_rig: CameraController = $CameraRig
@@ -56,6 +57,8 @@ func _physics_process(delta: float) -> void:
 			equipment.cycle_slot(&"garment", garment_variants)
 		if Input.is_action_just_pressed(&"cycle_sword"):
 			equipment.cycle_slot(&"right_hand", sword_variants)
+		if Input.is_action_just_pressed(&"cycle_head"):
+			equipment.cycle_slot(&"head", head_variants)
 
 	var input_vector := Vector2.ZERO
 	if controls_active:

@@ -161,6 +161,7 @@ func _check_parts_panel() -> void:
 	_check(_part_row_texts().has("• პირი") and not _part_row_texts().has("• ყუა"), "Translated anatomy remains correct for the selected straight sword.")
 	var summary := (_scene.get_node("PrototypeHUD").get("equipment_status") as Label).text
 	_check(summary.contains("სწორი მახვილი"), "The equipment summary refreshes with the language.")
+	_check(summary.contains("ხევსურული ჯაჭვის პერანგი") and summary.contains("ხევსურული ჩაჩქანი"), "The default mail coat and headgear show their Georgian item names in the live HUD.")
 	await _tap_key(KEY_F8)
 	_check(_manager.get("current_locale") == "en", "A second F8 returns to English.")
 

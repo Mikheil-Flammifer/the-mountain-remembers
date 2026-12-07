@@ -1,15 +1,17 @@
 # Khevsurian-inspired shield assets
 
-These two original game adaptations use the author's supplied photograph of two round shields as a visual reference. They are not imported Tripo meshes or archaeological reconstructions. The Georgian National Museum's catalogue entry for a pair of Khevsurian shields lists diameters of 29 cm and 21 cm; these are the chosen game diameters. The hand grip stays large enough for the existing prototype hand. Source: https://museum.ge/index.php?cid=&col_id=11519&m=305
+These two original game adaptations use the author's supplied photograph of two round shields as a visual reference. They are not imported Tripo meshes or archaeological reconstructions. The author requested larger shields after trying the first pass, so the game diameters are now **50 cm and 42 cm**. This is an intentional gameplay scale choice. The earlier 29 cm / 21 cm dimensions came from a Georgian National Museum catalogue pair and are retained here only as the source of the previous scale: https://museum.ge/index.php?cid=&col_id=11519&m=305
 
 | Asset | Diameter | Triangles | Mesh surfaces | Albedo |
 |---|---:|---:|---:|---|
-| `khevsur_shield_riveted` | 0.29 m | 484 | 1 | 1000 × 1000 WebP |
-| `khevsur_shield_dark` | 0.21 m | 356 | 1 | 1000 × 1000 WebP |
+| `khevsur_shield_riveted` | 0.50 m | 484 | 1 | 1000 × 1000 WebP |
+| `khevsur_shield_dark` | 0.42 m | 356 | 1 | 1000 × 1000 WebP |
 
 ## Geometry, UVs, and materials
 
 Each saved scene contains one static MeshInstance3D. Fronts face local -X, +Y is up, and the grip crosses the socket origin. Rims, a shallow shell, the riveted shield's boss, and the grip have geometry. Plate seams, rivets, and wear are albedo detail. The two shields have separate shared opaque StandardMaterial3D resources. There are no item physics bodies, skeletons, runtime mesh builders, transparency, normal-map lookups, or per-frame item scripts.
+
+The new diameters enlarge the radial face profile without scaling the hand grip, socket offset, or shell depth. The face center remains at local Y = 0.02 m; the rear shell is at X = -0.042 m. The grip is 0.028 × 0.114 × 0.028 m, centered at (0.008, 0.02, 0), with its two supports unchanged. This keeps the hand fit while giving the shield a larger visible silhouette. Saved metadata records `diameter_m` and `grip_length_m`; triangle counts, UV coverage, materials, and texture resolution remain unchanged.
 
 Front UVs project the shield Y/Z plane into a circle centered at (0.5, 0.5). The texture-space radius is 0.468 for the riveted shield and 0.448 for the dark shield, fitted to the actual generated disc boundaries. The rear shell samples (0.50, 0.285); joined grip geometry samples (0.50, 0.30) with a brown vertex tint. Rear/edge faces and the grip share the face material.
 

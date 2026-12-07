@@ -166,3 +166,50 @@ Two early wording mismatches came from compiled translations predating the last 
 ### Local acceptance still needed
 
 The saved artifacts and CPU checks are not Godot GPU screenshots or a benchmark of the author's MX330. Check material appearance, the long dress during wide strides/jumps, shield grip, sword clearance on slopes, Georgian wording, and the F7/F8 interface in the Windows game. The shared body and movement clips remain development art; the equipment does not add combat mechanics.
+
+## Warrior mail outfit and larger shields
+
+The next author-requested asset pass adds a mail coat and separate open-face coif, based on the two supplied warrior reference photographs. The riveted shield grows from 0.29 m to **0.50 m** in diameter; the dark shield grows from 0.21 m to **0.42 m**. These are gameplay dimensions chosen for readability. Both shields retain their existing 0.114 m grip, attachment offset, textures, and triangle counts.
+
+The new default preview outfit is the mail coat, coif, curved sword, and riveted shield. It is an equipment inspection choice, not a change to the story's opening canon. **6** cycles all three garments; **8** switches the coif and traveller's hat; **1** removes/restores the selected headgear. Head and garment choices remain independent. Both new display names appear in English and Georgian.
+
+### Saved assets and budgets
+
+| Measure | Verified value |
+|---|---:|
+| Mail coat | 626 triangles, 1 mesh surface |
+| Coif and low cap | 256 triangles, 1 mesh surface |
+| Shared mail atlas | 1000 × 1000 RGB WebP, 358,242 source bytes |
+| New default dressed actor after coverage hiding | 2,478 triangles across 9 visible surfaces |
+| All eight textured items | 7 source textures, 1,353,720 bytes total |
+
+The two new items share one external opaque material and texture. The coat uses the existing 18-bone Skin; the coif follows the head socket. Mail links are texture detail. No additional skeleton, cloth solver, collision body, or per-item process callback was introduced. Source bytes and surface counts are not GPU memory or frame-time measurements.
+
+### Checks completed on Godot 4.7.2
+
+The final complete editor import exits 0 without warning/error lines. The initial art import ran before the generated scenes existed and reported those temporary missing references; the generator subsequently produced both saved scenes, and the complete import and actual main-scene suites below load them successfully.
+
+All four relevant integration suites passed with exit 0 and no warning/error lines:
+
+```sh
+godot --headless --path . --script res://tests/khevsur_equipment_smoke.gd
+godot --headless --path . --script res://tests/humanoid_smoke.gd
+godot --headless --path . --script res://tests/story_smoke.gd
+godot --headless --path . --script res://tests/localization_smoke.gd
+```
+
+The equipment suite measures both actual enlarged shield faces and their unchanged hand grips. It checks the shared mail atlas, opaque mipmapped textures, one surface per item, valid geometry, all named skin binds, normalized weights, and actor independence. Front-facing triangle-intersection probes to both eyes and the nose confirm that the coif leaves the face open. The coat keeps the head, hands, trousers, and boots visible while covering torso and arms.
+
+Physical 6/8 inputs exercise all three garments and both headpieces, including wrapping, held keys, remove/restore memory, released controls, and control recapture. The story suite also blocks 8 while the journal is open. The humanoid suite verifies existing movement and animation with the new default outfit: walking 3.20 m/s, running 5.50 m/s, and maximum inverse-bind reconstruction error 0.000024 m. The coat's maximum sampled walk/run/airborne vertex displacement is 0.376 m.
+
+The localization suite checks **130 catalog entries** and **33 Georgian letters**, plus the new coat/coif names in the real HUD after F8. Language and story tests keep their writes in isolated test folders.
+
+A separate headless layout probe examined 24 combinations at 1280 × 720: both languages, three garments, two headpieces, and captured/released control. The three-line equipment hint and two-line item summary fit their containers. The controls panel occupies y551–696; the interaction prompt ends at y546, leaving a 5-pixel gap. No clipped lines or overlap were found in those cases. This is a layout measurement, not a rendered GPU screenshot.
+
+### Actual geometry review
+
+The preview exporter now includes the mail coat and complete equipped warrior with both shields. Actual Godot pose data was CPU-skinned and rendered in Blender 4.3.2. Front, shield-side, and back views of idle, walking, running, and airborne samples with the larger riveted shield were checked. The hood/collar overlap, exposed face, closed shoulders, split hem, and shield position showed no obvious new clipping in those samples. The gallery compares both shield sizes on the same outfit at equal scale.
+
+The committed [warrior preview](../previews/khevsur_warrior.webp) and refreshed [equipment sheet](../previews/khevsur_equipment.webp) render the saved meshes and textures. The source generator and native scenes are committed together; ordinary play requires no Blender or rebuild step.
+
+The body and animation remain prototypes. Coif motion is rigid to the head; the coat uses skeletal deformation rather than cloth dynamics. Check final lighting, moving material detail, slope clearance, and appearance in Godot on the author's Windows machine. No MX330 frame rate or finished-game minimum specification was measured in this pass.

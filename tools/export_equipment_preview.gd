@@ -24,7 +24,7 @@ func _run() -> void:
 	_equipment.name = "EquipmentComponent"
 	actor.add_child(_equipment)
 	root.add_child(actor)
-	for garment in ["khevsur_male_tunic", "khevsur_female_dress"]:
+	for garment in ["khevsur_male_tunic", "khevsur_female_dress", "khevsur_warrior_mail"]:
 		var definition := load("res://items/definitions/%s.tres" % garment)
 		if definition == null or not _equipment.call("equip", definition):
 			push_error("Cannot equip inspection garment: " + garment)
@@ -34,6 +34,22 @@ func _run() -> void:
 		await _pose(garment + "_walk", 3.2, true, 0.0, 26)
 		await _pose(garment + "_run", 5.5, true, 0.0, 25)
 		await _pose(garment + "_airborne", 2.0, false, 3.0, 14)
+	# Check the complete outfit at its real equipped scale as well as isolated art.
+	for item in ["khevsur_mail_coif", "georgian_curved_sword"]:
+		if not _equipment.call("equip", load("res://items/definitions/%s.tres" % item)):
+			push_error("Cannot equip inspection item: " + item)
+			quit(1)
+			return
+	for shield in ["khevsur_shield_riveted", "khevsur_shield_dark"]:
+		if not _equipment.call("equip", load("res://items/definitions/%s.tres" % shield)):
+			push_error("Cannot equip inspection shield: " + shield)
+			quit(1)
+			return
+		var label: String = "warrior_" + shield.trim_prefix("khevsur_shield_")
+		await _pose(label + "_idle", 0.0, true, 0.0, 42)
+		await _pose(label + "_walk", 3.2, true, 0.0, 26)
+		await _pose(label + "_run", 5.5, true, 0.0, 25)
+		await _pose(label + "_airborne", 2.0, false, 3.0, 14)
 	for shield in ["khevsur_shield_riveted", "khevsur_shield_dark"]:
 		var packed := load("res://actors/humanoid/equipment/%s.tscn" % shield) as PackedScene
 		if packed == null:

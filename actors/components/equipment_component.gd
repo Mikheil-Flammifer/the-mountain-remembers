@@ -94,7 +94,7 @@ func get_equipped_visual(slot: StringName) -> Node3D:
 
 func get_summary() -> String:
 	return "%s · %s\n%s · %s" % [
-		tr("Hat on") if _equipped.has(&"head") else tr("Hat off"),
+		tr(_equipped[&"head"].display_name) if _equipped.has(&"head") else tr("Headgear off"),
 		tr(_equipped[&"right_hand"].display_name) if _equipped.has(&"right_hand") else tr("Weapon off"),
 		tr(_equipped[&"left_hand"].display_name) if _equipped.has(&"left_hand") else tr("Shield off"),
 		tr(_equipped[&"garment"].display_name) if _equipped.has(&"garment") else tr("Garment off"),

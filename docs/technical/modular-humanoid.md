@@ -2,7 +2,7 @@
 
 This milestone replaces the capsule-shaped visual placeholder with a small humanoid rig, movement animation, and interchangeable equipment. The existing player controller, camera, and course remain the playable test environment.
 
-The body remains a development mannequin with a restrained cloth/leather/metal palette. The default player now uses the first [textured Khevsurian equipment pass](khevsur-equipment.md). Its outfit is an original placeholder for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress or final character art.
+The body remains a development mannequin with a restrained cloth/leather/metal palette. The default player now uses the [textured warrior coat and coif](khevsur-warrior-source.md), curved sword, and enlarged riveted shield. This loadout is for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress, final character art, or a confirmed outfit for the story's opening.
 
 ## Try it
 
@@ -10,11 +10,12 @@ Run the main scene, click to capture control, and use the existing movement cont
 
 | Key | Action |
 |---|---|
-| 1 | Remove or restore the hat |
+| 1 | Remove or restore the selected headgear |
 | 2 | Remove or restore the sword |
 | 3 | Remove or restore the shield |
 | 4 | Remove or restore the garment |
 | 5 / 6 / 7 | Switch shield / garment / sword design |
+| 8 | Switch mail coif / traveller's hat |
 | F7 | Show the equipped weapon's part names |
 | F8 | Switch English / Georgian |
 | R | Reset position, camera, and movement animation; keep the current loadout |
@@ -22,7 +23,7 @@ Run the main scene, click to capture control, and use the existing movement cont
 
 Equipment keys operate while player control is captured. The HUD reports the current loadout. Restarting the scene restores the default loadout; saving inventory or outfit state is outside this milestone.
 
-Walk, run, jump, turn, climb the ramp, and push against a wall. The movement cycle follows actual horizontal travel after collision handling, so pushing into a wall should blend toward idle. Orbit the camera to inspect the front and sides, then remove the tunic to compare the underlying body regions.
+Walk, run, jump, turn, climb the ramp, and push against a wall. The movement cycle follows actual horizontal travel after collision handling, so pushing into a wall should blend toward idle. Orbit the camera to inspect the front and sides, then remove the garment to compare the underlying body regions. The three garment variants are the men's tunic, women's dress, and mail coat; headgear remains independently selectable.
 
 The sword and shield currently demonstrate attachment and equipment changes. Attack, block, damage, inventory, and loot behavior have not been added.
 
@@ -30,7 +31,7 @@ The sword and shield currently demonstrate attachment and equipment changes. Att
 
 | Part | Responsibility |
 |---|---|
-| `items/equipment_item.gd` and the four definition resources | Shared item ID, display-name translation key, slot, visual scene, body coverage, and anatomy IDs |
+| `items/equipment_item.gd` and `items/definitions/` | Shared item ID, display-name translation key, slot, visual scene, body coverage, and anatomy IDs |
 | `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
 | `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
 | `actors/humanoid/humanoid_visual.gd` | Animation parameters, garment compatibility, and body visibility |
@@ -42,13 +43,13 @@ The actor owns the mutable loadout. Shared item, mesh, material, skin, and anima
 
 ## Rigid attachments and a deforming garment
 
-The hat uses the head socket. The sword and shield use hand sockets. These are ordinary BoneAttachment3D nodes that copy bone transforms; they do not override the skeleton's pose. [1]
+The hat or mail coif uses the head socket, with one headpiece equipped at a time. The sword and shield use hand sockets. These are ordinary BoneAttachment3D nodes that copy bone transforms; they do not override the skeleton's pose. [1] The coif has no second skeleton and leaves the existing face visible.
 
 Each rigid demonstration item is assembled into one visual mesh rather than giving every decorative part a script or physics body. A sword can retain blade/guard/grip/pommel as authoring concepts while rendering as one assembled object.
 
 The tunic is a skinned mesh with bone weights and inverse bind transforms. It uses the same Skeleton3D as the body. MeshInstance3D explicitly references that skeleton and its Skin resource. A garment needs matching transforms and weights in addition to matching bone names. [2][3]
 
-The original prototype tunic covers `torso`, `upper_arms`, and `upper_legs`. The current Khevsurian men's tunic covers `torso`, `upper_arms`, and `forearms`, retaining trousers behind its side openings. The women's dress also covers `upper_legs` and `lower_legs`. Equipping it hides those underlying regions; removing it restores them. The component recomputes the union of coverage from all equipped definitions after a change, avoiding conflicting visibility decisions when more clothing is added later.
+The original prototype tunic covers `torso`, `upper_arms`, and `upper_legs`. The current Khevsurian men's tunic and warrior mail coat cover `torso`, `upper_arms`, and `forearms`, retaining trousers behind their skirt openings. The women's dress also covers `upper_legs` and `lower_legs`. Equipping a garment hides those underlying regions; removing it restores them. The component recomputes the union of coverage from all equipped definitions after a change, avoiding conflicting visibility decisions when more clothing is added later.
 
 An equipment replacement is prepared and checked before the current visual is removed. Invalid slots, missing scenes, and incompatible garment bindings are rejected without discarding the previous item.
 
@@ -91,7 +92,7 @@ Regeneration replaces the generated assets. Make intentional edits in the genera
 
 ## Performance decisions
 
-The prototype uses one skeleton per actor and a small set of coarse body regions. The body and hat reuse the opaque vertex-color palette; each new Khevsurian item has its own shared opaque textured material. There is one mesh per item. Covered body regions are hidden. Equipment changes are event-driven, and neither the item definitions nor the equipment component need a frame callback. There are no extra equipment collision bodies, cloth solvers, or per-part physics constraints.
+The prototype uses one skeleton per actor and a small set of coarse body regions. The body and original hat reuse the opaque vertex-color palette. Textured equipment uses external opaque materials; the warrior coat and coif share the same atlas and material. There is one mesh per item. Mail links, embroidery, and rivets are texture detail. Covered body regions are hidden. Equipment changes are event-driven, and neither the item definitions nor the equipment component need a frame callback. There are no extra equipment collision bodies, cloth solvers, or per-part physics constraints.
 
 Measured from the saved assets (new defaults supersede the original all-palette outfit):
 
@@ -103,12 +104,16 @@ Measured from the saved assets (new defaults supersede the original all-palette 
 | Hat / original retained sword | 168 / 100 triangles |
 | Curved sword / straight sword | 476 / 446 triangles |
 | Khevsurian men's tunic / women's dress | 596 / 636 triangles |
+| Warrior mail coat / mail coif | 626 / 256 triangles |
 | Riveted shield / dark shield | 484 / 356 triangles |
-| Default actor: hat, curved sword, riveted shield, men's tunic | 2,360 triangles across 9 visible mesh surfaces |
-| Same loadout with women's dress | 2,176 triangles across 7 visible mesh surfaces |
+| Current default: mail coif, curved sword, riveted shield, mail coat | 2,478 triangles across 9 visible mesh surfaces |
+| Comparison: original hat, curved sword, riveted shield, men's tunic | 2,360 triangles across 9 visible mesh surfaces |
+| Same comparison loadout with women's dress | 2,176 triangles across 7 visible mesh surfaces |
 | Shared Skin resources per rig | 1 |
 
 The visible surface count is not a measured draw-call or frame-rate result; render passes and the rest of the scene also contribute. The palette, item materials, textures, and Skin are external resources so saved scenes reuse the same loaded objects instead of embedding separate copies in each item.
+
+The shields' visible diameters are now 0.50 m and 0.42 m at the author's request. Their face profiles grow independently of the original 0.114 m hand grip, while the socket offset and triangle counts stay unchanged. Their wider moving silhouettes still need local inspection with the running animation and actual game camera.
 
 Separate body regions cost more render submissions than a single combined body, but enable clothing coverage and reuse. This small fixed set is a deliberate prototype tradeoff. Later asset work should measure the complete dressed actor before adding more materials, outfit layers, skeleton modifiers, or independently rendered details.
 

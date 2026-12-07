@@ -2,7 +2,7 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: movement, modular characters, the first story interaction, and six textured Georgian-inspired equipment assets, and an English/Georgian interface.** Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character body remain development placeholders; the new equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's sighting of Samdzivari in Mtskheta is author-confirmed.
+**Current build: movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** The latest outfit adds a warrior's mail coat and separate mail coif, with larger shields for gameplay readability. Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character body remain development placeholders; the equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's sighting of Samdzivari in Mtskheta is author-confirmed.
 
 ## Open and play
 
@@ -36,8 +36,9 @@ Close the running game and editor before pulling. If Git refuses because of loca
 | Left-click in game | Capture the cursor and resume control |
 | R | Return to the starting position and reset the camera |
 | F3 | Show or hide the camera follow rectangle and focus dot |
-| 1 / 2 / 3 / 4 while exploring | Toggle hat / sword / shield / garment |
+| 1 / 2 / 3 / 4 while exploring | Toggle headgear / sword / shield / garment |
 | 5 / 6 / 7 while exploring | Switch shield / garment / sword design |
+| 8 while exploring | Switch between the mail coif and traveller's hat |
 | F7 while exploring | Show or hide the equipped weapon's part names |
 | F8, or the language button | Switch English / ქართული, including an open story panel |
 
@@ -55,26 +56,34 @@ Only journal discoveries are saved in this milestone. Position, outfit, and an u
 
 ## Modular character and equipment
 
-The humanoid visual is separate from movement and camera code. It uses one skeleton for the body and tunic, with bone sockets for the rigid hat, sword, and shield. The tunic hides the body regions it covers, then restores them when removed. Item definitions are shared resources; each actor owns its own equipped state.
+The humanoid visual is separate from movement and camera code. It uses one skeleton for the body and garments, with bone sockets for rigid headgear, sword, and shield. A garment hides the body regions it covers, then restores them when removed. Item definitions are shared resources; each actor owns its own equipped state.
 
 Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. The sword and shield are visual attachment demonstrations; attack and block gameplay are not implemented.
 
-All four slots start equipped, with the curved sword, riveted shield, and men's tunic selected. Keys 1–4 toggle them while the cursor is captured; 5 switches shields, 6 switches between the men's tunic and women's dress, and 7 switches swords for asset inspection. Removing/restoring an item preserves the last selected design. These are prototype preview controls, not an inventory or a story choice. R preserves the current loadout; restarting the scene restores the defaults. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
+All four slots start equipped: **mail coif, mail coat, curved sword, and riveted shield**. Keys 1–4 toggle them while the cursor is captured; 5 switches shields, 6 cycles the men's tunic, women's dress, and mail coat, 7 switches swords, and 8 switches headgear. The coif and hat share one head slot, so swapping them replaces the previous headpiece. Removing/restoring an item preserves the last selected design. These are prototype preview controls, not an inventory or a story choice. R preserves the current loadout; restarting the scene restores the defaults. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
 
 ## Khevsurian equipment
 
 ![Actual generated equipment meshes; offline CPU render](docs/previews/khevsur_equipment.webp)
 
-The two shields and two garments are usable saved Godot 3D scenes with one material each. Every color texture is exactly **1000 × 1000**. Shields are rigid left-hand attachments; garments deform through the existing 18-bone rig and hide their covered body regions. Decorative rivets and embroidery live in the textures rather than separate moving objects. No cloth solver, extra physics body, or runtime mesh builder is added.
+The shields, embroidered clothes, and warrior outfit are usable saved Godot 3D scenes with one mesh surface and material per item. Every color texture is exactly **1000 × 1000**. Shields are rigid left-hand attachments; garments deform through the existing 18-bone rig and hide their covered body regions. Decorative rivets, embroidery, and mail links live in the textures rather than separate moving objects. No cloth solver, extra physics body, or runtime mesh builder is added.
 
 | Asset | Triangles | Design |
 |---|---:|---|
-| Riveted shield | 484 | Concentric iron plates, small boss; 29 cm diameter |
-| Dark shield | 356 | Dark iron and four curved plate shapes; 21 cm diameter |
+| Riveted shield | 484 | Concentric iron plates, small boss; **50 cm diameter** |
+| Dark shield | 356 | Dark iron and four curved plate shapes; **42 cm diameter** |
 | Men's tunic | 596 | Dark wool, geometric bib/cuffs/hem, knee-length side openings |
 | Women's dress | 636 | Decorated bib/cuffs/hem, ankle-length silhouette |
+| Warrior mail coat | 626 | Knee-length mail with split skirt, shared-rig sleeves, simple belt details |
+| Mail coif | 256 | Separate open-face head covering with a small metal skullcap |
 
-These are Khevsurian-inspired adaptations based on the author's reference photographs, not dated reconstructions or finished male/female bodies. The gallery is an offline render of the actual meshes; shields are enlarged in the sheet. See [asset paths, budgets, source artwork, and validation](docs/technical/khevsur-equipment.md).
+The shield faces are enlarged from the earlier 29 cm / 21 cm models at the author's request. Their original grips stay aligned with the hand, and their triangle counts and textures stay the same. The new dimensions are a gameplay choice.
+
+![Warrior mail outfit and larger equipped shield; actual geometry rendered offline](docs/previews/khevsur_warrior.webp)
+
+The **Khevsurian mail coat / ხევსურული ჯაჭვის პერანგი** adds a split knee-length mail silhouette and simple belt details. Its matching **Khevsurian mail coif / ხევსურული ჩაჩქანი** is a separate head attachment with an open face and a small metal skullcap. Both share one opaque 1000-pixel texture atlas and one material. The coat follows the existing skeleton; the coif follows the head socket. This keeps both pieces interchangeable without a cloth simulation or individual modeled rings. See [the warrior source and mesh budgets](docs/technical/khevsur-warrior-source.md).
+
+These are Khevsurian-inspired adaptations based on the author's reference photographs, not dated reconstructions or finished male/female bodies. The galleries render the actual meshes offline. The warrior loadout is selected for asset inspection; it does not establish Xizane's outfit in the story's monastic opening. See [asset paths, budgets, source artwork, and validation](docs/technical/khevsur-equipment.md).
 
 ## Swords and bilingual text
 
@@ -108,7 +117,7 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 5. Press Escape while moving, then click to resume. Test switching away from the game and returning.
 6. Press R, and separately walk off the open edge behind the starting area to test recovery.
 7. Press F3. Tap A/D, then hold them: the view should hold during small movements and begin following as the dot crosses an edge. Try a jump and the ramp, then orbit/zoom near the doorway and corners. Resize the game window and check that the overlay still follows the dot correctly.
-8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the tunic and hand equipment. Use 1–4 to remove and restore each item, including while moving. Use 5/6/7 to try both shields, both garments, and both swords; check the long hem during running and jumping.
+8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the mail coat, face opening, and larger shields. Use 1–4 to remove and restore each item, including while moving. Use 5/6/7/8 to try both shields, all three garments, both swords, and both headpieces; check shoulder and skirt deformation, shield clearance, and the long dress hem during running and jumping.
 9. Approach the wayfarer, open with E, and close the greeting with Escape. No discovery should be awarded until you hear his account. Reopen and choose a reply. Movement, equipment keys, and camera orbit should stay blocked while reading.
 10. Inspect the bench note, check J, then stop and restart the game. Both discoveries and the completed objective should remain. Try Reset journal, cancel once, then confirm if you want to test the note-first order.
 11. Report dialogue readability, interaction reach, movement/animation feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
@@ -133,9 +142,10 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 | `story/story_progress.gd` | Versioned journal save/load and failure handling |
 | `story/journal_catalog.tres` | Journal wording and discovery-based objectives |
 | `ui/story_ui.tscn` | Interaction prompt, objective, dialogue, journal, and reset confirmation |
-| `items/definitions/` | Shared hat, sword, shield, and tunic data |
+| `items/definitions/` | Shared headgear, sword, shield, and garment data |
 | `tools/build_humanoid.gd` | Offline source recipe for the prototype character assets |
 | `tools/build_khevsur_shields.gd` / `tools/build_khevsur_garments.gd` | Offline mesh/UV recipes for the four textured items |
+| `tools/build_khevsur_warrior.gd` | Offline mail coat / coif recipe using one shared texture atlas |
 | `assets/equipment/` | Shared 1000-pixel textures, import settings, and materials |
 | `tools/build_georgian_swords.gd` | Offline source recipe and component ranges for both swords |
 | `localization/` | English/Georgian catalogs, language settings, anatomy IDs, and bundled font |
@@ -152,7 +162,7 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 
 World geometry and solid NPC bodies are on collision layer 1. The player occupies layer 2 and collides with layer 1; the camera also tests layer 1 and excludes the player explicitly. Interaction areas use layer 3 (mask value 4) and add no solid collision. The actor's visual facing is separate from its collision body and camera yaw.
 
-The current visual is a simple development mannequin. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Six textured equipment assets now provide a first art pass; final character bodies, polished animation, refined cloth deformation, and period-specific costume review remain future art work.
+The current visual is a simple development mannequin. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Eight textured equipment assets now provide a first art pass; final character bodies, polished animation, refined cloth deformation, and period-specific costume review remain future art work.
 
 ## Checks
 
@@ -189,4 +199,4 @@ The visual direction uses modular characters, simple geometry where appropriate,
 
 Keep editable Blender and texture sources in `source_art/`, which Godot ignores. Export game-ready models as `.glb` into the runtime asset folders. Git LFS is configured for binary art/audio formats; `.godot/` and generated `builds/` are excluded from version control.
 
-The six small 1000-pixel WebP source textures are committed directly in Git and need no additional installation or download. Existing PNG, GLB, and Blender LFS rules remain in place for those formats.
+The seven small 1000-pixel WebP source textures are committed directly in Git and need no additional installation or download. The coat and coif share one atlas. Existing PNG, GLB, and Blender LFS rules remain in place for those formats.

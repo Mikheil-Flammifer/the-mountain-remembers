@@ -25,9 +25,11 @@ def arguments():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--resolution", type=int, default=512)
-    parser.add_argument("--views", nargs="+", choices=("front", "three_quarter", "back"), default=("front", "three_quarter"))
+    parser.add_argument("--views", nargs="+", choices=("front", "three_quarter", "shield_side", "back"), default=("front", "three_quarter"))
+    parser.add_argument("--pose-prefix", default="", help="Render only pose labels starting with this prefix")
     parser.add_argument("--gallery", action="store_true", help="Render the shield/garment overview")
     parser.add_argument("--swords", action="store_true", help="Render the two swords with English/Georgian names")
+    parser.add_argument("--warrior", action="store_true", help="Render the complete warrior outfit with both shield sizes")
     return parser.parse_args(tail)
 
 
@@ -205,8 +207,8 @@ def gallery(options, poses, scene, camera):
     import math
     by_label = {pose["label"]: pose for pose in poses}
     layout = [
-        ("khevsur_shield_riveted", "RIVETED SHIELD / 29 CM", -0.69, 2.13, 2.25),
-        ("khevsur_shield_dark", "DARK SHIELD / 21 CM", 0.69, 2.13, 2.25),
+        ("khevsur_shield_riveted", "RIVETED SHIELD / 50 CM", -0.69, 2.13, 1.30),
+        ("khevsur_shield_dark", "DARK SHIELD / 42 CM", 0.69, 2.13, 1.30),
         ("khevsur_male_tunic_idle", "MEN'S TUNIC", -0.69, 0.05, 1.0),
         ("khevsur_female_dress_idle", "WOMEN'S DRESS", 0.69, 0.05, 1.0),
     ]
@@ -278,6 +280,38 @@ def swords_gallery(options, poses, scene, camera):
     print("VALIDATION_GALLERY " + str(path), flush=True)
 
 
+def warrior_gallery(options, poses, scene, camera):
+    import math
+    by_label = {pose["label"]: pose for pose in poses}
+    for label, x, caption in [
+        ("warrior_riveted_idle", 0.70, "RIVETED SHIELD / 50 CM"),
+        ("warrior_dark_idle", -0.70, "DARK SHIELD / 42 CM"),
+    ]:
+        collection = bpy.data.collections.new(label)
+        scene.collection.children.link(collection)
+        for source in by_label[label]["meshes"]:
+            obj = create_mesh(source, Vector((0.0, 0.0, 0.0)), collection)
+            obj.rotation_euler.z = math.radians(-35.0)
+            obj.location.x = x
+        text_label(caption, (x, 0.55, -0.10), 0.046)
+    text_label("THE MOUNTAIN REMEMBERS", (0.0, 0.55, 2.20), 0.080)
+    text_label("WARRIOR MAIL COAT + OPEN-FACE COIF", (0.0, 0.55, 2.08), 0.049)
+    text_label("ჯაჭვის პერანგი და ჩაჩქანი", (0.0, 0.55, 1.96), 0.047)
+    text_label("Actual equipped Godot meshes / offline CPU render", (0.0, 0.55, -0.24), 0.038)
+    text_label("Shared 1000 x 1000 mail atlas / existing 18-bone rig", (0.0, 0.55, -0.32), 0.034)
+    target = Vector((0.0, 0.0, 0.96))
+    camera.location = target + Vector((0.0, 8.0, 0.0))
+    camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.ortho_scale = 2.95
+    bpy.ops.mesh.primitive_plane_add(size=200.0, location=(0.0, -0.8, 1.2), rotation=(math.pi / 2.0, 0.0, 0.0))
+    bpy.context.object.data.materials.append(material_for("Backdrop", {"base_color": (0.035, 0.05, 0.06, 1.0), "roughness": 1.0}, False))
+    bpy.data.objects.get("InspectionFloor").hide_render = True
+    path = options.output / "khevsur_warrior.png"
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    print("VALIDATION_GALLERY " + str(path), flush=True)
+
+
 def main():
     options = arguments()
     payload = json.loads(options.input.read_text(encoding="utf-8"))
@@ -292,6 +326,13 @@ def main():
     if options.swords:
         swords_gallery(options, poses, scene, camera)
         return
+    if options.warrior:
+        warrior_gallery(options, poses, scene, camera)
+        return
+    if options.pose_prefix:
+        poses = [pose for pose in poses if pose["label"].startswith(options.pose_prefix)]
+        if not poses:
+            raise ValueError("No poses match --pose-prefix")
     origins = [pose_origin(pose) for pose in poses]
     all_points = [godot_to_blender(point) - origin for pose, origin in zip(poses, origins) for mesh in pose["meshes"] for point in mesh["vertices"]]
     low = Vector(tuple(min(point[axis] for point in all_points) for axis in range(3)))
@@ -309,7 +350,7 @@ def main():
         for source in pose["meshes"]:
             create_mesh(source, origin, collection)
         for view in options.views:
-            offset = {"front": Vector((0.0, 5.0, 0.15)), "back": Vector((0.0, -5.0, 0.15)), "three_quarter": Vector((3.8, 5.0, 1.1))}[view]
+            offset = {"front": Vector((0.0, 5.0, 0.15)), "back": Vector((0.0, -5.0, 0.15)), "three_quarter": Vector((3.8, 5.0, 1.1)), "shield_side": Vector((-3.8, 5.0, 1.1))}[view]
             camera.location = target + offset
             camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
             path = options.output / f"{name}__{view}.png"

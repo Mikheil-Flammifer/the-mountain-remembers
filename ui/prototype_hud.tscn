@@ -168,7 +168,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87, 0.77, 0.58, 1)
 theme_override_font_sizes/font_size = 14
-text = "Toggle: 1 Hat   2 Sword   3 Shield   4 Garment\nChange style: 5 Shield   6 Garment   7 Sword  |  F7 Weapon parts"
+text = "Toggle: 1 Headgear   2 Sword   3 Shield   4 Garment\nStyle: 5 Shield   6 Garment   7 Sword   8 Headgear\nF7 Weapon parts"
 autowrap_mode = 3
 
 [node name="EquipmentStatus" type="Label" parent="Screen/BottomMargin/ControlsPanel/ControlRows/EquipmentRow"]
@@ -178,7 +178,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.73, 0.79, 0.76, 1)
 theme_override_font_sizes/font_size = 14
-text = "Hat on · Sword on\nRiveted shield · Men's tunic"
+text = ""
 horizontal_alignment = 2
 autowrap_mode = 3
 

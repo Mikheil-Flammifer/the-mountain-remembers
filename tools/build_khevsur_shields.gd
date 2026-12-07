@@ -8,6 +8,9 @@ const MATERIALS := "res://assets/equipment/materials/"
 const TEXTURES := "res://assets/equipment/textures/"
 const CENTER_Y := 0.02
 const SIDES := 32
+const RIVETED_DIAMETER := 0.50
+const DARK_DIAMETER := 0.42
+const GRIP_LENGTH := 0.114
 
 
 class ShieldMesh extends RefCounted:
@@ -86,8 +89,10 @@ func _initialize() -> void:
 
 func _build(id: String, material: Material) -> Node3D:
 	var riveted := id == "riveted"
-	# Compact buckler-sized adaptations, matching the 29 / 21 cm museum pair.
-	var radius := 0.145 if riveted else 0.105
+	# The author requested larger shields for gameplay readability. Scale the face
+	# independently of the existing hand grip and socket offset.
+	var diameter := RIVETED_DIAMETER if riveted else DARK_DIAMETER
+	var radius := diameter * 0.5
 	# Radius / X-depth. The shallow dome and boss provide a true side silhouette;
 	# the generated albedo carries plate seams and rivets without more geometry.
 	var profile: Array[Vector2] = []
@@ -135,11 +140,13 @@ func _build(id: String, material: Material) -> Node3D:
 	# The grip straddles the socket origin. These are joined geometry, not nodes.
 	for y in [-0.032,0.072]:
 		mesh.box(Vector3(-0.022,y,0),Vector3(0.060,0.014,0.025),Color(0.45,0.40,0.34))
-	mesh.box(Vector3(0.008,CENTER_Y,0),Vector3(0.028,0.114,0.028),Color(0.65,0.38,0.19))
+	mesh.box(Vector3(0.008,CENTER_Y,0),Vector3(0.028,GRIP_LENGTH,0.028),Color(0.65,0.38,0.19))
 	var root := Node3D.new()
 	root.name = "KhevsurShieldRiveted" if riveted else "KhevsurShieldDark"
 	root.set_meta("triangles",mesh.indices.size()/3)
 	root.set_meta("source_recipe","res://tools/build_khevsur_shields.gd")
+	root.set_meta("diameter_m",diameter)
+	root.set_meta("grip_length_m",GRIP_LENGTH)
 	var instance := MeshInstance3D.new()
 	instance.name = "Shield"
 	instance.mesh = mesh.finish(material)

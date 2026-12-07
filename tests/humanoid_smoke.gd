@@ -104,12 +104,11 @@ func _check_shared_resources() -> void:
 	var palette := load("res://actors/humanoid/palette.tres") as Material
 	var shared_skin: Skin
 	var body_regions := _visual.get_node("Skeleton3D/BodyRegions")
-	var hat_socket: Node = _visual.call("get_equipment_socket", &"head")
 	for mesh in _mesh_nodes(_visual):
 		for surface in range(mesh.mesh.get_surface_count()):
 			var material := mesh.get_active_material(surface)
 			_check(material != null, "%s has a surface material." % mesh.name)
-			if body_regions.is_ancestor_of(mesh) or hat_socket.is_ancestor_of(mesh):
+			if body_regions.is_ancestor_of(mesh):
 				_check(material == palette, "%s reuses the common prototype palette." % mesh.name)
 			elif material != null:
 				_check(not material.resource_path.is_empty() and load(material.resource_path) == material, "%s reuses its external equipment material resource." % mesh.name)
