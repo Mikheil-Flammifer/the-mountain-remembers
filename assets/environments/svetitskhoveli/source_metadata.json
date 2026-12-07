@@ -1,0 +1,29 @@
+{
+  "checked_on": "2026-12-07",
+  "metadata_source_url": "https://api.sketchfab.com/v3/models/22362072fe5d4bd08ea78e89df4b3e4c",
+  "model_url": "https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c",
+  "uid": "22362072fe5d4bd08ea78e89df4b3e4c",
+  "name": "Svetitskhoveli Cathedral, Mtskheta, Georgia",
+  "creator": {
+    "username": "bumbeishvili",
+    "display_name": "bumbeishvili",
+    "profile_url": "https://sketchfab.com/bumbeishvili"
+  },
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "published_at": "2021-05-09T06:40:31.422347",
+  "face_count": 2977420,
+  "vertex_count": 1490332,
+  "downloadable": true,
+  "supplied_archive": {
+    "filename": "svetitskhoveli-cathedral-mtskheta-georgia.zip",
+    "bytes": 59273070,
+    "sha256": "fd93e4c53015c45f2fa4bcc92667fbfc10aa8b0ee15173c97f03cb0d393ba592"
+  }
+}

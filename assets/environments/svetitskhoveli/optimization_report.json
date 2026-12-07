@@ -1,0 +1,165 @@
+{
+  "source_sha256": "ce8b34d974988b62b3dad61d48d1218c02d685d06c803579a74effa4dd06698e",
+  "source_glb_bytes": 78619784,
+  "source_declared_triangles": 2977420,
+  "source_imported_triangles": 2977380,
+  "cropped_triangles": 496352,
+  "source_atlas": 4096,
+  "game_atlas": 2048,
+  "crop": {
+    "crop_x": [
+      1.85,
+      6.0
+    ],
+    "crop_y": [
+      1.38,
+      3.78
+    ],
+    "blender_rotation_wxyz": [
+      0.8407676815986633,
+      0.3856739401817322,
+      0.1519278585910797,
+      -0.3482573926448822
+    ],
+    "vertices_before_weld": 287760,
+    "vertices_after_weld": 274868,
+    "low_apron_cleanup": {
+      "triangles_before_cleanup": 548661,
+      "triangles_removed": 52309,
+      "triangles_after_cleanup": 496352,
+      "maximum_face_height_m": 4.0,
+      "foundation_margin_m": 0.0,
+      "retained_polygons_godot_xz": [
+        [
+          [
+            -25.5,
+            -16.5
+          ],
+          [
+            38.5,
+            -16.5
+          ],
+          [
+            38.5,
+            16.5
+          ],
+          [
+            -25.5,
+            16.5
+          ]
+        ]
+      ],
+      "rule": "Delete faces only when all vertices are below 4 m and all vertices plus centroid are outside the expanded foundation polygons; preserve higher architecture and retain the calibrated frame."
+    }
+  },
+  "calibration_height_m": 50.0,
+  "source_to_meters": 18.27958106994629,
+  "source_crop_center_before_scale": [
+    3.925037145614624,
+    2.5800395011901855,
+    1.8742796182632446
+  ],
+  "calibration_bounds_before_cleanup_blender_z_up": [
+    [
+      -37.929107666015625,
+      -21.934226989746094,
+      0.0
+    ],
+    [
+      37.92910385131836,
+      21.93422508239746,
+      50.0
+    ]
+  ],
+  "bounds_blender_z_up": [
+    [
+      -26.035999298095703,
+      -16.986196517944336,
+      0.08632052689790726
+    ],
+    [
+      37.92910385131836,
+      16.988014221191406,
+      50.0
+    ]
+  ],
+  "vertex_colors": "Removed duplicate photographic vertex colors; retained source image color rebaked without new directional lighting.",
+  "lods": {
+    "near": {
+      "triangles": 31996,
+      "vertices": 16373,
+      "bounds_blender_z_up": [
+        [
+          -26.035999298095703,
+          -16.986196517944336,
+          0.08632052689790726
+        ],
+        [
+          37.92742919921875,
+          16.988014221191406,
+          50.0
+        ]
+      ],
+      "glb_bytes": 1021972,
+      "surface_error": {
+        "samples": 6000,
+        "method": "seeded area-weighted reference surface points to simplified surface; not a maximum-error proof",
+        "median_m": 0.007162453141063452,
+        "p95_m": 0.02399964611977339,
+        "p99_m": 0.03429165255278352,
+        "sample_max_m": 0.0596512034535408
+      }
+    },
+    "mid": {
+      "triangles": 8996,
+      "vertices": 4847,
+      "bounds_blender_z_up": [
+        [
+          -26.035999298095703,
+          -16.986196517944336,
+          0.08632052689790726
+        ],
+        [
+          37.92910385131836,
+          16.988014221191406,
+          49.975318908691406
+        ]
+      ],
+      "glb_bytes": 353292,
+      "surface_error": {
+        "samples": 6000,
+        "method": "seeded area-weighted reference surface points to simplified surface; not a maximum-error proof",
+        "median_m": 0.013862526044249535,
+        "p95_m": 0.05030909962952137,
+        "p99_m": 0.07252073928713804,
+        "sample_max_m": 0.1208074688911438
+      }
+    },
+    "far": {
+      "triangles": 2497,
+      "vertices": 1435,
+      "bounds_blender_z_up": [
+        [
+          -26.035999298095703,
+          -16.986196517944336,
+          0.08632052689790726
+        ],
+        [
+          37.92910385131836,
+          16.988014221191406,
+          49.96416473388672
+        ]
+      ],
+      "glb_bytes": 115476,
+      "surface_error": {
+        "samples": 6000,
+        "method": "seeded area-weighted reference surface points to simplified surface; not a maximum-error proof",
+        "median_m": 0.03559860214591026,
+        "p95_m": 0.14848625361919404,
+        "p99_m": 0.21535914435982706,
+        "sample_max_m": 0.3968578279018402
+      }
+    }
+  },
+  "elapsed_seconds": 62.63
+}

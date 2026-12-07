@@ -1,0 +1,26 @@
+# Third-party notices
+
+## Svetitskhoveli Cathedral model
+
+**Svetitskhoveli Cathedral, Mtskheta, Georgia** — original 3D model by **bumbeishvili**.
+
+- Creator: https://sketchfab.com/bumbeishvili
+- Original model: https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c
+- License: **Creative Commons Attribution 4.0 International (CC BY 4.0)** — https://creativecommons.org/licenses/by/4.0/
+- Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The model and its texture are adapted for *The Mountain Remembers*. Changes include cropping the source scan, simplifying mesh geometry, optimizing textures, and conversion/preparation for Godot. The original creator does not endorse this adaptation.
+
+The Sketchfab model metadata was checked on December 7, 2026. It identifies license slug `by`, links to CC BY 4.0, and explicitly allows commercial use with credit. The original listing contains 2,977,420 faces and 1,490,332 vertices; optimized runtime measurements are recorded separately in the cathedral asset documentation. The small provenance record is [source_metadata.json](assets/environments/svetitskhoveli/source_metadata.json).
+
+The cathedral model and its adapted geometry/texture retain this source attribution. These notices do not apply the cathedral's license to unrelated game code or original assets. Preserve the creator, source link, license link, and modification notice when redistributing these assets. The game's **F9 Asset credits** panel also contains this attribution and is part of the runtime scene.
+
+## Noto Sans Georgian font
+
+The interface bundles **Noto Sans Georgian Regular 2.001**, copyright **2019 Google LLC**, under the **SIL Open Font License 1.1**. The font is distributed unmodified.
+
+- Upstream project: https://github.com/notofonts/georgian
+- Bundled font: `localization/fonts/NotoSansGeorgian-Regular.ttf`
+- License notice: [localization/fonts/OFL.txt](localization/fonts/OFL.txt)
+
+See [the localization guide](localization/README.md) for the font provenance and English/Georgian interface setup.

@@ -213,3 +213,36 @@ The preview exporter now includes the mail coat and complete equipped warrior wi
 The committed [warrior preview](../previews/khevsur_warrior.webp) and refreshed [equipment sheet](../previews/khevsur_equipment.webp) render the saved meshes and textures. The source generator and native scenes are committed together; ordinary play requires no Blender or rebuild step.
 
 The body and animation remain prototypes. Coif motion is rigid to the head; the coat uses skeletal deformation rather than cloth dynamics. Check final lighting, moving material detail, slope clearance, and appearance in Godot on the author's Windows machine. No MX330 frame rate or finished-game minimum specification was measured in this pass.
+
+## Svetitskhoveli exterior integration
+
+The supplied CC BY 4.0 photographic cathedral is adapted into three saved static meshes, one shared opaque 2048-pixel atlas, and five simple collision shapes on one static body. The original movement course now has a six-meter north gate leading into a separate exterior courtyard. The camera far plane is 220 m; the existing light and 55 m directional shadow distance remain in place.
+
+The exact triangle counts, compressed mesh sizes, texture source bytes, and shared visibility bounds are recorded in [runtime_metrics.json](../../assets/environments/svetitskhoveli/runtime_metrics.json). The original source, retained geometry, sampled simplification errors, and crop are recorded in [optimization_report.json](../../assets/environments/svetitskhoveli/optimization_report.json). These disk sizes and geometry budgets are not measurements of GPU memory or frame time.
+
+### Headless integration checks
+
+The complete editor import passes with exit 0 and no warning/error lines. Six relevant Godot 4.7.2 suites pass:
+
+```sh
+godot --headless --path . --script res://tests/svetitskhoveli_smoke.gd
+godot --headless --path . --script res://tests/movement_smoke.gd
+godot --headless --path . --script res://tests/camera_follow_smoke.gd
+godot --headless --path . --script res://tests/humanoid_smoke.gd
+godot --headless --path . --script res://tests/story_smoke.gd
+godot --headless --path . --script res://tests/localization_smoke.gd
+```
+
+The new cathedral suite loads the real main scene. It checks decreasing LOD costs, valid geometry/UVs/normals, shared material and mipmapped VRAM-compressed texture, aligned bounds and visibility thresholds, and simple fitted collision without a scan triangle shape. The actual player crosses the new gate, stops against the facade, and walks along the side corridor. Camera orbit and sightline checks at those locations remain clear. R returns to the original spawn.
+
+Physical F9/F8/J/Escape inputs verify that credits open in exploration, refresh between English and Georgian, hide during story panels, and restore without disrupting cursor capture. Creator identity, full source/license URLs, and the modification notice remain visible. The Georgian credits panel fits a 650 × 297 rectangle at (24, 150) within the 1280 × 720 viewport. The localization suite now checks 140 catalog entries and 33 Georgian letters. Test saves and language preferences use isolated paths, and landmark exploration creates no story discoveries.
+
+The existing movement/camera routes still pass, including the retained western part of the north wall, ramp, old doorway, and corners. The camera suite records zero sphere overlaps and blocked views on its corner and rapid-orbit routes. The humanoid suite still measures walking at 3.20 m/s and running at 5.50 m/s with the existing outfit.
+
+### Resource and visual review
+
+Dependency inspection confirms that all three native meshes refer to the committed shared material, which refers to the committed atlas. The game needs no source ZIP, intermediate GLB, scratch path, Blender installation, or runtime builder. All LODs remain loaded; distance selection saves rendering work rather than streaming mesh memory.
+
+The source and optimized meshes were compared in CPU-rendered front/back views. A second inspection exports the actual saved Godot meshes and courtyard through `tools/export_svetitskhoveli_preview.gd` and renders them with `tools/render_svetitskhoveli_preview.py`. That review identified overlapping path faces and detached low scan debris. A tight intermediate cleanup also cut one projecting wall base; the final source recipe uses a conservative guard to preserve it. Ground-level embedded renders confirm that the broad missing strips are restored. The collision proxy now follows the entire long projection, with four measured source sections checked within 25 cm in the integration suite.
+
+The preserved photographic detail contains fixed lighting, blurred close surfaces, and rough scaffolding at one end. There is no modeled interior or dated medieval reconstruction. The surrounding courtyard remains a blockout. Native LOD drawing, transition visibility, moving shadows, and Windows/MX330 performance still require a graphical play test; headless checks and offline CPU images do not establish those results.

@@ -2,7 +2,7 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** The latest outfit adds a warrior's mail coat and separate mail coif, with larger shields for gameplay readability. Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character body remain development placeholders; the equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's sighting of Samdzivari in Mtskheta is author-confirmed.
+**Current build: an explorable Svetitskhoveli exterior, movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** A north gate now connects the original course to the cathedral courtyard. The supplied photographic model has been cropped, simplified into three distance versions, and given one shared texture and simple wall collision. Xizane can speak with a wayfarer, inspect a folded note, and keep discoveries in a persistent journal. The surrounding courtyard and character body remain development placeholders; the equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's sighting of Samdzivari in Mtskheta is author-confirmed.
 
 ## Open and play
 
@@ -41,8 +41,25 @@ Close the running game and editor before pulling. If Git refuses because of loca
 | 8 while exploring | Switch between the mail coif and traveller's hat |
 | F7 while exploring | Show or hide the equipped weapon's part names |
 | F8, or the language button | Switch English / ქართული, including an open story panel |
+| F9 while exploring | Show or hide asset credits, including the cathedral's source and license |
 
 Controls are based on physical key positions. Leaving the game window releases control; click again after returning. Gravity still operates while movement input is released. Falling below the course automatically returns the character to the start.
+
+## Svetitskhoveli exterior
+
+Follow the **SVETITSKHOVELI / NORTH GATE** sign at the far end of the original courtyard. Pass through the opening and follow the pale path into the larger exterior area. Walk around the cathedral and use the mouse and wheel to inspect it. **R** still returns to the original spawn; **F9** shows the attribution in either language.
+
+![Optimized Svetitskhoveli and the prototype courtyard; actual saved Godot meshes rendered offline](docs/previews/svetitskhoveli.webp)
+
+| Distance version | Triangles | Texture |
+|---|---:|---|
+| Near | 31,996 | Shared 2048 × 2048 atlas |
+| Middle | 8,996 | Same atlas and material |
+| Far | 2,497 | Same atlas and material |
+
+The source has 2,977,420 triangles across the enclosed cathedral compound. The game retains the church and a small foundation margin; cropping and removing low ground debris leave 496,352 triangles before simplification. The original 4096-pixel photograph atlas is repacked onto the retained building before reducing it to 2048 pixels. Native distance ranges select a lighter mesh farther away. The asset uses simple collision, opaque mipmapped material, and saved compressed Godot meshes; there is no runtime mesh generation or additional simulation.
+
+The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, adapted under **CC BY 4.0**. See [third-party notices](THIRD_PARTY_NOTICES.md) and [asset measurements, limitations, and rebuilding](docs/technical/svetitskhoveli.md). The photographic source contains modern, mixed-period fabric. This is a prototype exterior adaptation, not a dated medieval reconstruction or playable interior. Its apparent stone detail comes partly from photographed lighting; close-up detail and actual Windows frame time still need local review. The preview is an offline rendering of the saved meshes, not a Godot screenshot or performance measurement.
 
 ## First story interaction
 
@@ -121,6 +138,7 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 9. Approach the wayfarer, open with E, and close the greeting with Escape. No discovery should be awarded until you hear his account. Reopen and choose a reply. Movement, equipment keys, and camera orbit should stay blocked while reading.
 10. Inspect the bench note, check J, then stop and restart the game. Both discoveries and the completed objective should remain. Try Reset journal, cancel once, then confirm if you want to test the note-first order.
 11. Report dialogue readability, interaction reach, movement/animation feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
+12. Go through the north gate, walk around Svetitskhoveli, and orbit near the walls and projections. Check for visible ground gaps, collision that feels too far from the stone, and distracting distance changes. Try F9 and switch language with F8. Record FPS at the gate, close to a wall, and looking back from the far courtyard, with shadows and window size unchanged.
 
 The HUD updates its FPS readout every half second. This is a quick diagnostic, not a benchmark of the finished game. No Windows/MX330 performance claim is made from headless checks.
 
@@ -129,6 +147,10 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 | Path | Responsibility |
 |---|---|
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
+| `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
+| `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |
+| `tools/optimize_svetitskhoveli.py` / `tools/build_svetitskhoveli.gd` | Offline source crop, LOD/texture preparation, and native asset conversion |
+| `ui/asset_credits.tscn` | Bilingual F9 source/license overlay |
 | `actors/player/player.gd` | Collision-aware walking, running, jumping, turning, and recovery |
 | `actors/humanoid/humanoid_visual.tscn` | Saved skeleton, body regions, sockets, and animation |
 | `actors/humanoid/humanoid_visual.gd` | Locomotion blending and garment/coverage handling |
@@ -156,6 +178,7 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 | `ui/camera_dead_zone_overlay.gd` | Optional F3 framing aid; no frame processing while hidden |
 | `tests/movement_smoke.gd` | Headless integration checks using the actual player and course |
 | `tests/camera_follow_smoke.gd` | Projection, follow, depth, reset, and corner-clearance checks |
+| `tests/svetitskhoveli_smoke.gd` | Cathedral budgets, ground/gate traversal, collision, camera, reset, and bilingual credits |
 | `tests/humanoid_smoke.gd` | Skin bindings, animation, attachments, equipment, and actor independence |
 | `tests/story_smoke.gd` | Real input, dialogue branches, selection, modal controls, and journal integration |
 | `tests/story_progress_smoke.gd` | Save/load, backups, invalid/future data, and write failures in isolated test folders |
@@ -172,6 +195,7 @@ From the repository root:
 godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
+godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
 godot_console --headless --path . --script res://tests/humanoid_smoke.gd
 godot_console --headless --path . --script res://tests/khevsur_equipment_smoke.gd
 godot_console --headless --path . --script res://tests/georgian_swords_smoke.gd
@@ -189,6 +213,7 @@ On Linux, use `godot` in place of `godot_console`. The smoke check exercises rea
 - [Technical and visual design brief](docs/technical/visual-performance-brief.md)
 - [Modular humanoid and equipment guide](docs/technical/modular-humanoid.md)
 - [Khevsurian equipment assets](docs/technical/khevsur-equipment.md)
+- [Svetitskhoveli exterior asset](docs/technical/svetitskhoveli.md)
 - [Earlier Tripo shield exploration](docs/technical/tripo-shields.md)
 - [Dialogue, interactions, and persistence](docs/technical/story-interaction.md)
 - [Engine version](docs/technical/godot-version.txt)

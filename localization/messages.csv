@@ -1,4 +1,23 @@
 keys,en,ka
+Mtskheta prototype  /  Svetitskhoveli exterior,Mtskheta prototype  /  Svetitskhoveli exterior,მცხეთის პროტოტიპი  /  სვეტიცხოვლის ექსტერიერი
+"SVETITSKHOVELI
+NORTH GATE","SVETITSKHOVELI
+NORTH GATE","სვეტიცხოველი
+ჩრდილოეთის გასასვლელი"
+"Toggle: 1 Headgear   2 Sword   3 Shield   4 Garment
+Style: 5 Shield   6 Garment   7 Sword   8 Headgear
+F7 Weapon parts   F9 Credits","Toggle: 1 Headgear   2 Sword   3 Shield   4 Garment
+Style: 5 Shield   6 Garment   7 Sword   8 Headgear
+F7 Weapon parts   F9 Credits","აღჭურვა/მოხსნა: 1 თავსაბურავი   2 ხმალი   3 ფარი   4 სამოსი
+შეცვლა: 5 ფარი   6 სამოსი   7 ხმალი   8 თავსაბურავი
+F7 იარაღის ნაწილები   F9 ავტორები"
+Asset credits,Asset credits,რესურსების ავტორები
+"Svetitskhoveli Cathedral, Mtskheta, Georgia","Svetitskhoveli Cathedral, Mtskheta, Georgia","სვეტიცხოვლის ტაძარი, მცხეთა, საქართველო"
+Original model by %s,Original model by %s,ორიგინალური მოდელის ავტორი: %s
+Source model,Source model,საწყისი მოდელი
+License: CC BY 4.0,License: CC BY 4.0,ლიცენზია: CC BY 4.0
+"Modified for The Mountain Remembers: cropped, mesh simplified, textures optimized, and converted for Godot.","Modified for The Mountain Remembers: cropped, mesh simplified, textures optimized, and converted for Godot.","თამაშისთვის „მთას ახსოვს“ მოდელი შემოიჭრა, გეომეტრია გამარტივდა, ტექსტურები ოპტიმიზდა და Godot-ისთვის გადაკეთდა."
+F9 hides this panel,F9 hides this panel,F9 მალავს ამ ფანჯარას
 "Toggle: 1 Headgear   2 Sword   3 Shield   4 Garment
 Style: 5 Shield   6 Garment   7 Sword   8 Headgear
 F7 Weapon parts","Toggle: 1 Headgear   2 Sword   3 Shield   4 Garment

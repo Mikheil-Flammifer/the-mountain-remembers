@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://ui/story_ui.tscn" id="5_story_ui"]
 [ext_resource type="Script" path="res://story/story_session.gd" id="6_story_session"]
 [ext_resource type="PackedScene" path="res://ui/weapon_details.tscn" id="7_weapon_details"]
+[ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_exterior.tscn" id="8_cathedral"]
+[ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="9_credits"]
 
 [sub_resource type="BoxMesh" id="UnitBox"]
 size = Vector3(1, 1, 1)
@@ -34,7 +36,10 @@ size = Vector3(32, 0.5, 40)
 size = Vector3(0.6, 3, 40)
 
 [sub_resource type="BoxShape3D" id="Shape3"]
-size = Vector3(32, 3, 0.6)
+size = Vector3(19, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="NorthEastShape"]
+size = Vector3(7, 3, 0.6)
 
 [sub_resource type="BoxShape3D" id="Shape4"]
 size = Vector3(4, 0.35, 6.3245553)
@@ -129,15 +134,26 @@ material_override = SubResource("Stone")
 shape = SubResource("Shape2")
 
 [node name="NorthBoundary" type="StaticBody3D" parent="Course"]
-position = Vector3(0, 1.5, -23.7)
+position = Vector3(-6.5, 1.5, -23.7)
 
 [node name="Mesh" type="MeshInstance3D" parent="Course/NorthBoundary"]
-scale = Vector3(32, 3, 0.6)
+scale = Vector3(19, 3, 0.6)
 mesh = SubResource("UnitBox")
 material_override = SubResource("Stone")
 
 [node name="Collision" type="CollisionShape3D" parent="Course/NorthBoundary"]
 shape = SubResource("Shape3")
+
+[node name="NorthEastBoundary" type="StaticBody3D" parent="Course"]
+position = Vector3(12.5, 1.5, -23.7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/NorthEastBoundary"]
+scale = Vector3(7, 3, 0.6)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="Course/NorthEastBoundary"]
+shape = SubResource("NorthEastShape")
 
 [node name="Ramp" type="StaticBody3D" parent="Course"]
 position = Vector3(0, 0.83398042, -5.0553399)
@@ -344,12 +360,25 @@ font_size = 40
 outline_size = 8
 text = "JUMP HEIGHTS"
 
+[node name="CathedralGateLabel" type="Label3D" parent="Course"]
+position = Vector3(6, 2.7, -21)
+billboard = 1
+modulate = Color(0.92, 0.87, 0.73, 1)
+pixel_size = 0.008
+font_size = 40
+outline_size = 8
+text = "SVETITSKHOVELI\nNORTH GATE"
+
+[node name="CathedralExterior" parent="." instance=ExtResource("8_cathedral")]
+
 [node name="Xizane" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0.1, 8)
 
 [node name="PrototypeHUD" parent="." instance=ExtResource("2_hud")]
 
 [node name="WeaponDetails" parent="." instance=ExtResource("7_weapon_details")]
+
+[node name="AssetCredits" parent="." instance=ExtResource("9_credits")]
 
 [node name="StoryProgress" type="Node" parent="."]
 script = ExtResource("3_progress")

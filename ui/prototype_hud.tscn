@@ -89,7 +89,7 @@ theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.07, 0.9)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 15
-text = "Courtyard prototype  /  Khevsurian equipment study"
+text = "Mtskheta prototype  /  Svetitskhoveli exterior"
 
 [node name="StatsPanel" type="PanelContainer" parent="Screen/TopMargin/TopRow"]
 layout_mode = 2
@@ -168,7 +168,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.87, 0.77, 0.58, 1)
 theme_override_font_sizes/font_size = 14
-text = "Toggle: 1 Headgear   2 Sword   3 Shield   4 Garment\nStyle: 5 Shield   6 Garment   7 Sword   8 Headgear\nF7 Weapon parts"
+text = "Toggle: 1 Headgear   2 Sword   3 Shield   4 Garment\nStyle: 5 Shield   6 Garment   7 Sword   8 Headgear\nF7 Weapon parts   F9 Credits"
 autowrap_mode = 3
 
 [node name="EquipmentStatus" type="Label" parent="Screen/BottomMargin/ControlsPanel/ControlRows/EquipmentRow"]

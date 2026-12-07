@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli/svetitskhoveli.tscn" id="1_cathedral"]
+
+[sub_resource type="BoxMesh" id="UnitBox"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.34, 0.36, 0.29, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StoneMaterial"]
+albedo_color = Color(0.43, 0.42, 0.37, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="PathMaterial"]
+albedo_color = Color(0.46, 0.44, 0.38, 1)
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(110, 0.5, 91.5)
+
+[sub_resource type="BoxShape3D" id="SideBoundaryShape"]
+size = Vector3(0.6, 1.8, 91.5)
+
+[sub_resource type="BoxShape3D" id="NorthBoundaryShape"]
+size = Vector3(110, 1.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="SouthBoundaryShape"]
+size = Vector3(39, 1.8, 0.6)
+
+[node name="SvetitskhoveliExterior" type="Node3D"]
+metadata/scope = "Prototype exterior courtyard; not a surveyed reconstruction of Mtskheta."
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, -69.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+scale = Vector3(110, 0.5, 91.5)
+mesh = SubResource("UnitBox")
+material_override = SubResource("GroundMaterial")
+cast_shadow = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="ApproachPath" type="MeshInstance3D" parent="."]
+position = Vector3(6, 0.008, -32.25)
+scale = Vector3(6, 0.012, 17.5)
+mesh = SubResource("UnitBox")
+material_override = SubResource("PathMaterial")
+cast_shadow = 0
+
+[node name="SouthWalk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.008, -43.5)
+scale = Vector3(92, 0.012, 5)
+mesh = SubResource("UnitBox")
+material_override = SubResource("PathMaterial")
+cast_shadow = 0
+
+[node name="WestBoundary" type="StaticBody3D" parent="."]
+position = Vector3(-54.7, 0.9, -69.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="WestBoundary"]
+scale = Vector3(0.6, 1.8, 91.5)
+mesh = SubResource("UnitBox")
+material_override = SubResource("StoneMaterial")
+
+[node name="Collision" type="CollisionShape3D" parent="WestBoundary"]
+shape = SubResource("SideBoundaryShape")
+
+[node name="EastBoundary" type="StaticBody3D" parent="."]
+position = Vector3(54.7, 0.9, -69.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="EastBoundary"]
+scale = Vector3(0.6, 1.8, 91.5)
+mesh = SubResource("UnitBox")
+material_override = SubResource("StoneMaterial")
+
+[node name="Collision" type="CollisionShape3D" parent="EastBoundary"]
+shape = SubResource("SideBoundaryShape")
+
+[node name="NorthBoundary" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.9, -114.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="NorthBoundary"]
+scale = Vector3(110, 1.8, 0.6)
+mesh = SubResource("UnitBox")
+material_override = SubResource("StoneMaterial")
+
+[node name="Collision" type="CollisionShape3D" parent="NorthBoundary"]
+shape = SubResource("NorthBoundaryShape")
+
+[node name="SouthWestBoundary" type="StaticBody3D" parent="."]
+position = Vector3(-35.5, 0.9, -23.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="SouthWestBoundary"]
+scale = Vector3(39, 1.8, 0.6)
+mesh = SubResource("UnitBox")
+material_override = SubResource("StoneMaterial")
+
+[node name="Collision" type="CollisionShape3D" parent="SouthWestBoundary"]
+shape = SubResource("SouthBoundaryShape")
+
+[node name="SouthEastBoundary" type="StaticBody3D" parent="."]
+position = Vector3(35.5, 0.9, -23.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="SouthEastBoundary"]
+scale = Vector3(39, 1.8, 0.6)
+mesh = SubResource("UnitBox")
+material_override = SubResource("StoneMaterial")
+
+[node name="Collision" type="CollisionShape3D" parent="SouthEastBoundary"]
+shape = SubResource("SouthBoundaryShape")
+
+[node name="Cathedral" parent="." instance=ExtResource("1_cathedral")]
+position = Vector3(0, -1.2, -70)

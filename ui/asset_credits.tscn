@@ -1,0 +1,106 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/asset_credits.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.035, 0.055, 0.065, 0.96)
+border_width_left = 3
+border_color = Color(0.67, 0.53, 0.33, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="AssetCredits" type="CanvasLayer"]
+layer = 4
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+visible = false
+offset_left = 24.0
+offset_top = 150.0
+offset_right = 674.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.94, 0.91, 0.84, 1)
+text = "Asset credits"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="ModelTitle" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.87, 0.77, 0.58, 1)
+text = "Svetitskhoveli Cathedral, Mtskheta, Georgia"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Creator" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = ""
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="SourceHeading" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.87, 0.77, 0.58, 1)
+text = "Source model"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="SourceURL" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.77, 0.83, 0.84, 1)
+text = ""
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="LicenseHeading" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.87, 0.77, 0.58, 1)
+text = "License: CC BY 4.0"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="LicenseURL" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.77, 0.83, 0.84, 1)
+text = ""
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Changes" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.84, 0.87, 0.84, 1)
+text = ""
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.73, 0.79, 0.76, 1)
+text = "F9 hides this panel"
+autowrap_mode = 3
+mouse_filter = 2

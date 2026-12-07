@@ -42,6 +42,12 @@ Build one short street, a market/courtyard, a river viewpoint, and a clearly rea
 
 Acceptance: a new player can follow the opening without a developer explaining where to go. Real landmarks and historical details need research; do not present the prototype course as an accurate reconstruction.
 
+### Svetitskhoveli landmark — exterior asset pass
+
+The author's supplied cathedral scan now provides the first recognizable architectural landmark. A north gate connects the original course to an exterior courtyard. The church uses three simplified meshes (31,996 / 8,996 / 2,497 triangles), one shared 2048-pixel atlas, and simple fitted collision. The scan's original compound and modern surroundings are not reproduced as a historical town layout. F9 supplies the creator/source/license credit in the bilingual interface. See [the asset record](technical/svetitskhoveli.md).
+
+This establishes an exterior asset and traversal space. It does not yet implement the monastic opening, cathedral interior, merchant sequence, or route to Jvari. Local review should check image quality, collision, distance changes, and frame time before surrounding the landmark with more detailed streets.
+
 ## 5. Representative visual and performance pass
 
 Replace selected placeholders with stone/wood/cloth materials, authored lighting, and one distant mountain panorama or proxy. Compare image scenery with low-poly geometry from the same camera route. Introduce mesh LOD, grouped repeated decoration, and quality options only where measurements identify useful savings.
@@ -54,6 +60,6 @@ Only after the opening works, extend into the next connected area. The author's 
 
 ## Current priorities
 
-The author accepted the movement/character setup with “YES IT IS good” on December 7, 2026. This is qualitative play feedback, not a measured performance result. The current local acceptance step combines outfit appearance/animation checks with the first story interaction: inspect the new mail coat, coif face opening, enlarged shield clearance, and long dress while running/jumping, then check prompt clarity, dialogue readability, both discovery orders, control handoff, and persistence after restarting.
+The author accepted the movement/character setup with “YES IT IS good” on December 7, 2026. This is qualitative play feedback, not a measured performance result. The current local acceptance step adds the optimized cathedral to the existing outfit and story checks: walk the north-gate route, inspect walls and roof shapes, check camera clearance and distance transitions, and record Windows frame time. Existing outfit animation, dialogue, and saved discoveries should continue to behave correctly.
 
 After that interaction works locally, build the compact Mtskheta opening around a short playable route and confirm its story beats with the author. Expensive effects, combat breadth, full cloth, crafting, a seamless world, and detailed models of every landmark remain outside the current milestone.

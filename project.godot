@@ -102,6 +102,10 @@ cycle_language={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":4194339)]
 }
+toggle_asset_credits={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194340)]
+}
 interact={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":69)]

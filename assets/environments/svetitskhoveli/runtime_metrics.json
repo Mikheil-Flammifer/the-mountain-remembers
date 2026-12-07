@@ -1,0 +1,39 @@
+{
+	"bounds_position": [
+		-26.1359996795654,
+		-0.0136794745922089,
+		-17.0880146026611
+	],
+	"bounds_size": [
+		64.1651000976562,
+		50.1136817932129,
+		34.1742134094238
+	],
+	"hysteresis_margin_m": 3.0,
+	"lods": [
+		{
+			"compressed_resource_bytes": 644821,
+			"name": "LODNear",
+			"triangles": 31996,
+			"vertices": 25905
+		},
+		{
+			"compressed_resource_bytes": 204505,
+			"name": "LODMid",
+			"triangles": 8996,
+			"vertices": 9321
+		},
+		{
+			"compressed_resource_bytes": 63554,
+			"name": "LODFar",
+			"triangles": 2497,
+			"vertices": 3108
+		}
+	],
+	"texture_resolution": 2048,
+	"texture_source_bytes": 838890,
+	"visibility_distances_m": [
+		60,
+		115
+	]
+}
