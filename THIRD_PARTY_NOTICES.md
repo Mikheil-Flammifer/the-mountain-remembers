@@ -32,6 +32,6 @@ See [the localization guide](localization/README.md) for the font provenance and
 - Creator: https://sketchfab.com/mgv
 - Original model: https://sketchfab.com/3d-models/jvari-monastery-georgia-unesco-world-heritage-6d0b08cb79d14b0a96fd152e5e272b9d
 - License: **Creative Commons Attribution 4.0 International (CC BY 4.0)** — https://creativecommons.org/licenses/by/4.0/
-- Changes: cropped to the main church exterior; excluded modern surroundings and uncertain attachments; simplified geometry, optimized shared atlas and sampled colors, approximate stone infill and plain cross.
+- Changes: cropped to the main church exterior; excluded modern surroundings and uncertain attachments; simplified geometry, optimized shared atlas and sampled colors, approximate stone infill and plain cross; later Living Fresco color treatment of the photographic atlas and fallback vertex colors, without changing geometry.
 
 The original creator does not endorse this adaptation. The model is a period-inspired exterior, not an exact historical reconstruction. Preserve this attribution on redistribution. The Jvari preview's F9 panel also includes the source, license and modification notice. See [source metadata](assets/environments/jvari/source_metadata.json).

@@ -46,6 +46,9 @@ func _run() -> void:
 			_check(is_equal_approx(instance.visibility_range_begin, begins[i]) and is_equal_approx(instance.visibility_range_end, ends[i]), "%s wrong distance band" % names[i])
 			var material := instance.material_override as StandardMaterial3D
 			_check(material != null and material.albedo_texture != null, "%s missing atlas material" % names[i])
+			if material != null and material.albedo_texture != null:
+				_check(material.albedo_texture.resource_path == "res://assets/environments/jvari/living_fresco.webp", "%s should use the Living Fresco atlas" % names[i])
+				_check(material.albedo_texture.get_width() == 2048 and material.albedo_texture.get_height() == 2048, "%s atlas size changed" % names[i])
 	_check(landmark.get_node("Collision").get_child_count() == 3, "Expected three collision proxies")
 	_check(load("res://world/mtskheta/jvari_exterior.tscn") is PackedScene, "Preview scene failed to load")
 	landmark.queue_free()

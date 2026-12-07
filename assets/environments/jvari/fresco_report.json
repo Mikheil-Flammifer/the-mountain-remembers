@@ -1,0 +1,43 @@
+{
+  "style": "The Living Fresco - Sacred Hill",
+  "source_commit": "bdca5717e5c2e44e561f47ca055db6d37e2d1f90",
+  "source_atlas_blob": "08f59d6ce6bc869130c79c8f922736da8ea1a4b7",
+  "styled_atlas_blob": "7727e818a60d33b9d4d1f689a863d3f3d015dd30",
+  "atlas_size": [
+    2048,
+    2048
+  ],
+  "atlas_bytes": 402488,
+  "lods": {
+    "near": {
+      "triangles": 29025,
+      "vertices": 25372,
+      "fallback_vertices": 4707,
+      "changed_color_vertices": 4707,
+      "position_normal_uv_and_indices_unchanged": true,
+      "unchanged_non_color_buffer_sha256": "47140343f5f5c26bb138457669cff56cba071c41154529264c97375677c0c0b4",
+      "source_blob": "f739eeb3c2d588781c813d7d5cdb70153ae19dc8",
+      "styled_blob": "fdb235d863dbd22bb386b751079e77a2e19176dd"
+    },
+    "mid": {
+      "triangles": 8474,
+      "vertices": 4433,
+      "fallback_vertices": 4409,
+      "changed_color_vertices": 4409,
+      "position_normal_uv_and_indices_unchanged": true,
+      "unchanged_non_color_buffer_sha256": "390017e5964374e73f40073ba3ecbdb6bbad5bc902e00be47856a7ad6e8eb370",
+      "source_blob": "5886f568ccd1970c66214481f0d9e2ca38b4df49",
+      "styled_blob": "003fe5b5c0a9e8e54909bed20301b6cd7ab8f623"
+    },
+    "far": {
+      "triangles": 2334,
+      "vertices": 1306,
+      "fallback_vertices": 1282,
+      "changed_color_vertices": 1282,
+      "position_normal_uv_and_indices_unchanged": true,
+      "unchanged_non_color_buffer_sha256": "722eb60ae9ba438c0642891468a7b4b04643688b6055a92524c8a210efac445f",
+      "source_blob": "6252d845a981bf0cf7bb7894335a3f65375ba205",
+      "styled_blob": "6b5643dcfa6925f3a683a7a1a21a8629aab26581"
+    }
+  }
+}

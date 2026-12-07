@@ -1,0 +1,31 @@
+# The Living Fresco — regional art direction
+
+The Mountain Remembers is a 16th–17th-century Georgian historical-folklore adventure. The author selected a mature, painterly stylized 3D style: not childish, not photorealistic, not generic low-poly fantasy. Atmosphere and silhouette readability take inspiration from Hollow Knight without copying its visual identity or forcing a cold palette onto warm Kartli.
+
+## Regional palettes
+
+The author requested a gradual, warmer journey from Mtskheta to the high mountains, with Jvari only slightly different from its nearby town.
+
+| Region | Mood | Core sRGB swatches |
+| --- | --- | --- |
+| Mtskheta — Golden Kartli | Warm, inhabited, sacred | `#E3CFA9` `#E8B961` `#AE6847` `#79834B` `#694831` |
+| Jvari — Sacred Hill | Sun-exposed stone and dry grass; quiet, warm, open | `#DFCCAA` `#D2B477` `#B18C59` `#929354` `#79634A` |
+| Road north — Green Passage | Warm valleys, earth, olive greens | `#D0C195` `#A9AD68` `#879252` `#697B49` `#61563B` |
+| Lower Khevsureti — Mountain Green | Deeper forest and green slopes | `#B8B58A` `#8B9965` `#637B51` `#526957` `#45564A` |
+| High mountains — Ancient Silence | Weathered rock, sage, restrained cool shadows | `#A6AA92` `#7E8B73` `#657C79` `#666B68` `#454D4A` |
+
+The swatches are a guide, not a limit on natural material variations. Use controlled saturation and value contrast. Reserve intense blue-grey for snow or specific moods rather than the entire mountain route.
+
+## Art rules
+
+- Real Georgian monuments: keep authentic massing, proportions, roof profiles, window and doorway silhouettes. For the Jvari style pass, the author explicitly required the existing building shape to remain unchanged.
+- Digital painted surfaces: simplify high-frequency photographic noise; retain medium-scale masonry, seams, reliefs and tile patterns. Use restrained ochre, earth, clay and olive pigments with clear distinctions between materials, not a single flat tint. Avoid adding unverified historical ornament.
+- Keep lighting, silhouettes, and atmosphere readable with the Compatibility renderer: one opaque atlas/material per landmark when feasible, no expensive new runtime stylization shader, no additional geometry merely for visual texture.
+- Georgian cultural character comes from authentic stone forms, restrained ornament, textile patterns and architectural details. Treat historical reconstructions and uncertain scan repairs as approximations.
+- Review the actual exported 3D asset at close, medium and far distances; confirm color transitions and performance locally. No offline rendering establishes target-machine FPS.
+
+## First style implementation: Jvari
+
+![Offline comparison of the unchanged Jvari geometry](../previews/jvari_fresco.webp)
+
+The digitally painted color treatment is implemented in the actual reusable Jvari asset, not a concept-image substitute. See [the asset documentation](../technical/jvari.md) for mesh invariants, source, rebuilding, and limitations. Svetitskhoveli, the characters, and other regions are not restyled by this commit.

@@ -23,7 +23,7 @@ The source is the user-supplied binary glTF scan (the filename ends in .circ). T
 | Mid | 8,474 | 50–95 m |
 | Far | 2,334 | 95 m and farther |
 
-All three use one surface and a shared 2048 × 2048 WebP atlas (639,806 bytes). The distant meshes use source-derived surface colors and a white atlas patch, avoiding distorted UVs. The near model uses photographic UVs with color fallback on 1,565 triangles. Scale is approximately 20.65 × 16.51 × 19.94 m (including cross). Saved meshes are glTF text files with embedded geometry; no Blender plugin or conversion at runtime is needed. Use the wrapper scene to apply the shared atlas. No per-frame LOD script: Godot visibility ranges and three-meter margins control transitions; far representation does not cast shadows. Collision uses three approximate static box proxies; the interior is intentionally inaccessible. Refine the proxies during a local walk test.
+All three use one surface and a shared 2048 × 2048 WebP atlas. The original photographic atlas (639,806 bytes) is retained for provenance and rebuilding; the runtime material now uses the 402,488-byte Living Fresco atlas. The distant meshes use palette-restyled, source-derived surface colors and a white atlas patch, avoiding distorted UVs. The near model uses photographic UVs with color fallback on 1,565 triangles. Scale is approximately 20.65 × 16.51 × 19.94 m (including cross). Saved meshes are glTF text files with embedded geometry; no Blender plugin or conversion at runtime is needed. Use the wrapper scene to apply the shared atlas. No per-frame LOD script: Godot visibility ranges and three-meter margins control transitions; far representation does not cast shadows. Collision uses three approximate static box proxies; the interior is intentionally inaccessible. Refine the proxies during a local walk test.
 
 ## Verification
 
@@ -33,3 +33,19 @@ After importing in Godot, run:
 ```powershell
 godot_console --headless --path . --script res://tests/jvari_smoke.gd
 ```
+
+## Living Fresco — Sacred Hill
+
+The author's requested visual direction is documented in [the regional art guide](../art/living-fresco.md). This pass is surface-only: edge-preserving offline texture filtering reduces photographic noise; a continuous palette remap creates pale warm masonry, terracotta roof tones and muted olive/umber shadows. Geometry-aware roof hints and matching recolored fallback vertex RGB support all three LODs. The actual original roof, windows, arches and exterior shape are not redesigned. The original scan still contains the pre-existing imperfections and repairs; no structural repairs are made in this pass.
+
+The near/mid/far glTF files retain the exact position, normal, UV and index buffer bytes, vertex and triangle counts, and alpha values. Only RGB values at the constant fallback UV were modified. The scene and collision resources and visibility bands are unchanged. See [the geometry verification record](../../assets/environments/jvari/fresco_report.json). The material still uses one opaque StandardMaterial3D and one atlas, no extra shader or runtime texture processing. The standalone exterior preview uses warmer ambient light, a golden-olive ground and a muted pale sky, without changing terrain geometry.
+
+![Same mesh before and after styling, offline render](../previews/jvari_fresco.webp)
+
+### Rebuild
+
+The preserved source snapshot is commit `bdca5717e5c2e44e561f47ca055db6d37e2d1f90`. Obtain its original `near.gltf`, `mid.gltf`, `far.gltf`, and `albedo.webp` in a separate folder (for example using `git worktree add --detach ../tmr-jvari-source bdca5717e5c2e44e561f47ca055db6d37e2d1f90`). Run the offline color tool with Python, NumPy, OpenCV and Pillow:
+```powershell
+python tools/style_jvari.py ../tmr-jvari-source/assets/environments/jvari assets/environments/jvari
+```
+Do not feed already graded vertex colors into the tool. The exported bytes were checked against Git blob hashes, and offline rendered views were reviewed. The current environment does not have Godot; import, actual lighting, LOD transition and performance are still to be verified in Godot on the author's machine. The offline comparison is not a Godot screenshot.

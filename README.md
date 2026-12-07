@@ -229,3 +229,5 @@ The seven small 1000-pixel WebP source textures are committed directly in Git an
 ## Jvari Monastery exterior
 
 A separate, period-inspired exterior landmark is available in `res://world/mtskheta/jvari_exterior.tscn`. Open it in Godot and press F6 to explore with Xizane, or instance `res://assets/environments/jvari/jvari.tscn` in another scene. The main game route remains unchanged. The model uses three distance meshes (29,025 / 8,474 / 2,334 triangles), a shared 2048-pixel atlas, and simple static collision. Press F9 for the original scan credit. See [Jvari model notes](docs/technical/jvari.md) for source, historical limitations and the local smoke check.
+
+The Jvari landmark now uses **The Living Fresco — Sacred Hill** art direction: warm painterly stone and clay, with softened photo detail, matching LOD colors, and unchanged geometry. [Regional art direction](docs/art/living-fresco.md) · [before/after preview](docs/previews/jvari_fresco.webp).

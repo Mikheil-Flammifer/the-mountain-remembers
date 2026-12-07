@@ -8,6 +8,7 @@
   "source_file": "jvari_monastery_georgia_unesco_world_heritage.circ",
   "source_sha256": "137bc9c7f1d16405fa969828220d76961ac6839d0f746d4793725e2e37c1d812",
   "source_triangles": 401116,
-  "modifications": "Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized, approximate stone infill and plain cross added.",
-  "scope": "Period-inspired exterior adaptation of a modern scan; not an exact historical reconstruction"
+  "modifications": "Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized and restyled, approximate stone infill and plain cross added.",
+  "scope": "Period-inspired exterior adaptation of a modern scan; not an exact historical reconstruction",
+  "style_pass": "Living Fresco / Sacred Hill; digitally stylized original photo atlas and fallback vertex RGB, preserving every position, normal, UV and triangle index. Original atlas retained."
 }
