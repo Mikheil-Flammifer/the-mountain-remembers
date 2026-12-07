@@ -1,8 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli/historical_lods.gltf" id="1_lods"]
 [ext_resource type="Material" path="res://assets/environments/svetitskhoveli/historical_material.tres" id="2_material"]
 [ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli/collision.tscn" id="3_collision"]
+
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli/wall_backing.obj" id="4_backing"]
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli/shadow_shell.obj" id="5_caster"]
+[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_stone.tres" id="6_stone"]
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli/west_recess_insets.obj" id="7_recesses"]
 
 [node name="Svetitskhoveli" type="Node3D"]
 metadata/source_url = "https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c"
@@ -14,18 +19,17 @@ metadata/scope = "Historical-style exterior adaptation; reconstructed eastern fa
 
 [node name="LODNear" parent="Visuals" index="0"]
 material_override = ExtResource("2_material")
+cast_shadow = 0
 custom_aabb = AABB(-26.136, -0.013679475, -17.088015, 64.1651, 50.11368, 34.174213)
-visibility_range_begin_margin = 3.0
-visibility_range_end = 60.0
-visibility_range_end_margin = 3.0
+visibility_parent = NodePath("../LODMid")
 
 [node name="LODMid" parent="Visuals" index="1"]
 material_override = ExtResource("2_material")
+cast_shadow = 0
 custom_aabb = AABB(-26.136, -0.013679475, -17.088015, 64.1651, 50.11368, 34.174213)
 visibility_range_begin = 60.0
 visibility_range_begin_margin = 3.0
-visibility_range_end = 115.0
-visibility_range_end_margin = 3.0
+visibility_parent = NodePath("../LODFar")
 
 [node name="LODFar" parent="Visuals" index="2"]
 material_override = ExtResource("2_material")
@@ -33,7 +37,21 @@ cast_shadow = 0
 custom_aabb = AABB(-26.136, -0.013679475, -17.088015, 64.1651, 50.11368, 34.174213)
 visibility_range_begin = 115.0
 visibility_range_begin_margin = 3.0
-visibility_range_end_margin = 3.0
+
+[node name="WallBacking" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4_backing")
+material_override = ExtResource("6_stone")
+cast_shadow = 0
+visibility_range_end = 90.0
+
+[node name="WestRecessInsets" type="MeshInstance3D" parent="."]
+mesh = ExtResource("7_recesses")
+material_override = ExtResource("2_material")
+cast_shadow = 0
+
+[node name="ShadowShell" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5_caster")
+cast_shadow = 3
 
 [node name="Collision" parent="." instance=ExtResource("3_collision")]
 

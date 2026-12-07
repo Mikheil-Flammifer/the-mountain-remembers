@@ -1,0 +1,31 @@
+[gd_resource type="Environment" load_steps=3 format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyColors"]
+sky_top_color = Color(0.37, 0.53, 0.65, 1)
+sky_horizon_color = Color(0.77, 0.78, 0.71, 1)
+sky_curve = 0.36
+ground_bottom_color = Color(0.42, 0.41, 0.32, 1)
+ground_horizon_color = Color(0.77, 0.78, 0.71, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="CourtyardSky"]
+radiance_size = 0
+sky_material = SubResource("SkyColors")
+
+[resource]
+background_mode = 2
+sky = SubResource("CourtyardSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.81, 0.85, 0.78, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.47
+reflected_light_source = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.75, 0.77, 0.69, 1)
+fog_light_energy = 0.82
+fog_sky_affect = 0.27
+fog_density = 0.34
+fog_depth_curve = 1.5
+fog_depth_begin = 77.0
+fog_depth_end = 187.0

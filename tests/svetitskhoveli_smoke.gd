@@ -88,7 +88,7 @@ func _check_assets() -> void:
 	_check(not _has_runtime_work(_landmark), "The landmark contains no runtime processing scripts or dynamic bodies.")
 	_check(str(_landmark.get_meta("source_url", "")) == SOURCE_URL, "The packaged landmark retains its source attribution metadata.")
 	_check(str(_landmark.get_meta("creator", "")) == "bumbeishvili" and str(_landmark.get_meta("license", "")) == "CC-BY-4.0", "The asset records its creator and license.")
-	var first_material: StandardMaterial3D
+	var first_material: ShaderMaterial
 	var common_bounds := AABB()
 	var previous_count := 1000000
 	var counts: Array[int] = []
@@ -101,8 +101,8 @@ func _check_assets() -> void:
 		_check(instance.skin == null, "%s is a static mesh without skinning data." % instance.name)
 		if instance.mesh.get_surface_count() != 1:
 			continue
-		var material := instance.get_active_material(0) as StandardMaterial3D
-		_check(material != null and material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED, "%s uses an opaque Compatibility material." % instance.name)
+		var material := instance.get_active_material(0) as ShaderMaterial
+		_check(material != null and material.shader != null, "%s uses the shared limestone shader." % instance.name)
 		if index == 0:
 			first_material = material
 			common_bounds = instance.custom_aabb
@@ -112,11 +112,12 @@ func _check_assets() -> void:
 		_check(instance.custom_aabb.encloses(instance.mesh.get_aabb()), "%s culling bounds contain its actual geometry." % instance.name)
 		_check(instance.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED, "%s uses Compatibility-supported opaque switching." % instance.name)
 		var expected_begin: float = [0.0, 60.0, 115.0][index]
-		var expected_end: float = [60.0, 115.0, 0.0][index]
-		_check(is_equal_approx(instance.visibility_range_begin, expected_begin) and is_equal_approx(instance.visibility_range_end, expected_end), "%s has an adjoining visibility band." % instance.name)
-		_check(is_equal_approx(instance.visibility_range_begin_margin, 3.0) and is_equal_approx(instance.visibility_range_end_margin, 3.0), "%s has matching hysteresis margins." % instance.name)
-		if index == 2:
-			_check(instance.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "The far mesh does not submit dynamic shadows.")
+		var expected_parent: NodePath = [NodePath("../LODMid"), NodePath("../LODFar"), NodePath("")][index]
+		_check(is_equal_approx(instance.visibility_range_begin, expected_begin) and instance.visibility_range_end == 0, "%s has the expected distance threshold." % instance.name)
+		_check(instance.visibility_parent == expected_parent, "%s falls back to the finer mesh inside its threshold." % instance.name)
+		if index > 0:
+			_check(is_equal_approx(instance.visibility_range_begin_margin, 3.0), "%s preserves its hysteresis margin." % instance.name)
+		_check(instance.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Visual detail changes do not change the shadow caster.")
 		var arrays := instance.mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -138,7 +139,7 @@ func _check_assets() -> void:
 			valid = valid and vertex_index >= 0 and vertex_index < vertices.size()
 		_check(valid, "%s has finite, addressable textured geometry." % instance.name)
 	if first_material != null:
-		var texture := first_material.albedo_texture
+		var texture := first_material.get_shader_parameter("limestone_atlas") as Texture2D
 		_check(texture != null and texture.get_size() == Vector2(2464, 2464), "The whole landmark uses the authored 2464-pixel Living Fresco atlas.")
 		if texture != null:
 			var image := texture.get_image()

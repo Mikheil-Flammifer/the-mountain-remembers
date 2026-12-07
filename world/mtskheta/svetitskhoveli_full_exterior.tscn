@@ -1,19 +1,20 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn" id="1_complex"]
 [ext_resource type="Script" path="res://world/mtskheta/cathedral_portal.gd" id="2_portal"]
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="3_interactable"]
 
+[ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli_full/courtyard/courtyard_planting.tscn" id="4_planting"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_full/courtyard/courtyard_earth.webp" id="5_earth"]
+
 [sub_resource type="StandardMaterial3D" id="Earth"]
-albedo_color = Color(0.63, 0.61, 0.35, 1)
+albedo_texture = ExtResource("5_earth")
 roughness = 1.0
+metallic_specular = 0.14
+texture_repeat = false
 
-[sub_resource type="StandardMaterial3D" id="PathMaterial"]
-albedo_color = Color(0.73, 0.60, 0.40, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="UnitBox"]
-size = Vector3(1, 1, 1)
+[sub_resource type="PlaneMesh" id="CourtyardPlane"]
+size = Vector2(177, 168)
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(177, 0.5, 168)
@@ -42,36 +43,15 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Ground"]
-mesh = SubResource("UnitBox")
-scale = Vector3(177, 0.5, 168)
+position = Vector3(0, 0.25, 0)
+mesh = SubResource("CourtyardPlane")
 material_override = SubResource("Earth")
 cast_shadow = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("GroundShape")
 
-[node name="Paths" type="Node3D" parent="."]
-
-[node name="MainGatePath" type="MeshInstance3D" parent="Paths"]
-position = Vector3(64.5, 0.009, 16.1)
-scale = Vector3(57, 0.014, 5.5)
-mesh = SubResource("UnitBox")
-material_override = SubResource("PathMaterial")
-cast_shadow = 0
-
-[node name="SecondGatePath" type="MeshInstance3D" parent="Paths"]
-position = Vector3(57.5, 0.009, 39)
-scale = Vector3(69, 0.010, 4.4)
-mesh = SubResource("UnitBox")
-material_override = SubResource("PathMaterial")
-cast_shadow = 0
-
-[node name="CourtyardWalk" type="MeshInstance3D" parent="Paths"]
-position = Vector3(24.5, 0.012, 27.275)
-scale = Vector3(5, 0.012, 27.85)
-mesh = SubResource("UnitBox")
-material_override = SubResource("PathMaterial")
-cast_shadow = 0
+[node name="CourtyardPlanting" parent="." instance=ExtResource("4_planting")]
 
 [node name="Boundary" type="StaticBody3D" parent="."]
 collision_layer = 1
