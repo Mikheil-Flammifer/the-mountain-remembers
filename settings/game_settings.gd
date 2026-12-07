@@ -28,9 +28,11 @@ const VOLUME_BUSES := {"master_volume": "Master", "music_volume": "Music", "sfx_
 
 signal bindings_changed
 signal menu_changed(open: bool)
+signal graphics_profile_changed
 
 var settings_path: String = "user://game_settings.cfg"
 var preferences: Dictionary = {}
+var performance_graphics := true
 var _defaults: Dictionary = {}
 var _menu: Menu
 var _camera: Node
@@ -38,11 +40,6 @@ var _menu_open := false
 
 
 func _ready() -> void:
-	# Use one antialiasing pass. Forward+ gets SMAA by default and can use
-	# the project's 2x MSAA instead when launched with --msaa.
-	if RenderingServer.get_current_rendering_method() == "forward_plus" and "--msaa" not in OS.get_cmdline_user_args():
-		get_tree().root.msaa_3d = Viewport.MSAA_DISABLED
-		get_tree().root.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 	# Capture project defaults before changing InputMap. Non-key bindings are
 	# retained when a keyboard action is changed.
 	var bindings := {}
@@ -54,7 +51,8 @@ func _ready() -> void:
 	_defaults = {
 		"fullscreen": false,
 		"vsync": true,
-		"max_fps": 0,
+		"max_fps": 60,
+		"graphics_profile": "performance",
 		"invert_x": false,
 		"invert_y": false,
 		"camera_speed": 1.0,
@@ -180,9 +178,12 @@ func _sanitize(values: Dictionary) -> Dictionary:
 		var value: Variant = values.get(field, clean[field])
 		if value is bool:
 			clean[field] = value
-	var fps: Variant = values.get("max_fps", 0)
+	var fps: Variant = values.get("max_fps", clean["max_fps"])
 	if fps is int and [0, 30, 60, 120].has(fps):
 		clean["max_fps"] = fps
+	var profile: Variant = values.get("graphics_profile", clean["graphics_profile"])
+	if profile is String and profile in ["performance", "quality"]:
+		clean["graphics_profile"] = profile
 	for field in ["camera_speed", "zoom_speed"]:
 		clean[field] = _finite_number(values.get(field, 1.0), 1.0, 0.25, 3.0)
 	for field in VOLUME_BUSES:
@@ -211,6 +212,7 @@ func _finite_number(value: Variant, fallback: float, minimum: float, maximum: fl
 
 
 func _apply_runtime() -> void:
+	apply_graphics_profile(preferences["graphics_profile"])
 	_apply_bindings()
 	for field in VOLUME_BUSES:
 		var bus_name: String = VOLUME_BUSES[field]
@@ -229,6 +231,20 @@ func _apply_runtime() -> void:
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if preferences["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
+
+
+func apply_graphics_profile(profile: String) -> void:
+	performance_graphics = profile == "performance"
+	var viewport := get_tree().root
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var smaa := forward_plus and "--msaa" not in OS.get_cmdline_user_args()
+	var use_msaa := not smaa and (forward_plus or not performance_graphics)
+	viewport.scaling_3d_scale = 0.80 if performance_graphics else 1.0
+	viewport.msaa_3d = Viewport.MSAA_2X if use_msaa else Viewport.MSAA_DISABLED
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if smaa else Viewport.SCREEN_SPACE_AA_DISABLED
+	var shadows := RenderingServer.SHADOW_QUALITY_SOFT_LOW if performance_graphics else RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM
+	RenderingServer.directional_soft_shadow_filter_set_quality(shadows)
+	graphics_profile_changed.emit()
 
 
 func _apply_bindings() -> void:

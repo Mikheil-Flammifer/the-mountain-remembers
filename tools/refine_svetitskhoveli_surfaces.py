@@ -57,6 +57,7 @@ def refine_atlas(source):
     # independent projections meet and leaves unallocated atlas space intact.
     report_path = EXTERIOR / "fresco_report.json"
     report = json.loads(report_path.read_text())
+    rng = np.random.default_rng(17166)
     for projection in report["projections"]:
         x0, y0, x1, y1 = projection["slot"]
         crop = image.crop((x0, y0, x1, y1))
@@ -74,7 +75,9 @@ def refine_atlas(source):
         stone *= np.clip((luminance - 73) / 67, 0, 1)
         lift = stone * np.clip(148 - luminance, -33, 33) * 0.045
         result[y0:y1, x0:x1] = color + (contrast + lift)[..., None]
-        result[y0:y1, x0:x1] += stone[..., None] * [-1.4, 0.9, 1.2]
+        surface = result[y0:y1, x0:x1]
+        surface += stone[..., None] * [-1.4, 0.9, 1.2]
+        paint_masonry(surface, luminance, stone, broad, projection["projection"], rng)
     paint_window_recesses(result)
     output = EXTERIOR / "living_fresco.webp"
     image_from(result).save(output, quality=96, method=6)
@@ -82,9 +85,36 @@ def refine_atlas(source):
     report["refinement"] = (
         "Modest per-projection local contrast and warm-neutral stone separation "
         "applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. "
-        "UVs, resolution and source remain unchanged."
+        "Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution."
     )
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+def paint_masonry(surface, luminance, stone, relief, projection, rng):
+    height, width = stone.shape
+
+    def pigment_field(cell_width, cell_height):
+        seeds = image_from(rng.uniform(0, 255, (cell_height, cell_width)))
+        return (pixels(seeds.resize((width, height), Image.Resampling.BICUBIC)) - 127.5) / 127.5
+
+    # Broad pigment sits over smaller chalk flecks and a few quiet surface pits.
+    # Dark apertures and the warmer clay already have strong scanned detail.
+    age = pigment_field(max(3, width // 43), max(3, height // 36))
+    chalk = pigment_field(max(3, width // 11), max(3, height // 9))
+    grit = pigment_field(max(3, width // 3), max(3, height // 3))
+    pits = np.maximum(0, -grit - 0.33)
+    variation = 8.5 * age + 5 * chalk + 2.6 * grit - 5.5 * pits
+    surface += (stone * variation)[..., None] * [1, 0.95, 0.88]
+    surface += (stone * np.maximum(age, 0))[..., None] * [3.2, 2.0, -0.5]
+    if projection == "top":
+        return
+    # The four elevation slots have the same vertical scale. Keep patina in
+    # patches near eye level and let the actual scanned recesses drive staining.
+    rows = np.arange(height)[:, None]
+    base = np.clip((rows - 740) / 150, 0, 1)
+    stains = np.clip(0.33 + 0.69 * age + 0.28 * chalk - np.clip(relief, -12, 12) * 0.022, 0, 1)
+    stains *= base * np.clip((luminance - 50) / 51, 0, 1)
+    surface += stains[..., None] * [-8.0, -1.5, -11.5]
 
 
 def texture_noise(size, cells, rng):
@@ -165,7 +195,8 @@ def main():
     parser.add_argument("--atlas-source", type=Path)
     parser.add_argument("--fresco-source", type=Path)
     args = parser.parse_args()
-    bake_interior_textures()
+    if not args.atlas_source or args.fresco_source:
+        bake_interior_textures()
     if args.atlas_source:
         refine_atlas(args.atlas_source)
     if args.fresco_source:

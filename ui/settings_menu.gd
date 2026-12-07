@@ -96,6 +96,7 @@ func _build(tab_index: int) -> void:
 	_check_row(display, "Fullscreen", "fullscreen")
 	_check_row(display, "Vertical sync (VSync)", "vsync")
 	_fps_row(display)
+	_graphics_row(display)
 	var display_note := _label(tr("Fullscreen is intended for a standalone game window."), 15, MUTED)
 	display_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	display.add_child(display_note)
@@ -242,6 +243,19 @@ func _fps_row(parent: VBoxContainer) -> void:
 	row.add_child(options)
 	options.item_selected.connect(func(index: int) -> void:
 		_draft["max_fps"] = options.get_item_id(index)
+	)
+
+
+func _graphics_row(parent: VBoxContainer) -> void:
+	var row := _row(parent, tr("Graphics"))
+	var options := OptionButton.new()
+	options.custom_minimum_size.x = 168
+	options.add_item(tr("Performance"))
+	options.add_item(tr("Full quality"))
+	options.select(0 if _draft["graphics_profile"] == "performance" else 1)
+	row.add_child(options)
+	options.item_selected.connect(func(index: int) -> void:
+		_draft["graphics_profile"] = "performance" if index == 0 else "quality"
 	)
 
 

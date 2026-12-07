@@ -15,7 +15,7 @@
   ],
   "linear_resolution_increase_percent": 20.3125,
   "texel_count_increase_percent": 44.7509765625,
-  "atlas_bytes": 606166,
+  "atlas_bytes": 619426,
   "source_crop_triangles": 345687,
   "existing_repair_triangles": 83,
   "projections": [
@@ -77,5 +77,5 @@
   ],
   "existing_mesh_blob": "9b48773ed231acd36f11a8e7080828e38ff28142",
   "method": "Native re-projection from the 4096 px scan into the existing historical UV slots; reconstructed repair projections; restrained warm palette and edge-preserving filtering. Geometry, normals, UVs and indices remain unchanged.",
-  "refinement": "Modest per-projection local contrast and warm-neutral stone separation applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. UVs, resolution and source remain unchanged."
+  "refinement": "Modest per-projection local contrast and warm-neutral stone separation applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution."
 }

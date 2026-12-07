@@ -67,7 +67,7 @@ func _run() -> void:
 	var trees := exterior.get_node("CourtyardPlanting/TreeTrunks") as StaticBody3D
 	var tree_hit := _ray(world, Vector3(38, 1, 23), Vector3(40, 1, 23))
 	_check(trees.get_child_count() == 20 and tree_hit.get("collider") == trees, "Tree trunks provide simple physical obstacles.")
-	_check(_ray(world, Vector3(-38, 1, 0), Vector3(-28, 1, 0)).is_empty(), "Planting leaves the west doorway approach clear.")
+	_check(_ray(world, Vector3(7.1, 1, 16.8), Vector3(7.1, 1, 12.25)).is_empty(), "Planting leaves the south doorway approach clear.")
 	for batch in exterior.get_node("CourtyardPlanting").get_children():
 		var mesh_batch := batch as MultiMeshInstance3D
 		if mesh_batch != null and str(mesh_batch.name).begins_with("Meadow_"):

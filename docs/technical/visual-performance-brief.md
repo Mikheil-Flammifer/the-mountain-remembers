@@ -1,6 +1,8 @@
 # The Mountain Remembers
 ## Technical and visual design brief - v0.3
 
+The playable cathedral route now targets 60 FPS at 1280 × 720 on the development PC. The older 30 FPS hardware goals below remain reference points for low-end testing. See the [cathedral benchmark](lighting.md#cathedral-benchmark).
+
 Updated: December 7, 2026
 
 **Status: working design and research handoff. See README.md and docs/ROADMAP.md for implemented features. Hardware performance targets remain unverified.**

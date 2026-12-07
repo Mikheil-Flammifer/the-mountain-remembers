@@ -378,6 +378,18 @@ function build(){
  box("gold",0,8.7,23.55,.23,2.3,.13);
  box("gold",0,9.05,23.55,1.42,.23,.13);
  for(let i=0;i<12;i++){const a=(i+.5)*PI/12;collision.push({name:"Apse_"+i,pos:[ar*Math.cos(a),4,az-ar*Math.sin(a)],size:[.48,8,1.60],yaw:a})}
+ // The courtyard's south doorway has a square timber leaf inside a stone arch.
+ const southDoorZ = -6.1;
+ panel("trim",11.62,.02,southDoorZ,1.80,2.94,"z",[-1,0,0]);
+ arch("trim",11.56,southDoorZ,2.06,.90,.19,.24,"z",12);
+ for (const side of [-1,1]) {
+  box("trim",11.56,1.04,southDoorZ + side * .99,.24,2.08,.19);
+  box("dark",11.54,1.11,southDoorZ + side * .39,.09,2.17,.76);
+  for (const y of [.50,1.78]) box("dark",11.48,y,southDoorZ + side * .47,.045,.053,.54);
+  box("gold",11.46,1.08,southDoorZ + side * .10,.041,.105,.045);
+ }
+ box("trim",11.51,2.23,southDoorZ,.22,.12,1.67);
+ box("trim",11.39,.023,southDoorZ,.60,.046,2.10);
  const out={},report={scope:"Period-inspired Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length};
  for(const k of categories){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
  report.total_triangles=Object.values(report.triangles).reduce((a,b)=>a+b,0);return {out,collision,report,categories,votiveLights}
@@ -473,10 +485,11 @@ interior = true
 box_projection = true
 
 [node name="Arrival" type="Marker3D" parent="."]
-position = Vector3(0, 0.08, 18.4)
+position = Vector3(8.35, 0.08, -6.1)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Exit" type="Area3D" parent="."]
-position = Vector3(0, 1.1, 22.45)
+position = Vector3(11.11, 1.1, -6.1)
 collision_layer = 4
 collision_mask = 0
 monitoring = false

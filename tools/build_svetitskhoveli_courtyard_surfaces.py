@@ -41,12 +41,14 @@ def paint_ground(layout):
     color = soil + (grass - soil) * meadow[..., None] + shading[..., None] * [1, .89, .67]
 
     # Worn routes retain the gate alignments and blend softly into the meadow.
+    door_x, door_z, path_end, door_width = layout["south_door_path"]
     routes = [
         ((91, 16.1), (28, 16.1), 2.45),
         ((91, 39), (27, 39), 1.95),
         ((27, 39), (24, 20), 1.65),
         ((28, 16.1), (24, 20), 1.9),
         ((24, 20), (-24, 19), 1.20),
+        ((door_x, path_end), (door_x, door_z), door_width),
         ((-24, 19), (-32.7, 9), 1.36),
         ((-32.7, 9), (-32, 0), 1.28),
         ((-40, 0), (-24, 0), 1.50),

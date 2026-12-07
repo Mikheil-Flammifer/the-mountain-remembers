@@ -26,6 +26,9 @@ func _run() -> void:
 	var defaults: Dictionary = _settings.call("get_defaults")
 	_check(defaults["bindings"].size() == 18, "All gameplay actions have default keys")
 	_check(_settings.call("load_preferences") == ERR_FILE_NOT_FOUND, "Missing preferences use defaults")
+	_check(defaults["max_fps"] == 60 and defaults["graphics_profile"] == "performance",
+		"New preferences default to Performance and 60 FPS")
+	_check(is_equal_approx(root.scaling_3d_scale, 0.80), "Performance renders 3D at 80% scale")
 	_scene = MAIN.instantiate()
 	_scene.get_node("StoryProgress").save_path = _dir.path_join("story.json")
 	root.add_child(_scene)
@@ -61,8 +64,10 @@ func _run() -> void:
 	draft["zoom_speed"] = 1.5
 	draft["master_volume"] = 0.5
 	draft["music_volume"] = 0.0
+	draft["graphics_profile"] = "quality"
 	menu.call("_apply")
 	_check(not _settings.call("is_menu_open"), "Apply closes settings")
+	_check(is_equal_approx(root.scaling_3d_scale, 1.0), "Full quality restores native 3D scale")
 	_check(InputLabels.key_label(&"move_forward") == "A" and InputLabels.key_label(&"move_left") == "W", "Real InputMap reflects swapped keys")
 	_check(_settings.call("camera_motion_scale") == Vector2(-2, 2), "Independent camera inversion and speed")
 	_check(is_equal_approx(float(_settings.call("camera_zoom_scale")), 1.5), "Zoom speed applied")

@@ -42,14 +42,14 @@ func _run() -> void:
 	await _tap(KEY_E)
 	_check(not _portal.call("is_inside_cathedral"), "E away from the door does not enter")
 	var entrance := _portal.get_node("Entrance") as Node3D
-	var approach := _portal.to_global(Vector3(-28.55, 0.08, 0))
+	var approach := (_portal.get_node("OutsideReturn") as Marker3D).global_position
 	var direction := entrance.global_position - approach
 	_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
 	await _ticks(18)
 	_interaction.call("refresh_target")
-	_check(_interaction.call("get_current_target") == entrance, "West door is selected at actual reach and sightline")
+	_check(_interaction.call("get_current_target") == entrance, "South door is selected at actual reach and sightline")
 	await _tap(KEY_E)
-	await _ticks(18)
+	await _ticks(65)
 	_check(_portal.call("is_inside_cathedral"), "Physical E loads the cathedral interior")
 	var room := _scene.get_node_or_null("SvetitskhoveliInterior") as Node3D
 	if room == null:
@@ -65,6 +65,12 @@ func _run() -> void:
 		_check(room.get_node("Lighting/ClerestorySunPatch") is SpotLight3D, "Clerestory has directional indoor daylight")
 		var probe := room.get_node("RoomReflections") as ReflectionProbe
 		_check(probe.interior and probe.update_mode == ReflectionProbe.UPDATE_ONCE, "The room uses one static interior reflection capture")
+		var preferences := root.get_node("GameSettings")
+		preferences.call("apply_graphics_profile", "performance")
+		_check(not probe.visible, "Performance uses the saved lightmap without a reflection capture")
+		preferences.call("apply_graphics_profile", "quality")
+		_check(probe.visible, "Full quality restores room reflections in place")
+		preferences.call("apply_graphics_profile", "performance")
 		var flags := room.get_node("Architecture/Floor") as MeshInstance3D
 		var stone_light := flags.material_override as ShaderMaterial
 		_check(stone_light.get_shader_parameter("indirect_lightmap") is Texture2D, "The indoor flagstones use a saved lightmap")
@@ -79,6 +85,14 @@ func _run() -> void:
 		_check(camera.environment != old_env and not sun.visible, "Interior lighting is active")
 		_check(_actor.is_on_floor() and _rig.call("is_control_active"), "Indoor arrival is grounded and playable")
 		var first := room.to_local(_actor.global_position)
+		_check(first.distance_to(Vector3(8.35, 0, -6.1)) < 0.3, "Arrival is inside the south door")
+		Input.action_press("move_forward")
+		await _ticks(80)
+		Input.action_release("move_forward")
+		_check(room.to_local(_actor.global_position).x < first.x - 2.5, "Arrival faces inward from the south aisle")
+		_actor.call("place_at", room.to_global(Vector3(0, 0.08, 18.4)), 0.0)
+		await _ticks(12)
+		first = room.to_local(_actor.global_position)
 		Input.action_press("move_forward")
 		await _ticks(110)
 		Input.action_release("move_forward")
@@ -96,7 +110,7 @@ func _run() -> void:
 		await _tap(KEY_J)
 		_check(_scene.get_node("StorySession").call("get_mode") == &"journal", "Journal works indoors")
 		await _tap(KEY_ESCAPE)
-		_actor.call("place_at", room.to_global(Vector3(0, 0.08, 20.7)), PI)
+		_actor.call("place_at", room.to_global(Vector3(9.1, 0.08, -6.1)), -PI / 2)
 		await _ticks(18)
 		_interaction.call("refresh_target")
 		_check(_interaction.call("get_current_target") == room.get_node("Exit"), "Exit selected at actual reach")
@@ -104,7 +118,8 @@ func _run() -> void:
 		await _ticks(18)
 		_check(not _portal.call("is_inside_cathedral"), "E returns outside")
 		_check(camera.environment == old_env and sun.visible == old_sun, "Original lighting restored")
-		_check(_actor.global_position.distance_to((_portal.get_node("OutsideReturn") as Marker3D).global_position) < 0.3, "Return position is outside west door")
+		_check(_actor.global_position.distance_to((_portal.get_node("OutsideReturn") as Marker3D).global_position) < 0.3, "Return position is outside the south door")
+		_check((-_rig.global_basis.z).dot(-direction.normalized()) > 0.90, "Return faces away from the south door")
 		_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
 		await _ticks(18)
 		await _tap(KEY_E)

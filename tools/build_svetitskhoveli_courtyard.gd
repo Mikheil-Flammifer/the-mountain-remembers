@@ -30,7 +30,7 @@ func _initialize() -> void:
 	_add_owned(garden, trunks, garden)
 	_plant_trees(garden, trunks, "Cypresses", _cypress(), layout["cypress"], 0.18, 2.05)
 	_plant_trees(garden, trunks, "BroadleafTrees", _broadleaf(), layout["broadleaf"], 0.25, 2.65)
-	_plant_meadow(garden, layout["meadow_patches"])
+	_plant_meadow(garden, layout["meadow_patches"], layout["south_door_path"])
 	var scene := PackedScene.new()
 	var result := scene.pack(garden)
 	if result == OK:
@@ -68,7 +68,7 @@ func _plant_trees(garden: Node3D, trunks: StaticBody3D, label: String, mesh: Arr
 		_add_owned(trunks, trunk, garden)
 
 
-func _plant_meadow(garden: Node3D, patches: Array) -> void:
+func _plant_meadow(garden: Node3D, patches: Array, doorway_path: Array) -> void:
 	var mesh := _grass_clump()
 	mesh.surface_set_material(0, GRASS_MATERIAL)
 	var sectors := {}
@@ -88,7 +88,9 @@ func _plant_meadow(garden: Node3D, patches: Array) -> void:
 			var transform := Transform3D(basis, Vector3(point.x, 0.013, point.y))
 			var dry := _rng.randf_range(0.0, 0.9) * clampf(offset.length() / radius.length(), 0.1, 1.0)
 			var tint := Color(0.80, 0.89, 0.84).lerp(Color(1.32, 1.00, 0.72), dry)
-			sectors[sector].append([transform, tint])
+			var path_center := Vector2(doorway_path[0], clampf(point.y, doorway_path[1], doorway_path[2]))
+			if point.distance_to(path_center) >= float(doorway_path[3]):
+				sectors[sector].append([transform, tint])
 	for sector: Vector2i in sectors:
 		var entries: Array = sectors[sector]
 		var batch := _batch(garden, "Meadow_%s_%s" % [sector.x, sector.y], mesh, entries.size())

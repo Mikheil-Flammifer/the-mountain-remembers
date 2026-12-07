@@ -56,11 +56,11 @@ Controls are based on physical key positions. Leaving the game window releases c
 
 ## World lighting
 
-The default Godot launch uses Compatibility, 2× 3D MSAA, and the Kartli cloud panorama. Run `godot --path . --rendering-method forward_plus` for the optional SMAA and SSIL path. See the [lighting guide](docs/technical/lighting.md) for the alternate AA setting, outdoor GI, and mountain fog.
+The normal F5 launch uses Compatibility and the Kartli cloud panorama. **F1 → Display → Graphics → Performance** uses 80% 3D render scale. New preferences default to a 60 FPS cap. **Full quality** uses native resolution and 2× 3D MSAA in Compatibility. Run `godot --path . --rendering-method forward_plus` for the optional SMAA and SSIL path. See the [lighting guide](docs/technical/lighting.md) for the alternate AA setting, outdoor GI, and mountain fog.
 
 ## Svetitskhoveli exterior and interior
 
-Walk around the cathedral to the **western entrance**, opposite the compound's eastern approach. A small Cathedral entrance marker identifies the interaction point. Face it from within reach until **E · Enter Svetitskhoveli** appears; press your current Interact key. Explore the nave, side aisles, apse frescoes and low carved-stone templon. Brass votive trays hold natural beeswax tapers in sand. Return to the inside of the same doorway and press E when **Leave Svetitskhoveli** appears. R still returns to the original spawn and restores outdoor lighting. The interior is original, period-inspired game art rather than a scan. See [interior architecture and doorway](docs/technical/svetitskhoveli-interior.md).
+From the eastern compound gate, follow the courtyard path along the cathedral’s south side. A short worn spur leads to the **south doorway** and the Cathedral entrance marker. Face it from within reach until **E · Enter Svetitskhoveli** appears; press your current Interact key. Explore the nave, side aisles, apse frescoes and low carved-stone templon. Brass votive trays hold natural beeswax tapers in sand. Return to the inside of the same doorway and press E when **Leave Svetitskhoveli** appears. R still returns to the original spawn and restores outdoor lighting. The interior is original, period-inspired game art rather than a scan. See [interior architecture and doorway](docs/technical/svetitskhoveli-interior.md).
 
 Follow the **SVETITSKHOVELI / NORTH GATE** sign at the far end of the original courtyard. Walk through the stone arch, follow the worn paths and explore the planted enclosure around the cathedral. **R** returns to the original spawn; **F9** shows the attribution in either language.
 
@@ -238,7 +238,7 @@ On Linux, use `godot` in place of `godot_console`. The smoke check exercises rea
 - [Prototype validation and remaining local checks](docs/technical/prototype-validation.md)
 - [Instructions for future development agents](AGENTS.md)
 
-The visual direction uses modular characters, simple geometry where appropriate, selective simulation, authored lighting, and image-based distant scenery. Dark Souls II-class hardware is a reference to validate. Stable 720p/30 FPS on a named low-end machine is a target, not a confirmed minimum specification.
+The visual direction uses modular characters, simple geometry where appropriate, selective simulation, authored lighting, and image-based distant scenery. Dark Souls II-class hardware is a reference for the original low-end target. The current playable cathedral route targets stable 60 FPS at 1280 × 720 on the development PC. See the [benchmark procedure](docs/technical/lighting.md).
 
 Keep editable Blender and texture sources in `source_art/`, which Godot ignores. Export game-ready models as `.glb` into the runtime asset folders. Git LFS is configured for binary art/audio formats; `.godot/` and generated `builds/` are excluded from version control.
 

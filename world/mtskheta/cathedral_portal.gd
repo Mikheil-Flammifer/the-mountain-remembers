@@ -22,6 +22,8 @@ var _sun: DirectionalLight3D
 var _old_environment: Environment
 var _old_sun_visible := true
 var _interior: Node3D
+var _interior_asset: PackedScene
+var _settings: Node
 var _busy := false
 var _has_story := false
 var _fade: ColorRect
@@ -31,6 +33,7 @@ var _preview_source := ""
 
 func _ready() -> void:
 	entrance_sign.text = tr("Cathedral entrance")
+	$PreloadRange.body_entered.connect(_on_preload_range_entered)
 	_resolve.call_deferred()
 
 
@@ -48,6 +51,9 @@ func _resolve() -> void:
 	_has_story = _scene.has_node("StorySession")
 	_interaction.connect("interacted", _on_interacted)
 	_player.connect("returned_to_spawn", _on_returned_to_spawn)
+	_settings = get_node_or_null("/root/GameSettings")
+	if _settings != null:
+		_settings.connect("graphics_profile_changed", _refresh_reflections)
 	var layer := CanvasLayer.new()
 	layer.name = "CathedralTransition"
 	layer.layer = 90
@@ -75,9 +81,8 @@ func _resolve() -> void:
 		prompts.add_child(_preview_prompt)
 		_preview_prompt.hide()
 		_interaction.connect("target_changed", _on_preview_target)
-		var settings := get_node_or_null("/root/GameSettings")
-		if settings != null:
-			settings.connect("bindings_changed", _refresh_preview)
+		if _settings != null:
+			_settings.connect("bindings_changed", _refresh_preview)
 
 
 func is_inside_cathedral() -> bool:
@@ -114,7 +119,7 @@ func _transition(entering: bool) -> void:
 
 func _finish_transition(entering: bool) -> void:
 	if entering:
-		_enter()
+		await _enter()
 	else:
 		_leave()
 	# Give the spring arm and new collision objects a physics tick before
@@ -130,12 +135,32 @@ func _finish_transition(entering: bool) -> void:
 	_rig.call("set_modal_blocked", false)
 
 
+func _on_preload_range_entered(body: Node3D) -> void:
+	if body == _player:
+		_request_interior()
+
+
+func _request_interior() -> void:
+	if _interior_asset == null and ResourceLoader.load_threaded_get_status(INTERIOR_PATH) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_request(INTERIOR_PATH, "PackedScene")
+
+
 func _enter() -> void:
-	var packed := load(INTERIOR_PATH) as PackedScene
-	if packed == null:
+	if _interior_asset == null:
+		_request_interior()
+		var status := ResourceLoader.load_threaded_get_status(INTERIOR_PATH)
+		while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+			status = ResourceLoader.load_threaded_get_status(INTERIOR_PATH)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			_interior_asset = ResourceLoader.load_threaded_get(INTERIOR_PATH) as PackedScene
+		else:
+			_interior_asset = load(INTERIOR_PATH) as PackedScene
+	if _interior_asset == null:
 		push_error("Svetitskhoveli interior could not be loaded.")
 		return
-	_interior = packed.instantiate() as Node3D
+	_interior = _interior_asset.instantiate() as Node3D
+	_refresh_reflections()
 	_interior.position = INTERIOR_OFFSET
 	_scene.add_child(_interior)
 	_old_environment = _camera.environment
@@ -146,11 +171,17 @@ func _enter() -> void:
 	entrance.enabled = false
 	entrance_sign.hide()
 	var arrival := _interior.get_node("Arrival") as Marker3D
-	_player.call("place_at", arrival.global_position, 0.0)
+	var inward := -arrival.global_basis.z
+	_player.call("place_at", arrival.global_position, atan2(-inward.x, -inward.z))
+
+
+func _refresh_reflections() -> void:
+	if is_inside_cathedral():
+		_interior.get_node("RoomReflections").visible = _settings == null or not _settings.performance_graphics
 
 
 func _leave() -> void:
-	# Face away from the western door after returning to the courtyard.
+	# Face away from the south door after returning to the courtyard.
 	var direction := outside_return.global_position - entrance.global_position
 	var yaw := atan2(-direction.x, -direction.z)
 	_player.call("place_at", outside_return.global_position, yaw)
