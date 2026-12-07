@@ -21,7 +21,7 @@ nodes = {
 },
 "account": {
 "speaker": "Wayfarer",
-"text": "A young woman stopped here and asked about the northern road. I never learned her name. I cannot promise she was your sister.",
+"text": "Samdzivari? Yes. I saw her here in Mtskheta.",
 "discoveries": PackedStringArray("witness_lead"),
 "choices": [
 {"text": "Is there anything else I can look at?", "next": "bench"},
@@ -40,13 +40,13 @@ nodes = {
 },
 "sketch": {
 "speaker": "Wayfarer",
-"text": "That line climbs toward the mountains. The young woman asked about the northern road, but she gave me no name. A sketch and a memory are a beginning, not an answer.",
+"text": "I saw Samdzivari here in Mtskheta. Whether that sketch belonged to her, I do not know.",
 "discoveries": PackedStringArray("witness_lead"),
 "next": "resolve"
 },
 "return": {
 "speaker": "Wayfarer",
-"text": "I wish I could tell you more. I remember the question about the road, but I do not know who she was.",
+"text": "Yes, I remember Samdzivari. I saw her here in Mtskheta.",
 "choices": [
 {"text": "Where was the folded scrap?", "next": "bench"},
 {"text": "Can you tell me about this sketch?", "next": "sketch", "requires": "folded_note"},

@@ -114,3 +114,9 @@ Modal checks cover movement, jump, reset, all four equipment actions, mouse orbi
 A separate headless UI geometry probe checked modal bounds at **1280 × 720** and **960 × 540**, initial button focus, choice indices, stale-button rejection, long journal scrolling, reset/cancel and retry signals, and prompt restoration. It caught and fixed a transient text-wrapping layout expansion. These checks inspect runtime layout dimensions and event behavior, not rendered pixels.
 
 The combined editor import and main-scene startup complete without errors. Source script UID files are included. The author should now check dialogue readability, prompt placement/reach, mouse handoff around the confirmation popup, and save persistence after a full Windows restart of the game. This milestone adds no target-hardware performance claim; the author's prior “good” feedback is qualitative and contains no FPS or frame-time measurement.
+
+### Author's opening correction
+
+After the author confirmed a sighting of Samdzivari in Mtskheta, the account, repeat greeting, note-first branch, journal entry, and final objective were corrected. The story integration suite passed again on Godot 4.7.2, including assertions that all three witness branches name Samdzivari and Mtskheta. The discovery IDs and graph structure are unchanged, so existing journals use the corrected text. The monastic preparation, Dali vision, and merchant carrying Lelatuti's words are recorded in [the opening story record](../story/opening-canon.md); those opening scenes are not yet implemented.
+
+The author's Tripo shield canvas was inspected, but its 3D viewer could not create a WebGL context in the browser. No downloaded model was available for import or equipment validation. [The shield handoff record](tripo-shields.md) records the source and the outstanding GLB files; no new shield-performance result is claimed.

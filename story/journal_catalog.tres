@@ -7,7 +7,7 @@ script = ExtResource("1_catalog")
 entries = {
 "witness_lead": {
 "title": "The wayfarer's account",
-"body": "A wayfarer remembers a young woman asking about the northern road. He never learned her name. This may be a lead, but it does not establish that she was Samdzivari."
+"body": "The wayfarer told me that he saw Samdzivari in Mtskheta."
 },
 "folded_note": {
 "title": "An unsigned route sketch",
@@ -17,4 +17,4 @@ entries = {
 objective_start = "Ask the wayfarer about Samdzivari."
 objective_after_witness = "Inspect the folded scrap on the nearby bench."
 objective_after_note = "Ask the wayfarer about the unsigned sketch."
-objective_complete = "A possible trail north is recorded in your journal."
+objective_complete = "The Mtskheta sighting and route sketch are recorded in your journal."

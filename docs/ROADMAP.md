@@ -28,11 +28,11 @@ Add an interactable object and one conversation with an NPC, using data-driven d
 
 Acceptance: the player approaches, sees a prompt, interacts, learns something, and can resume without losing progress. Input correctly switches between movement and dialogue.
 
-The courtyard now includes a wayfarer and a folded note on a bench. E opens an authored conversation or inspection; J shows a journal. Either discovery order works, repeated discoveries are idempotent, and discovered IDs persist in a versioned local save. A confirmation protects journal reset. Dialogue text remains visibly marked as a story draft. See [the interaction and save design](technical/story-interaction.md).
+The courtyard now includes a wayfarer and a folded note on a bench. E opens an authored conversation or inspection; J shows a journal. Either discovery order works, repeated discoveries are idempotent, and discovered IDs persist in a versioned local save. A confirmation protects journal reset. The wayfarer now states the author-confirmed sighting of Samdzivari in Mtskheta; exact dialogue and the sketch remain visibly marked as story drafts. See [the interaction and save design](technical/story-interaction.md).
 
 ## 4. Compact Mtskheta opening
 
-Build one short street, a market/courtyard, a river viewpoint, and a clearly readable route toward Jvari. Establish the reason Xizane is searching from Mtskheta. Use placeholders and a small architectural kit while the route and story beats are tuned.
+Build one short street, a market/courtyard, a river viewpoint, and a clearly readable route toward Jvari. The opening's confirmed premise is Xizane preparing to become a monk, experiencing a vision of Dali that he interprets as demonic temptation, then meeting a merchant carrying Lelatuti's words. Confirm her exact message and the unresolved staging before implementing those scenes. The witness's sighting of Samdzivari in Mtskheta is confirmed, but its placement relative to the vision and merchant encounter is still open. Use placeholders and a small architectural kit while the route and story beats are tuned. See [the opening story record](story/opening-canon.md).
 
 Acceptance: a new player can follow the opening without a developer explaining where to go. Real landmarks and historical details need research; do not present the prototype course as an accurate reconstruction.
 
@@ -44,7 +44,7 @@ Acceptance: an exported Windows build is tested at 1280 x 720, with CPU, GPU, RA
 
 ## 6. Expand the journey
 
-Only after the opening works, extend into the next connected area. The author's chapter list is Mtskheta; Jvari and Dali's vision; the road north; lower Khevsureti; Sakhare; the bridge and Khevari; deeper Khevsureti; the high mountains; the high village; and the spring epilogue. Scene loading, distance proxies, and reuse should support the journey without loading every chapter at once.
+Only after the opening works, extend into the next connected area. The author's location plan is Mtskheta; Jvari; the road north; lower Khevsureti; Sakhare; the bridge and Khevari; deeper Khevsureti; the high mountains; the high village; and the spring epilogue. This plan does not fix the unresolved staging of Dali's vision or the merchant encounter. Scene loading, distance proxies, and reuse should support the journey without loading every chapter at once.
 
 ## Current priorities
 

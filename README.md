@@ -2,7 +2,7 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: movement, modular characters, and the first story interaction.** Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character art remain development placeholders. The conversation is explicitly marked **Story draft**; it does not establish new story canon or reconstruct historical Mtskheta.
+**Current build: movement, modular characters, and the first story interaction.** Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character art remain development placeholders. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's sighting of Samdzivari in Mtskheta is author-confirmed.
 
 ## Open and play
 
@@ -44,7 +44,7 @@ Controls are based on physical key positions. Leaving the game window releases c
 
 Walk diagonally forward-left from the starting position toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.
 
-The wayfarer remembers a woman asking about the northern road but does not know her name. The unsigned sketch does not prove it belonged to Samdzivari. Both are proposed leads for testing the interaction system, not confirmed events from the author's original plot.
+The wayfarer says that he saw **Samdzivari in Mtskheta**. This sighting follows the author's correction; the unsigned sketch and its ownership remain draft material. In the confirmed opening premise, Xizane is close to becoming a monk, experiences a vision of Dali that he interprets as demonic temptation, and afterward meets a merchant carrying words from his mother, Lelatuti. Her exact message, the vision's precise location, and whether the merchant is this witness remain open. The current courtyard demonstrates the sighting interaction; the full opening sequence is still to be built. See [the opening story record](docs/story/opening-canon.md).
 
 Press **J** to review discoveries. New discoveries save automatically and remain after restarting the game. Repeat conversations do not duplicate entries. Dialogue and the journal suspend movement, gear toggles, mouse orbit, and zoom; closing a panel restores the prior control state. If you switch away from the game, click to resume after closing the panel.
 
@@ -137,6 +137,7 @@ On Linux, use `godot` in place of `godot_console`. The smoke check exercises rea
 - [Playable milestones](docs/ROADMAP.md)
 - [Technical and visual design brief](docs/technical/visual-performance-brief.md)
 - [Modular humanoid and equipment guide](docs/technical/modular-humanoid.md)
+- [Tripo shield references and pending model handoff](docs/technical/tripo-shields.md)
 - [Dialogue, interactions, and persistence](docs/technical/story-interaction.md)
 - [Engine version](docs/technical/godot-version.txt)
 - [Prototype validation and remaining local checks](docs/technical/prototype-validation.md)

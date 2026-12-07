@@ -24,6 +24,7 @@
 
 - The game is an exploration-led Georgian narrative adventure, not primarily a survival game.
 - Xizane searches for his sister Samdzivari, whose choice to remain in the mountains is central to the ending.
-- The opening is in Mtskheta; Jvari and a vision involving Dali follow. Other chapter locations and unconfirmed events remain proposals until established by the author.
+- The opening centres on Mtskheta. Xizane is close to becoming a monk, has a vision of Dali that he interprets as demonic temptation, and afterward meets a merchant carrying words from his mother, Lelatuti. Treat the demonic interpretation as Xizane's belief, not an objective fact about Dali.
+- The author has confirmed that an NPC saw Samdzivari in Mtskheta. The mother's exact message, the precise vision site, the sighting's timing, and whether merchant and witness are the same person remain open. Read docs/story/opening-canon.md before extending the opening; do not fill those gaps with invented canon.
 - Do not present invented historical customs, geography, story incidents, or performance budgets as confirmed facts.
 - Build and validate one small playable milestone at a time before expanding the full route.

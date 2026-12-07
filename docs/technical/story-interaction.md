@@ -4,7 +4,11 @@ Milestone 3 adds a short narrative loop to the existing development courtyard: a
 
 ## Narrative status
 
-All new wording is **Story draft**, visibly labelled in dialogue and journal panels. The wayfarer recalls an unnamed woman asking about the northern road. The unsigned sketch shows a rough route toward the mountains. Neither establishes that the woman was Samdzivari or that the sketch belonged to her. These are proposed interaction beats; they do not resolve the bridge accusation, Cucqira's role, Dali's vision, or the original story's missing chronology.
+The author has confirmed that an NPC saw **Samdzivari in Mtskheta**. The wayfarer's account, sketch branch, repeat greeting, and journal now state this sighting. Exact dialogue wording remains **Story draft**, visibly labelled in dialogue and journal panels. The unsigned route sketch is still a proposed inspection object; its ownership and connection to Samdzivari are unconfirmed.
+
+The confirmed opening premise is Xizane's preparation to become a monk, followed by a vision of Dali that he interprets as demonic temptation, then an encounter with a merchant carrying Lelatuti's words. The interpretation belongs to Xizane; it does not establish that Dali is a demon. The mother's exact message, the precise vision location, the sighting's timing, and whether the merchant and witness are the same person remain open. No merchant speech or full opening sequence is implemented in this courtyard. See [the opening story record](../story/opening-canon.md). The bridge accusation and Cucqira's role also remain unresolved.
+
+The existing `witness_lead` and `folded_note` IDs are retained. Saved discoveries therefore display the corrected journal wording after an update without requiring a reset or migration.
 
 The courtyard is still a test course. Historical Mtskheta, architecture, costume, routes, and specific cultural details need separate research and author review before being presented as such.
 

@@ -17,7 +17,7 @@ The author wants roughly Dark Souls 1-era visual ambition, with weak-PC accessib
 
 **Core design rule: compose logically, render selectively, simulate only what matters.**
 
-The user-provided world sequence is: Mtskheta; Jvari and Dali's vision; the road north; lower Khevsureti; Sakhare and the family past; the bridge and Khevari; deeper Khevsureti; the high mountains; the high village; the epilogue. These are narrative locations, not ten simultaneously loaded maps or a verified historical itinerary.
+The user-provided location plan is: Mtskheta; Jvari; the road north; lower Khevsureti; Sakhare and the family past; the bridge and Khevari; deeper Khevsureti; the high mountains; the high village; the epilogue. These are narrative locations, not ten simultaneously loaded maps or a verified historical itinerary. The opening's confirmed vision-before-merchant sequence and its unresolved staging are recorded in [the opening story record](../story/opening-canon.md); this location plan does not fix the precise site of Dali's vision.
 
 The verified repository is `Mikheil-Flammifer/the-mountain-remembers`. The author uploaded the initial Godot scaffold as commit `6a3fd1def25375f843fae7b1e41e048a0c78eb19` on December 7, 2026. Check the current remote head before each future update.
 
