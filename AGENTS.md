@@ -17,8 +17,11 @@
 - Prefer small connected areas, modular actors/equipment, simple collision, static lighting, reusable materials, and simplified/image-based distant scenery.
 - Treat visual detail, animation modifiers, AI, and physics as independent budgets. Do not put every decorative part in its own physics body or per-frame script.
 - Read docs/technical/modular-humanoid.md before changing the character. tools/build_humanoid.gd generates the saved native prototype assets offline; keep source and generated resources consistent. Animation uses actual collision-aware travel, and equipped state belongs to each actor rather than shared item resources.
+- The six textured equipment items have separate offline sources: tools/build_khevsur_shields.gd, tools/build_khevsur_garments.gd, and tools/build_georgian_swords.gd. Read docs/technical/khevsur-equipment.md before changing their generated scenes, UVs, or art. Preserve the 1000-pixel texture limit unless the author changes it.
 - Keep `.godot/` and generated builds out of Git. Preserve source UID files. Use Git LFS for the asset formats already configured in `.gitattributes`.
 - Read docs/technical/story-interaction.md before changing dialogue, interaction, or journal persistence. Shared dialogue resources are immutable definitions; StoryProgress owns discovered IDs. Keep gameplay polling behind the camera's modal control gate. Save tests must use isolated temporary user-data folders, never the player's normal journal.
+
+- English (`en`) and Georgian (`ka`) use localization/messages.csv and weapon_parts.csv. Translate at presentation boundaries; preserve stable item, anatomy, discovery, and save IDs. Read localization/README.md; bundle font support for any future script. Locale tests use isolated settings paths and must not overwrite a player's language preference.
 
 ## Narrative and scope
 

@@ -26,6 +26,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# English wording checks must not depend on a user's saved UI language.
+	var localization := root.get_node_or_null("Localization")
+	if localization != null:
+		localization.call("set_language", "en", false)
 	root.size = Vector2i(1280, 720)
 	_test_root = "user://story_smoke_%s_%s" % [OS.get_process_id(), Time.get_ticks_usec()]
 	var created := DirAccess.make_dir_recursive_absolute(_test_root)
@@ -204,7 +208,7 @@ func _test_journal_and_modal_input() -> void:
 	Input.action_press("jump")
 	await _ticks(3)
 	Input.action_release("jump")
-	for key in [KEY_R, KEY_1, KEY_2, KEY_3, KEY_4]:
+	for key in [KEY_R, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_F7]:
 		await _tap_key(key)
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(120, 80)

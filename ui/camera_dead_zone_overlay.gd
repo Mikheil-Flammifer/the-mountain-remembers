@@ -41,10 +41,10 @@ func _draw() -> void:
 	var zone: Rect2 = viewport_to_local * _camera_controller.get_dead_zone_rect()
 	var focus: Vector2 = viewport_to_local * _camera_controller.get_focus_screen_position()
 	var color := HELD_COLOR if zone.has_point(focus) else FOLLOW_COLOR
-	var label := "Camera follow zone"
+	var label := tr("Camera follow zone")
 	if not _camera_controller.dead_zone_enabled:
 		color = DISABLED_COLOR
-		label = "Camera follow zone disabled"
+		label = tr("Camera follow zone disabled")
 
 	draw_rect(zone, Color(color, 0.055), true)
 	draw_rect(zone, color, false, 1.5, true)

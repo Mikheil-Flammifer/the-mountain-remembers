@@ -1,0 +1,66 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/weapon_details.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.035, 0.055, 0.065, 0.96)
+border_width_left = 3
+border_color = Color(0.67, 0.53, 0.33, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="WeaponDetails" type="CanvasLayer"]
+layer = 4
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -350.0
+offset_top = 136.0
+offset_right = -24.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Heading" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.94, 0.91, 0.84, 1)
+text = "Weapon parts"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="WeaponName" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.87, 0.77, 0.58, 1)
+text = "Curved sword"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Parts" type="VBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 3
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.73, 0.79, 0.76, 1)
+text = "F7 hides this panel"
+autowrap_mode = 3
+mouse_filter = 2

@@ -4,6 +4,7 @@ extends CharacterBody3D
 const CameraController = preload("res://actors/player/third_person_camera.gd")
 const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
+const EquipmentItem = preload("res://items/equipment_item.gd")
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
 	&"toggle_sword": &"right_hand",
@@ -19,6 +20,9 @@ const EQUIPMENT_ACTIONS := {
 @export_range(1.0, 10.0) var jump_speed: float = 5.0
 @export_range(1.0, 25.0) var turn_speed: float = 12.0
 @export var recovery_height: float = -20.0
+@export var shield_variants: Array[EquipmentItem] = []
+@export var garment_variants: Array[EquipmentItem] = []
+@export var sword_variants: Array[EquipmentItem] = []
 
 @onready var visual_root: HumanoidVisual = $VisualRoot
 @onready var camera_rig: CameraController = $CameraRig
@@ -46,6 +50,12 @@ func _physics_process(delta: float) -> void:
 		for action: StringName in EQUIPMENT_ACTIONS:
 			if Input.is_action_just_pressed(action):
 				equipment.toggle_slot(EQUIPMENT_ACTIONS[action])
+		if Input.is_action_just_pressed(&"cycle_shield"):
+			equipment.cycle_slot(&"left_hand", shield_variants)
+		if Input.is_action_just_pressed(&"cycle_garment"):
+			equipment.cycle_slot(&"garment", garment_variants)
+		if Input.is_action_just_pressed(&"cycle_sword"):
+			equipment.cycle_slot(&"right_hand", sword_variants)
 
 	var input_vector := Vector2.ZERO
 	if controls_active:

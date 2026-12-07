@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/equipment/textures/georgian_curved_sword.webp" id="1_rqdjc"]
+
+[resource]
+resource_name = "Georgian-inspired curved sword atlas"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_rqdjc")
+metallic = 0.35
+roughness = 0.76

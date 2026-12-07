@@ -6,3 +6,4 @@ extends Resource
 @export var slot: StringName
 @export var visual_scene: PackedScene
 @export var covered_regions: PackedStringArray = []
+@export var part_ids: PackedStringArray = []

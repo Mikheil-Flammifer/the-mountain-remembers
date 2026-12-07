@@ -15,6 +15,8 @@ const MAX_ID_LENGTH: int = 128
 var _discoveries: PackedStringArray = PackedStringArray()
 var _save_blocked: bool = false
 var _status_text: String = "No saved journal yet."
+var _status_reason: String = ""
+var _status_error: int = OK
 
 
 func _ready() -> void:
@@ -86,7 +88,12 @@ func reset_progress() -> bool:
 
 
 func get_status_text() -> String:
-	return _status_text
+	if _status_reason.is_empty():
+		return tr(_status_text)
+	if _status_text == "Save protected: %s. New discoveries stay in this session only. Start a new journal to replace it.":
+		return tr(_status_text) % tr(_status_reason)
+	var detail := tr(" (error %d)") % _status_error if _status_error != OK else ""
+	return tr(_status_text) % [tr(_status_reason), detail]
 
 
 func is_save_blocked() -> bool:
@@ -181,15 +188,16 @@ func _valid_id(id: String) -> bool:
 
 func _protect_existing_save(reason: String) -> void:
 	_save_blocked = true
-	_set_status("Save protected: %s. New discoveries stay in this session only. Start a new journal to replace it." % reason)
+	_set_status("Save protected: %s. New discoveries stay in this session only. Start a new journal to replace it.", reason)
 
 
 func _write_failed(reason: String, error: int = OK) -> bool:
-	var detail := " (%s)" % error_string(error) if error != OK else ""
-	_set_status("Progress is in memory only: %s%s." % [reason, detail])
+	_set_status("Progress is in memory only: %s%s.", reason, error)
 	return false
 
 
-func _set_status(value: String) -> void:
+func _set_status(value: String, reason: String = "", error: int = OK) -> void:
 	_status_text = value
+	_status_reason = reason
+	_status_error = error
 	persistence_changed.emit()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
@@ -6,10 +6,13 @@
 [ext_resource type="Script" path="res://actors/components/equipment_component.gd" id="4_equipment"]
 [ext_resource type="Script" path="res://items/equipment_item.gd" id="5_item"]
 [ext_resource type="Resource" path="res://items/definitions/traveller_hat.tres" id="6_hat"]
-[ext_resource type="Resource" path="res://items/definitions/traveller_sword.tres" id="7_sword"]
-[ext_resource type="Resource" path="res://items/definitions/round_shield.tres" id="8_shield"]
-[ext_resource type="Resource" path="res://items/definitions/traveller_tunic.tres" id="9_tunic"]
+[ext_resource type="Resource" path="res://items/definitions/georgian_curved_sword.tres" id="7_sword"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_shield_riveted.tres" id="8_shield"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_male_tunic.tres" id="9_tunic"]
 [ext_resource type="Script" path="res://actors/components/interaction_component.gd" id="10_interaction"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_shield_dark.tres" id="11_shield_dark"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_female_dress.tres" id="12_dress"]
+[ext_resource type="Resource" path="res://items/definitions/georgian_straight_sword.tres" id="13_sword_straight"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
 radius = 0.3
@@ -24,6 +27,9 @@ collision_mask = 1
 floor_snap_length = 0.25
 floor_constant_speed = true
 script = ExtResource("1_player")
+shield_variants = Array[ExtResource("5_item")]([ExtResource("8_shield"), ExtResource("11_shield_dark")])
+garment_variants = Array[ExtResource("5_item")]([ExtResource("9_tunic"), ExtResource("12_dress")])
+sword_variants = Array[ExtResource("5_item")]([ExtResource("7_sword"), ExtResource("13_sword_straight")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)

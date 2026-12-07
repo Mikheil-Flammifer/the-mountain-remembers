@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/story/story_corner.tscn" id="4_story_corner"]
 [ext_resource type="PackedScene" path="res://ui/story_ui.tscn" id="5_story_ui"]
 [ext_resource type="Script" path="res://story/story_session.gd" id="6_story_session"]
+[ext_resource type="PackedScene" path="res://ui/weapon_details.tscn" id="7_weapon_details"]
 
 [sub_resource type="BoxMesh" id="UnitBox"]
 size = Vector3(1, 1, 1)
@@ -347,6 +348,8 @@ text = "JUMP HEIGHTS"
 position = Vector3(0, 0.1, 8)
 
 [node name="PrototypeHUD" parent="." instance=ExtResource("2_hud")]
+
+[node name="WeaponDetails" parent="." instance=ExtResource("7_weapon_details")]
 
 [node name="StoryProgress" type="Node" parent="."]
 script = ExtResource("3_progress")

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/equipment/textures/khevsur_male_garment.webp" id="1_ykyvk"]
+
+[resource]
+resource_name = "Khevsurian inspired male woven cloth"
+cull_mode = 2
+albedo_texture = ExtResource("1_ykyvk")
+roughness = 0.96

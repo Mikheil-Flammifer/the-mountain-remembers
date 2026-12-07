@@ -22,6 +22,10 @@ The first implementation provides a native Godot humanoid, saved keyframe clips,
 
 Acceptance: items can change without replacing movement or camera code; skin deformation stays correct; equipment adds no unnecessary rigid bodies. This is a small outfit demonstration, not a full inventory or crafting system.
 
+### Equipment art extension — first pass
+
+At the author's request, two compact shields, two swords, and a men's tunic / women's dress now extend the shared rig. Each has one material and a 1000 × 1000 texture. Keys 5/6/7 cycle the styles; 2/3/4 preserve the selected item when removing/restoring it. The six saved native scenes, source generators, texture sources, and focused equipment checks are committed. F7 exposes the equipped weapon's part labels; F8 switches English and Georgian using catalogs and a bundled font. The current dialogue/journal also use this language system without changing their story IDs. See [the equipment milestone](technical/khevsur-equipment.md). This does not add combat or establish the finished game's performance.
+
 ## 3. One narrative interaction — first prototype
 
 Add an interactable object and one conversation with an NPC, using data-driven dialogue. Show a clue about Samdzivari and retain that discovery across a save/load. Any new story wording remains a proposal until the author confirms it.
@@ -48,6 +52,6 @@ Only after the opening works, extend into the next connected area. The author's 
 
 ## Current priorities
 
-The author accepted the movement/character setup with “YES IT IS good” on December 7, 2026. This is qualitative play feedback, not a measured performance result. The current local acceptance step is the first story interaction: prompt clarity, dialogue readability, both discovery orders, control handoff, and persistence after restarting.
+The author accepted the movement/character setup with “YES IT IS good” on December 7, 2026. This is qualitative play feedback, not a measured performance result. The current local acceptance step combines outfit appearance/animation checks (especially the long dress while running/jumping) with the first story interaction: prompt clarity, dialogue readability, both discovery orders, control handoff, and persistence after restarting.
 
 After that interaction works locally, build the compact Mtskheta opening around a short playable route and confirm its story beats with the author. Expensive effects, combat breadth, full cloth, crafting, a seamless world, and detailed models of every landmark remain outside the current milestone.

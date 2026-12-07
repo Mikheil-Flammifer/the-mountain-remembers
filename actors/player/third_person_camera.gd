@@ -266,7 +266,7 @@ func _on_focus_exited() -> void:
 func _release_gameplay_actions() -> void:
 	# Prevent held controls from sticking when the application regains focus.
 	# Input polling is independent of GUI event handling, including choice keys.
-	for action in [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"reset_player", &"toggle_hat", &"toggle_sword", &"toggle_shield", &"toggle_tunic", &"interact", &"open_journal"]:
+	for action in [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"reset_player", &"toggle_hat", &"toggle_sword", &"toggle_shield", &"toggle_tunic", &"cycle_shield", &"cycle_garment", &"cycle_sword", &"interact", &"open_journal"]:
 		Input.action_release(action)
 
 

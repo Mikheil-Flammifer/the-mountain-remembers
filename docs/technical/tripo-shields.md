@@ -8,9 +8,9 @@ On December 7, 2026, the author supplied this Tripo project for use in the game:
 
 The accessible canvas shows two design branches named **Left Round Riveted Shield** and **Right Round Iron Shield**, with multi-view reference images and mesh/UV/texture results. These are author-selected visual references. Their labels do not establish historical provenance or archaeological accuracy.
 
-**Current status: awaiting exported model files.** The canvas and thumbnails were accessible, but the browser's 3D viewer failed to create a WebGL context. No shield model or texture was downloaded, imported, measured, or installed in the game. The existing prototype shield remains the equipped asset.
+**Earlier status: exported model files were unavailable.** The canvas and thumbnails were accessible, but the browser's 3D viewer failed to create a WebGL context. No shield model or texture was downloaded, imported, measured, or installed in the game. No Tripo assets were used. The author subsequently requested that the assistant generate the assets directly. The game now equips the separately created [Khevsurian equipment assets](khevsur-equipment.md); they do not depend on Tripo exports.
 
-## Files needed
+## Optional future Tripo import
 
 Export each finished textured shield from Tripo as **GLB**, including its textures. A rigid shield does not need an exported skeleton or animation. Attach both GLBs, or a ZIP containing the models and any separate texture files. Preserve the original export before optimizing it.
 

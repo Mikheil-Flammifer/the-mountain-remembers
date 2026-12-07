@@ -34,6 +34,11 @@ var choice_count: int = 0
 var _prompt_text: String = ""
 var _dialogue_generation: int = 0
 var _layout_pending: bool = false
+var _objective_source: String = ""
+var _speaker_source: String = ""
+var _dialogue_source: String = ""
+var _choice_sources: Array[String] = []
+var _save_status_source: String = ""
 
 
 func _ready() -> void:
@@ -47,21 +52,27 @@ func _ready() -> void:
 	%ResetJournalButton.pressed.connect(_on_reset_pressed)
 	%RetrySaveButton.pressed.connect(func() -> void: retry_save_requested.emit())
 	reset_confirmation.confirmed.connect(_on_reset_confirmed)
+	_capture_static_sources(screen)
+	_refresh_translations()
 	_layout_modals()
 	close_modal()
 
 
 func show_prompt(text: String) -> void:
 	_prompt_text = text
-	prompt_label.text = text
+	prompt_label.text = tr("E  ·  %s") % tr(text) if not text.is_empty() else ""
 	prompt_panel.visible = current_mode == &"" and not text.is_empty()
 
 
 func show_objective(text: String) -> void:
-	objective_label.text = text
+	_objective_source = text
+	objective_label.text = tr(text)
 
 
 func show_dialogue(speaker: String, text: String, choices: Array[String], is_draft: bool = true) -> void:
+	_speaker_source = speaker
+	_dialogue_source = text
+	_choice_sources = choices.duplicate()
 	current_mode = &"dialogue"
 	_dialogue_generation += 1
 	choice_count = choices.size()
@@ -70,13 +81,13 @@ func show_dialogue(speaker: String, text: String, choices: Array[String], is_dra
 	journal_panel.hide()
 	prompt_panel.hide()
 	dialogue_badge.visible = is_draft
-	speaker_label.text = speaker
-	dialogue_text.text = text
+	speaker_label.text = tr(speaker)
+	dialogue_text.text = tr(text)
 	dialogue_scroll.scroll_vertical = 0
 	_clear_children(choices_box)
 	for index in choices.size():
 		var button := Button.new()
-		button.text = "%d.  %s" % [index + 1, choices[index]]
+		button.text = tr("%d.  %s") % [index + 1, tr(choices[index])]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.custom_minimum_size.y = 42.0
@@ -101,20 +112,20 @@ func show_journal(entries: Array[Dictionary], save_status: String, is_draft: boo
 	_clear_children(journal_entries)
 	if entries.is_empty():
 		var empty_label := Label.new()
-		empty_label.text = "No discoveries recorded yet.\n\nSpeak with the wayfarer or inspect the bench."
+		_set_source_label(empty_label, "No discoveries recorded yet.\n\nSpeak with the wayfarer or inspect the bench.")
 		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_label.add_theme_color_override("font_color", Color(0.73, 0.78, 0.74))
 		journal_entries.add_child(empty_label)
 	else:
 		for entry in entries:
 			var heading := Label.new()
-			heading.text = str(entry.get("title", "Discovery"))
+			_set_source_label(heading, str(entry.get("title", "Discovery")))
 			heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			heading.add_theme_font_size_override("font_size", 21)
 			heading.add_theme_color_override("font_color", Color(0.88, 0.75, 0.5))
 			journal_entries.add_child(heading)
 			var body := Label.new()
-			body.text = str(entry.get("body", ""))
+			_set_source_label(body, str(entry.get("body", "")))
 			body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			journal_entries.add_child(body)
 			var spacer := Control.new()
@@ -127,7 +138,8 @@ func show_journal(entries: Array[Dictionary], save_status: String, is_draft: boo
 
 
 func set_save_status(text: String) -> void:
-	save_status_label.text = text
+	_save_status_source = text
+	save_status_label.text = tr(text)
 
 
 func close_modal() -> void:
@@ -205,3 +217,46 @@ func _layout_modals() -> void:
 	for panel in [dialogue_panel, journal_panel]:
 		panel.size = Vector2(panel_width, panel_height)
 		panel.position = (available - panel.size) * 0.5
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_translations()
+
+
+func _set_source_label(label: Label, source: String) -> void:
+	label.set_meta("translation_source", source)
+	label.text = tr(source)
+
+
+func _capture_static_sources(node: Node) -> void:
+	if (node is Label or node is Button) and not node in [prompt_label, objective_label, speaker_label, dialogue_text, save_status_label]:
+		node.set_meta("translation_source", str(node.get("text")))
+	for child in node.get_children():
+		_capture_static_sources(child)
+
+
+func _translate_source_controls(node: Node) -> void:
+	if node.has_meta("translation_source"):
+		node.set("text", tr(str(node.get_meta("translation_source"))))
+	for child in node.get_children():
+		_translate_source_controls(child)
+
+
+func _refresh_translations() -> void:
+	# Update presentation in place: do not re-enter a dialogue node, award its
+	# discoveries again, reset the scroll, or steal the current keyboard focus.
+	_translate_source_controls(screen)
+	prompt_label.text = tr("E  ·  %s") % tr(_prompt_text) if not _prompt_text.is_empty() else ""
+	objective_label.text = tr(_objective_source)
+	speaker_label.text = tr(_speaker_source)
+	dialogue_text.text = tr(_dialogue_source)
+	if current_mode == &"dialogue":
+		for index in mini(_choice_sources.size(), choices_box.get_child_count()):
+			(choices_box.get_child(index) as Button).text = tr("%d.  %s") % [index + 1, tr(_choice_sources[index])]
+	save_status_label.text = tr(_save_status_source)
+	reset_confirmation.title = tr("Reset journal")
+	reset_confirmation.dialog_text = tr("Clear all recorded discoveries?\nThis starts a new journal.")
+	reset_confirmation.ok_button_text = tr("Reset journal")
+	reset_confirmation.cancel_button_text = tr("Keep journal")
+	_request_layout()

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://items/equipment_item.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://actors/humanoid/equipment/georgian_straight_sword.tscn" id="2_visual"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"georgian_straight_sword"
+display_name = "Straight sword"
+slot = &"right_hand"
+visual_scene = ExtResource("2_visual")
+covered_regions = PackedStringArray()
+part_ids = PackedStringArray("blade", "grip", "guard", "pommel", "fuller", "edge", "point")

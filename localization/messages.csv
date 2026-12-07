@@ -1,0 +1,138 @@
+keys,en,ka
+THE MOUNTAIN REMEMBERS,THE MOUNTAIN REMEMBERS,მთას ახსოვს
+The Mountain Remembers,The Mountain Remembers,მთას ახსოვს
+Courtyard prototype  /  Khevsurian equipment study,Courtyard prototype  /  Khevsurian equipment study,ეზოს პროტოტიპი  /  ხევსურული აღჭურვილობის ნიმუშები
+-- FPS,-- FPS,-- კადრი/წმ
+%d FPS,%d FPS,%d კადრი/წმ
+0.5 s sample,0.5 s sample,"განახლება: 0,5 წმ"
+WASD Move   Shift Run   Space Jump   Mouse Look   Wheel Zoom   E Interact   J Journal   F3 Camera zone,WASD Move   Shift Run   Space Jump   Mouse Look   Wheel Zoom   E Interact   J Journal   F3 Camera zone,WASD მოძრაობა   Shift სირბილი   Space ნახტომი   მაუსი ხედვა   ბორბალი მასშტაბი   E ურთიერთქმედება   J ჩანაწერები   F3 კამერის არე
+"Toggle: 1 Hat   2 Sword   3 Shield   4 Garment
+Change style: 5 Shield   6 Garment   7 Sword  |  F7 Weapon parts","Toggle: 1 Hat   2 Sword   3 Shield   4 Garment
+Change style: 5 Shield   6 Garment   7 Sword  |  F7 Weapon parts","აღჭურვა/მოხსნა: 1 ქუდი   2 ხმალი   3 ფარი   4 სამოსი
+შეცვლა: 5 ფარი   6 სამოსი   7 ხმალი  |  F7 იარაღის ნაწილები"
+"Toggle: 1 Hat   2 Sword   3 Shield   4 Garment
+Change style: 5 Shield   6 Garment","Toggle: 1 Hat   2 Sword   3 Shield   4 Garment
+Change style: 5 Shield   6 Garment","აღჭურვა/მოხსნა: 1 ქუდი   2 ხმალი   3 ფარი   4 სამოსი
+შეცვლა: 5 ფარი   6 სამოსი"
+"Hat on · Sword on
+Riveted shield · Men's tunic","Hat on · Sword on
+Riveted shield · Men's tunic","ქუდი ახურავს · ხმალი აღჭურვილია
+მოქლონებიანი ფარი · მამაკაცის პერანგი"
+Click the game view to control Xizane,Click the game view to control Xizane,ხიზანეს სამართავად დააწკაპუნეთ თამაშის ეკრანზე
+Equipment unavailable,Equipment unavailable,აღჭურვილობა მიუწვდომელია
+Story panel open  |  Close the panel to return to exploration,Story panel open  |  Close the panel to return to exploration,სიუჟეტის ფანჯარა გახსნილია  |  მოგზაურობის გასაგრძელებლად დახურეთ ფანჯარა
+Mouse captured  |  Esc releases cursor  |  R returns to the start,Mouse captured  |  Esc releases cursor  |  R returns to the start,მაუსი მართავს ხედვას  |  Esc ათავისუფლებს კურსორს  |  R საწყის ადგილას დაბრუნება
+Click the game view to control Xizane  |  Movement pauses while the cursor is free,Click the game view to control Xizane  |  Movement pauses while the cursor is free,ხიზანეს სამართავად დააწკაპუნეთ თამაშის ეკრანზე  |  თავისუფალი კურსორის დროს მოძრაობა შეჩერებულია
+English / ქართული  ·  F8,English / ქართული  ·  F8,English / ქართული  ·  F8
+Switch language [F8],Switch language [F8],ენის შეცვლა [F8]
+Camera follow zone,Camera follow zone,კამერის მიყოლის არე
+Camera follow zone disabled,Camera follow zone disabled,კამერის მიყოლის არე გამორთულია
+SLOPE + PLATFORM,SLOPE + PLATFORM,აღმართი და ბაქანი
+CAMERA CLEARANCE,CAMERA CLEARANCE,კამერის გასავლელი
+JUMP HEIGHTS,JUMP HEIGHTS,ნახტომის სიმაღლეები
+THE SEARCH  /  STORY DRAFT,THE SEARCH  /  STORY DRAFT,ძებნა  /  სიუჟეტის მონახაზი
+Speak with the wayfarer near the bench.,Speak with the wayfarer near the bench.,დაელაპარაკე მგზავრს სკამთან.
+Journal  [J],Journal  [J],ჩანაწერები  [J]
+E  Talk to wayfarer,E  Talk to wayfarer,E  დაელაპარაკე მგზავრს
+E  ·  %s,E  ·  %s,E  ·  %s
+Inspect,Inspect,დაათვალიერე
+Talk to wayfarer,Talk to wayfarer,დაელაპარაკე მგზავრს
+Inspect folded note,Inspect folded note,დაათვალიერე დაკეცილი ფურცელი
+Wayfarer,Wayfarer,მგზავრი
+Xizane,Xizane,ხიზანე
+Samdzivari,Samdzivari,სამძივარი
+Folded scrap,Folded scrap,დაკეცილი ფურცლის ნაგლეჯი
+STORY DRAFT,STORY DRAFT,სიუჟეტის მონახაზი
+Continue  [E / Enter],Continue  [E / Enter],გაგრძელება  [E / Enter]
+Close  [Esc],Close  [Esc],დახურვა  [Esc]
+Xizane's journal,Xizane's journal,ხიზანეს ჩანაწერები
+Journal progress is saved automatically.,Journal progress is saved automatically.,ჩანაწერები ავტომატურად ინახება.
+Reset journal…,Reset journal…,ჩანაწერების გასუფთავება…
+Retry save,Retry save,შენახვის ხელახლა ცდა
+Close  [J / Esc],Close  [J / Esc],დახურვა  [J / Esc]
+Reset journal,Reset journal,ჩანაწერების გასუფთავება
+"Clear all recorded discoveries?
+This starts a new journal.","Clear all recorded discoveries?
+This starts a new journal.","წაიშალოს ყველა ჩანაწერი?
+ამით ახალი ჩანაწერების რვეული დაიწყება."
+Keep journal,Keep journal,ჩანაწერების შენარჩუნება
+"No discoveries recorded yet.
+
+Speak with the wayfarer or inspect the bench.","No discoveries recorded yet.
+
+Speak with the wayfarer or inspect the bench.","ჯერ არაფერი ჩაგიწერია.
+
+დაელაპარაკე მგზავრს ან დაათვალიერე სკამი."
+Discovery,Discovery,აღმოჩენა
+%d.  %s,%d.  %s,%d.  %s
+Looking for someone?,Looking for someone?,ვინმეს ეძებ?
+My sister. Her name is Samdzivari.,My sister. Her name is Samdzivari.,ჩემს დას. სამძივარი ჰქვია.
+I found this sketch on the bench.,I found this sketch on the bench.,ეს ჩანახატი სკამზე ვიპოვე.
+I will come back later.,I will come back later.,მოგვიანებით დავბრუნდები.
+Samdzivari? Yes. I saw her here in Mtskheta.,Samdzivari? Yes. I saw her here in Mtskheta.,"სამძივარი? დიახ. აქ, მცხეთაში ვნახე."
+Is there anything else I can look at?,Is there anything else I can look at?,კიდევ რამე ხომ არ შემიძლია ვნახო?
+Thank you. I will keep looking.,Thank you. I will keep looking.,გმადლობ. ძებნას გავაგრძელებ.
+"There is a folded scrap beneath a stone on that bench. Someone drew a road on it. Whether it belonged to her, I do not know.","There is a folded scrap beneath a stone on that bench. Someone drew a road on it. Whether it belonged to her, I do not know.","იმ სკამზე, ქვის ქვეშ, დაკეცილი ფურცლის ნაგლეჯია. ვიღაცას ზედ გზა დაუხატავს. მისი იყო თუ არა, არ ვიცი."
+Then I will look for myself.,Then I will look for myself.,მაშინ თვითონ ვნახავ.
+"I saw Samdzivari here in Mtskheta. Whether that sketch belonged to her, I do not know.","I saw Samdzivari here in Mtskheta. Whether that sketch belonged to her, I do not know.","სამძივარი აქ, მცხეთაში ვნახე. ის ჩანახატი მისი იყო თუ არა, არ ვიცი."
+"Yes, I remember Samdzivari. I saw her here in Mtskheta.","Yes, I remember Samdzivari. I saw her here in Mtskheta.","დიახ, სამძივარი მახსოვს. აქ, მცხეთაში ვნახე."
+Where was the folded scrap?,Where was the folded scrap?,სად იყო დაკეცილი ფურცელი?
+Can you tell me about this sketch?,Can you tell me about this sketch?,ამ ჩანახატზე რას მეტყვი?
+I will leave you to your journey.,I will leave you to your journey.,გზას აღარ შეგაყოვნებ.
+A folded scrap rests beneath a stone. A rough line climbs from a river toward the mountains. There is no name or signature.,A folded scrap rests beneath a stone. A rough line climbs from a river toward the mountains. There is no name or signature.,ქვის ქვეშ დაკეცილი ფურცლის ნაგლეჯი დევს. უხეშად გავლებული ხაზი მდინარიდან მთებისკენ ადის. არც სახელი აწერია და არც ხელმოწერა აქვს.
+It might mean nothing. I will remember it.,It might mean nothing. I will remember it.,შეიძლება არაფერს ნიშნავდეს. მაინც დავიმახსოვრებ.
+The wayfarer's account,The wayfarer's account,მგზავრის ნაამბობი
+The wayfarer told me that he saw Samdzivari in Mtskheta.,The wayfarer told me that he saw Samdzivari in Mtskheta.,"მგზავრმა მითხრა, რომ სამძივარი მცხეთაში ნახა."
+An unsigned route sketch,An unsigned route sketch,გზის ხელმოუწერელი ჩანახატი
+"A folded scrap on the bench shows a rough line climbing from a river toward the mountains. There is no name or signature, and nothing yet connects its owner to Samdzivari.","A folded scrap on the bench shows a rough line climbing from a river toward the mountains. There is no name or signature, and nothing yet connects its owner to Samdzivari.",სკამზე ნაპოვნ დაკეცილ ფურცელზე უხეშად გავლებული ხაზი მდინარიდან მთებისკენ ადის. არც სახელი აწერია და არც ხელმოწერა აქვს. მის პატრონს სამძივართან ჯერ არაფერი აკავშირებს.
+Ask the wayfarer about Samdzivari.,Ask the wayfarer about Samdzivari.,მგზავრს სამძივარზე ჰკითხე.
+Inspect the folded scrap on the nearby bench.,Inspect the folded scrap on the nearby bench.,დაათვალიერე დაკეცილი ფურცელი ახლომდებარე სკამზე.
+Ask the wayfarer about the unsigned sketch.,Ask the wayfarer about the unsigned sketch.,მგზავრს ხელმოუწერელ ჩანახატზე ჰკითხე.
+The Mtskheta sighting and route sketch are recorded in your journal.,The Mtskheta sighting and route sketch are recorded in your journal.,მცხეთაში სამძივარის ნახვის ამბავი და გზის ჩანახატი შენს ჩანაწერებშია.
+No saved journal yet.,No saved journal yet.,შენახული ჩანაწერები ჯერ არ არის.
+Journal is full; this discovery could not be recorded.,Journal is full; this discovery could not be recorded.,ჩანაწერების რვეული სავსეა; ეს აღმოჩენა ვერ ჩაიწერა.
+Journal loaded.,Journal loaded.,ჩანაწერები ჩაიტვირთა.
+Journal saved.,Journal saved.,ჩანაწერები შენახულია.
+New journal saved.,New journal saved.,ახალი ჩანაწერების რვეული შენახულია.
+Save protected: %s. New discoveries stay in this session only. Start a new journal to replace it.,Save protected: %s. New discoveries stay in this session only. Start a new journal to replace it.,შენახული ჩანაწერები დაცულია: %s. ახალი აღმოჩენები მხოლოდ ამ სესიაში დარჩება. ჩანაცვლებისთვის დაიწყე ახალი რვეული.
+Progress is in memory only: %s%s.,Progress is in memory only: %s%s.,პროგრესი მხოლოდ მეხსიერებაშია: %s%s.
+ (error %d), (error %d), (შეცდომა %d)
+the save path is a folder,the save path is a folder,შენახვის გზა საქაღალდეზე მიუთითებს
+the existing file cannot be read,the existing file cannot be read,არსებული ფაილის წაკითხვა ვერ ხერხდება
+the existing file exceeds the size limit,the existing file exceeds the size limit,არსებული ფაილი ზომის ზღვარს აღემატება
+the existing file could not be read completely,the existing file could not be read completely,არსებული ფაილი სრულად ვერ წაიკითხა
+the existing file is not valid journal data,the existing file is not valid journal data,არსებული ფაილი ჩანაწერების სწორ მონაცემებს არ შეიცავს
+the existing file uses an unsupported save version,the existing file uses an unsupported save version,არსებული ფაილის შენახვის ვერსია მხარდაჭერილი არ არის
+the existing discovery list is invalid,the existing discovery list is invalid,აღმოჩენების არსებული სია არასწორია
+the existing file contains an invalid discovery ID,the existing file contains an invalid discovery ID,არსებული ფაილი აღმოჩენის არასწორ იდენტიფიკატორს შეიცავს
+the save path is not a file,the save path is not a file,შენახვის გზა ფაილზე არ მიუთითებს
+the save folder cannot be created,the save folder cannot be created,შენახვის საქაღალდე ვერ იქმნება
+the journal exceeds the size limit,the journal exceeds the size limit,ჩანაწერების მოცულობა ზომის ზღვარს აღემატება
+the temporary journal cannot be opened,the temporary journal cannot be opened,ჩანაწერების დროებითი ფაილი ვერ იხსნება
+the temporary journal could not be written completely,the temporary journal could not be written completely,ჩანაწერების დროებითი ფაილი სრულად ვერ ჩაიწერა
+the previous journal's backup path is a folder,the previous journal's backup path is a folder,წინა ჩანაწერების სარეზერვო ასლის გზა საქაღალდეზე მიუთითებს
+the previous journal could not be backed up,the previous journal could not be backed up,წინა ჩანაწერების სარეზერვო ასლი ვერ შეიქმნა
+the previous journal could not be replaced,the previous journal could not be replaced,წინა ჩანაწერები ვერ ჩანაცვლდა
+Hat on,Hat on,ქუდი ახურავს
+Hat off,Hat off,ქუდი მოხსნილია
+Weapon off,Weapon off,იარაღი მოხსნილია
+Shield off,Shield off,ფარი მოხსნილია
+Garment off,Garment off,სამოსი მოხსნილია
+"%s · %s
+%s · %s","%s · %s
+%s · %s","%s · %s
+%s · %s"
+Traveller's tunic,Traveller's tunic,მგზავრის პერანგი
+Traveller's hat,Traveller's hat,მგზავრის ქუდი
+Traveller's sword,Traveller's sword,მგზავრის ხმალი
+Round shield,Round shield,მრგვალი ფარი
+Khevsurian riveted shield,Khevsurian riveted shield,ხევსურული მოქლონებიანი ფარი
+Khevsurian men's tunic,Khevsurian men's tunic,ხევსურული მამაკაცის პერანგი
+Khevsurian women's dress,Khevsurian women's dress,ხევსურული სადიაცო
+Khevsurian dark shield,Khevsurian dark shield,ხევსურული მუქი ფარი
+Curved sword,Curved sword,მოხრილი ხმალი
+Straight sword,Straight sword,სწორი მახვილი
+Weapon parts,Weapon parts,იარაღის ნაწილები
+No weapon equipped,No weapon equipped,იარაღი აღჭურვილი არ არის
+F7 hides this panel,F7 hides this panel,F7 მალავს ამ ფანჯარას
+Part labels for the equipped weapon.,Part labels for the equipped weapon.,აღჭურვილი იარაღის ნაწილების სახელები.

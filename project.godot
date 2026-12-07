@@ -14,6 +14,10 @@ config/name="The Mountain Remembers"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+Localization="*res://localization/manager.gd"
+
 [display]
 
 window/size/viewport_width=1280
@@ -74,6 +78,26 @@ toggle_tunic={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":52)]
 }
+cycle_shield={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":53)]
+}
+cycle_garment={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":54)]
+}
+cycle_sword={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":55)]
+}
+toggle_weapon_details={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194338)]
+}
+cycle_language={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194339)]
+}
 interact={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":69)]
@@ -88,6 +112,11 @@ open_journal={
 3d_physics/layer_1="World"
 3d_physics/layer_2="Player"
 3d_physics/layer_3="Interaction targets"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/messages.en.translation", "res://localization/messages.ka.translation", "res://localization/weapon_parts.en.translation", "res://localization/weapon_parts.ka.translation")
+locale/fallback="en"
 
 [rendering]
 

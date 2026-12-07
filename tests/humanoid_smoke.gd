@@ -4,13 +4,13 @@ extends SceneTree
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const PLAYER_SCENE := "res://actors/player/player.tscn"
+const VisualScript = preload("res://actors/humanoid/humanoid_visual.gd")
 const SLOT_ACTIONS := {
 	&"head": &"toggle_hat",
 	&"right_hand": &"toggle_sword",
 	&"left_hand": &"toggle_shield",
 	&"garment": &"toggle_tunic",
 }
-const COVERED_NODES := ["Torso", "UpperArms", "UpperLegs"]
 const BODY_ACTIONS := [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"reset_player"]
 
 var _player: CharacterBody3D
@@ -25,6 +25,7 @@ var _checked_vertices: int = 0
 var _tunic_blended_vertices: int = 0
 var _maximum_rest_error: float = 0.0
 var _tunic_deformation: float = 0.0
+var _covered_nodes: Array[StringName] = []
 
 
 func _initialize() -> void:
@@ -67,11 +68,19 @@ func _run() -> void:
 		_check(InputMap.has_action(SLOT_ACTIONS[slot]), "The equipment action for %s exists." % slot)
 	var garment := _equipment.call("get_equipped_visual", &"garment") as Node3D
 	if garment != null:
-		_tunic = garment.find_child("TunicMesh", true, false) as MeshInstance3D
+		var garment_meshes := _mesh_nodes(garment)
+		if not garment_meshes.is_empty():
+			_tunic = garment_meshes[0]
 	if _tunic == null:
-		_failures.append("The equipped tunic has no TunicMesh.")
+		_failures.append("The equipped garment has no skinned mesh.")
 		_finish()
 		return
+	var item: Resource = _equipment.call("get_equipped_item", &"garment")
+	var region_map: Dictionary = VisualScript.REGION_NODES
+	for region: String in item.get("covered_regions"):
+		_check(region_map.has(StringName(region)), "Garment coverage names an existing body region.")
+		if region_map.has(StringName(region)):
+			_covered_nodes.append(region_map[StringName(region)])
 	_check_coverage(_visual, true)
 	_check_shared_resources()
 	for mesh in _mesh_nodes(_visual):
@@ -92,14 +101,18 @@ func _run() -> void:
 
 
 func _check_shared_resources() -> void:
-	var shared_material: Material
+	var palette := load("res://actors/humanoid/palette.tres") as Material
 	var shared_skin: Skin
+	var body_regions := _visual.get_node("Skeleton3D/BodyRegions")
+	var hat_socket: Node = _visual.call("get_equipment_socket", &"head")
 	for mesh in _mesh_nodes(_visual):
 		for surface in range(mesh.mesh.get_surface_count()):
 			var material := mesh.get_active_material(surface)
-			if shared_material == null:
-				shared_material = material
-			_check(material != null and material == shared_material, "%s reuses the exact common body/equipment material resource." % mesh.name)
+			_check(material != null, "%s has a surface material." % mesh.name)
+			if body_regions.is_ancestor_of(mesh) or hat_socket.is_ancestor_of(mesh):
+				_check(material == palette, "%s reuses the common prototype palette." % mesh.name)
+			elif material != null:
+				_check(not material.resource_path.is_empty() and load(material.resource_path) == material, "%s reuses its external equipment material resource." % mesh.name)
 		if mesh.skin != null:
 			if shared_skin == null:
 				shared_skin = mesh.skin
@@ -317,7 +330,7 @@ func _check_actor_independence() -> void:
 
 
 func _check_coverage(visual: Node3D, covered: bool) -> void:
-	for region in COVERED_NODES:
+	for region in _covered_nodes:
 		var mesh := visual.get_node("Skeleton3D/BodyRegions/%s" % region) as MeshInstance3D
 		_check(mesh.visible != covered, "%s visibility matches tunic coverage." % region)
 	var head := visual.get_node("Skeleton3D/BodyRegions/Head") as MeshInstance3D

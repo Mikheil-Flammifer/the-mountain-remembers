@@ -14,7 +14,9 @@ var _camera_controller: CameraController
 
 
 func _ready() -> void:
-	_refresh_status()
+	_capture_static_sources($Screen)
+	%LanguageButton.pressed.connect(_cycle_language)
+	_refresh_translations()
 	_resolve_actor.call_deferred()
 
 
@@ -28,7 +30,7 @@ func _resolve_actor() -> void:
 		_equipment_component.connect("equipment_changed", _refresh_equipment)
 		_refresh_equipment()
 	else:
-		equipment_status.text = "Equipment unavailable"
+		equipment_status.text = tr("Equipment unavailable")
 
 
 func _refresh_equipment() -> void:
@@ -44,10 +46,42 @@ func _input(event: InputEvent) -> void:
 
 func _refresh_status() -> void:
 	var current_fps := Engine.get_frames_per_second()
-	fps_label.text = "%d FPS" % current_fps if current_fps > 0 else "-- FPS"
+	fps_label.text = tr("%d FPS") % current_fps if current_fps > 0 else tr("-- FPS")
 	if is_instance_valid(_camera_controller) and _camera_controller.is_modal_blocked():
-		mouse_status.text = "Story panel open  |  Close the panel to return to exploration"
+		mouse_status.text = tr("Story panel open  |  Close the panel to return to exploration")
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		mouse_status.text = "Mouse captured  |  Esc releases cursor  |  R returns to the start"
+		mouse_status.text = tr("Mouse captured  |  Esc releases cursor  |  R returns to the start")
 	else:
-		mouse_status.text = "Click the game view to control Xizane  |  Movement pauses while the cursor is free"
+		mouse_status.text = tr("Click the game view to control Xizane  |  Movement pauses while the cursor is free")
+
+
+func _cycle_language() -> void:
+	var localization := get_node_or_null("/root/Localization")
+	if localization != null:
+		localization.call("cycle_language")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_translations()
+
+
+func _capture_static_sources(node: Node) -> void:
+	if (node is Label or node is Button) and not node in [fps_label, mouse_status, equipment_status]:
+		node.set_meta("translation_source", str(node.get("text")))
+	for child in node.get_children():
+		_capture_static_sources(child)
+
+
+func _translate_source_controls(node: Node) -> void:
+	if node.has_meta("translation_source"):
+		node.set("text", tr(str(node.get_meta("translation_source"))))
+	for child in node.get_children():
+		_translate_source_controls(child)
+
+
+func _refresh_translations() -> void:
+	_translate_source_controls($Screen)
+	%LanguageButton.tooltip_text = tr("Switch language [F8]")
+	_refresh_status()
+	_refresh_equipment()

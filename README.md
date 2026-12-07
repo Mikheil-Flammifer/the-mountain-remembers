@@ -2,7 +2,7 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: movement, modular characters, and the first story interaction.** Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character art remain development placeholders. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's sighting of Samdzivari in Mtskheta is author-confirmed.
+**Current build: movement, modular characters, the first story interaction, and six textured Georgian-inspired equipment assets, and an English/Georgian interface.** Xizane can speak with a wayfarer, inspect a folded note, and keep the discoveries in a persistent journal. The courtyard and character body remain development placeholders; the new equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's sighting of Samdzivari in Mtskheta is author-confirmed.
 
 ## Open and play
 
@@ -36,7 +36,10 @@ Close the running game and editor before pulling. If Git refuses because of loca
 | Left-click in game | Capture the cursor and resume control |
 | R | Return to the starting position and reset the camera |
 | F3 | Show or hide the camera follow rectangle and focus dot |
-| 1 / 2 / 3 / 4 while exploring | Toggle hat / sword / shield / tunic |
+| 1 / 2 / 3 / 4 while exploring | Toggle hat / sword / shield / garment |
+| 5 / 6 / 7 while exploring | Switch shield / garment / sword design |
+| F7 while exploring | Show or hide the equipped weapon's part names |
+| F8, or the language button | Switch English / ქართული, including an open story panel |
 
 Controls are based on physical key positions. Leaving the game window releases control; click again after returning. Gravity still operates while movement input is released. Falling below the course automatically returns the character to the start.
 
@@ -52,11 +55,41 @@ Only journal discoveries are saved in this milestone. Position, outfit, and an u
 
 ## Modular character and equipment
 
-The humanoid visual is separate from movement and camera code. It uses one skeleton for the body and tunic, with bone sockets for the rigid hat, sword, and shield. The tunic hides the body regions it covers, then restores them when removed. The four item definitions are shared resources; each actor owns its own equipped state.
+The humanoid visual is separate from movement and camera code. It uses one skeleton for the body and tunic, with bone sockets for the rigid hat, sword, and shield. The tunic hides the body regions it covers, then restores them when removed. Item definitions are shared resources; each actor owns its own equipped state.
 
 Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. The sword and shield are visual attachment demonstrations; attack and block gameplay are not implemented.
 
-All four items start equipped. Keys 1–4 change them while the cursor is captured. R preserves the current loadout; restarting the scene restores the defaults. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
+All four slots start equipped, with the curved sword, riveted shield, and men's tunic selected. Keys 1–4 toggle them while the cursor is captured; 5 switches shields, 6 switches between the men's tunic and women's dress, and 7 switches swords for asset inspection. Removing/restoring an item preserves the last selected design. These are prototype preview controls, not an inventory or a story choice. R preserves the current loadout; restarting the scene restores the defaults. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
+
+## Khevsurian equipment
+
+![Actual generated equipment meshes; offline CPU render](docs/previews/khevsur_equipment.webp)
+
+The two shields and two garments are usable saved Godot 3D scenes with one material each. Every color texture is exactly **1000 × 1000**. Shields are rigid left-hand attachments; garments deform through the existing 18-bone rig and hide their covered body regions. Decorative rivets and embroidery live in the textures rather than separate moving objects. No cloth solver, extra physics body, or runtime mesh builder is added.
+
+| Asset | Triangles | Design |
+|---|---:|---|
+| Riveted shield | 484 | Concentric iron plates, small boss; 29 cm diameter |
+| Dark shield | 356 | Dark iron and four curved plate shapes; 21 cm diameter |
+| Men's tunic | 596 | Dark wool, geometric bib/cuffs/hem, knee-length side openings |
+| Women's dress | 636 | Decorated bib/cuffs/hem, ankle-length silhouette |
+
+These are Khevsurian-inspired adaptations based on the author's reference photographs, not dated reconstructions or finished male/female bodies. The gallery is an offline render of the actual meshes; shields are enlarged in the sheet. See [asset paths, budgets, source artwork, and validation](docs/technical/khevsur-equipment.md).
+
+## Swords and bilingual text
+
+![Two actual sword meshes with English and Georgian names](docs/previews/georgian_swords.webp)
+
+| Weapon | Georgian name | Triangles |
+|---|---|---:|
+| Curved sword | მოხრილი ხმალი | 476 |
+| Straight sword | სწორი მახვილი | 446 |
+
+Both are rigid right-hand attachments with real blade/guard/grip/pommel geometry, one opaque material, and a **1000 × 1000** texture. Their editable source keeps component ranges while the game renders one joined mesh. **7** switches swords and **2** removes/restores the chosen one. **F7** shows verified part labels for the equipped weapon; the double-edged straight sword does not list an unsharpened spine. This read-only overlay does not pause movement. Story panels temporarily hide it.
+
+**F8** or the **English / ქართული** button switches the current interface, equipment names, dialogue, objectives, and journal. The language preference lives separately from journal progress. English is the first-launch default, and Georgian glyphs come from a bundled font. Item and discovery IDs stay the same in both languages. The wording is a first Georgian translation for author review. Other languages can be added as catalog columns without rewriting the game systems.
+
+See [sword sources and build instructions](docs/technical/georgian-swords-source.md), [researched Georgian weapon terms](docs/technical/georgian-weapon-terms.md), and [the localization guide](localization/README.md).
 
 ## Camera follow zone
 
@@ -75,7 +108,7 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 5. Press Escape while moving, then click to resume. Test switching away from the game and returning.
 6. Press R, and separately walk off the open edge behind the starting area to test recovery.
 7. Press F3. Tap A/D, then hold them: the view should hold during small movements and begin following as the dot crosses an edge. Try a jump and the ramp, then orbit/zoom near the doorway and corners. Resize the game window and check that the overlay still follows the dot correctly.
-8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the tunic and hand equipment. Use 1–4 to remove and restore each item, including while moving.
+8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the tunic and hand equipment. Use 1–4 to remove and restore each item, including while moving. Use 5/6/7 to try both shields, both garments, and both swords; check the long hem during running and jumping.
 9. Approach the wayfarer, open with E, and close the greeting with Escape. No discovery should be awarded until you hear his account. Reopen and choose a reply. Movement, equipment keys, and camera orbit should stay blocked while reading.
 10. Inspect the bench note, check J, then stop and restart the game. Both discoveries and the completed objective should remain. Try Reset journal, cancel once, then confirm if you want to test the note-first order.
 11. Report dialogue readability, interaction reach, movement/animation feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
@@ -102,6 +135,11 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 | `ui/story_ui.tscn` | Interaction prompt, objective, dialogue, journal, and reset confirmation |
 | `items/definitions/` | Shared hat, sword, shield, and tunic data |
 | `tools/build_humanoid.gd` | Offline source recipe for the prototype character assets |
+| `tools/build_khevsur_shields.gd` / `tools/build_khevsur_garments.gd` | Offline mesh/UV recipes for the four textured items |
+| `assets/equipment/` | Shared 1000-pixel textures, import settings, and materials |
+| `tools/build_georgian_swords.gd` | Offline source recipe and component ranges for both swords |
+| `localization/` | English/Georgian catalogs, language settings, anatomy IDs, and bundled font |
+| `ui/weapon_details.tscn` | Read-only F7 weapon-parts overlay |
 | `actors/player/third_person_camera.gd` | Mouse capture, orbit, zoom, soft follow zone, and collision safety |
 | `scenes/main/main.tscn` | Authored courtyard, ramps, collision, lighting, and player instance |
 | `ui/prototype_hud.tscn` | Controls and sampled FPS display |
@@ -114,7 +152,7 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 
 World geometry and solid NPC bodies are on collision layer 1. The player occupies layer 2 and collides with layer 1; the camera also tests layer 1 and excludes the player explicitly. Interaction areas use layer 3 (mask value 4) and add no solid collision. The actor's visual facing is separate from its collision body and camera yaw.
 
-The current visual is a simple development mannequin. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Final clothing, texture work, polished animation, and historically researched costume design remain future art work.
+The current visual is a simple development mannequin. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Six textured equipment assets now provide a first art pass; final character bodies, polished animation, refined cloth deformation, and period-specific costume review remain future art work.
 
 ## Checks
 
@@ -125,6 +163,9 @@ godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
 godot_console --headless --path . --script res://tests/humanoid_smoke.gd
+godot_console --headless --path . --script res://tests/khevsur_equipment_smoke.gd
+godot_console --headless --path . --script res://tests/georgian_swords_smoke.gd
+godot_console --headless --path . --script res://tests/localization_smoke.gd
 godot_console --headless --path . --script res://tests/story_progress_smoke.gd
 godot_console --headless --path . --script res://tests/story_smoke.gd
 ```
@@ -137,7 +178,8 @@ On Linux, use `godot` in place of `godot_console`. The smoke check exercises rea
 - [Playable milestones](docs/ROADMAP.md)
 - [Technical and visual design brief](docs/technical/visual-performance-brief.md)
 - [Modular humanoid and equipment guide](docs/technical/modular-humanoid.md)
-- [Tripo shield references and pending model handoff](docs/technical/tripo-shields.md)
+- [Khevsurian equipment assets](docs/technical/khevsur-equipment.md)
+- [Earlier Tripo shield exploration](docs/technical/tripo-shields.md)
 - [Dialogue, interactions, and persistence](docs/technical/story-interaction.md)
 - [Engine version](docs/technical/godot-version.txt)
 - [Prototype validation and remaining local checks](docs/technical/prototype-validation.md)
@@ -146,3 +188,5 @@ On Linux, use `godot` in place of `godot_console`. The smoke check exercises rea
 The visual direction uses modular characters, simple geometry where appropriate, selective simulation, authored lighting, and image-based distant scenery. Dark Souls II-class hardware is a reference to validate. Stable 720p/30 FPS on a named low-end machine is a target, not a confirmed minimum specification.
 
 Keep editable Blender and texture sources in `source_art/`, which Godot ignores. Export game-ready models as `.glb` into the runtime asset folders. Git LFS is configured for binary art/audio formats; `.godot/` and generated `builds/` are excluded from version control.
+
+The six small 1000-pixel WebP source textures are committed directly in Git and need no additional installation or download. Existing PNG, GLB, and Blender LFS rules remain in place for those formats.

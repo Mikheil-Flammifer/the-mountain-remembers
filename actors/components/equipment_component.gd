@@ -12,7 +12,7 @@ const SLOTS: Array[StringName] = [&"head", &"right_hand", &"left_hand", &"garmen
 var _visual_root: Node3D
 var _equipped: Dictionary[StringName, EquipmentItem] = {}
 var _visuals: Dictionary[StringName, Node3D] = {}
-var _defaults: Dictionary[StringName, EquipmentItem] = {}
+var _last_selected: Dictionary[StringName, EquipmentItem] = {}
 
 
 func _ready() -> void:
@@ -22,7 +22,6 @@ func _ready() -> void:
 		return
 	for item in starting_items:
 		if item != null and SLOTS.has(item.slot):
-			_defaults[item.slot] = item
 			equip(item)
 
 
@@ -50,6 +49,7 @@ func equip(item: EquipmentItem) -> bool:
 	_remove_visual(item.slot)
 	instance.name = "EquippedVisual"
 	_equipped[item.slot] = item
+	_last_selected[item.slot] = item
 	_visuals[item.slot] = instance
 	_refresh_coverage()
 	equipment_changed.emit()
@@ -69,7 +69,19 @@ func unequip(slot: StringName) -> bool:
 func toggle_slot(slot: StringName) -> bool:
 	if _equipped.has(slot):
 		return unequip(slot)
-	return equip(_defaults.get(slot))
+	return equip(_last_selected.get(slot))
+
+
+func cycle_slot(slot: StringName, variants: Array[EquipmentItem]) -> bool:
+	if not SLOTS.has(slot) or variants.is_empty():
+		return false
+	var current: EquipmentItem = _last_selected.get(slot)
+	var index := variants.find(current)
+	for offset in range(1, variants.size() + 1):
+		var candidate := variants[(index + offset) % variants.size()]
+		if candidate != null and candidate.slot == slot and equip(candidate):
+			return true
+	return false
 
 
 func get_equipped_item(slot: StringName) -> EquipmentItem:
@@ -81,11 +93,11 @@ func get_equipped_visual(slot: StringName) -> Node3D:
 
 
 func get_summary() -> String:
-	return "Hat %s  |  Sword %s  |  Shield %s  |  Tunic %s" % [
-		"on" if _equipped.has(&"head") else "off",
-		"on" if _equipped.has(&"right_hand") else "off",
-		"on" if _equipped.has(&"left_hand") else "off",
-		"on" if _equipped.has(&"garment") else "off",
+	return "%s · %s\n%s · %s" % [
+		tr("Hat on") if _equipped.has(&"head") else tr("Hat off"),
+		tr(_equipped[&"right_hand"].display_name) if _equipped.has(&"right_hand") else tr("Weapon off"),
+		tr(_equipped[&"left_hand"].display_name) if _equipped.has(&"left_hand") else tr("Shield off"),
+		tr(_equipped[&"garment"].display_name) if _equipped.has(&"garment") else tr("Garment off"),
 	]
 
 

@@ -2,7 +2,7 @@
 
 This milestone replaces the capsule-shaped visual placeholder with a small humanoid rig, movement animation, and interchangeable equipment. The existing player controller, camera, and course remain the playable test environment.
 
-The model is a development mannequin with a restrained cloth/leather/metal palette. Its outfit is an original placeholder for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress or final character art.
+The body remains a development mannequin with a restrained cloth/leather/metal palette. The default player now uses the first [textured Khevsurian equipment pass](khevsur-equipment.md). Its outfit is an original placeholder for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress or final character art.
 
 ## Try it
 
@@ -13,7 +13,10 @@ Run the main scene, click to capture control, and use the existing movement cont
 | 1 | Remove or restore the hat |
 | 2 | Remove or restore the sword |
 | 3 | Remove or restore the shield |
-| 4 | Remove or restore the tunic |
+| 4 | Remove or restore the garment |
+| 5 / 6 / 7 | Switch shield / garment / sword design |
+| F7 | Show the equipped weapon's part names |
+| F8 | Switch English / Georgian |
 | R | Reset position, camera, and movement animation; keep the current loadout |
 | F3 | Show or hide the existing camera follow zone |
 
@@ -27,7 +30,7 @@ The sword and shield currently demonstrate attachment and equipment changes. Att
 
 | Part | Responsibility |
 |---|---|
-| `items/equipment_item.gd` and the four definition resources | Shared item ID, display name, slot, visual scene, and body coverage data |
+| `items/equipment_item.gd` and the four definition resources | Shared item ID, display-name translation key, slot, visual scene, body coverage, and anatomy IDs |
 | `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
 | `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
 | `actors/humanoid/humanoid_visual.gd` | Animation parameters, garment compatibility, and body visibility |
@@ -45,7 +48,7 @@ Each rigid demonstration item is assembled into one visual mesh rather than givi
 
 The tunic is a skinned mesh with bone weights and inverse bind transforms. It uses the same Skeleton3D as the body. MeshInstance3D explicitly references that skeleton and its Skin resource. A garment needs matching transforms and weights in addition to matching bone names. [2][3]
 
-The default tunic covers the `torso`, `upper_arms`, and `upper_legs` body regions. Equipping it hides those underlying regions; removing it restores them. The component recomputes the union of coverage from all equipped definitions after a change, avoiding conflicting visibility decisions when more clothing is added later.
+The original prototype tunic covers `torso`, `upper_arms`, and `upper_legs`. The current Khevsurian men's tunic covers `torso`, `upper_arms`, and `forearms`, retaining trousers behind its side openings. The women's dress also covers `upper_legs` and `lower_legs`. Equipping it hides those underlying regions; removing it restores them. The component recomputes the union of coverage from all equipped definitions after a change, avoiding conflicting visibility decisions when more clothing is added later.
 
 An equipment replacement is prepared and checked before the current visual is removed. Invalid slots, missing scenes, and incompatible garment bindings are rejected without discarding the previous item.
 
@@ -88,20 +91,24 @@ Regeneration replaces the generated assets. Make intentional edits in the genera
 
 ## Performance decisions
 
-The prototype uses one skeleton per actor, a small set of coarse body regions, one shared opaque vertex-color material, and one mesh per rigid item. Covered body regions are hidden. Equipment changes are event-driven, and neither the item definitions nor the equipment component need a frame callback. There are no extra equipment collision bodies, cloth solvers, or per-part physics constraints.
+The prototype uses one skeleton per actor and a small set of coarse body regions. The body and hat reuse the opaque vertex-color palette; each new Khevsurian item has its own shared opaque textured material. There is one mesh per item. Covered body regions are hidden. Equipment changes are event-driven, and neither the item definitions nor the equipment component need a frame callback. There are no extra equipment collision bodies, cloth solvers, or per-part physics constraints.
 
-Measured from the current saved assets:
+Measured from the saved assets (new defaults supersede the original all-palette outfit):
 
 | Asset measure | Count |
 |---|---:|
 | Bones in the shared humanoid rig | 18 |
 | Complete body, including regions hidden by clothing | 908 triangles |
-| Tunic | 340 triangles |
-| Hat / sword / shield | 168 / 100 / 200 triangles |
-| Default dressed actor, after coverage hiding | 1,444 triangles across 9 visible mesh surfaces |
-| Shared palette material / body-and-tunic Skin resources | 1 / 1 |
+| Original tunic / original shield, retained | 340 / 200 triangles |
+| Hat / original retained sword | 168 / 100 triangles |
+| Curved sword / straight sword | 476 / 446 triangles |
+| Khevsurian men's tunic / women's dress | 596 / 636 triangles |
+| Riveted shield / dark shield | 484 / 356 triangles |
+| Default actor: hat, curved sword, riveted shield, men's tunic | 2,360 triangles across 9 visible mesh surfaces |
+| Same loadout with women's dress | 2,176 triangles across 7 visible mesh surfaces |
+| Shared Skin resources per rig | 1 |
 
-The visible surface count is not a measured draw-call or frame-rate result; render passes and the rest of the scene also contribute. The palette and Skin are external resources so saved scenes reuse the same loaded objects instead of embedding separate copies in each item.
+The visible surface count is not a measured draw-call or frame-rate result; render passes and the rest of the scene also contribute. The palette, item materials, textures, and Skin are external resources so saved scenes reuse the same loaded objects instead of embedding separate copies in each item.
 
 Separate body regions cost more render submissions than a single combined body, but enable clothing coverage and reuse. This small fixed set is a deliberate prototype tradeoff. Later asset work should measure the complete dressed actor before adding more materials, outfit layers, skeleton modifiers, or independently rendered details.
 
@@ -113,6 +120,7 @@ The focused integration test is:
 
 ```powershell
 godot_console --headless --path . --script res://tests/humanoid_smoke.gd
+godot_console --headless --path . --script res://tests/khevsur_equipment_smoke.gd
 ```
 
 It checks real asset bindings and animation/equipment behavior. The existing movement and camera suites remain regression checks. See the [validation record](prototype-validation.md) for the checks actually completed and their limitations.

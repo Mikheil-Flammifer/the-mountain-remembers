@@ -120,3 +120,49 @@ The combined editor import and main-scene startup complete without errors. Sourc
 After the author confirmed a sighting of Samdzivari in Mtskheta, the account, repeat greeting, note-first branch, journal entry, and final objective were corrected. The story integration suite passed again on Godot 4.7.2, including assertions that all three witness branches name Samdzivari and Mtskheta. The discovery IDs and graph structure are unchanged, so existing journals use the corrected text. The monastic preparation, Dali vision, and merchant carrying Lelatuti's words are recorded in [the opening story record](../story/opening-canon.md); those opening scenes are not yet implemented.
 
 The author's Tripo shield canvas was inspected, but its 3D viewer could not create a WebGL context in the browser. No downloaded model was available for import or equipment validation. [The shield handoff record](tripo-shields.md) records the source and the outstanding GLB files; no new shield-performance result is claimed.
+
+## Six textured assets and English/Georgian interface
+
+At the author's subsequent request, six new assets were created directly from the supplied photographic/style references: two shields, two garments, and two swords. They are original game adaptations rather than imported Tripo models. All six color textures are exactly **1000 × 1000**, with mipmaps and VRAM compression configured. Each item has one mesh surface and one material. The six WebP source textures total **995,478 bytes** on disk; that is not a GPU memory measurement.
+
+| Asset | Final triangles |
+|---|---:|
+| Riveted shield | 484 |
+| Dark shield | 356 |
+| Men's tunic | 596 |
+| Women's dress | 636 |
+| Curved sword | 476 |
+| Straight sword | 446 |
+
+The default actor with the hat, curved sword, riveted shield, and men's tunic has **2,360 visible triangles across 9 mesh surfaces**, after coverage hiding. Switching to the women's dress gives **2,176 triangles across 7 surfaces**. These replace the earlier prototype-outfit counts for the current player loadout.
+
+### Equipment and pose checks
+
+The final equipment test validates vertex/index/normal/UV arrays, texture resolution and decoded mipmaps, shared immutable resources, per-actor state, no extra equipment physics or processing, and real 5/6 input. Both garments reconstruct their rest geometry with the existing shared 18-bone Skin and deform during sampled animation. Maximum sampled displacements are 0.358 m and 0.635 m, respectively.
+
+The humanoid suite passes with 4,512 inspected skin vertices, 1,602 multi-weight tunic vertices, maximum rest error 0.000024 m, and 0.229 m animated tunic displacement. The existing movement, camera, story integration, and persistence suites also pass. Story input checks now include the equipment variant keys and F7 while a modal is open.
+
+The new sword suite validates both real meshes, anatomy IDs, sharing, right-hand socket transforms, 7 cycling, 2 removal/restoration, and independent actor state. Tiny tip-cap facets were replaced with true blade points instead of weakening the geometry check. Sampled minimum vertex heights above the flat test floor are:
+
+| Pose | Curved sword | Straight sword |
+|---|---:|---:|
+| Idle | 0.1975 m | 0.1936 m |
+| Walk | 0.1752 m | 0.1689 m |
+| Run | 0.1089 m | 0.1034 m |
+| Airborne pose | 0.2164 m | 0.2069 m |
+
+These samples verify placement on the current rig; they do not guarantee terrain clearance or implement attack/block collision.
+
+CPU-skinned garment meshes were rendered in Blender from the actual Godot animation, UVs, and materials. Walking, running, and airborne samples revealed open shoulder rings and a small men's trouser protrusion. Skinned shoulder caps and revised upper-skirt weights corrected those issues. Refreshed running/airborne views confirmed the sampled fixes. The weapon/gallery previews likewise render the saved meshes, including multiplication of vertex tints with albedo textures.
+
+### Language checks
+
+The localization suite passes **126 catalog entries**, format-placeholder checks, and **33 Georgian letters** through the configured UI font chain. The built-in font lacked Georgian glyphs, so Noto Sans Georgian is bundled with its OFL notice.
+
+Physical F8 switches language; physical F7 and 7 update the part panel and current sword. The straight double-edged sword omits an unsharpened-spine label. Open dialogue and journal text translate in place without replacing choice controls, moving the dialogue position, granting discoveries again, or modifying the saved journal bytes. Story modals block equipment changes while retaining F8. The tests use isolated language settings and journal paths, preserve unrelated configuration entries, and verify preference reload and rejection of unsupported locale codes.
+
+Two early wording mismatches came from compiled translations predating the last CSV edit. Refreshing the source modification time and reimporting rebuilt the catalog; the complete lookup checks then passed. Source CSVs and import settings are committed, while generated translation caches remain ignored. A fresh index-only checkout was imported and passed the complete localization suite. Its initial scan logged missing generated `.translation` resources before the CSV import created them; the subsequent game/test startup loaded them successfully. This initial import is required before running headless tests from a new checkout.
+
+### Local acceptance still needed
+
+The saved artifacts and CPU checks are not Godot GPU screenshots or a benchmark of the author's MX330. Check material appearance, the long dress during wide strides/jumps, shield grip, sword clearance on slopes, Georgian wording, and the F7/F8 interface in the Windows game. The shared body and movement clips remain development art; the equipment does not add combat mechanics.

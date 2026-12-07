@@ -169,7 +169,7 @@ func _on_target_changed(target: Interactable) -> void:
 	if not _mode.is_empty() or not is_instance_valid(target):
 		ui.show_prompt("")
 	else:
-		ui.show_prompt("E  ·  " + target.prompt_text)
+		ui.show_prompt(target.prompt_text)
 
 
 func _on_interacted(target: Interactable) -> void:
@@ -200,3 +200,11 @@ func _on_reset_requested() -> void:
 func _on_retry_save_requested() -> void:
 	if _mode == &"journal":
 		progress.save_progress()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		# UI keeps the current dialogue/choice/scroll state; only formatted save
+		# status and the active target need to be fetched again in the new locale.
+		_refresh_save_status()
+		_on_target_changed(interaction.get_current_target())
