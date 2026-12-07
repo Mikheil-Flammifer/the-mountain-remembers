@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3]
+[gd_scene load_steps=68 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -13,7 +13,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/flame.obj" id="mesh_flame"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/nave_limestone.webp" id="limestone"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/floor_limestone.webp" id="floor_tex"]
-[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/fresco_panels.svg" id="icons"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_icons.webp" id="icons"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/apse_fresco.webp" id="apse"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/votive_sand.webp" id="sand_tex"]
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/beeswax_flame.gdshader" id="flame_shader"]
@@ -46,7 +46,9 @@ metallic_specular = 0.37
 [sub_resource type="StandardMaterial3D" id="Mat_paint"]
 roughness = 0.9
 albedo_texture = ExtResource("icons")
-albedo_color = Color(0.97, 0.90, 0.81, 1)
+albedo_color = Color(1, 0.976, 0.93, 1)
+transparency = 1
+depth_draw_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Mat_window"]
 roughness = 0.9
@@ -125,28 +127,28 @@ size = Vector3(2.05, 0.46, 2.05)
 size = Vector3(1.48, 10.9, 1.48)
 
 [sub_resource type="BoxShape3D" id="Shape_17"]
-size = Vector3(11.6, 0.44, 0.39)
+size = Vector3(4.83, 0.71, 0.34)
 
 [sub_resource type="BoxShape3D" id="Shape_18"]
-size = Vector3(2.2, 1.32, 1.45)
+size = Vector3(4.83, 0.71, 0.34)
 
 [sub_resource type="BoxShape3D" id="Shape_19"]
-size = Vector3(1.364, 1.1, 1.1)
+size = Vector3(11.65, 0.33, 0.35)
 
 [sub_resource type="BoxShape3D" id="Shape_20"]
-size = Vector3(1.287, 1.1, 1.1)
+size = Vector3(1.91, 1.21, 0.33)
 
 [sub_resource type="BoxShape3D" id="Shape_21"]
-size = Vector3(1.1, 1.1, 1.1)
+size = Vector3(2.2, 1.32, 1.45)
 
 [sub_resource type="BoxShape3D" id="Shape_22"]
-size = Vector3(0.48, 8, 1.6)
+size = Vector3(1.364, 1.1, 1.1)
 
 [sub_resource type="BoxShape3D" id="Shape_23"]
-size = Vector3(0.48, 8, 1.6)
+size = Vector3(1.287, 1.1, 1.1)
 
 [sub_resource type="BoxShape3D" id="Shape_24"]
-size = Vector3(0.48, 8, 1.6)
+size = Vector3(1.1, 1.1, 1.1)
 
 [sub_resource type="BoxShape3D" id="Shape_25"]
 size = Vector3(0.48, 8, 1.6)
@@ -173,6 +175,15 @@ size = Vector3(0.48, 8, 1.6)
 size = Vector3(0.48, 8, 1.6)
 
 [sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(0.48, 8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Shape_34"]
+size = Vector3(0.48, 8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Shape_35"]
+size = Vector3(0.48, 8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
 size = Vector3(0.48, 8, 1.6)
 
 [sub_resource type="SphereShape3D" id="DoorFocus"]
@@ -310,85 +321,97 @@ shape = SubResource("Shape_15")
 position = Vector3(6, 5.85, 14)
 shape = SubResource("Shape_16")
 
-[node name="SanctuaryRail" type="CollisionShape3D" parent="Collision"]
-position = Vector3(0, 0.22, -14)
+[node name="TemplonLeft" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-3.38, 0.4, -14)
 shape = SubResource("Shape_17")
+
+[node name="TemplonRight" type="CollisionShape3D" parent="Collision"]
+position = Vector3(3.38, 0.4, -14)
+shape = SubResource("Shape_18")
+
+[node name="TemplonBeam" type="CollisionShape3D" parent="Collision"]
+position = Vector3(0, 2, -14)
+shape = SubResource("Shape_19")
+
+[node name="RoyalDoors" type="CollisionShape3D" parent="Collision"]
+position = Vector3(0, 0.61, -14)
+shape = SubResource("Shape_20")
 
 [node name="Altar" type="CollisionShape3D" parent="Collision"]
 position = Vector3(0, 0.9, -19.6)
-shape = SubResource("Shape_18")
+shape = SubResource("Shape_21")
 
 [node name="WestVotiveSandTray" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-4.27, 0.55, 15.62)
-shape = SubResource("Shape_19")
+shape = SubResource("Shape_22")
 
 [node name="EastVotiveSandTray" type="CollisionShape3D" parent="Collision"]
 position = Vector3(4.4, 0.55, -10.75)
-shape = SubResource("Shape_20")
+shape = SubResource("Shape_23")
 
 [node name="AisleVotiveSandTray" type="CollisionShape3D" parent="Collision"]
 position = Vector3(8.13, 0.55, 5.2)
-shape = SubResource("Shape_21")
+shape = SubResource("Shape_24")
 
 [node name="Apse_0" type="CollisionShape3D" parent="Collision"]
 position = Vector3(5.94867, 4, -18.78316)
 rotation = Vector3(0, 0.130900, 0)
-shape = SubResource("Shape_22")
+shape = SubResource("Shape_25")
 
 [node name="Apse_1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(5.54328, 4, -20.2961)
 rotation = Vector3(0, 0.392699, 0)
-shape = SubResource("Shape_23")
+shape = SubResource("Shape_26")
 
 [node name="Apse_2" type="CollisionShape3D" parent="Collision"]
 position = Vector3(4.76012, 4, -21.65257)
 rotation = Vector3(0, 0.654498, 0)
-shape = SubResource("Shape_24")
+shape = SubResource("Shape_27")
 
 [node name="Apse_3" type="CollisionShape3D" parent="Collision"]
 position = Vector3(3.65257, 4, -22.76012)
 rotation = Vector3(0, 0.916298, 0)
-shape = SubResource("Shape_25")
+shape = SubResource("Shape_28")
 
 [node name="Apse_4" type="CollisionShape3D" parent="Collision"]
 position = Vector3(2.2961, 4, -23.54328)
 rotation = Vector3(0, 1.178097, 0)
-shape = SubResource("Shape_26")
+shape = SubResource("Shape_29")
 
 [node name="Apse_5" type="CollisionShape3D" parent="Collision"]
 position = Vector3(0.78316, 4, -23.94867)
 rotation = Vector3(0, 1.439897, 0)
-shape = SubResource("Shape_27")
+shape = SubResource("Shape_30")
 
 [node name="Apse_6" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-0.78316, 4, -23.94867)
 rotation = Vector3(0, 1.701696, 0)
-shape = SubResource("Shape_28")
+shape = SubResource("Shape_31")
 
 [node name="Apse_7" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-2.2961, 4, -23.54328)
 rotation = Vector3(0, 1.963495, 0)
-shape = SubResource("Shape_29")
+shape = SubResource("Shape_32")
 
 [node name="Apse_8" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-3.65257, 4, -22.76012)
 rotation = Vector3(0, 2.225295, 0)
-shape = SubResource("Shape_30")
+shape = SubResource("Shape_33")
 
 [node name="Apse_9" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-4.76012, 4, -21.65257)
 rotation = Vector3(0, 2.487094, 0)
-shape = SubResource("Shape_31")
+shape = SubResource("Shape_34")
 
 [node name="Apse_10" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-5.54328, 4, -20.2961)
 rotation = Vector3(0, 2.748894, 0)
-shape = SubResource("Shape_32")
+shape = SubResource("Shape_35")
 
 [node name="Apse_11" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-5.94867, 4, -18.78316)
 rotation = Vector3(0, 3.010693, 0)
-shape = SubResource("Shape_33")
+shape = SubResource("Shape_36")
 
 [node name="Lighting" type="Node3D" parent="."]
 

@@ -107,12 +107,12 @@ function build(){
    face(k,[p,s,u,q],null,axis==="x"?[0,0,-1]:[-1,0,0]);face(k,[p2,q2,u2,s2],null,axis==="x"?[0,0,1]:[1,0,0]);face(k,[p,q,q2,p2],null,axis==="x"?[-Math.cos(m),-Math.sin(m),0]:[0,-Math.sin(m),-Math.cos(m)]);face(k,[s,s2,u2,u],null,axis==="x"?[Math.cos(m),Math.sin(m),0]:[0,Math.sin(m),Math.cos(m)])}
  }
  function vault(cx,z0,z1,spring,r,n=24){for(let i=0;i<n;i++){const a=i*PI/n,b=(i+1)*PI/n,P=(t,z)=>[cx+r*Math.cos(t),spring+r*Math.sin(t),z];face("stone",[P(a,z0),P(b,z0),P(b,z1),P(a,z1)],[[i*.3,z0/3],[(i+1)*.3,z0/3],[(i+1)*.3,z1/3],[i*.3,z1/3]],[-Math.cos((a+b)/2),-Math.sin((a+b)/2),0])}}
- function panel(k,cx,y,cz,w,h,axis="x",atlas=0,normal=null,arched=true){
-  const P=(u,v)=>axis==="x"?[cx+u,y+v,cz]:[cx,y+v,cz+u];const uv=(u,v)=>k==="paint"?[(atlas+(u/w+.5)*.97+.015)/3,.015+.97*v/h]:[u/w+.5,v/h];
-  const spring=arched?h-w/2:h;
+ function panel(k,cx,y,cz,w,h,axis,normal){
+  const P=(u,v)=>axis==="x"?[cx+u,y+v,cz]:[cx,y+v,cz+u];const uv=(u,v)=>[u/w+.5,v/h];
+  const spring=h-w/2;
   let a=[[-w/2,0],[w/2,0],[w/2,spring],[-w/2,spring]];
   face(k,a.map(([u,v])=>P(u,v)),a.map(([u,v])=>uv(u,v)),normal);
-  if(arched)for(let i=0;i<12;i++){const t=i*PI/12,b=(i+1)*PI/12,q=[[0,spring],[w/2*Math.cos(t),spring+w/2*Math.sin(t)],[w/2*Math.cos(b),spring+w/2*Math.sin(b)]];face(k,q.map(([u,v])=>P(u,v)),q.map(([u,v])=>uv(u,v)),normal)}
+  for(let i=0;i<12;i++){const t=i*PI/12,b=(i+1)*PI/12,q=[[0,spring],[w/2*Math.cos(t),spring+w/2*Math.sin(t)],[w/2*Math.cos(b),spring+w/2*Math.sin(b)]];face(k,q.map(([u,v])=>P(u,v)),q.map(([u,v])=>uv(u,v)),normal)}
  }
  // Staggered worn limestone flags. The collision floor stays flat.
  box("stone",0,-.24,-.5,24.7,.48,49.4,"Floor");
@@ -137,27 +137,22 @@ function build(){
   vault(side*9.2,-24,-8,7.15,2.72,16);vault(side*9.2,4,23.6,7.15,2.72,16);
   for(const z of [-18,-11,-2,7,16,21]){
    const sx=side*11.77;
-   if (z === 16 || z === -11) {
-    panel("dark", sx - side * .03, 1.6, z, 2.04, 2.83, "z", 0, [-side, 0, 0]);
-    panel("paint", sx - side * .06, 1.68, z, 1.89, 2.65, "z", z === 16 ? 0 : 1, [-side, 0, 0]);
-   }
-   panel("window",sx-side*.02,7.05,z,1.28,2.9,"z",0,[-side,0,0]);arch("trim",sx-side*.12,z,9.31,.64,.17,.23,"z",10);
+   panel("window",sx-side*.02,7.05,z,1.28,2.9,"z",[-side,0,0]);arch("trim",sx-side*.12,z,9.31,.64,.17,.23,"z",10);
    for(const dz of [-.75,.75])box("trim",sx-side*.12,8.18,z+dz,.23,2.25,.18);
   }
   for (const z of [-13, 9, 17]) {
-   panel("window", side*6.13, 10.15, z, 1.08, 2.59, "z", 0, [-side,0,0]);
+   panel("window", side*6.13, 10.15, z, 1.08, 2.59, "z", [-side,0,0]);
    arch("trim", side*6.03, z, 12.2, .54, .14, .2, "z", 10);
    for (const offset of [-.61, .61]) box("trim", side*6.04, 11.17, z+offset, .27, 2.06, .14);
    box("trim", side*6.05, 10.07, z, .29, .16, 1.47);
   }
  }
  box("stone",0,8.5,24.12,24.8,17,.65,"WestWall");box("stone",0,8.5,-25.12,24.8,17,.65,"EastWall");
- panel("dark",0,.02,23.77,3.6,5.4,"x",0,[0,0,-1]);arch("trim",0,23.58,3.6,1.8,.38,.45,"x",16);
+ panel("dark",0,.02,23.77,3.6,5.4,"x",[0,0,-1]);arch("trim",0,23.58,3.6,1.8,.38,.45,"x",16);
  for(const s of [-1,1]){
   box("trim",s*2,1.8,23.57,.39,3.6,.45);box("dark",s*.88,1.66,23.64,1.57,3.15,.08);
   for(const y of [.6,1.75,2.88])box("gold",s*.88,y,23.57,1.43,.09,.06);box("gold",s*.22,1.55,23.52,.09,.16,.12);
  }
- for(const x of [-6,6]){panel("paint",x,3,23.75,3.2,4.6,"x",x<0?0:2,[0,0,-1]);arch("trim",x,23.56,6,1.6,.2,.2,"x",12)}
  // Four dome piers plus two western nave piers, capitals and carved ribs.
  for(const z of [-8,4,14])for(const s of [-1,1]){
   const x=s*6,id=(s<0?"N":"S")+"_"+(z+8);
@@ -173,8 +168,17 @@ function build(){
  }
  for(const s of [-1,1]){
   for(let i=0;i<20;i++){const a=i*PI/20,b=(i+1)*PI/20,P=(x,t)=>[x,12+6*Math.sin(t),-2+6*Math.cos(t)];face("stone",[P(s*6,a),P(s*11.83,a),P(s*11.83,b),P(s*6,b)],null,[0,-Math.sin((a+b)/2),-Math.cos((a+b)/2)])}
-  box("stone",s*11.97,14.45,-2,.55,6.5,12.1);arch("trim",s*11.66,-2,12,6,.22,.2,"z",16);panel("window",s*11.65,12.45,-2,1.5,3.4,"z",0,[-s,0,0]);
-  for(const z of [-8,4])box("stone",s*9.2,12.5,z,5.6,5.1,.45);
+  box("stone",s*11.97,14.45,-2,.55,6.5,12.1);arch("trim",s*11.66,-2,12,6,.22,.2,"z",16);panel("window",s*11.65,12.45,-2,1.5,3.4,"z",[-s,0,0]);
+  for (const z of [-8,4]) {
+   box("stone",s*9.2,12.5,z,5.6,5.1,.45);
+   // Fill the shoulders between each aisle vault and the crossing wall above it.
+   for (const side of [-1,1]) for (let i = 0; i < 16; i++) {
+    const a = i * PI / 16, b = (i + 1) * PI / 16, wallZ = z + side * .02;
+    const x0 = s * 9.2 + 2.72 * Math.cos(a), x1 = s * 9.2 + 2.72 * Math.cos(b);
+    face("stone", [[x0,7.15 + 2.72 * Math.sin(a),wallZ], [x1,7.15 + 2.72 * Math.sin(b),wallZ],
+     [x1,10.04,wallZ], [x0,10.04,wallZ]], null, [0,0,side]);
+   }
+  }
  }
  // Close the masonry above the four crossing arches up to the dome base.
  for (const axis of ["x", "z"]) for (const side of [-1, 1]) {
@@ -207,7 +211,7 @@ function build(){
  for (const side of [-1, 1]) {
   box("stone", side * 6.11, 12.26, -8.10, .62, 1.82, 1.02);
   box("stone", side * 6.11, 12.23, 4.10, .62, 1.82, 1.02);
-  box("stone", side * 6.24, 12.52, -18.13, .50, 2.82, 1.70);
+  box("stone", side * 6.22, 11.18, -18.13, .52, 5.55, 1.70);
  }
  // Deep apse, with a recessed daylight opening under a mural curved onto the conch.
  const az = -18, ar = 6;
@@ -234,7 +238,7 @@ function build(){
   face("trim", [ap(ar, windowBottom, t), ap(ar+.34, windowBottom, t),
    ap(ar+.34, windowSpring, t), ap(ar, windowSpring, t)], null, t < windowAngle ? [-1,0,0] : [1,0,0]);
  }
- panel("window", 0, windowBottom, -24.33, 1.50, 3.32, "x", 0, [0,0,1]);
+ panel("window", 0, windowBottom, -24.33, 1.50, 3.32, "x", [0,0,1]);
  box("trim", 0, windowBottom-.06, -24.13, 1.65, .12, .61);
  for (let i = 0; i < 32; i++) {
   const a = i * PI / 32, b = (i + 1) * PI / 32, m = (a + b) / 2;
@@ -258,31 +262,97 @@ function build(){
   const tex = [[u,v], [u+du,v], [u+du,v+dv], [u,v+dv]];
   face("mural", tex.map(([x,y]) => muralPoint(x,y)), tex, [0,-.3,1]);
  }
- for (const side of [-1, 1]) for (const [x, z, art] of [[2.57,-23.33,0],[4.10,-22.43,1]]) {
-  panel("paint", side * x, 3.17, z + .13, 1.19, 3.38, "x", art, [0,0,1]);
+ // The 8 x 5 grid in sanctuary_icons.webp is shared by the wall and the templon.
+ const iconUV = (slot, u, v) => [
+  (slot % 8 + .012 + .976 * u) / 8,
+  1 - (Math.floor(slot / 8) + .988 - .976 * v) / 5
+ ];
+ function apseFresco(slot, center, width, bottom, height) {
+  const point = ([u, v]) => {
+   const y = bottom + height * v;
+   const radius = y <= 12 ? ar : Math.sqrt(ar * ar - (y - 12) ** 2);
+   return ap(radius - .065, y, PI / 2 - center - (u - .5) * width);
+  };
+  const normal = inward(PI / 2 - center);
+  for (let row = 0; row < 12; row++) for (let col = 0; col < 6; col++) {
+   const u = col / 6, v = row / 12, du = 1 / 6, dv = 1 / 12;
+   const quad = [[u,v], [u+du,v], [u+du,v+dv], [u,v+dv]];
+   face("paint", quad.map(point), quad.map(([x,y]) => iconUV(slot,x,y)), normal);
+  }
+ }
+ // Each half runs from the apse window outward, with six Apostles on that side.
+ const leftRegister = [0, 2, 3, 4, 5, 6, 7];
+ const rightRegister = [1, 8, 9, 10, 11, 12, 13];
+ for (const [side, register] of [[-1,leftRegister], [1,rightRegister]]) {
+  register.forEach((slot, index) => {
+   apseFresco(slot, side * (.221 + index * .195), .196, 3.91, 3.41);
+  });
+ }
+ // The higher figures flank the existing Christ mural, outside its UV span.
+ apseFresco(37, 0, 2.88, 3.66, .20);
+ apseFresco(14, -1.055, .47, 8.77, 4.78);
+ apseFresco(15, 1.055, .47, 8.77, 4.78);
+ apseFresco(16, -1.23, .40, 13.06, 2.28);
+ apseFresco(17, 1.23, .40, 13.06, 2.28);
+
+ function flatIcon(slot, x, y, z, width, height) {
+  const quad = [[0,0], [1,0], [1,1], [0,1]];
+  face("paint", quad.map(([u,v]) => [x + (u - .5) * width,y + v * height,z]),
+   quad.map(([u,v]) => iconUV(slot,u,v)), [0,0,1]);
  }
 
- // Timber sanctuary screen with recessed panels, carved posts and a central doorway.
- box("trim",0,.10,-18.1,11.5,.20,9.7);
- box("trim",0,.068,-13.67,11.55,.13,.47);
- box("stone",0,.22,-14,11.6,.44,.39,"SanctuaryRail");
- for (const side of [-1, 1]) for (const [x, art] of [[2.03,0],[4.17,1]]) {
-  const xx = side*x;
-  box("dark",xx,1.87,-14,2.02,2.81,.25);
-  box("gold",xx,.92,-13.83,1.64,.51,.08);
-  box("dark",xx,.92,-13.77,1.44,.37,.09);
-  panel("paint",xx,1.28,-13.81,1.54,1.82,"x",art,[0,0,1],false);
-  for (const dx of [-.84,.84]) box("gold",xx+dx,2.19,-13.83,.065,1.99,.10);
+ // Low stone chancel barrier. The gaps between the columns expose the altar.
+ const screenZ = -14;
+ box("trim", 0,.10,-18.1,11.5,.20,9.7);
+ box("trim", 0,.068,-13.67,11.55,.13,.47);
+ for (const side of [-1,1]) {
+  box("stone", side*3.38,.40,screenZ,4.83,.71,.34, side < 0 ? "TemplonLeft" : "TemplonRight");
+  box("trim", side*3.38,.15,screenZ,4.86,.11,.40);
+  box("trim", side*3.38,.76,screenZ,4.86,.12,.42);
+  for (const x of [.96,3.24,5.68]) {
+   box("trim", side*x,.83,screenZ,.29,.12,.31);
+   profile("trim", side*x,screenZ,[[.132,.87],[.116,.94],[.085,1.02],
+    [.078,1.57],[.115,1.69],[.139,1.73]], 12);
+   box("trim", side*x,1.78,screenZ,.28,.13,.32);
+  }
+  // Recessed bays and a small low-relief rosette cut into each stone slab.
+  for (const x of [1.55,2.65,3.81,4.99]) {
+   const xx = side * x;
+   for (const y of [.24,.65]) box("trim",xx,y,-13.819,.93,.04,.045);
+   for (const offset of [-.448,.448]) box("trim",xx+offset,.445,-13.819,.034,.39,.048);
+   for (let i = 0; i < 24; i++) {
+    const a = i * PI / 12, b = (i + 1) * PI / 12;
+    const edge = (t, offset) => {
+     const radius = .13 + .037 * Math.cos(4 * t) + offset;
+     return [xx + radius*Math.cos(t), .445 + radius*Math.sin(t), -13.815];
+    };
+    face("trim", [edge(a,0), edge(b,0), edge(b,.018), edge(a,.018)], null, [0,0,1]);
+   }
+  }
  }
- for (const x of [-5.46,-3.17,-.96,.96,3.17,5.46]) {
-  box("dark",x,1.78,-13.93,.18,3.26,.43);
-  box("gold",x,.48,-13.93,.30,.19,.48);
-  box("gold",x,3.12,-13.93,.30,.17,.48);
+ // Painted epistyle: centered Deesis, then the Twelve Apostles outwards.
+ box("stone", 0,2.00,screenZ,11.65,.33,.35,"TemplonBeam");
+ box("trim", 0,1.842,screenZ,11.73,.072,.42);
+ box("trim", 0,2.19,screenZ,11.73,.085,.43);
+ const templonRow = [7,6,5,4,3,2,0, -1, 1,8,9,10,11,12,13];
+ templonRow.forEach((slot, index) => {
+  const x = (index - 7) * .744;
+  flatIcon(slot === -1 ? 36 : 22 + slot, x,1.875,-13.821,.34,.256);
+ });
+
+ // Closed low royal doors retain the sanctuary boundary during exploration.
+ for (const [side, annunciation, hierarch] of [[-1,18,20],[1,19,21]]) {
+  const x = side * .462;
+  box("dark",x,.60,screenZ,.907,1.11,.19);
+  box("trim",x,.153,-13.884,.81,.065,.07);
+  box("trim",x,1.172,-13.884,.91,.091,.09);
+  for (const offset of [-.405,.405]) box("dark",x+offset,.65,-13.89,.069,.99,.10);
+  for (const y of [.26,.59,1.092]) box("gold",x,y,-13.886,.746,.035,.018);
+  flatIcon(annunciation,x,.607,-13.895,.66,.466);
+  flatIcon(hierarch,x,.272,-13.895,.39,.303);
+  box("gold",side*.06,.61,-13.874,.048,.07,.04);
  }
- for (const [y, h, material] of [[3.22,.14,"gold"],[3.40,.29,"dark"],[3.57,.09,"gold"]]) {
-  box(material,0,y,-14,11.26,h,.40);
- }
- arch("gold",0,-13.77,2.15,.86,.115,.16,"x",12);
+ collision.push({name:"RoyalDoors", pos:[0,.61,screenZ], size:[1.91,1.21,.33]});
  box("stone",0,.9,-19.6,2.2,1.32,1.45,"Altar");
  box("trim",0,1.59,-19.6,2.5,.18,1.67);
  for (const [x, z, width, depth] of [[-3.55,9.3,1.20,2.12],[3.55,11.2,1.12,1.92],[-3.55,17.3,1.13,2.02],[3.55,18.1,1.25,2.19]]) {
@@ -305,7 +375,8 @@ function build(){
  }
  cylinder("dark",lampX,12.06,lampZ,.012,.012,10.42,5);
  flame(lampX, 4.97, lampZ, .09, .007, .64);
- for(const [z,y] of [[23.55,8.7],[-23.6,8.9]]){box("gold",0,y,z,.23,2.3,.13);box("gold",0,y+.35,z,1.42,.23,.13)}
+ box("gold",0,8.7,23.55,.23,2.3,.13);
+ box("gold",0,9.05,23.55,1.42,.23,.13);
  for(let i=0;i<12;i++){const a=(i+.5)*PI/12;collision.push({name:"Apse_"+i,pos:[ar*Math.cos(a),4,az-ar*Math.sin(a)],size:[.48,8,1.60],yaw:a})}
  const out={},report={scope:"Period-inspired Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length};
  for(const k of categories){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
@@ -319,7 +390,7 @@ function makeScene(b,dir){
   floor:'albedo_texture = ExtResource("floor_tex")',
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
   gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
-  paint:'albedo_texture = ExtResource("icons")\nalbedo_color = Color(0.97, 0.90, 0.81, 1)',
+  paint:'albedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
   window:'albedo_color = Color(0.86, 0.88, 0.83, 1)\nemission_enabled = true\nemission = Color(0.9, 0.93, 0.85, 1)\nemission_energy_multiplier = 0.68',
   mural:'albedo_texture = ExtResource("apse")\nalbedo_color = Color(1, 0.976, 0.93, 0.97)\ntransparency = 1\ndepth_draw_mode = 2',
   sand:'albedo_texture = ExtResource("sand_tex")',
@@ -339,7 +410,7 @@ function makeScene(b,dir){
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
 [ext_resource type="Texture2D" path="res://${dir}/floor_limestone.webp" id="floor_tex"]
-[ext_resource type="Texture2D" path="res://${dir}/fresco_panels.svg" id="icons"]
+[ext_resource type="Texture2D" path="res://${dir}/sanctuary_icons.webp" id="icons"]
 [ext_resource type="Texture2D" path="res://${dir}/apse_fresco.webp" id="apse"]
 [ext_resource type="Texture2D" path="res://${dir}/votive_sand.webp" id="sand_tex"]
 [ext_resource type="Shader" path="res://${dir}/beeswax_flame.gdshader" id="flame_shader"]

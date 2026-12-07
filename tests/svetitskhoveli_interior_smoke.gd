@@ -58,7 +58,7 @@ func _run() -> void:
 		for part in room.get_node("Architecture").get_children():
 			var mesh_instance := part as MeshInstance3D
 			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
-		_check(room.get_node("Collision").get_child_count() == 34, "34 simple collision proxies")
+		_check(room.get_node("Collision").get_child_count() == 37, "37 simple collision proxies")
 		_check(room.get_node("Lighting").get_child_count() == 8, "Eight daylight and candle light sources")
 		for stand in ["WestVotiveSandTray", "EastVotiveSandTray", "AisleVotiveSandTray"]:
 			_check(room.get_node_or_null("Collision/" + stand) is CollisionShape3D, stand + " has a collision proxy")
@@ -78,6 +78,13 @@ func _run() -> void:
 		_check(_actor.is_on_floor(), "Nave floor supports walking")
 		var q := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(6, 1, 7)), room.to_global(Vector3(6, 1, 3)), 1, [_actor.get_rid()])
 		_check(not _actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty(), "A crossing pier is solid")
+		var space := _actor.get_world_3d().direct_space_state
+		var leaves := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(0, 0.65, -12.7)), room.to_global(Vector3(0, 0.65, -15.3)), 1, [_actor.get_rid()])
+		var gate_hit := space.intersect_ray(leaves)
+		var barrier := room.get_node("Collision") as StaticBody3D
+		_check(not gate_hit.is_empty() and barrier.shape_owner_get_owner(barrier.shape_find_owner(gate_hit["shape"])) == room.get_node("Collision/RoyalDoors"), "Low royal doors block the sanctuary passage")
+		var gap := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(1.80, 1.32, -12.7)), room.to_global(Vector3(1.80, 1.32, -15.3)), 1, [_actor.get_rid()])
+		_check(space.intersect_ray(gap).is_empty(), "Templon leaves an open sightline between columns")
 		await _tap(KEY_J)
 		_check(_scene.get_node("StorySession").call("get_mode") == &"journal", "Journal works indoors")
 		await _tap(KEY_ESCAPE)

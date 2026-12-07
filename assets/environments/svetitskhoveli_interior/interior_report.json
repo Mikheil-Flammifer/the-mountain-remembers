@@ -1,19 +1,19 @@
 {
   "scope": "Period-inspired Living Fresco interior",
   "triangles": {
-    "stone": 4908,
-    "trim": 5988,
+    "stone": 5188,
+    "trim": 7548,
     "floor": 1442,
-    "dark": 1454,
-    "gold": 2720,
-    "paint": 148,
+    "dark": 1290,
+    "gold": 2384,
+    "paint": 2774,
     "window": 462,
     "mural": 1344,
     "sand": 72,
     "wax": 2120,
     "flame": 705
   },
-  "collision_shapes": 34,
+  "collision_shapes": 37,
   "votive_trays": 3,
-  "total_triangles": 21363
+  "total_triangles": 25329
 }
