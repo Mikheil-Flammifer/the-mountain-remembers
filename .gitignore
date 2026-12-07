@@ -1,0 +1,7 @@
+.godot/
+builds/
+*.translation
+*.tmp
+*.log
+*.blend1
+*.blend2
