@@ -3,7 +3,7 @@ extends Node3D
 ## Configure the imported mesh instances once, both in the editor and at runtime.
 ## No runtime mesh generation or distance polling.
 const STONE := preload("res://assets/environments/jvari/jvari_material.tres")
-const SHARED_BOUNDS := AABB(-10.45, -0.1, -8.8, 20.9, 20.2, 17.0)
+const SHARED_BOUNDS := AABB(Vector3(-10.45, -0.1, -8.8), Vector3(20.9, 20.2, 17.0))
 
 func _ready() -> void:
 	_configure_band($LODNear, 0.0, 50.0, true)
