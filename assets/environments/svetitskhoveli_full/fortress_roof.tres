@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_full/fortress_roof.webp" id="1_clay"]
+
+[resource]
+resource_name = "Living Fresco / Warm clay tiles"
+albedo_texture = ExtResource("1_clay")
+roughness = 1.0
+metallic = 0.0

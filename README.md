@@ -236,3 +236,9 @@ The seven small 1000-pixel WebP source textures are committed directly in Git an
 A separate, period-inspired exterior landmark is available in `res://world/mtskheta/jvari_exterior.tscn`. Open it in Godot and press F6 to explore with Xizane, or instance `res://assets/environments/jvari/jvari.tscn` in another scene. The main game route remains unchanged. The model uses three distance meshes (29,025 / 8,474 / 2,334 triangles), a shared 2048-pixel atlas, and simple static collision. Press F9 for the original scan credit. See [Jvari model notes](docs/technical/jvari.md) for source, historical limitations and the local smoke check.
 
 The Jvari landmark now uses **The Living Fresco — Sacred Hill** art direction: warm painterly stone and clay, with softened photo detail, matching LOD colors, and unchanged geometry. [Regional art direction](docs/art/living-fresco.md) · [before/after preview](docs/previews/jvari_fresco.webp).
+
+## Svetitskhoveli — full fortified complex (separate scene)
+
+![Full Living Fresco complex, offline preview](docs/previews/svetitskhoveli_full.webp)
+
+The reusable `assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn` instances the existing cathedral unchanged and adds a scan-calibrated full enclosure, six round tower interpretations, two rectangular projections, battlements, two open gateways and a medieval palace area. Open `world/mtskheta/svetitskhoveli_full_exterior.tscn` and press F6 to inspect it. The old simpler enclosure, existing main scene and cathedral remain unchanged. The fortified appearance is an explicit artistic choice: the surviving walls were rebuilt in 1787, and uncertain earlier features are approximated. Modern scan objects are excluded. [Technical and historical notes](docs/technical/svetitskhoveli-full-complex.md).

@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli/svetitskhoveli.tscn" id="1_existing_cathedral"]
+[ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli_full/fortifications.tscn" id="2_fortifications"]
+
+[node name="SvetitskhoveliFull" type="Node3D"]
+metadata/source_url = "https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c"
+metadata/creator = "bumbeishvili"
+metadata/license = "CC-BY-4.0"
+metadata/scope = "Living Fresco full fortified complex; separate scan-derived artistic interpretation, with later historical forms at author request."
+
+[node name="Cathedral" parent="." instance=ExtResource("1_existing_cathedral")]
+position = Vector3(0, -1.2, 0)
+
+[node name="Fortifications" parent="." instance=ExtResource("2_fortifications")]

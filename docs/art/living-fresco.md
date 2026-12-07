@@ -35,3 +35,7 @@ The digitally painted color treatment is implemented in the actual reusable Jvar
 ![Offline reprojected source crop, existing repaired end and actual enclosure mesh](../previews/svetitskhoveli_fresco.webp)
 
 Warm honey-limestone, subdued red clay and olive earth distinguish the living town's cathedral from Jvari's quieter exposed hill. The existing historical-cleanup cathedral geometry stays unchanged. The 2464 px atlas is natively reprojected from the supplied 4096 px scan; the 608-triangle stone enclosure follows its footprint without copying the later fortified appearance. See [the style and enclosure record](../technical/svetitskhoveli-living-fresco.md).
+
+## Full fortified Svetitskhoveli option
+
+The author requested the complete fortified silhouette as a separate scene without removing the earlier simpler enclosure. The full option uses the same existing cathedral, source-calibrated wall profiles, towers, battlements, open arch gates and a reconstructed medieval palace area. The warm stone and muted clay are consistent with Golden Kartli. The surviving 1787 fortification style is an acknowledged artistic concession; no modern scan objects or later reconstructed palace/belfry are imported. See [full complex notes](../technical/svetitskhoveli-full-complex.md).
