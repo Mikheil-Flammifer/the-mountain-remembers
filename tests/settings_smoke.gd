@@ -24,7 +24,7 @@ func _run() -> void:
 	_check(DirAccess.make_dir_recursive_absolute(_dir) == OK, "Isolated settings directory")
 	_settings.set("settings_path", _dir.path_join("game.cfg"))
 	var defaults: Dictionary = _settings.call("get_defaults")
-	_check(defaults["bindings"].size() == 17, "All gameplay actions have default keys")
+	_check(defaults["bindings"].size() == 18, "All gameplay actions have default keys")
 	_check(_settings.call("load_preferences") == ERR_FILE_NOT_FOUND, "Missing preferences use defaults")
 	_scene = MAIN.instantiate()
 	_scene.get_node("StoryProgress").save_path = _dir.path_join("story.json")

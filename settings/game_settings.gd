@@ -21,6 +21,7 @@ const ACTION_LABELS := {
 	"cycle_garment": "Cycle garment style",
 	"cycle_sword": "Cycle sword style",
 	"cycle_head": "Cycle headgear style",
+	"guard_shield": "Hold shield guard",
 }
 const RESERVED_KEYS := [KEY_ESCAPE, KEY_F1, KEY_F3, KEY_F7, KEY_F8, KEY_F9]
 const VOLUME_BUSES := {"master_volume": "Master", "music_volume": "Music", "sfx_volume": "SFX", "ambience_volume": "Ambience"}
@@ -130,6 +131,18 @@ func load_preferences() -> Error:
 				loaded[field] = config.get_value("game", field, _defaults[field])
 		for action: String in ACTION_LABELS:
 			loaded["bindings"][action] = config.get_value("keyboard", action, _defaults["bindings"][action])
+		# A pre-guard save may already use Q for a different action. Preserve
+		# its valid bindings and choose an unused key for the newly added guard.
+		if not config.has_section_key("keyboard", "guard_shield"):
+			var occupied: Array = []
+			for action: String in ACTION_LABELS:
+				if action != "guard_shield":
+					occupied.append(loaded["bindings"][action])
+			if occupied.has(loaded["bindings"]["guard_shield"]):
+				for key in range(KEY_A, KEY_Z + 1):
+					if not occupied.has(key):
+						loaded["bindings"]["guard_shield"] = key
+						break
 	elif result != ERR_FILE_NOT_FOUND:
 		push_warning("Game preferences could not be read; using defaults. The file will not be overwritten.")
 	preferences = _sanitize(loaded)

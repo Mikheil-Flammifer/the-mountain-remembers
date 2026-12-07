@@ -25,15 +25,16 @@ Press **F1** in exploration (main scene or standalone Jvari/Svetitskhoveli previ
 
 ## Player vitals and equipment HUD
 
-Xizane starts with 100 health and 100 stamina. The upper-left red and olive bars track live values; the three attribute levels (health, strength and endurance) start at 1. Sprinting drains stamina, which recovers after a short rest; release the sprint key after exhaustion to run again. The lower-left round slots reflect the equipped shield (left) and sword (right), with a reserved slot above. The existing 2/3 and 5/7 equipment controls still work and display their current remapped key hints. F3 reveals the original controls and camera debug zone. See [player vitals and progression](docs/technical/player-vitals.md). XP, upgrade costs, combat, death and stat persistence are not yet designed.
+Xizane starts with 100 health and 100 stamina. The upper-left red and olive enamel-style meters show live values and three independent level-one attributes. Ground sprinting costs 18 stamina per second, a grounded jump costs 15, and a confirmed impact on a raised shield costs 20 by default. Hold Q (remappable) to raise the shield; holding it without an impact is free. Stamina regenerates steadily at 24 per second after a 0.85-second delay. The shield/sword medallions show distinct illustrated icons from the equipped item definitions, with the reserved slot above. The existing 2/3 and 5/7 equipment controls still work and display live remapped hints. F3 reveals the original controls and camera debug zone. See [player vitals and progression](docs/technical/player-vitals.md). The hit-receiving API is ready for future combat; there are no enemies or attack hitboxes yet. XP, upgrade costs, death and stat persistence remain undecided.
 
 ## Controls (defaults)
 
 | Input | Action |
 |---|---|
 | W / A / S / D | Move relative to the camera |
-| Hold Shift | Run |
-| Space | Jump while grounded |
+| Hold Shift | Run (uses stamina) |
+| Hold Q | Raise equipped shield; stamina is spent only on a confirmed impact |
+| Space | Jump while grounded, if enough stamina |
 | Move mouse | Orbit the camera |
 | Mouse wheel | Zoom in or out |
 | E | Interact with the prompted NPC/object; continue dialogue without choices |

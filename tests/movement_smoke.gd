@@ -90,6 +90,8 @@ func _measure_run(sprinting: bool, diagonal: bool) -> Dictionary:
 
 func _check_jump() -> void:
 	await _reset_fixture()
+	var stats := _player.get_node("PlayerStats")
+	var stamina_before: float = stats.get("stamina")
 	var ground_height := _player.global_position.y
 	var peak_height := ground_height
 	var left_ground := false
@@ -98,8 +100,9 @@ func _check_jump() -> void:
 	for tick in range(120):
 		await _physics_ticks(1)
 		peak_height = maxf(peak_height, _player.global_position.y)
-		if not _player.is_on_floor():
+		if not _player.is_on_floor() and not left_ground:
 			left_ground = true
+			_check(is_equal_approx(float(stats.get("stamina")), stamina_before - 15.0), "Ground jump consumes 15 stamina exactly once.")
 		if tick == 2:
 			Input.action_release(&"jump")
 		if left_ground and _player.is_on_floor():

@@ -64,12 +64,15 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed(&"cycle_head"):
 			equipment.cycle_slot(&"head", head_variants)
 
+	var guarding := controls_active and Input.is_action_pressed(&"guard_shield") and equipment.get_equipped_item(&"left_hand") != null
+	stats.set_guarding(guarding)
+	var was_grounded := is_on_floor()
 	var input_vector := Vector2.ZERO
 	if controls_active:
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := camera_rig.movement_direction(input_vector)
 	var sprint_requested := controls_active and not input_vector.is_zero_approx() and Input.is_action_pressed("sprint")
-	var sprinting := sprint_requested and stats.can_sprint()
+	var sprinting := sprint_requested and not guarding and stats.can_sprint()
 	var speed := sprint_speed if sprinting else walk_speed
 	var target_velocity := Vector2(direction.x, direction.z) * speed
 	var horizontal_velocity := Vector2(velocity.x, velocity.z)
@@ -89,22 +92,38 @@ func _physics_process(delta: float) -> void:
 		velocity.y = maxf(velocity.y, -35.0)
 	elif velocity.y < 0.0:
 		velocity.y = 0.0
-	if controls_active and is_on_floor() and Input.is_action_just_pressed("jump"):
+	var jumped := false
+	if controls_active and was_grounded and Input.is_action_just_pressed("jump") and stats.try_jump():
 		velocity.y = jump_speed
+		jumped = true
 
 	move_and_slide()
 	# Actual travel drives locomotion: pushing into a wall should return to idle.
 	var real_motion := get_real_velocity()
 	var travel_speed := Vector2(real_motion.x, real_motion.z).length()
-	stats.update_stamina(delta, sprinting and travel_speed > 0.1, sprint_requested)
-	visual_root.set_motion_state(travel_speed, is_on_floor(), velocity.y, delta)
+	if not jumped:
+		stats.update_stamina(delta, sprinting and was_grounded and travel_speed > 0.1, sprint_requested)
+	visual_root.set_motion_state(travel_speed, is_on_floor(), velocity.y, delta, guarding)
 	if not direction.is_zero_approx():
 		var local_direction := global_basis.inverse() * direction
 		var target_yaw := atan2(-local_direction.x, -local_direction.z)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
 
 
+## Future combat/hitbox code calls this once per actual impact. Only a hit
+## confirmed to contact the raised shield can block damage and spend stamina.
+func receive_hit(damage: float, shield_contact: bool = false, guard_cost: float = PlayerStats.BLOCK_HIT_COST) -> bool:
+	if not is_finite(damage) or damage <= 0.0 or stats.health <= 0.0:
+		return false
+	if shield_contact and camera_rig.is_control_active() and equipment.get_equipped_item(&"left_hand") != null:
+		if stats.try_block_hit(guard_cost):
+			return true
+	stats.apply_damage(damage)
+	return false
+
+
 func reset_to_spawn() -> void:
+	stats.set_guarding(false)
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	visual_root.rotation.y = _initial_visual_yaw
@@ -116,6 +135,7 @@ func reset_to_spawn() -> void:
 
 ## Teleport the same actor through a door without changing spawn or loadout.
 func place_at(destination: Vector3, facing_yaw: float) -> void:
+	stats.set_guarding(false)
 	global_position = destination
 	velocity = Vector3.ZERO
 	visual_root.rotation.y = wrapf(facing_yaw - global_rotation.y, -PI, PI)

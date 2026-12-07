@@ -22,6 +22,10 @@ var is_grounded: bool = true
 var vertical_speed: float = 0.0
 var locomotion_blend: float = 0.0
 var airborne_blend: float = 0.0
+var _guard_blend: float = 0.0
+var _guard_arm: int = -1
+var _guard_forearm: int = -1
+var _guard_hand: int = -1
 
 @onready var skeleton: Skeleton3D = $Skeleton3D
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -30,10 +34,13 @@ var airborne_blend: float = 0.0
 
 
 func _ready() -> void:
+	_guard_arm = skeleton.find_bone(&"left_upper_arm")
+	_guard_forearm = skeleton.find_bone(&"left_forearm")
+	_guard_hand = skeleton.find_bone(&"left_hand")
 	reset_motion()
 
 
-func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity: float, delta: float) -> void:
+func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity: float, delta: float, guarding: bool = false) -> void:
 	current_horizontal_speed = maxf(horizontal_speed, 0.0)
 	is_grounded = grounded
 	vertical_speed = vertical_velocity
@@ -55,9 +62,31 @@ func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity
 	# The owner calls once after its collision-aware move. Manual processing
 	# avoids a second automatic animation tick and keeps this reusable by NPCs.
 	animation_tree.advance(maxf(delta, 0.0))
+	_guard_blend = lerpf(_guard_blend, 1.0 if guarding else 0.0, blend_weight)
+	if not guarding and _guard_blend < 0.01:
+		_guard_blend = 0.0
+	if _guard_blend > 0.0:
+		_apply_guard_pose()
+
+
+## Blend a left-arm guard over the existing locomotion tracks; the shared
+## equipment socket follows the hand. No new animation tree or physics body.
+func _apply_guard_pose() -> void:
+	if mini(_guard_arm, mini(_guard_forearm, _guard_hand)) < 0:
+		return
+	var upper := Quaternion.from_euler(Vector3(0.58, 0.0, 0.24))
+	var lower := Quaternion.from_euler(Vector3(1.05, 0.0, 0.10))
+	skeleton.set_bone_pose_rotation(_guard_arm, skeleton.get_bone_pose_rotation(_guard_arm).slerp(upper, _guard_blend))
+	skeleton.set_bone_pose_rotation(_guard_forearm, skeleton.get_bone_pose_rotation(_guard_forearm).slerp(lower, _guard_blend))
+	# Shield face is authored toward local -X; turn it toward actor forward -Z.
+	var parent_rotation := skeleton.get_bone_global_pose(_guard_forearm).basis.get_rotation_quaternion()
+	var facing := Quaternion(Vector3.UP, -PI * 0.5)
+	var local_hand := parent_rotation.inverse() * facing
+	skeleton.set_bone_pose_rotation(_guard_hand, skeleton.get_bone_pose_rotation(_guard_hand).slerp(local_hand.normalized(), _guard_blend))
 
 
 func reset_motion() -> void:
+	_guard_blend = 0.0
 	current_horizontal_speed = 0.0
 	is_grounded = true
 	vertical_speed = 0.0

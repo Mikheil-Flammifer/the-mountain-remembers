@@ -4,6 +4,7 @@ extends Node
 
 signal changed
 signal health_depleted
+signal shield_impact(blocked: bool)
 
 const BASE_HEALTH := 100.0
 const BASE_STAMINA := 100.0
@@ -11,6 +12,8 @@ const HEALTH_PER_LEVEL := 15.0
 const STAMINA_PER_LEVEL := 10.0
 const STRENGTH_PER_LEVEL := 0.10
 const SPRINT_DRAIN_PER_SECOND := 18.0
+const JUMP_COST := 15.0
+const BLOCK_HIT_COST := 20.0
 const REGEN_PER_SECOND := 24.0
 const REGEN_DELAY := 0.85
 const SPRINT_RECOVERY_THRESHOLD := 25.0
@@ -20,6 +23,7 @@ var strength_level: int = 1
 var endurance_level: int = 1
 var health: float = BASE_HEALTH
 var stamina: float = BASE_STAMINA
+var guarding: bool = false
 var _regen_delay_left: float = 0.0
 var _exhausted: bool = false
 
@@ -68,16 +72,43 @@ func spend_stamina(amount: float) -> bool:
 	return true
 
 
+func try_jump() -> bool:
+	# The controller calls this only when a grounded jump is accepted.
+	return spend_stamina(JUMP_COST)
+
+
+func set_guarding(active: bool) -> void:
+	if guarding == active:
+		return
+	guarding = active
+	changed.emit()
+
+
+func try_block_hit(cost: float = BLOCK_HIT_COST) -> bool:
+	# Only invoke for a confirmed impact on an equipped, raised shield.
+	# Merely raising/holding the shield never calls this or spends stamina.
+	if not guarding or not is_finite(cost) or cost <= 0.0:
+		return false
+	var blocked := stamina >= cost
+	if stamina > 0.0:
+		spend_stamina(minf(stamina, cost))
+	# An unaffordable impact breaks the guard, spending remaining stamina.
+	shield_impact.emit(blocked)
+	return blocked
+
+
 func update_stamina(delta: float, sprinting: bool, sprint_requested: bool) -> void:
 	if delta <= 0.0:
 		return
 	if sprinting and can_sprint():
 		spend_stamina(minf(stamina, SPRINT_DRAIN_PER_SECOND * delta))
 		return
-	if _regen_delay_left > 0.0:
-		_regen_delay_left = maxf(0.0, _regen_delay_left - delta)
-	else:
-		_set_stamina(stamina + REGEN_PER_SECOND * delta)
+	# Consume exactly the waiting portion of a tick, then restore steadily.
+	var waiting := minf(delta, _regen_delay_left)
+	_regen_delay_left -= waiting
+	var restore_time := delta - waiting
+	if restore_time > 0.0:
+		_set_stamina(stamina + REGEN_PER_SECOND * restore_time)
 	# Release the sprint request after exhaustion to prevent repeated bursts.
 	if _exhausted and not sprint_requested and stamina >= SPRINT_RECOVERY_THRESHOLD:
 		_exhausted = false
