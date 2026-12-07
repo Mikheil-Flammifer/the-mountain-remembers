@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="9_credits"]
 
 [ext_resource type="Environment" path="res://world/mtskheta/courtyard_environment.tres" id="12_outdoor"]
+[ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
+[ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
 
 [sub_resource type="BoxMesh" id="UnitBox"]
 size = Vector3(1, 1, 1)
@@ -83,20 +85,9 @@ size = Vector3(0.25, 1.8, 4)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("12_outdoor")
+script = ExtResource("lighting_profile")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -32, 0)
-light_color = Color(1, 0.953, 0.863, 1)
-light_energy = 0.76
-shadow_enabled = true
-directional_shadow_mode = 1
-shadow_bias = 0.12
-shadow_normal_bias = 1.26
-shadow_opacity = 0.84
-directional_shadow_split_1 = 0.24
-directional_shadow_blend_splits = true
-directional_shadow_fade_start = 0.77
-directional_shadow_max_distance = 79.0
+[node name="Sun" parent="." instance=ExtResource("lighting_sun")]
 
 [node name="Course" type="Node3D" parent="."]
 

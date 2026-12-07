@@ -44,6 +44,7 @@ func _plant_trees(garden: Node3D, trunks: StaticBody3D, label: String, mesh: Arr
 		positions: Array, trunk_radius: float, trunk_height: float) -> void:
 	var wood := StandardMaterial3D.new()
 	wood.vertex_color_use_as_albedo = true
+	wood.vertex_color_is_srgb = true
 	wood.roughness = 1.0
 	wood.metallic_specular = 0.14
 	mesh.surface_set_material(0, wood)

@@ -4,6 +4,7 @@ extends Node3D
 
 const Interactable = preload("res://interaction/interactable.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
+const RegionLighting = preload("res://world/lighting/region_lighting.gd")
 const InteriorEnvironment = preload("res://assets/environments/svetitskhoveli_interior/interior_environment.tres")
 const INTERIOR_PATH := "res://assets/environments/svetitskhoveli_interior/interior.tscn"
 const INTERIOR_OFFSET := Vector3(1024, 0, 1024)
@@ -138,7 +139,7 @@ func _enter() -> void:
 	_interior.position = INTERIOR_OFFSET
 	_scene.add_child(_interior)
 	_old_environment = _camera.environment
-	_camera.environment = InteriorEnvironment
+	_camera.environment = RegionLighting.with_indirect_light(InteriorEnvironment)
 	if is_instance_valid(_sun):
 		_old_sun_visible = _sun.visible
 		_sun.hide()

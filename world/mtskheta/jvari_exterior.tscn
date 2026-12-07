@@ -1,16 +1,12 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="1_jvari"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://ui/prototype_hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="4_credits"]
-
-[sub_resource type="Environment" id="ExteriorEnvironment"]
-background_mode = 1
-background_color = Color(0.79, 0.81, 0.74, 1)
-ambient_light_source = 3
-ambient_light_color = Color(0.84, 0.80, 0.71, 1)
-ambient_light_energy = 0.72
+[ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
+[ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
+[ext_resource type="Environment" path="res://world/mtskheta/jvari_environment.tres" id="lighting_environment"]
 
 [sub_resource type="StandardMaterial3D" id="Earth"]
 albedo_color = Color(0.57, 0.58, 0.33, 1)
@@ -40,15 +36,13 @@ size = Vector3(0.6, 3, 240)
 [node name="JvariExterior" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("ExteriorEnvironment")
+environment = ExtResource("lighting_environment")
+script = ExtResource("lighting_profile")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -32, 0)
-light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 0.98
-shadow_enabled = true
-directional_shadow_mode = 1
-directional_shadow_max_distance = 55.0
+[node name="Sun" parent="." instance=ExtResource("lighting_sun")]
+light_color = Color(1, 0.95, 0.83, 1)
+light_energy = 0.78
+directional_shadow_max_distance = 60.0
 
 [node name="Ground" type="StaticBody3D" parent="."]
 position = Vector3(0, -0.25, 0)

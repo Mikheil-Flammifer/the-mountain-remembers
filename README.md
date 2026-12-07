@@ -54,6 +54,10 @@ Xizane starts with 100 health and 100 stamina. The upper-left red and olive enam
 
 Controls are based on physical key positions. Leaving the game window releases control; click again after returning. Gravity still operates while movement input is released. Falling below the course automatically returns the character to the start.
 
+## World lighting
+
+The default Godot launch uses Compatibility, 2× 3D MSAA, and the Kartli cloud panorama. Run `godot --path . --rendering-method forward_plus` for the optional SMAA and SSIL path. See the [lighting guide](docs/technical/lighting.md) for the alternate AA setting, outdoor GI, and mountain fog.
+
 ## Svetitskhoveli exterior and interior
 
 Walk around the cathedral to the **western entrance**, opposite the compound's eastern approach. A small Cathedral entrance marker identifies the interaction point. Face it from within reach until **E · Enter Svetitskhoveli** appears; press your current Interact key. Explore the nave, side aisles, apse frescoes and low carved-stone templon. Brass votive trays hold natural beeswax tapers in sand. Return to the inside of the same doorway and press E when **Leave Svetitskhoveli** appears. R still returns to the original spawn and restores outdoor lighting. The interior is original, period-inspired game art rather than a scan. See [interior architecture and doorway](docs/technical/svetitskhoveli-interior.md).

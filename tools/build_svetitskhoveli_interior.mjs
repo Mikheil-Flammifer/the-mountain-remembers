@@ -385,9 +385,6 @@ function build(){
 function makeScene(b,dir){
  const v = a => `Vector3(${a.map(x=>Number(x.toFixed(5))).join(", ")})`;
  const mats = {
-  stone:'albedo_color = Color(0.96, 0.935, 0.875, 1)\nalbedo_texture = ExtResource("limestone")',
-  trim:'albedo_color = Color(1, 0.976, 0.918, 1)\nalbedo_texture = ExtResource("limestone")',
-  floor:'albedo_texture = ExtResource("floor_tex")',
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
   gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
   paint:'albedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
@@ -400,12 +397,11 @@ function makeScene(b,dir){
  const lights = [
   ["WestClerestory", [0, 10.0, 15], [1,.945,.837], .98, 18],
   ["DrumDaylight", [0, 22, -2], [.94,.956,1], 1.9, 25],
-  ["CrossingDaylight", [0, 14, -1.5], [1,.96,.89], .75, 19],
   ["ApseWindow", [0, 6.7, -21.8], [1,.945,.865], 1.36, 16],
   ["VigilOilLamp", [-2.35, 5.06, -12.4], [1,.72,.44], .44, 3.4],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 9} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 11} format=3]
 
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
@@ -414,7 +410,21 @@ ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/apse_fresco.webp" id="apse"]
 [ext_resource type="Texture2D" path="res://${dir}/votive_sand.webp" id="sand_tex"]
 [ext_resource type="Shader" path="res://${dir}/beeswax_flame.gdshader" id="flame_shader"]
+[ext_resource type="Shader" path="res://${dir}/baked_stone_light.gdshader" id="stone_light_shader"]
+[ext_resource type="Texture2D" path="res://${dir}/indirect_lightmap.webp" id="room_lightmap"]
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="interactable"]
+
+${[
+ ["stone", "limestone", "0.96, 0.935, 0.875", .68],
+ ["trim", "limestone", "1, 0.976, 0.918", .78],
+ ["floor", "floor_tex", "1, 1, 1", 1.0]
+].map(([name, texture, tint, weight]) =>
+`[sub_resource type="ShaderMaterial" id="Mat_${name}"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("${texture}")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(${tint}, 1)
+shader_parameter/bounce_strength = ${weight}`).join("\n\n")}
 
 ${Object.entries(mats).map(([k, mat]) =>
  `[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\nroughness = 0.9\n${mat}`).join("\n\n")}
@@ -443,6 +453,24 @@ ${b.collision.map((c,i)=>`[node name="${c.name}" type="CollisionShape3D" parent=
 [node name="Lighting" type="Node3D" parent="."]
 
 ${lights.map(([name,pos,c,energy,range])=>`[node name="${name}" type="OmniLight3D" parent="Lighting"]\nposition = ${v(pos)}\nlight_color = Color(${c.join(", ")}, 1)\nlight_energy = ${energy}\nomni_range = ${range}\nomni_attenuation = 0.8\nshadow_enabled = false`).join("\n\n")}
+
+[node name="ClerestorySunPatch" type="SpotLight3D" parent="Lighting"]
+position = Vector3(5.96, 11.2, 8.8)
+rotation_degrees = Vector3(-56, 61, 0)
+light_color = Color(1, 0.91, 0.73, 1)
+light_energy = 1.14
+spot_range = 17.0
+spot_angle = 26.0
+spot_attenuation = 0.72
+
+[node name="RoomReflections" type="ReflectionProbe" parent="."]
+position = Vector3(0, 5.4, -0.8)
+size = Vector3(24, 13.5, 48)
+max_distance = 34.0
+intensity = 0.32
+ambient_mode = 0
+interior = true
+box_projection = true
 
 [node name="Arrival" type="Marker3D" parent="."]
 position = Vector3(0, 0.08, 18.4)

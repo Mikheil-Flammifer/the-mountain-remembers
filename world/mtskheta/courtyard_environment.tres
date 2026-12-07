@@ -1,31 +1,32 @@
-[gd_resource type="Environment" load_steps=3 format=3]
+[gd_resource type="Environment" load_steps=2 format=3]
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyColors"]
-sky_top_color = Color(0.37, 0.53, 0.65, 1)
-sky_horizon_color = Color(0.77, 0.78, 0.71, 1)
-sky_curve = 0.36
-ground_bottom_color = Color(0.42, 0.41, 0.32, 1)
-ground_horizon_color = Color(0.77, 0.78, 0.71, 1)
-sun_angle_max = 0.0
-
-[sub_resource type="Sky" id="CourtyardSky"]
-radiance_size = 0
-sky_material = SubResource("SkyColors")
+[ext_resource type="Sky" path="res://world/lighting/kartli_sky.tres" id="1"]
 
 [resource]
 background_mode = 2
-sky = SubResource("CourtyardSky")
+sky = ExtResource("1")
 ambient_light_source = 2
 ambient_light_color = Color(0.81, 0.85, 0.78, 1)
 ambient_light_sky_contribution = 0.0
 ambient_light_energy = 0.47
 reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 0.98
+tonemap_agx_white = 6.5
+tonemap_agx_contrast = 1.18
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.75, 0.77, 0.69, 1)
-fog_light_energy = 0.82
-fog_sky_affect = 0.27
-fog_density = 0.34
-fog_depth_curve = 1.5
-fog_depth_begin = 77.0
-fog_depth_end = 187.0
+fog_light_color = Color(0.82, 0.755, 0.61, 1)
+fog_light_energy = 0.79
+fog_sky_affect = 0.19
+fog_density = 0.24
+fog_depth_curve = 1.65
+fog_depth_begin = 65.0
+fog_depth_end = 182.0
+ssil_radius = 2.15
+ssil_intensity = 0.42
+sdfgi_use_occlusion = true
+sdfgi_cascades = 3
+sdfgi_min_cell_size = 0.72
+sdfgi_energy = 0.38
+sdfgi_bounce_feedback = 0.16

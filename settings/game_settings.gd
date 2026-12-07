@@ -38,6 +38,11 @@ var _menu_open := false
 
 
 func _ready() -> void:
+	# Use one antialiasing pass. Forward+ gets SMAA by default and can use
+	# the project's 2x MSAA instead when launched with --msaa.
+	if RenderingServer.get_current_rendering_method() == "forward_plus" and "--msaa" not in OS.get_cmdline_user_args():
+		get_tree().root.msaa_3d = Viewport.MSAA_DISABLED
+		get_tree().root.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 	# Capture project defaults before changing InputMap. Non-key bindings are
 	# retained when a keyboard action is changed.
 	var bindings := {}

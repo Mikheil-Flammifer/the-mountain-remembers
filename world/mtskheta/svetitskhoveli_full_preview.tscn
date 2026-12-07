@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_full_exterior.tscn" id="1_exterior"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="4_credits"]
 
 [ext_resource type="Environment" path="res://world/mtskheta/courtyard_environment.tres" id="5_outdoor"]
+[ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
+[ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
 
 [sub_resource type="BoxShape3D" id="ApproachClosure"]
 size = Vector3(0.6, 4, 6)
@@ -15,20 +17,9 @@ metadata/scope = "Standalone inspection of the same full exterior used in the ma
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("5_outdoor")
+script = ExtResource("lighting_profile")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -32, 0)
-light_color = Color(1, 0.953, 0.863, 1)
-light_energy = 0.76
-shadow_enabled = true
-directional_shadow_mode = 1
-shadow_bias = 0.12
-shadow_normal_bias = 1.26
-shadow_opacity = 0.84
-directional_shadow_split_1 = 0.24
-directional_shadow_blend_splits = true
-directional_shadow_fade_start = 0.77
-directional_shadow_max_distance = 79.0
+[node name="Sun" parent="." instance=ExtResource("lighting_sun")]
 
 [node name="Exterior" parent="." instance=ExtResource("1_exterior")]
 

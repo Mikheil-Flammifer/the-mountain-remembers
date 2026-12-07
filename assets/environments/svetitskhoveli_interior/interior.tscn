@@ -1,4 +1,4 @@
-[gd_scene load_steps=68 format=3]
+[gd_scene load_steps=70 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -17,21 +17,30 @@
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/apse_fresco.webp" id="apse"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/votive_sand.webp" id="sand_tex"]
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/beeswax_flame.gdshader" id="flame_shader"]
+[ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/baked_stone_light.gdshader" id="stone_light_shader"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/indirect_lightmap.webp" id="room_lightmap"]
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="interactable"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_stone"]
-roughness = 0.9
-albedo_color = Color(0.96, 0.935, 0.875, 1)
-albedo_texture = ExtResource("limestone")
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("limestone")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(0.96, 0.935, 0.875, 1)
+shader_parameter/bounce_strength = 0.68
 
-[sub_resource type="StandardMaterial3D" id="Mat_trim"]
-roughness = 0.9
-albedo_color = Color(1, 0.976, 0.918, 1)
-albedo_texture = ExtResource("limestone")
+[sub_resource type="ShaderMaterial" id="Mat_trim"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("limestone")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 0.976, 0.918, 1)
+shader_parameter/bounce_strength = 0.78
 
-[sub_resource type="StandardMaterial3D" id="Mat_floor"]
-roughness = 0.9
-albedo_texture = ExtResource("floor_tex")
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("floor_tex")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 1, 1, 1)
+shader_parameter/bounce_strength = 1
 
 [sub_resource type="StandardMaterial3D" id="Mat_dark"]
 roughness = 0.9
@@ -431,14 +440,6 @@ omni_range = 25
 omni_attenuation = 0.8
 shadow_enabled = false
 
-[node name="CrossingDaylight" type="OmniLight3D" parent="Lighting"]
-position = Vector3(0, 14, -1.5)
-light_color = Color(1, 0.96, 0.89, 1)
-light_energy = 0.75
-omni_range = 19
-omni_attenuation = 0.8
-shadow_enabled = false
-
 [node name="ApseWindow" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0, 6.7, -21.8)
 light_color = Color(1, 0.945, 0.865, 1)
@@ -478,6 +479,24 @@ light_energy = 0.8
 omni_range = 3.5
 omni_attenuation = 0.8
 shadow_enabled = false
+
+[node name="ClerestorySunPatch" type="SpotLight3D" parent="Lighting"]
+position = Vector3(5.96, 11.2, 8.8)
+rotation_degrees = Vector3(-56, 61, 0)
+light_color = Color(1, 0.91, 0.73, 1)
+light_energy = 1.14
+spot_range = 17.0
+spot_angle = 26.0
+spot_attenuation = 0.72
+
+[node name="RoomReflections" type="ReflectionProbe" parent="."]
+position = Vector3(0, 5.4, -0.8)
+size = Vector3(24, 13.5, 48)
+max_distance = 34.0
+intensity = 0.32
+ambient_mode = 0
+interior = true
+box_projection = true
 
 [node name="Arrival" type="Marker3D" parent="."]
 position = Vector3(0, 0.08, 18.4)

@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Environment" path="res://world/mountains/high_mountain_environment.tres" id="1"]
+[ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="2"]
+[ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="3"]
+
+[node name="HighMountainLighting" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1")
+script = ExtResource("2")
+high_mountain = true
+
+[node name="Sun" parent="." instance=ExtResource("3")]
+light_volumetric_fog_energy = 0.7
+directional_shadow_max_distance = 105.0

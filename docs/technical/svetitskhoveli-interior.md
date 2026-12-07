@@ -20,11 +20,11 @@ Architectural reference is Erik Thunø's [Svetitskhoveli Cathedral entry in the 
 
 ## Runtime design
 
-The room uses eleven merged mesh instances, 25,329 authored triangles, 37 simple box collision proxies and eight non-shadow-casting lights with fixed positions. One shared shader varies the solid flame meshes. There are no particles, per-candle light nodes or runtime mesh builds. The room is loaded on entry, instanced beyond the exterior camera's far range and freed on exit. The camera gets a local Environment override and the outdoor sun is temporarily hidden during the visit.
+The room uses eleven merged mesh instances, 25,329 authored triangles, 37 simple box collision proxies and eight non-shadow-casting lights with fixed positions, including a focused clerestory spot. A projected lightmap adds baked bounce on the flagstones and lower masonry, and one reflection probe captures the room for rough reflective surfaces. One shared shader varies the solid flame meshes. There are no particles, per-candle light nodes or runtime mesh builds. The room is loaded on entry, instanced beyond the exterior camera's far range and freed on exit. The camera gets a local Environment override and the outdoor sun is temporarily hidden during the visit.
 
 Rebuild the generated geometry, scene and report with `node tools/build_svetitskhoveli_interior.mjs`. Run `python tools/refine_svetitskhoveli_surfaces.py` with Pillow and NumPy to recreate the three tiled surface textures. The Christ fresco ships as `apse_fresco.webp`. The new wall and templon paintings share `sanctuary_icons.webp`, assembled offline with `tools/build_svetitskhoveli_icon_atlas.py`.
 
-Godot 4.7.2 Compatibility was used to review rendered views of the nave, apse, templon and royal doors. The interior, full-complex and story smoke tests passed. The older exterior smoke still reports the same course-to-gate movement and credits-layout failures as the pre-change commit. Windows/MX330 FPS remains unmeasured. Run:
+Godot 4.7.2 Compatibility was used to review rendered views of the nave, apse, templon and royal doors. The interior, full-complex and story smoke tests passed. The older exterior smoke still reports the same course-to-gate movement and credits-layout failures as the pre-change commit. Windows/MX330 FPS remains unmeasured. See [renderer and lighting settings](lighting.md). Run:
 
 ```powershell
 godot_console --headless --path . --editor --import

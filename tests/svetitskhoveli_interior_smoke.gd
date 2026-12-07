@@ -30,6 +30,8 @@ func _run() -> void:
 	_portal = _scene.get_node("CathedralExterior/InteriorPortal") as Node3D
 	var camera := _rig.get_node("Pitch/SpringArm3D/Camera3D") as Camera3D
 	var sun := _scene.get_node("Sun") as DirectionalLight3D
+	_check(sun.directional_shadow_blend_splits and is_equal_approx(sun.shadow_bias, 0.05)
+		and is_equal_approx(sun.shadow_blur, 2.0), "Outdoor sun uses blended splits and the requested shadow bias and blur")
 	var old_env := camera.environment
 	var old_sun := sun.visible
 	var spawn := _actor.global_position
@@ -60,6 +62,12 @@ func _run() -> void:
 			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
 		_check(room.get_node("Collision").get_child_count() == 37, "37 simple collision proxies")
 		_check(room.get_node("Lighting").get_child_count() == 8, "Eight daylight and candle light sources")
+		_check(room.get_node("Lighting/ClerestorySunPatch") is SpotLight3D, "Clerestory has directional indoor daylight")
+		var probe := room.get_node("RoomReflections") as ReflectionProbe
+		_check(probe.interior and probe.update_mode == ReflectionProbe.UPDATE_ONCE, "The room uses one static interior reflection capture")
+		var flags := room.get_node("Architecture/Floor") as MeshInstance3D
+		var stone_light := flags.material_override as ShaderMaterial
+		_check(stone_light.get_shader_parameter("indirect_lightmap") is Texture2D, "The indoor flagstones use a saved lightmap")
 		for stand in ["WestVotiveSandTray", "EastVotiveSandTray", "AisleVotiveSandTray"]:
 			_check(room.get_node_or_null("Collision/" + stand) is CollisionShape3D, stand + " has a collision proxy")
 			_check(room.get_node_or_null("Lighting/" + stand) is OmniLight3D, stand + " casts local candlelight")

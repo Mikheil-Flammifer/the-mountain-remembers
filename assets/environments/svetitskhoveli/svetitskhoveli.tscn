@@ -52,6 +52,7 @@ cast_shadow = 0
 [node name="ShadowShell" type="MeshInstance3D" parent="."]
 mesh = ExtResource("5_caster")
 cast_shadow = 3
+gi_mode = 0
 
 [node name="Collision" parent="." instance=ExtResource("3_collision")]
 
