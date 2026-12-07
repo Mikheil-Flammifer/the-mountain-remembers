@@ -1,0 +1,40 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://assets/environments/jvari/jvari_lod.gd" id="1_lod"]
+[ext_resource type="PackedScene" path="res://assets/environments/jvari/near.gltf" id="2_near"]
+[ext_resource type="PackedScene" path="res://assets/environments/jvari/mid.gltf" id="3_mid"]
+[ext_resource type="PackedScene" path="res://assets/environments/jvari/far.gltf" id="4_far"]
+
+[sub_resource type="BoxShape3D" id="Core"]
+size = Vector3(15.8, 10.0, 12.6)
+
+[sub_resource type="BoxShape3D" id="SideWings"]
+size = Vector3(19.8, 8.5, 6.5)
+
+[sub_resource type="BoxShape3D" id="FrontBackWings"]
+size = Vector3(7.5, 8.5, 15.9)
+
+[node name="Jvari" type="Node3D"]
+script = ExtResource("1_lod")
+
+[node name="LODNear" parent="." instance=ExtResource("2_near")]
+
+[node name="LODMid" parent="." instance=ExtResource("3_mid")]
+
+[node name="LODFar" parent="." instance=ExtResource("4_far")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Core" type="CollisionShape3D" parent="Collision"]
+position = Vector3(0, 5, -0.35)
+shape = SubResource("Core")
+
+[node name="SideWings" type="CollisionShape3D" parent="Collision"]
+position = Vector3(0, 4.25, -0.35)
+shape = SubResource("SideWings")
+
+[node name="FrontBackWings" type="CollisionShape3D" parent="Collision"]
+position = Vector3(0, 4.25, -0.35)
+shape = SubResource("FrontBackWings")

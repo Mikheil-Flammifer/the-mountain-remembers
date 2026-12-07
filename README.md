@@ -225,3 +225,7 @@ The visual direction uses modular characters, simple geometry where appropriate,
 Keep editable Blender and texture sources in `source_art/`, which Godot ignores. Export game-ready models as `.glb` into the runtime asset folders. Git LFS is configured for binary art/audio formats; `.godot/` and generated `builds/` are excluded from version control.
 
 The seven small 1000-pixel WebP source textures are committed directly in Git and need no additional installation or download. The coat and coif share one atlas. Existing PNG, GLB, and Blender LFS rules remain in place for those formats.
+
+## Jvari Monastery exterior
+
+A separate, period-inspired exterior landmark is available in `res://world/mtskheta/jvari_exterior.tscn`. Open it in Godot and press F6 to explore with Xizane, or instance `res://assets/environments/jvari/jvari.tscn` in another scene. The main game route remains unchanged. The model uses three distance meshes (29,025 / 8,474 / 2,334 triangles), a shared 2048-pixel atlas, and simple static collision. Press F9 for the original scan credit. See [Jvari model notes](docs/technical/jvari.md) for source, historical limitations and the local smoke check.

@@ -4,6 +4,10 @@ extends CanvasLayer
 const SOURCE_URL := "https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c"
 const LICENSE_URL := "https://creativecommons.org/licenses/by/4.0/"
 const CREATOR := "bumbeishvili"
+const JVARI_CREATOR := "Mikhail Volkov"
+const JVARI_SOURCE_URL := "https://sketchfab.com/3d-models/jvari-monastery-georgia-unesco-world-heritage-6d0b08cb79d14b0a96fd152e5e272b9d"
+
+@export var jvari_preview := false
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = $Panel/Rows/Heading
@@ -73,11 +77,11 @@ func _refresh() -> void:
 		return
 	panel.visible = _requested_visible and _story_mode.is_empty()
 	heading.text = tr("Asset credits")
-	model_title.text = tr("Svetitskhoveli Cathedral, Mtskheta, Georgia")
-	creator.text = tr("Original model by %s") % CREATOR
+	model_title.text = tr("Jvari Monastery, Mtskheta, Georgia") if jvari_preview else tr("Svetitskhoveli Cathedral, Mtskheta, Georgia")
+	creator.text = tr("Original model by %s") % (JVARI_CREATOR if jvari_preview else CREATOR)
 	source_heading.text = tr("Source model")
-	source_url.text = SOURCE_URL
+	source_url.text = JVARI_SOURCE_URL if jvari_preview else SOURCE_URL
 	license_heading.text = tr("License: CC BY 4.0")
 	license_url.text = LICENSE_URL
-	changes.text = tr("Modified for The Mountain Remembers: cropped, mesh simplified, textures optimized, and converted for Godot.")
+	changes.text = tr("Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized, approximate stone infill and plain cross added.") if jvari_preview else tr("Modified for The Mountain Remembers: cropped, mesh simplified, textures optimized, and converted for Godot.")
 	hint.text = tr("F9 hides this panel")

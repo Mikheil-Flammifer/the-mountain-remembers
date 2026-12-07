@@ -1,0 +1,97 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="1_jvari"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/prototype_hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="4_credits"]
+
+[sub_resource type="Environment" id="ExteriorEnvironment"]
+background_mode = 1
+background_color = Color(0.27, 0.33, 0.37, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.64, 0.69, 0.72, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Earth"]
+albedo_color = Color(0.35, 0.36, 0.29, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+material = SubResource("Earth")
+size = Vector3(200, 0.5, 240)
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(200, 0.5, 240)
+
+[sub_resource type="StandardMaterial3D" id="PathStone"]
+albedo_color = Color(0.48, 0.43, 0.35, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="PathMesh"]
+material = SubResource("PathStone")
+size = Vector3(3.5, 0.02, 24)
+
+[sub_resource type="BoxShape3D" id="NorthSouthBoundary"]
+size = Vector3(200, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="EastWestBoundary"]
+size = Vector3(0.6, 3, 240)
+
+[node name="JvariExterior" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("ExteriorEnvironment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -32, 0)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 1.05
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 55.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="Path" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.015, 21)
+mesh = SubResource("PathMesh")
+cast_shadow = 0
+
+[node name="Boundary" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="North" type="CollisionShape3D" parent="Boundary"]
+position = Vector3(0, 1.5, -119.7)
+shape = SubResource("NorthSouthBoundary")
+
+[node name="South" type="CollisionShape3D" parent="Boundary"]
+position = Vector3(0, 1.5, 119.7)
+shape = SubResource("NorthSouthBoundary")
+
+[node name="East" type="CollisionShape3D" parent="Boundary"]
+position = Vector3(99.7, 1.5, 0)
+shape = SubResource("EastWestBoundary")
+
+[node name="West" type="CollisionShape3D" parent="Boundary"]
+position = Vector3(-99.7, 1.5, 0)
+shape = SubResource("EastWestBoundary")
+
+[node name="Jvari" parent="." instance=ExtResource("1_jvari")]
+
+[node name="Xizane" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 0.1, 30)
+
+[node name="PrototypeHUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="AssetCredits" parent="." instance=ExtResource("4_credits")]
+jvari_preview = true
