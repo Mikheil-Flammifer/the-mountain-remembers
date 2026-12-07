@@ -31,8 +31,17 @@ Close the running game and editor before pulling. If Git refuses because of loca
 | Escape | Release the cursor and stop movement input |
 | Left-click in game | Capture the cursor and resume control |
 | R | Return to the starting position and reset the camera |
+| F3 | Show or hide the camera follow rectangle and focus dot |
 
 Controls are based on physical key positions. Leaving the game window releases control; click again after returning. Gravity still operates while movement input is released. Falling below the course automatically returns the character to the start.
+
+## Camera follow zone
+
+The camera now has a small **soft dead zone** around the center of the screen. Small sideways/upward changes within it leave the follow pivot still. Beyond its edge, the camera follows with damping; it does not automatically recenter Xizane whenever he stops. The tracked point is at his upper torso, not the edge of his mesh or his physics capsule.
+
+Press **F3** to see the rectangle and focus dot. Turquoise means the dot is inside; amber means it is outside. Some overshoot is intentional while the camera catches up. In a freely rotating 3D view, forward/backward movement also needs distance following. Mouse orbit, zoom, and wall avoidance may therefore move the view even while the dot is inside the rectangle.
+
+Initial settings are a rectangle **12% of the viewport width by 16% of its height**, follow response **10 per second**, and depth slack **0.35 m**. Tune these on `Xizane/CameraRig` in the Inspector. They are starting values for play testing, not a fixed production camera design. See [camera behavior and tuning](docs/technical/camera-follow.md).
 
 ## What to test locally
 
@@ -42,7 +51,8 @@ Controls are based on physical key positions. Leaving the game window releases c
 4. Walk through the doorway on the right and orbit the camera near its walls. The camera should pull inward when obstructed and extend again in open space.
 5. Press Escape while moving, then click to resume. Test switching away from the game and returning.
 6. Press R, and separately walk off the open edge behind the starting area to test recovery.
-7. Report movement feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
+7. Press F3. Tap A/D, then hold them: the view should hold during small movements and begin following as the dot crosses an edge. Try a jump and the ramp, then orbit/zoom near the doorway and corners. Resize the game window and check that the overlay still follows the dot correctly.
+8. Report movement feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
 
 The HUD updates its FPS readout every half second. This is a quick diagnostic, not a benchmark of the finished game. No Windows/MX330 performance claim is made from headless checks.
 
@@ -52,10 +62,12 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 |---|---|
 | `actors/player/player.tscn` | Reusable player scene with replaceable placeholder visuals |
 | `actors/player/player.gd` | Collision-aware walking, running, jumping, turning, and recovery |
-| `actors/player/third_person_camera.gd` | Mouse capture, orbit, zoom, and spring-arm setup |
+| `actors/player/third_person_camera.gd` | Mouse capture, orbit, zoom, soft follow zone, and collision safety |
 | `scenes/main/main.tscn` | Authored courtyard, ramps, collision, lighting, and player instance |
 | `ui/prototype_hud.tscn` | Controls and sampled FPS display |
+| `ui/camera_dead_zone_overlay.gd` | Optional F3 framing aid; no frame processing while hidden |
 | `tests/movement_smoke.gd` | Headless integration checks using the actual player and course |
+| `tests/camera_follow_smoke.gd` | Projection, follow, depth, reset, and corner-clearance checks |
 
 World geometry is on collision layer 1. The player occupies layer 2 and collides with layer 1; the camera also tests layer 1 and excludes the player explicitly. The actor's visual facing is separate from its collision body and camera yaw.
 
@@ -68,6 +80,7 @@ From the repository root:
 ```powershell
 godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
+godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
 ```
 
 On Linux, use `godot` in place of `godot_console`. The smoke check exercises real physics behavior in the course and exits nonzero on failure. It does not render a window or establish visual quality or target-hardware performance.

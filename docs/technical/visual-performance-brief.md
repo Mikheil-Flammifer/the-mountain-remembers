@@ -135,6 +135,10 @@ Keep gameplay physics timing independent of cosmetic quality. Test interpolation
 
 Full cloth, universal ragdolls, loose physics constraints on every item, and simulated cloth-on-cloth interactions are out of the initial scope.
 
+### Camera movement
+
+The author also requested a camera dead zone: small player movements inside an invisible screen rectangle should not immediately pan the view. The prototype implements a soft rectangle with damped following, separate depth slack for the freely orbiting 3D view, and collision priority near walls. F3 displays the rectangle and torso focus dot. This affects camera framing, not the actor's movement capsule or animation. See [camera settings, implementation, and validation](camera-follow.md); perceived smoothness and hardware cost still need the author's Windows play test.
+
 ## 7. Independent visual and simulation LOD
 
 Treat geometry, materials, animation, procedural motion, shadows, AI decisions, and physics as separate detail controls.

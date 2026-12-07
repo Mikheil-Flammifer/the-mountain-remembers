@@ -10,6 +10,8 @@ The author uploaded the initial Godot scaffold in commit `6a3fd1def25375f843fae7
 
 Deliver a reusable third-person actor and a small course with flat ground, walls, a doorway, a slope, a platform, and recovery after a fall. Include walking, running, jumping, mouse orbit, camera collision, release/re-capture, and a visible FPS sample.
 
+The prototype now includes the author's requested camera follow rectangle: small screen-space movements hold the view, larger movements trigger damped following, and 3D depth has a separate allowance. F3 exposes the rectangle and torso focus for tuning. See [camera behavior](technical/camera-follow.md).
+
 Acceptance: movement is camera-relative, diagonal travel is not faster, the actor lands and climbs the intended slope, releasing controls stops unintended movement, and camera behavior is acceptable around walls. Use the headless integration check for physics behavior and the author's Windows machine for visual/input feedback. A successful primitive scene is not proof of performance in the finished game.
 
 ## 2. Modular character and animation
