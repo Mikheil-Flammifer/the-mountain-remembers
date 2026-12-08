@@ -41,7 +41,7 @@ func _run() -> void:
 		push_error("Fortifications missing")
 		quit(1)
 		return
-	var counts := [18528, 12, 138]
+	var counts := [11000, 12, 138]
 	var names := ["Stone", "Roofs", "Recesses"]
 	for i in range(names.size()):
 		var part := fort.get_node_or_null(names[i]) as MeshInstance3D
@@ -64,6 +64,9 @@ func _run() -> void:
 	_check(not _ray(world, Vector3(80, 1, 22), Vector3(53, 1, 22)).is_empty(), "Main gate pier is solid.")
 	_check(not _ray(world, Vector3(80, 1, 43), Vector3(53, 1, 43)).is_empty(), "Second gate pier is solid.")
 	_check(not _ray(world, Vector3(-78, 1, 65.4), Vector3(-53, 1, 65.4)).is_empty(), "Round tower is solid.")
+	for z in [-10.0, 0.0, 10.0]:
+		var front := _ray(world, Vector3(39, 2, z), Vector3(33, 2, z))
+		_check(not front.is_empty() and absf(front.position.x - 35.5) < .2, "East gable collider follows its front face.")
 	var trees := exterior.get_node("CourtyardPlanting/TreeTrunks") as StaticBody3D
 	var tree_hit := _ray(world, Vector3(38, 1, 23), Vector3(40, 1, 23))
 	_check(trees.get_child_count() == 20 and tree_hit.get("collider") == trees, "Tree trunks provide simple physical obstacles.")

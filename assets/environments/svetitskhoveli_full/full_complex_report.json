@@ -1465,24 +1465,9 @@
     ]
   },
   "collision_proxies": 29,
-  "historical_scope": "The medieval enclosure, gate and Melchizedek palace are documented. Present defensive wall/tower arrangement dates principally to 1787. At the author request the scan-derived fortified appearance is a deliberate artistic concession, not a dated reconstruction. No modern source buildings, bell tower, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.",
+  "historical_scope": "The earlier enclosure, medieval gate and Melchizedek palace remains are documented. The game uses long plain curtain walls, fortified gateways and an interpretive roofed range. The footprint and tower positions reference the surviving, principally 1787 circuit. No modern source buildings, bell tower, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.",
   "source_glb_sha256": "ce8b34d974988b62b3dad61d48d1218c02d685d06c803579a74effa4dd06698e",
   "textures": {
-    "stone_source_sample": {
-      "source_axis_x": [
-        60,
-        69
-      ],
-      "source_z": [
-        -22,
-        -16
-      ],
-      "source_y": [
-        4.7,
-        7.5
-      ],
-      "source_pixels": 95880
-    },
     "stone_texture": [
       1024,
       1024
@@ -1490,13 +1475,14 @@
     "roof_texture": [
       512,
       512
-    ]
+    ],
+    "stone_method": "Offline periodic rubble courses, lime mortar and baked bevels."
   },
   "meshes": {
     "fortifications": {
-      "triangles": 18528,
-      "unique_positions": 11470,
-      "bytes": 1761174,
+      "triangles": 10944,
+      "unique_positions": 7346,
+      "bytes": 985181,
       "bounds": [
         [
           -64.1305923461914,
@@ -1504,7 +1490,7 @@
           -49.84000015258789
         ],
         [
-          70.183349609375,
+          70.1589584350586,
           10.569999694824219,
           83.9735336303711
         ]
@@ -1551,12 +1537,12 @@
       "kind": "box",
       "center": [
         7.25,
-        2.799999809265137,
+        2.8000000000000003,
         -44.4
       ],
       "size": [
         114.56423069109077,
-        5.599999618530274,
+        5.6000000000000005,
         2.25
       ],
       "yaw": -0.024449275649118172
@@ -1566,12 +1552,12 @@
       "kind": "box",
       "center": [
         63.9,
-        2.8750000953674317,
+        2.8750000000000004,
         -18.75
       ],
       "size": [
         48.544843089512305,
-        5.7500001907348635,
+        5.750000000000001,
         2.25
       ],
       "yaw": -1.5955335477840298
@@ -1581,12 +1567,12 @@
       "kind": "box",
       "center": [
         63.37749999766253,
-        3.5824430479130593,
+        3.5822530575888085,
         7.552314752915311
       ],
       "size": [
         4.13755503659855,
-        7.164886095826119,
+        7.164506115177617,
         2.25
       ],
       "yaw": -1.5330520231725402
@@ -1596,12 +1582,12 @@
       "kind": "box",
       "center": [
         64.16473238361294,
-        3.5928911337420586,
+        3.592846374509081,
         28.39939460308369
       ],
       "size": [
         11.646321730010067,
-        7.185782267484117,
+        7.185692749018162,
         2.25
       ],
       "yaw": -1.5330520231725402
@@ -1611,12 +1597,12 @@
       "kind": "box",
       "center": [
         65.3730823040392,
-        3.66432199698963,
+        3.6645,
         60.398290644001
       ],
       "size": [
         33.257084093466496,
-        7.32864399397926,
+        7.329,
         2.25
       ],
       "yaw": -1.5330520231725402
@@ -1626,12 +1612,12 @@
       "kind": "box",
       "center": [
         38.5,
-        3.7900780632785773,
+        3.79,
         78.15
       ],
       "size": [
         55.07806990258605,
-        7.580156126557155,
+        7.58,
         2.25
       ],
       "yaw": -3.09979882288531
@@ -1641,12 +1627,12 @@
       "kind": "box",
       "center": [
         -24.549999999999997,
-        3.4739639724636127,
+        3.4739999999999998,
         72.25
       ],
       "size": [
         72.51461905811466,
-        6.947927944927225,
+        6.9479999999999995,
         2.25
       ],
       "yaw": 2.945820468937235
@@ -1656,12 +1642,12 @@
       "kind": "box",
       "center": [
         -57.75,
-        3.2226833210773287,
+        3.2224999999999997,
         35.150000000000006
       ],
       "size": [
         60.313496912505,
-        6.445366642154657,
+        6.444999999999999,
         2.25
       ],
       "yaw": 1.492752171580528
@@ -1671,12 +1657,12 @@
       "kind": "box",
       "center": [
         -52.7,
-        2.924999809265137,
+        2.9250000000000003,
         -20.35
       ],
       "size": [
         51.215642518190585,
-        5.849999618530274,
+        5.8500000000000005,
         2.25
       ],
       "yaw": 1.4651013086889266
@@ -1957,11 +1943,5 @@
       ],
       "yaw": -1.6605545009848472
     }
-  ],
-  "offline_validation": {
-    "gate_center_corridors_20m_long_clear_for_radius_0_35m_height_1_7m": true,
-    "solid_piers": true,
-    "finite_normals_positions_uv_and_triangle_area": true,
-    "scene_runtime_tested": false
-  }
+  ]
 }

@@ -53,6 +53,8 @@ def paint_ground(layout):
         ((-32.7, 9), (-32, 0), 1.28),
         ((-40, 0), (-24, 0), 1.50),
     ]
+    # Secondary foot traffic between the gate, the palace range and its remains.
+    routes.extend([((-24,19),(-45,23),1.08),((-45,23),(-49,39),1.18)])
     path = np.zeros_like(x)
     for (ax, az), (bx, bz), width in routes:
         dx, dz = bx - ax, bz - az
@@ -61,6 +63,19 @@ def paint_ground(layout):
         path = np.maximum(path, np.clip((width - distance) / .83 + .48 + .52 * (brush - .5), 0, 1))
     worn = np.array([157, 131, 94]) + shading[..., None] * [1.2, 1, .67]
     color += (worn - color) * path[..., None] * .88
+
+    # Worn limestone setts around the two gate thresholds. Bake the shallow
+    # joints into the existing courtyard texture so the traversal floor stays flat.
+    for gate_x, gate_z in [(63.7,16.1),(64.6,39.0)]:
+        apron = np.clip(1.2 - (np.abs((x-gate_x)/6.3)**4 +
+                                np.abs((z-gate_z)/2.7)**4),0,1)
+        course = np.floor((x+.10*brush)/.74)
+        across = z/1.18 + .47*(course%2) + .18*brush
+        joint = np.minimum(np.abs(across-np.round(across)),
+                           np.abs((x+.1*brush)/.74-np.round((x+.1*brush)/.74)))
+        tone = 7*np.sin(course*2.4 + np.floor(across)*4.83) - 24*np.exp(-(joint/.092)**2)
+        setts = np.array([162,143,109]) + (tone+shading)[...,None]*[1,.92,.76]
+        color += (setts-color)*apron[...,None]*.89
 
     # Short contact patches anchor trunks and the masonry base even past real-time shadows.
     contact = np.zeros_like(x)
@@ -169,8 +184,8 @@ def build_masonry():
     shadow.blocks([(-18.55,9.35),(-7.0,9.7),(-7.0,11.95),(-18.55,11.83)], -.8, 8.05)
     shadow.gable((-24.0,22.0), (-8.95,4.7,-1.45), (13.6,22.1,28.8))
     shadow.gable((-14.5,11.55), (-9.45,6.25,-1.1), (13.3,21.4,29.7), axis="z")
-    shadow.gable((21.7,28.8), (-11.9,12.15,.4), (1.0,8.0,15.15))
-    shadow.gable((28.6,35.25), (-5.0,5.65,.75), (0.5,7.1,10.4))
+    shadow.gable((21.7,35.4), (-12.5,12.3,0), (.6,12.9,19.3))
+    shadow.gable((21.7,35.4), (-5.95,5.8,-.1), (16.5,22.2,27.4))
     center_x, center_z = -0.75, -1.25
     theta = np.arange(12) * 2 * np.pi / 12
     shadow.ring_prism([

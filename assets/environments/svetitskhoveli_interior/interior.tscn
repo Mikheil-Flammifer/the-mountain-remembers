@@ -1,4 +1,4 @@
-[gd_scene load_steps=70 format=3]
+[gd_scene load_steps=71 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -54,6 +54,7 @@ metallic_specular = 0.37
 
 [sub_resource type="StandardMaterial3D" id="Mat_paint"]
 roughness = 0.9
+specular_mode = 2
 albedo_texture = ExtResource("icons")
 albedo_color = Color(1, 0.976, 0.93, 1)
 transparency = 1
@@ -194,6 +195,9 @@ size = Vector3(0.48, 8, 1.6)
 
 [sub_resource type="BoxShape3D" id="Shape_36"]
 size = Vector3(0.48, 8, 1.6)
+
+[sub_resource type="BoxShape3D" id="Shape_37"]
+size = Vector3(2.74, 2.7, 2.74)
 
 [sub_resource type="SphereShape3D" id="DoorFocus"]
 radius = 0.48
@@ -421,6 +425,10 @@ shape = SubResource("Shape_35")
 position = Vector3(-5.94867, 4, -18.78316)
 rotation = Vector3(0, 3.010693, 0)
 shape = SubResource("Shape_36")
+
+[node name="LifeGivingPillar" type="CollisionShape3D" parent="Collision"]
+position = Vector3(4.65, 1.55, 8.4)
+shape = SubResource("Shape_37")
 
 [node name="Lighting" type="Node3D" parent="."]
 

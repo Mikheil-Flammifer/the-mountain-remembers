@@ -6,4 +6,4 @@
 resource_name = "Living Fresco / Warm clay tiles"
 albedo_texture = ExtResource("1_clay")
 roughness = 1.0
-metallic = 0.0
+specular_mode = 2

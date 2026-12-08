@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
+from svetitskhoveli_east_end import east_mesh, paint_atlas
 
 
 EXTERIOR = Path("assets/environments/svetitskhoveli")
@@ -79,13 +80,16 @@ def refine_atlas(source):
         surface += stone[..., None] * [-1.4, 0.9, 1.2]
         paint_masonry(surface, luminance, stone, broad, projection["projection"], rng)
     paint_window_recesses(result)
+    paint_atlas(result)
     output = EXTERIOR / "living_fresco.webp"
     image_from(result).save(output, quality=96, method=6)
     report["atlas_bytes"] = output.stat().st_size
+    report["active_east_triangles"] = len(east_mesh()[3])
+    report["method"] = "Five source projections plus a separately painted east gable, all on one shared atlas."
     report["refinement"] = (
         "Modest per-projection local contrast and warm-neutral stone separation "
         "applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. "
-        "Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution."
+        "The built east elevation uses previously empty UV space for its blind arcade and pillar relief. Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution."
     )
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -155,7 +159,13 @@ def bake_interior_textures():
         for column, value in enumerate([2, -4, 4] if row % 2 else [-3, 4, 0]):
             block = here & (xx >= joints[column]) & (xx < joints[column + 1])
             stone[block] += value
-    stone -= mortar[..., None] * [25, 25, 22]
+    # Worn lime catches in the joints. Fine diagonal dressing marks and pockets
+    # of exposed warm stone remain visible through the thin plaster wash.
+    lime = np.clip(.37 + .60*broad + .44*medium, 0, 1)
+    striae = np.cos(2*np.pi*(53*x+37*y+.34*medium))
+    stone += lime[...,None] * [9.0,10.5,10.0]
+    stone += (striae*np.clip(-broad+.1,0,1)*2.8)[...,None]
+    stone -= (mortar*(1-.39*lime))[...,None]*[26,25,22]
     image_from(stone).save(INTERIOR / "nave_limestone.webp", quality=90, method=6)
 
     flags = np.array([158, 143, 124]) + mineral[..., None] * [1.2, 1.1, 1.0]

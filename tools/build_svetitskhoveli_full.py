@@ -1,21 +1,20 @@
 """Build the full, separate Svetitskhoveli compound from calibrated scan measurements.
 
-Usage: python tools/build_svetitskhoveli_full.py SOURCE_GLB OUTPUT_DIR
+Usage: python tools/build_svetitskhoveli_full.py SOURCE_GLB_OR_PROFILE_JSON OUTPUT_DIR
 Requires NumPy, SciPy, OpenCV, Pillow, Numba and the existing offline
 style_svetitskhoveli.py / build_svetitskhoveli_enclosure.py tools.
 The original church is an instance of the existing scene, never re-exported.
 The new enclosure remeshes scan-derived profiles; hidden/later structures are
 omitted or reconstructed, not an indiscriminate import of raw photogrammetry.
 """
-import argparse, math, json, hashlib
+import argparse, math, json
 from pathlib import Path
 import numpy as np
-import cv2
 from PIL import Image
-from scipy.spatial import cKDTree
 from scipy.ndimage import median_filter, gaussian_filter1d
 import style_svetitskhoveli as src
 import build_svetitskhoveli_enclosure as old
+from svetitskhoveli_rubble import rubble_tile
 
 # Calibrated cathedral-local coordinates (metres), manually traced against
 # the supplied top and side projections. Positive X is a game axis, not a
@@ -117,7 +116,7 @@ def measured_profile(points, i, a,b):
     offs[0]=offs[-1]=0
     return nodes,hs,offs,counts
 
-def make_geometry(points):
+def make_geometry(points, profiles=None):
     stone=Mesh();roof=Mesh();dark=Mesh();shapes=[];records=[];gate_records=[]
     def add_box(name,c,d,w,t,h,base=0.):
         shapes.append(dict(name=name,kind='box',center=[float(c[0]),float(base+h/2),float(c[1])],size=[float(w),float(h),float(t)],yaw=float(math.atan2(-d[1],d[0]))))
@@ -127,7 +126,15 @@ def make_geometry(points):
     for gate in GATES:
         g=gate.copy();g['center']=ga+(gb-ga)*((g['z']-ga[1])/(gb[1]-ga[1]));g['along']=float((g['center']-ga)@gd);gate_records.append(g)
     for i,a in enumerate(RING):
-        b=RING[(i+1)%len(RING)];d=norm(b-a);n=right(d);L=float(np.linalg.norm(b-a));nodes,h,off,counts=measured_profile(points,i,a,b)
+        b=RING[(i+1)%len(RING)];d=norm(b-a);n=right(d);L=float(np.linalg.norm(b-a))
+        if profiles is None:
+            nodes,h,off,counts=measured_profile(points,i,a,b)
+        else:
+            samples=profiles[i]["samples"]
+            nodes,h,off,counts=(np.array([row[key] for row in samples]) for key in
+                                ("t","source_crest_y","offset","point_count"))
+        nodes,h,off=(np.round(values,3) for values in (nodes,h,off))
+        nodes[0],nodes[-1]=0,L
         def pt(t):return a+d*t+n*np.interp(t,nodes,off)
         def crest(t):return float(np.interp(t,nodes,h)-SOURCE_BASE)
         ranges=[(0,L)]
@@ -153,14 +160,12 @@ def make_geometry(points):
             # Cap the open ends at gate abutments. No floating walls.
             for t,sg in [(lo,-1),(hi,1)]:
                 p=pt(t);h0=crest(t)-1.08;stone.face([xyz(p-n*THICK/2,-.15),xyz(p+n*THICK/2,-.15),xyz(p+n*THICK/2,h0),xyz(p-n*THICK/2,h0)],xyz(d*sg,0),xyz(n,0))
-            # Observed narrow merlon rhythm, about 1.25 m on the scan, with
-            # small source-height variation and a chamfered masonry crown.
-            pitch=1.18 if i in (0,3,4) else 1.3;num=max(1,int((hi-lo)/pitch));step=(hi-lo)/num
-            for k in range(num):
-                t=lo+(k+.5)*step;c=pt(t)
-                if any(np.linalg.norm(c-np.array(q[1]))<q[2]+.15 for q in TOWERS):continue
-                mh=.64+.065*math.sin((t+i*4)*1.1)
-                merlon(stone,c,d,n,step*.61,.68,crest(t)-.70,mh,THICK/2-.28)
+            # The late-medieval precinct is an interpretation. Keep the long runs
+            # plain and reserve stronger parapets for the approaches to the gates.
+            if i == 2:
+                for t in np.arange(lo+.84,hi-.3,1.72):
+                    if min(abs(t-g["along"]) for g in gate_records) < 15:
+                        merlon(stone,pt(t),d,n,.91,.68,crest(t)-.70,.61,THICK/2-.28)
             # A small number of collision boxes over the straight wall runs.
             # Inset from stone exterior, do not cap the gate opening.
             center=(a+d*lo+a+d*hi)/2;add_box(f'Wall{i+1}_{j+1}',center,d,hi-lo+.03,THICK+.15,float(max(crest(lo),crest(hi))-.60))
@@ -169,7 +174,7 @@ def make_geometry(points):
     # massing; geometry is cleaned/reconstructed, with stepped plinth and
     # circular wall-walk, no scan vehicles, trees, lighting or modern roof.
     for k,(name,c,r,source_h) in enumerate(TOWERS):
-        c=np.array(c,float);h=source_h-SOURCE_BASE;N=32 if r>=3.4 else 28;phase=.035*k
+        c=np.array(c,float);h=source_h-SOURCE_BASE;N=24 if r>=3.4 else 20;phase=.035*k
         angles=np.arange(N+1)*2*np.pi/N+phase;rad=np.column_stack([np.cos(angles),np.sin(angles)])
         # Slight battered profile, broad medieval masonry silhouette.
         levels=[(-.18,r+.18),(.38,r+.19),(1.0,r),(h-1.26,r*.97),(h-1.10,r*1.01),(h-.66,r*1.01)]
@@ -182,7 +187,7 @@ def make_geometry(points):
             stone.face([xyz(c+u*ri,h-.66),xyz(c+u*ro,h-.66),xyz(c+v*ro,h-.66),xyz(c+v*ri,h-.66)],[0,1,0])
             stone.face([xyz(c+v*ri,h-1.25),xyz(c+u*ri,h-1.25),xyz(c+u*ri,h-.66),xyz(c+v*ri,h-.66)],xyz(-nn,0),xyz(ax,0))
             stone.face([xyz(c,h-1.25),xyz(c+u*ri,h-1.25),xyz(c+v*ri,h-1.25)],[0,1,0])
-        count=max(10,round(2*np.pi*r/1.18));pitch=2*np.pi*r/count
+        count=max(8,round(2*np.pi*r/1.68));pitch=2*np.pi*r/count
         for j in range(count):
             theta=(j+.5)*2*np.pi/count+phase;n=np.array([math.cos(theta),math.sin(theta)]);d=np.array([-n[1],n[0]])
             merlon(stone,c+n*r*.90,d,n,pitch*.62,r*.24,h-.67,.69)
@@ -207,14 +212,21 @@ def make_geometry(points):
     def arch_house(g):
         c=g['center'];d=gd;n=gn;outer=g['outer']/2;r=g['width']/2;spring=g['spring'];H=g['top'];dep=g['depth']/2
         def gp(u,y,t):return xyz(c+d*u+n*t,y)
+        def dressed(points,normal,block):
+            u=(block%4)*.25
+            stone.add(points,normal,[[u+.004,.872],[u+.246,.872],[u+.246,.753],[u+.004,.753]])
         for s in [-1,1]:box(stone,c+d*s*(outer+r)/2,d,n,outer-r,dep*2,-.13,H)
         for j in range(20):
-            q0,q1=np.pi*np.array([j,j+1])/20;u0,u1=r*np.cos([q0,q1]);y0,y1=spring+r*np.sin([q0,q1]);rr=r+.33
+            q0,q1=np.pi*np.array([j,j+1])/20;u0,u1=r*np.cos([q0,q1]);y0,y1=spring+r*np.sin([q0,q1]);rr=r+.44
             for s in [-1,1]:
                 z=s*dep
                 stone.face([gp(u0,y0,z),gp(u1,y1,z),gp(u1,H,z),gp(u0,H,z)],xyz(n*s,0),xyz(d,0))
-                dep2=s*(dep+.16);v0,v1=rr*np.cos([q0,q1]);z0,z1=spring+rr*np.sin([q0,q1]);
-                stone.face([gp(u0,y0,dep2),gp(u1,y1,dep2),gp(v1,z1,dep2),gp(v0,z0,dep2)],xyz(n*s,0),xyz(d,0))
+                # A small joint between wedge stones reveals the continuous arch just behind.
+                joint=.008
+                p0,p1=q0+joint,q1-joint
+                dep2=s*(dep+.18 + (.09 if j in (9,10) else 0))
+                v0,v1=rr*np.cos([p0,p1]);z0,z1=spring+rr*np.sin([p0,p1]);
+                dressed([gp(r*np.cos(p0),spring+r*np.sin(p0),dep2),gp(r*np.cos(p1),spring+r*np.sin(p1),dep2),gp(v1,z1,dep2),gp(v0,z0,dep2)],xyz(n*s,0),j)
                 q=(q0+q1)/2;ns=[-d[0]*math.cos(q),-math.sin(q),-d[1]*math.cos(q)]
                 stone.face([gp(u0,y0,z),gp(u1,y1,z),gp(u1,y1,dep2),gp(u0,y0,dep2)],ns)
             q=(q0+q1)/2;ns=[-d[0]*math.cos(q),-math.sin(q),-d[1]*math.cos(q)]
@@ -222,6 +234,13 @@ def make_geometry(points):
         for s in [-1,1]:
             # Real opening's vertical jamb is faced in stone, with slim trim.
             box(stone,c+d*s*(r+.16),d,n,.32,2*dep+.27,-.1,spring+.01)
+            for side in [-1,1]:
+                for course in range(6):
+                    low,high=spring*course/6+.014,spring*(course+1)/6-.014
+                    end=s*(r+.44+.12*(course%2))
+                    depth=side*(dep+.18)
+                    dressed([gp(s*r,low,depth),gp(end,low,depth),
+                             gp(end,high,depth),gp(s*r,high,depth)],xyz(n*side,0),course)
             add_box(g['name']+('PierA' if s<0 else 'PierB'),c+d*s*(outer+r)/2,d,outer-r,2*dep,H)
         add_box(g['name']+'Top',c,d,g['width'],2*dep,max(.2,H-spring-r),spring+r)
         box(stone,c,d,n,2*outer+.23,2*dep+.25,H-.22,H+.10)
@@ -263,35 +282,24 @@ def make_geometry(points):
         for ang in np.linspace(0,np.pi,9)[1:]:pp.append(xyz(q+range_d*rad*np.cos(ang),spring+rad*np.sin(ang)))
         dark.face(pp,xyz(range_n,0),xyz(range_d,0))
     add_box('PalaceRange',range_c,range_d,rw,rt,rh)
-    report={'footprint_cathedral_local_xz_m':RING.tolist(),'source_base_normalization_m':SOURCE_BASE,'wall_width_m':THICK,'wall_profile_records':records,'round_towers':[{'name':n,'center':c,'radius':r,'source_top_y':h,'inferred_position':n.endswith('Approx')} for n,c,r,h in TOWERS],'rectangular_projections':2,'gateways':[{**g,'center':g['center'].tolist()} for g in gate_records],'palace_remains_segments':[[a,b,t,h] for a,b,t,h in ruin_segments],'palace_range_interpretation':{'center':range_c.tolist(),'size':[rw,rt,rh]},'collision_proxies':len(shapes),'historical_scope':'The medieval enclosure, gate and Melchizedek palace are documented. Present defensive wall/tower arrangement dates principally to 1787. At the author request the scan-derived fortified appearance is a deliberate artistic concession, not a dated reconstruction. No modern source buildings, bell tower, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.'}
+    report={'footprint_cathedral_local_xz_m':RING.tolist(),'source_base_normalization_m':SOURCE_BASE,'wall_width_m':THICK,'wall_profile_records':records,'round_towers':[{'name':n,'center':c,'radius':r,'source_top_y':h,'inferred_position':n.endswith('Approx')} for n,c,r,h in TOWERS],'rectangular_projections':2,'gateways':[{**g,'center':g['center'].tolist()} for g in gate_records],'palace_remains_segments':[[a,b,t,h] for a,b,t,h in ruin_segments],'palace_range_interpretation':{'center':range_c.tolist(),'size':[rw,rt,rh]},'collision_proxies':len(shapes),'historical_scope':'The earlier enclosure, medieval gate and Melchizedek palace remains are documented. The game uses long plain curtain walls, fortified gateways and an interpretive roofed range. The footprint and tower positions reference the surviving, principally 1787 circuit. No modern source buildings, bell tower, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.'}
     return stone,roof,dark,shapes,report
 
-# Authored fresco masonry with actual low-frequency clean source pigment
-# sampled from an exterior wall. No raw scan atlas (with cars etc.) ships.
-def textures(p,uv,f,tex,out):
-    sel=(p[:,2]>=-22.3)&(p[:,2]<=-15.7)&(p[:,1]>=4.4)&(p[:,1]<=7.8)&(p[:,0]>=60)&(p[:,0]<=69)
-    ff=f[sel[f].all(1)];idx,inv=np.unique(ff,return_inverse=True);q=p[idx];pp=np.column_stack(((q[:,2]+22)*90,(7.5-q[:,1])*90,q[:,0])).astype(np.float32)
-    im,dep,own=src.raster(pp,uv[idx],inv.reshape(-1,3),tex,540,252)
-    # Safe interior of the inspected stone-only sample. Preserve broad relief
-    # but remove baked lighting and use the Golden Kartli stone pattern.
-    sample=im[24:-24,35:-35].copy();mask=own[24:-24,35:-35]>=0
-    sample=src.pad_nearest(sample,mask);sample=cv2.resize(sample,(1024,1024),interpolation=cv2.INTER_CUBIC)
-    l=cv2.cvtColor(sample,cv2.COLOR_RGB2GRAY).astype(np.float32);l=cv2.GaussianBlur(l,(0,0),2.0);detail=l-cv2.GaussianBlur(l,(0,0),29);detail=np.clip(detail,-18,18)
-    # Fade to a periodic boundary so tiled samples don't expose photo seams.
-    yy,xx=np.mgrid[:1024,:1024].astype(np.float32);fade=np.clip(np.minimum(np.minimum(xx,1023-xx),np.minimum(yy,1023-yy))/90,0,1);detail*=fade
-    stone=old.make_texture(1024).astype(np.float32);stone+=detail[...,None]*np.array([.85,.74,.58]);stone=np.uint8(np.clip(stone,0,255));Image.fromarray(stone).save(out/'fortress_stone.webp',quality=91,method=6)
+# The enclosure and clay roof use two tiled textures baked offline.
+def textures(out):
+    rubble_tile().save(out/'fortress_stone.webp',quality=91,method=6)
     y,x=np.mgrid[:512,:512].astype(np.float32);x=x/512*3;y=y/512*3
     # Repeating terracotta tile surface with broad painted highlights.
     row=np.floor(y/.6);u=x/.25;seam=1-src.smoothstep(.018,.055,np.minimum(np.mod(y,.6),.6-np.mod(y,.6)));rib=.5+.5*np.cos(2*np.pi*u);delta=(src.hash2(np.floor(u),row)-.5)*16+rib*18-seam*12
     c=np.array([169,105,69],float)+delta[...,None]*[1,.84,.64];Image.fromarray(np.uint8(np.clip(c,0,255))).save(out/'fortress_roof.webp',quality=90,method=6)
-    return {'stone_source_sample':{'source_axis_x':[60,69],'source_z':[-22,-16],'source_y':[4.7,7.5],'source_pixels':int(mask.sum())},'stone_texture':[1024,1024],'roof_texture':[512,512]}
+    return {'stone_texture':[1024,1024],'roof_texture':[512,512],'stone_method':'Offline periodic rubble courses, lime mortar and baked bevels.'}
 
 def scene(shapes):
     r=['[gd_scene load_steps='+str(7+len(shapes))+' format=3]','','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/fortifications.obj" id="1_stone_mesh"]','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/roof_tiles.obj" id="2_roof_mesh"]','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/recesses.obj" id="3_recess_mesh"]','[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_stone.tres" id="4_stone"]','[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_roof.tres" id="5_roof"]','','[sub_resource type="StandardMaterial3D" id="Recess"]','albedo_color = Color(0.17, 0.115, 0.07, 1)','roughness = 1.0','']
     for i,s in enumerate(shapes):
         if s['kind']=='box':r+=['[sub_resource type="BoxShape3D" id="Shape'+str(i)+'"]','size = '+vec(s['size']),'']
         else:r+=['[sub_resource type="CylinderShape3D" id="Shape'+str(i)+'"]','height = '+fmt(s['height']),'radius = '+fmt(s['radius']),'']
-    r+=['[node name="Fortifications" type="Node3D"]','metadata/scope = "Scan-derived fortified artistic interpretation; includes later wall forms at author request, no modern surroundings."','','[node name="Stone" type="MeshInstance3D" parent="."]','mesh = ExtResource("1_stone_mesh")','material_override = ExtResource("4_stone")','','[node name="Roofs" type="MeshInstance3D" parent="."]','mesh = ExtResource("2_roof_mesh")','material_override = ExtResource("5_roof")','','[node name="Recesses" type="MeshInstance3D" parent="."]','mesh = ExtResource("3_recess_mesh")','material_override = SubResource("Recess")','cast_shadow = 0','','[node name="Collision" type="StaticBody3D" parent="."]','collision_layer = 1','collision_mask = 0','']
+    r+=['[node name="Fortifications" type="Node3D"]','metadata/scope = "Late-17th-century game interpretation of the earlier enclosure using a scan-informed footprint and tower positions."','','[node name="Stone" type="MeshInstance3D" parent="."]','mesh = ExtResource("1_stone_mesh")','material_override = ExtResource("4_stone")','','[node name="Roofs" type="MeshInstance3D" parent="."]','mesh = ExtResource("2_roof_mesh")','material_override = ExtResource("5_roof")','','[node name="Recesses" type="MeshInstance3D" parent="."]','mesh = ExtResource("3_recess_mesh")','material_override = SubResource("Recess")','cast_shadow = 0','','[node name="Collision" type="StaticBody3D" parent="."]','collision_layer = 1','collision_mask = 0','']
     for i,s in enumerate(shapes):
         r+=['[node name="'+s['name']+'" type="CollisionShape3D" parent="Collision"]','position = '+vec(s['center'])]
         if s['kind']=='box':r+=['rotation = '+vec([0,s['yaw'],0])]
@@ -299,10 +307,23 @@ def scene(shapes):
     return '\n'.join(r)+'\n'
 
 def main():
-    a=argparse.ArgumentParser(description=__doc__);a.add_argument('source',type=Path);a.add_argument('output',type=Path);a=a.parse_args();out=a.output;out.mkdir(parents=True,exist_ok=True)
-    p,uv,f,tex=src.load_source(a.source);print('Source verified',len(f),'triangles',flush=True)
-    stone,roof,dark,shapes,report=make_geometry(p)
-    report['source_glb_sha256']=src.SOURCE_SHA;report['textures']=textures(p,uv,f,tex,out);report['meshes']={}
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source',type=Path,help='Calibrated GLB, or saved full_complex_report.json')
+    parser.add_argument('output',type=Path)
+    args=parser.parse_args()
+    out=args.output
+    out.mkdir(parents=True,exist_ok=True)
+    if args.source.suffix.lower()=='.json':
+        saved=json.loads(args.source.read_text())
+        if saved['source_glb_sha256'] != src.SOURCE_SHA:
+            raise ValueError('Unexpected scan profile source')
+        stone,roof,dark,shapes,report=make_geometry(None,saved['wall_profile_records'])
+    else:
+        p,_,_,_=src.load_source(args.source)
+        stone,roof,dark,shapes,report=make_geometry(p)
+    report['source_glb_sha256']=src.SOURCE_SHA
+    report['textures']=textures(out)
+    report['meshes']={}
     for name,mesh in [('fortifications',stone),('roof_tiles',roof),('recesses',dark)]:
         q,n,uvv,faces=mesh.arrays();assert np.isfinite(q).all() and np.isfinite(n).all() and np.isfinite(uvv).all();assert np.allclose(np.linalg.norm(n,axis=1),1,atol=1e-4);assert faces.min()>=0 and faces.max()<len(q)
         area=np.linalg.norm(np.cross(q[faces[:,1]]-q[faces[:,0]],q[faces[:,2]]-q[faces[:,0]]),axis=1);assert area.min()>1e-8,(name,area.min())

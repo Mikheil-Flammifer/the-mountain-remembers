@@ -10,7 +10,7 @@
 [sub_resource type="StandardMaterial3D" id="Earth"]
 albedo_texture = ExtResource("5_earth")
 roughness = 1.0
-metallic_specular = 0.14
+specular_mode = 2
 texture_repeat = false
 
 [sub_resource type="PlaneMesh" id="CourtyardPlane"]

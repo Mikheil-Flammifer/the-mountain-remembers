@@ -60,7 +60,7 @@ func _run() -> void:
 		for part in room.get_node("Architecture").get_children():
 			var mesh_instance := part as MeshInstance3D
 			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
-		_check(room.get_node("Collision").get_child_count() == 37, "37 simple collision proxies")
+		_check(room.get_node("Collision").get_child_count() == 38 and room.has_node("Collision/LifeGivingPillar"), "38 collision proxies include the pillar shrine")
 		_check(room.get_node("Lighting").get_child_count() == 8, "Eight daylight and candle light sources")
 		_check(room.get_node("Lighting/ClerestorySunPatch") is SpotLight3D, "Clerestory has directional indoor daylight")
 		var probe := room.get_node("RoomReflections") as ReflectionProbe

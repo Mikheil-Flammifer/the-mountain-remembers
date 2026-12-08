@@ -83,6 +83,8 @@ def build_cathedral_lightmap():
     for cz in [-8, 4, 14]:
         for cx in [-6, 6]:
             contact += ellipsoid(x, z, cx, cz, 1.56, 1.56) * .74
+    # The plinth grounds the painted shrine in the south nave.
+    contact += .60 * np.exp(-((x-4.65)/1.78)**4 - ((z-8.4)/1.78)**4)
     edge = np.clip((abs(x) - 10.7) / 1.45, 0, 1)
     contact = np.maximum(contact, .4 * edge)
     # R is daylight, G is wax bounce, B is contact occlusion. Keep them data

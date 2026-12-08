@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode specular_disabled;
 
 uniform sampler2D stone_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D indirect_lightmap : filter_linear_mipmap, repeat_disable;
@@ -17,10 +18,14 @@ void vertex() {
 
 void fragment() {
 	vec3 surface = texture(stone_albedo, UV).rgb * stone_tint.rgb;
-	vec3 light = texture(indirect_lightmap, lightmap_uv).rgb * floor_bounce;
+	vec3 light = vec3(0.0);
+	// Unlit upper vaults receive no contribution from the lower-wall map.
+	if (floor_bounce > 0.0) {
+		light = texture(indirect_lightmap, lightmap_uv).rgb * floor_bounce;
+	}
 	ALBEDO = surface * (1.0 - light.b * 0.22);
 	EMISSION = surface * bounce_strength * (
 		light.r * vec3(0.52, 0.41, 0.27) + light.g * vec3(0.39, 0.16, 0.058));
 	ROUGHNESS = 0.9;
-	SPECULAR = 0.24;
+	SPECULAR = 0.0;
 }

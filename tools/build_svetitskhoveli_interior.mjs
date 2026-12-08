@@ -274,8 +274,11 @@ function build(){
    return ap(radius - .065, y, PI / 2 - center - (u - .5) * width);
   };
   const normal = inward(PI / 2 - center);
-  for (let row = 0; row < 12; row++) for (let col = 0; col < 6; col++) {
-   const u = col / 6, v = row / 12, du = 1 / 6, dv = 1 / 12;
+  // Below the conch these paintings lie on an upright cylinder. Each
+  // vertical edge is straight, so a single span carries the same painting.
+  const rows = bottom + height <= 12 ? 1 : 12;
+  for (let row = 0; row < rows; row++) for (let col = 0; col < 6; col++) {
+   const u = col / 6, v = row / rows, du = 1 / 6, dv = 1 / rows;
    const quad = [[u,v], [u+du,v], [u+du,v+dv], [u,v+dv]];
    face("paint", quad.map(point), quad.map(([x,y]) => iconUV(slot,x,y)), normal);
   }
@@ -390,6 +393,43 @@ function build(){
  }
  box("trim",11.51,2.23,southDoorZ,.22,.12,1.67);
  box("trim",11.39,.023,southDoorZ,.60,.046,2.10);
+ // Late-17th-century Life-Giving Pillar shrine on the south side of the nave.
+ const shrineX = 4.65, shrineZ = 8.4, width = 2.74;
+ box("trim",shrineX,.11,shrineZ,3.02,.22,3.02);
+ box("stone",shrineX,1.55,shrineZ,width,2.70,width,"LifeGivingPillar");
+ box("trim",shrineX,2.91,shrineZ,2.83,.13,2.83);
+ // West and south share the top halves of the last two tiles. The north
+ // Trinity and eastern conversion scene occupy the lower halves.
+ const paintings = [[0,1,38,.5],[1,0,39,.5],[-1,0,38,0],[0,-1,39,0]];
+ for (const [nx,nz,slot,offset] of paintings) {
+  const quad = [[0,0],[1,0],[1,1],[0,1]], radius = width/2+.008;
+  const wall = quad.map(([u,v])=>[shrineX+nx*radius+nz*2.48*(u-.5),
+   .33+2.42*v,shrineZ+nz*radius-nx*2.48*(u-.5)]);
+  face("paint",wall,quad.map(([u,v])=>iconUV(slot,u,offset+.012+.476*v)),[nx,0,nz]);
+ }
+ for (const dx of [-1.19,1.19]) for (const dz of [-1.19,1.19]) {
+  box("trim",shrineX+dx,3.72,shrineZ+dz,.35,1.59,.35);
+  box("trim",shrineX+dx,4.43,shrineZ+dz,.45,.16,.45);
+ }
+ for (const side of [-1,1]) {
+  arch("trim",shrineX,shrineZ+side*1.19,4.35,1.01,.18,.31,"x",12);
+  arch("trim",shrineX+side*1.19,shrineZ,4.35,1.01,.18,.31,"z",12);
+ }
+ box("trim",shrineX,5.56,shrineZ,2.96,.21,2.96);
+ box("stone",shrineX,5.72,shrineZ,3.05,.12,3.05);
+ // Faded mineral-pigment friezes follow the canopy cornice and the spring
+ // course of the two aisles. All use the existing painted border in tile 37.
+ function paintedBand(cx,y,cz,length,height,nx,nz) {
+  const quad = [[0,0],[1,0],[1,1],[0,1]];
+  face("paint",quad.map(([u,v])=>[cx+nz*length*(u-.5),y+v*height,cz-nx*length*(u-.5)]),
+   quad.map(([u,v])=>iconUV(37,u,v)),[nx,0,nz]);
+ }
+ for (const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+  paintedBand(shrineX+1.484*nx,5.46,shrineZ+1.484*nz,2.94,.20,nx,nz);
+ }
+ for (const side of [-1,1]) for (const z of [-18,-10,-2,6,14,21]) {
+  paintedBand(11.819*side,6.11,z,z===21?4.6:7.75,.58,-side,0);
+ }
  const out={},report={scope:"Period-inspired Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length};
  for(const k of categories){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
  report.total_triangles=Object.values(report.triangles).reduce((a,b)=>a+b,0);return {out,collision,report,categories,votiveLights}
@@ -399,7 +439,7 @@ function makeScene(b,dir){
  const mats = {
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
   gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
-  paint:'albedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
+  paint:'specular_mode = 2\nalbedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
   window:'albedo_color = Color(0.86, 0.88, 0.83, 1)\nemission_enabled = true\nemission = Color(0.9, 0.93, 0.85, 1)\nemission_energy_multiplier = 0.68',
   mural:'albedo_texture = ExtResource("apse")\nalbedo_color = Color(1, 0.976, 0.93, 0.97)\ntransparency = 1\ndepth_draw_mode = 2',
   sand:'albedo_texture = ExtResource("sand_tex")',

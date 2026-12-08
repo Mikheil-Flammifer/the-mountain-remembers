@@ -17,22 +17,22 @@ size = Vector3(114.564231, 5.6, 2.25)
 size = Vector3(48.544843, 5.75, 2.25)
 
 [sub_resource type="BoxShape3D" id="Shape2"]
-size = Vector3(4.137555, 7.164886, 2.25)
+size = Vector3(4.137555, 7.164506, 2.25)
 
 [sub_resource type="BoxShape3D" id="Shape3"]
-size = Vector3(11.646322, 7.185782, 2.25)
+size = Vector3(11.646322, 7.185693, 2.25)
 
 [sub_resource type="BoxShape3D" id="Shape4"]
-size = Vector3(33.257084, 7.328644, 2.25)
+size = Vector3(33.257084, 7.329, 2.25)
 
 [sub_resource type="BoxShape3D" id="Shape5"]
-size = Vector3(55.07807, 7.580156, 2.25)
+size = Vector3(55.07807, 7.58, 2.25)
 
 [sub_resource type="BoxShape3D" id="Shape6"]
-size = Vector3(72.514619, 6.947928, 2.25)
+size = Vector3(72.514619, 6.948, 2.25)
 
 [sub_resource type="BoxShape3D" id="Shape7"]
-size = Vector3(60.313497, 6.445367, 2.25)
+size = Vector3(60.313497, 6.445, 2.25)
 
 [sub_resource type="BoxShape3D" id="Shape8"]
 size = Vector3(51.215643, 5.85, 2.25)
@@ -104,7 +104,7 @@ size = Vector3(6.511528, 0.85, 0.85)
 size = Vector3(17.5, 4.4, 5.6)
 
 [node name="Fortifications" type="Node3D"]
-metadata/scope = "Scan-derived fortified artistic interpretation; includes later wall forms at author request, no modern surroundings."
+metadata/scope = "Late-17th-century game interpretation of the earlier enclosure using a scan-informed footprint and tower positions."
 
 [node name="Stone" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1_stone_mesh")
@@ -134,32 +134,32 @@ rotation = Vector3(0, -1.595534, 0)
 shape = SubResource("Shape1")
 
 [node name="Wall3_1" type="CollisionShape3D" parent="Collision"]
-position = Vector3(63.3775, 3.582443, 7.552315)
+position = Vector3(63.3775, 3.582253, 7.552315)
 rotation = Vector3(0, -1.533052, 0)
 shape = SubResource("Shape2")
 
 [node name="Wall3_2" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.164732, 3.592891, 28.399395)
+position = Vector3(64.164732, 3.592846, 28.399395)
 rotation = Vector3(0, -1.533052, 0)
 shape = SubResource("Shape3")
 
 [node name="Wall3_3" type="CollisionShape3D" parent="Collision"]
-position = Vector3(65.373082, 3.664322, 60.398291)
+position = Vector3(65.373082, 3.6645, 60.398291)
 rotation = Vector3(0, -1.533052, 0)
 shape = SubResource("Shape4")
 
 [node name="Wall4_1" type="CollisionShape3D" parent="Collision"]
-position = Vector3(38.5, 3.790078, 78.15)
+position = Vector3(38.5, 3.79, 78.15)
 rotation = Vector3(0, -3.099799, 0)
 shape = SubResource("Shape5")
 
 [node name="Wall5_1" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-24.55, 3.473964, 72.25)
+position = Vector3(-24.55, 3.474, 72.25)
 rotation = Vector3(0, 2.94582, 0)
 shape = SubResource("Shape6")
 
 [node name="Wall6_1" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-57.75, 3.222683, 35.15)
+position = Vector3(-57.75, 3.2225, 35.15)
 rotation = Vector3(0, 1.492752, 0)
 shape = SubResource("Shape7")
 

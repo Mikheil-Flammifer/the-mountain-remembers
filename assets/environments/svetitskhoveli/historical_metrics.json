@@ -2,8 +2,8 @@
   "lods": [
     {
       "name": "LODNear",
-      "triangles": 23999,
-      "vertices": 16062,
+      "triangles": 23984,
+      "vertices": 16063,
       "bounds": [
         [
           -24.983762741088867,
@@ -19,8 +19,8 @@
     },
     {
       "name": "LODMid",
-      "triangles": 7000,
-      "vertices": 5258,
+      "triangles": 6985,
+      "vertices": 5259,
       "bounds": [
         [
           -24.74066162109375,
@@ -36,8 +36,8 @@
     },
     {
       "name": "LODFar",
-      "triangles": 2199,
-      "vertices": 1947,
+      "triangles": 2184,
+      "vertices": 1948,
       "bounds": [
         [
           -24.858762741088867,
@@ -53,8 +53,8 @@
     }
   ],
   "atlas": [
-    2048,
-    2048
+    2464,
+    2464
   ],
-  "method": "Source crop, discard modern eastern sections and ground; gabled repair, five projected views from cleaned scan previews, decimated three times."
+  "method": "Cleaned scan with a rebuilt east gable and a shared baked atlas."
 }

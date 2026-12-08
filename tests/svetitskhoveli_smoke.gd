@@ -221,10 +221,9 @@ func _check_enclosure() -> void:
 func _check_gate_passage() -> void:
 	await _approach(Vector3(6, 0.1, -20))
 	Input.action_press(&"move_forward")
-	Input.action_press(&"sprint")
-	await _ticks(520)
+	# Walk the full distance at the base speed. Sprint stamina varies with loadout.
+	await _ticks(980)
 	Input.action_release(&"move_forward")
-	Input.action_release(&"sprint")
 	var local_position := _exterior.to_local(_player.global_position)
 	_check(local_position.x < 53.0 and absf(local_position.z - 16.1) < 0.20, "Real movement crosses the course seam and the full gatehouse into the courtyard.")
 	_check(_player.is_on_floor() and absf(_player.global_position.y) < 0.10, "The approach and gate remain walkable without a floor drop.")

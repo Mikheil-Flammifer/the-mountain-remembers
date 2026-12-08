@@ -1,8 +1,8 @@
 """Assemble the sanctuary game artwork (Pillow and NumPy).
 
-Input artwork is two original sheets: a 4x4 sheet of the apse figures, and
-a 2x3 sheet of wheels, Annunciation figures and hierarchs. Tile order in the
-saved atlas is used by build_svetitskhoveli_interior.mjs.
+The input sheets contain the apse figures and sanctuary motifs. Four shrine
+paintings from source_art share the last two atlas cells. The interior mesh
+builder uses the same tile order.
 """
 import argparse
 from pathlib import Path
@@ -121,6 +121,11 @@ def main():
     w, h = christ.size
     write(36, medallion(christ.crop((round(w*.27), round(h*.083), round(w*.73), round(h*.485)))))
     write(37, plaster_border())
+    narratives = icon_tiles(Path("source_art/svetitskhoveli/pillar_narratives.webp"), 2, (0, .5, 1))
+    for i, painting in enumerate(narratives):
+        size = (TILE[0], TILE[1] // 2)
+        origin = ((6 + i % 2) * TILE[0], 4 * TILE[1] + i // 2 * size[1])
+        atlas.paste(painting.resize(size, Image.Resampling.LANCZOS), origin)
     output = ART / "sanctuary_icons.webp"
     temporary = output.with_suffix(".tmp")
     atlas.save(temporary, format="WEBP", quality=92, method=4)
