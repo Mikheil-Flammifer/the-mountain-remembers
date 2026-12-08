@@ -159,33 +159,39 @@ def build_masonry():
     backing.blocks([(-20.9,-13.3),(21.7,-11.7),(28.5,-11.6),(28.5,11.8),
                     (4.5,10.8),(-17.9,9.97),(-20.9,9.67)], -.65, 4.7, True)
     backing.blocks([(-18.6,9.1),(-7.5,9.4),(-7.5,11.4),(-18.6,11.35)], -.7, 3.8, True)
-    backing.blocks([(28.4,-4.45),(35.15,-4.45),(35.15,4.9),(28.4,4.9)], -.55, 3.8, True)
     backing.write("wall_backing.obj")
 
-    # Bring the scanned backs of the two west niches forward only within
+    # Bring the scanned backs of the two eastern sanctuary niches forward only within
     # their recesses. Keep the original carved arches as the front surface.
     recess = SolidMesh()
-    project_west = lambda point: (0.007043 * point[2] + 0.372577, 0.261674 + 0.007044 * point[1])
+    project_apse = lambda point: (0.007043 * point[2] + 0.372577, 0.261674 + 0.007044 * point[1])
     for x, z, base, spring, r in [(-22.88, -7.45, 2.15, 13.62, 1.53),
                                    (-22.87, 2.7, 2.17, 13.65, 1.48)]:
         recess.face([(x, base, z-r), (x, spring, z-r), (x, spring, z+r), (x, base, z+r)],
-                    [-1,0,0], True, project_west)
+                    [-1,0,0], True, project_apse)
         for i in range(12):
             a, b = i * np.pi / 12, (i + 1) * np.pi / 12
             recess.face([(x, spring, z), (x, spring + r*np.sin(a), z + r*np.cos(a)),
                          (x, spring + r*np.sin(b), z + r*np.cos(b))],
-                        [-1,0,0], True, project_west)
+                        [-1,0,0], True, project_apse)
     recess.write("west_recess_insets.obj")
 
     # A single closed, coarse caster stays present across all visual LODs.
     shadow = SolidMesh()
-    shadow.blocks([(-22.0,-14.1),(21.9,-12.15),(28.8,-11.8),(28.8,12.1),
+    shadow.blocks([(-22.0,-14.1),(22.6,-12.15),(21.8,12.1),
                    (4.5,11.35),(-17.9,10.6),(-22.0,10.4)], -1.0, 15.2)
     shadow.blocks([(-18.55,9.35),(-7.0,9.7),(-7.0,11.95),(-18.55,11.83)], -.8, 8.05)
-    shadow.gable((-24.0,22.0), (-8.95,4.7,-1.45), (13.6,22.1,28.8))
+    shadow.gable((-24.0,22.35), (-8.95,4.7,-1.45), (13.6,22.1,28.8))
     shadow.gable((-14.5,11.55), (-9.45,6.25,-1.1), (13.3,21.4,29.7), axis="z")
-    shadow.gable((21.7,35.4), (-12.5,12.3,0), (.6,12.9,19.3))
-    shadow.gable((21.7,35.4), (-5.95,5.8,-.1), (16.5,22.2,27.4))
+    # Match the descending roof masses and keep daylight through the porch mouth.
+    shadow.gable((21.8,28.9), (-11.93,12.62,.39), (-.6,8.25,13.45))
+    shadow.gable((21.8,28.9), (-4.2,5.1,.45), (11.3,14.3,16.85))
+    shadow.gable((28.88,36.18), (-3.9,5.30,.70), (6.94,7.12,10.60))
+    for side in (-1,1):
+        inner,outer=side*2.67,side*4.55
+        footprint=[(x-.044*z,z+.044*(x-16)) for x,z in
+                   [(29,inner),(36.2,inner),(36.2,outer),(29,outer)]]
+        shadow.blocks(footprint,-.6,7.06)
     center_x, center_z = -0.75, -1.25
     theta = np.arange(12) * 2 * np.pi / 12
     shadow.ring_prism([

@@ -2,8 +2,8 @@
   "lods": [
     {
       "name": "LODNear",
-      "triangles": 23984,
-      "vertices": 16063,
+      "triangles": 24067,
+      "vertices": 16218,
       "bounds": [
         [
           -24.983762741088867,
@@ -11,7 +11,7 @@
           -15.535040855407715
         ],
         [
-          35.5,
+          36.64120101928711,
           50.0,
           15.998211860656738
         ]
@@ -19,8 +19,8 @@
     },
     {
       "name": "LODMid",
-      "triangles": 6985,
-      "vertices": 5259,
+      "triangles": 7068,
+      "vertices": 5414,
       "bounds": [
         [
           -24.74066162109375,
@@ -28,7 +28,7 @@
           -15.535040855407715
         ],
         [
-          35.5,
+          36.64120101928711,
           49.99201583862305,
           15.822364807128906
         ]
@@ -36,16 +36,16 @@
     },
     {
       "name": "LODFar",
-      "triangles": 2184,
-      "vertices": 1948,
+      "triangles": 2267,
+      "vertices": 2103,
       "bounds": [
         [
           -24.858762741088867,
-          0.7742626070976257,
+          0.7200000286102295,
           -15.535040855407715
         ],
         [
-          35.5,
+          36.64120101928711,
           50.0,
           15.82555103302002
         ]
@@ -56,5 +56,5 @@
     2464,
     2464
   ],
-  "method": "Cleaned scan with a rebuilt east gable and a shared baked atlas."
+  "method": "Cleaned scan with measured western roof setbacks, narthex and recessed porch on one atlas."
 }

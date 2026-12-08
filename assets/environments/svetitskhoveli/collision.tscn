@@ -1,13 +1,19 @@
 [gd_scene format=3]
 
 [sub_resource type="ConvexPolygonShape3D" id="MainWalls"]
-points = PackedVector3Array(-22.8, -0.3, -14.62, 30.6, -0.3, -11.7, 29.1, -0.3, 12.6, -24.1, -0.3, 10.53, -22.8, 21.5, -14.62, 30.6, 21.5, -11.7, 29.1, 21.5, 12.6, -24.1, 21.5, 10.53)
+points = PackedVector3Array(-22.8, -0.3, -14.62, 22.8, -0.3, -12.1, 21.8, -0.3, 12.1, -24.1, -0.3, 10.53, -22.8, 21.5, -14.62, 22.8, 21.5, -12.1, 21.8, 21.5, 12.1, -24.1, 21.5, 10.53)
 
-[sub_resource type="ConvexPolygonShape3D" id="EastAnnex"]
-points = PackedVector3Array(28.6, -0.3, -12.45, 35.45, -0.3, -12.45, 35.45, -0.3, 12.3, 28.6, -0.3, 12.3, 28.6, 14, -12.45, 35.45, 14, -12.45, 35.45, 14, 12.3, 28.6, 14, 12.3)
+[sub_resource type="BoxShape3D" id="Narthex"]
+size = Vector3(7.30, 8.75, 24.60)
+
+[sub_resource type="BoxShape3D" id="PorchPier"]
+size = Vector3(7.28, 7.55, 2.01)
+
+[sub_resource type="BoxShape3D" id="PorchVault"]
+size = Vector3(7.28, 1.75, 5.25)
 
 [sub_resource type="BoxShape3D" id="Nave"]
-size = Vector3(56.8, 12, 10)
+size = Vector3(47.15, 12, 10)
 
 [sub_resource type="BoxShape3D" id="Tower"]
 size = Vector3(11, 21, 12)
@@ -24,11 +30,28 @@ metadata/ground_fit = "Place the landmark at Y=-1.2 on the prototype's flat cour
 [node name="MainWalls" type="CollisionShape3D" parent="."]
 shape = SubResource("MainWalls")
 
-[node name="EastAnnex" type="CollisionShape3D" parent="."]
-shape = SubResource("EastAnnex")
+[node name="WesternNarthex" type="CollisionShape3D" parent="."]
+position = Vector3(25.34, 4.05, 0.41)
+rotation = Vector3(0, -0.04397, 0)
+shape = SubResource("Narthex")
+
+[node name="WestPorchLeft" type="CollisionShape3D" parent="."]
+position = Vector3(32.79, 3.48, -2.89)
+rotation = Vector3(0, -0.04397, 0)
+shape = SubResource("PorchPier")
+
+[node name="WestPorchRight" type="CollisionShape3D" parent="."]
+position = Vector3(32.47, 3.48, 4.35)
+rotation = Vector3(0, -0.04397, 0)
+shape = SubResource("PorchPier")
+
+[node name="WestPorchVault" type="CollisionShape3D" parent="."]
+position = Vector3(32.63, 7.78, 0.73)
+rotation = Vector3(0, -0.04397, 0)
+shape = SubResource("PorchVault")
 
 [node name="Nave" type="CollisionShape3D" parent="."]
-position = Vector3(7.1, 24, -1.4)
+position = Vector3(-1.10, 24, -1.1)
 shape = SubResource("Nave")
 
 [node name="Tower" type="CollisionShape3D" parent="."]

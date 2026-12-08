@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
-from svetitskhoveli_east_end import east_mesh, paint_atlas
+from svetitskhoveli_west_end import paint_atlas, west_mesh
 
 
 EXTERIOR = Path("assets/environments/svetitskhoveli")
@@ -50,7 +50,9 @@ def paint_window_recesses(atlas):
         region[:] += (recess - region) * weight[..., None]
 
 
-def refine_atlas(source):
+def refine_atlas(source, scan_reference):
+    from svetitskhoveli_tower import paint_tower
+
     image = Image.open(source).convert("RGB")
     rgb = pixels(image)
     result = rgb.copy()
@@ -81,15 +83,17 @@ def refine_atlas(source):
         paint_masonry(surface, luminance, stone, broad, projection["projection"], rng)
     paint_window_recesses(result)
     paint_atlas(result)
+    paint_tower(result, scan_reference)
     output = EXTERIOR / "living_fresco.webp"
     image_from(result).save(output, quality=96, method=6)
     report["atlas_bytes"] = output.stat().st_size
-    report["active_east_triangles"] = len(east_mesh()[3])
-    report["method"] = "Five source projections plus a separately painted east gable, all on one shared atlas."
+    report.pop("active_east_triangles", None)
+    report["active_west_triangles"] = len(west_mesh()[3])
+    report["method"] = "Five source projections, scan-derived drum and dome details, and a measured western entrance on one shared atlas."
     report["refinement"] = (
         "Modest per-projection local contrast and warm-neutral stone separation "
         "applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. "
-        "The built east elevation uses previously empty UV space for its blind arcade and pillar relief. Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution."
+        "The western narthex and porch use spare UV space for dressed masonry, vault, roof seams and carved mouldings. Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution."
     )
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -204,11 +208,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--atlas-source", type=Path)
     parser.add_argument("--fresco-source", type=Path)
+    parser.add_argument("--scan-reference", type=Path, default=Path(".godot/svetitskhoveli_preview/reference.gltf"))
     args = parser.parse_args()
+    if args.atlas_source and not args.scan_reference.is_file():
+        parser.error("Export the scan reference with export_svetitskhoveli_preview.gd -- --scan-reference.")
     if not args.atlas_source or args.fresco_source:
         bake_interior_textures()
     if args.atlas_source:
-        refine_atlas(args.atlas_source)
+        refine_atlas(args.atlas_source, args.scan_reference)
     if args.fresco_source:
         bake_fresco(args.fresco_source)
 

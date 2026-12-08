@@ -1,8 +1,8 @@
 # Svetitskhoveli — full fortified complex
 
-The playable complex uses the **late 17th century** as its visual reference. The main route leads through the gatehouse, along the south wall of the cathedral and into the south aisle. The screenshots show the east elevation, gate, painted pillar shrine and palace side of the court in Godot.
+The playable complex uses the **late 17th century** as its visual reference. The main route leads through the gatehouse, along the south wall of the cathedral and into the south aisle. The screenshots compare the previous cathedral exterior with the scan-fitted western entrance and show the corrected roofline and porch in Godot.
 
-![Godot views of the east elevation, dressed gate arch, painted pillar shrine and courtyard](../previews/svetitskhoveli_seventeenth_century.webp)
+![Godot views comparing the old façade with the stepped western entrance and recessed porch](../previews/svetitskhoveli_west_entrance.webp)
 
 ## Scenes
 
@@ -13,11 +13,11 @@ The playable complex uses the **late 17th century** as its visual reference. The
 
 ## Courtyard lighting and planting
 
-![Godot Compatibility views of the planted courtyard and the repaired western niches](../previews/svetitskhoveli_courtyard.webp)
+![Godot Compatibility views of the planted courtyard and the eastern sanctuary niches](../previews/svetitskhoveli_courtyard.webp)
 
 The full exterior used by F5 and F6 shares a painted courtyard texture with worn paths and soft contact shading. Twelve cypresses and eight broadleaf trees frame the walkways. Grass tufts are grouped into 12 short-range MultiMesh batches. The grass uses opaque blade geometry with a small vertex wind shader and skips the shadow pass. Each type of tree uses one instanced mesh with painted vertex colors, and only trunks get simple cylinder collision. The worn path to the south doorway stays clear of tree trunks and grass clumps.
 
-A 216-triangle closed cathedral shell casts the sun shadow through every visible cathedral LOD. The photographed exterior uses its baked masonry shading with direct sun and ambient fill to avoid repeated shadow-map stripes on grazing surfaces. The courtyard, planting and fortifications still receive the sun shadows. The visual meshes use Godot visibility dependencies so each missing coarser level reveals its finer fallback, including when a camera starts inside a transition band. Low recessed masonry backs the scan at ground level, and two fitted panels close the western blind niches behind their carved edges. The shared limestone shader remaps steep ground-level fragments that sampled roof tiles, and adds a restrained olive tint near the ground to suggest color reflected from the courtyard. The shared atlas adds subtle chalk, stone grain and weathering at the wall bases. All three LODs use the same east gable profile. The carved east arcade, mouldings and fan relief occupy spare space on the shared atlas. Two sun shadow splits with blending and tailored bias, a warm direct light, and a softer outdoor ambient fill are used in both entry points.
+A 252-triangle cathedral shell casts the sun shadow through every visible cathedral LOD. The photographed exterior uses its baked masonry shading with direct sun and ambient fill to avoid repeated shadow-map stripes on grazing surfaces. The courtyard, planting and fortifications still receive the sun shadows. The visual meshes use Godot visibility dependencies so each missing coarser level reveals its finer fallback, including when a camera starts inside a transition band. Low recessed masonry backs the scan at ground level, and two fitted panels close the eastern blind niches behind their carved edges. The shared limestone shader remaps steep ground-level fragments that sampled roof tiles, and adds a restrained olive tint near the ground to suggest color reflected from the courtyard. The shared atlas adds subtle chalk, stone grain and weathering at the wall bases. All three LODs share one western entrance profile with three roof levels, a recessed porch and dressed stone mouldings. The new masonry and roof seams use the existing atlas. The drum and dome use detail from the original scan crop. Two sun shadow splits with blending and tailored bias, a warm direct light, and a softer outdoor ambient fill are used in both entry points.
 
 The saved ground and plants require no mesh generation during play. To rebuild the ground and backing meshes, run `python tools/build_svetitskhoveli_courtyard_surfaces.py` with Pillow and NumPy. To rebuild the instanced vegetation, run `godot --path . --rendering-method gl_compatibility --script res://tools/build_svetitskhoveli_courtyard.gd` with a display. The headless dummy renderer cannot save MultiMesh transforms.
 
@@ -25,7 +25,7 @@ The saved ground and plants require no mesh generation during play. To rebuild t
 
 Source: the supplied archive `svetitskhoveli-cathedral-mtskheta-georgia(1).zip`, SHA-256 `fd93e4c53015c45f2fa4bcc92667fbfc10aa8b0ee15173c97f03cb0d393ba592`, containing the CC BY 4.0 [scan by bumbeishvili](https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c). The inner source GLB hash matches the earlier recorded source.
 
-The 11th-century cathedral underwent repeated repairs. Erik Thunø records the dome’s collapse in the 1656 earthquake and its subsequent restoration. His photograph of the east elevation shows a gable over blind arches and a fan-shaped carving of the Life-Giving Pillar. The game rebuilds the earlier model’s east extension using that composition, a narrow sanctuary window and two recessed niches. The dimensions, pigment and carved profiles are artistic approximations fitted to the existing scan. The playable south door serves the courtyard route. Thunø identifies the principal entrance in the north-west view. [Princeton Medieval Black Sea Project, text and figures 2–3](https://medievalblackseaproject.princeton.edu/svetitskhoveli-cathedral-erik-thuno/)
+The 11th-century cathedral underwent repeated repairs. Erik Thunø records the dome’s collapse in the 1656 earthquake and its subsequent restoration. The scan records the western end behind scaffolding. Measurements from its archived crop and Thunø’s north-west photograph guided the stepped roofline, upper blind arch, narthex and open entrance porch. At the opposite end, the original scan supplies the eastern sanctuary elevation with its tall central opening and flanking niches. The playable south door serves the courtyard route. [Princeton Medieval Black Sea Project, text and figures 2–3](https://medievalblackseaproject.princeton.edu/svetitskhoveli-cathedral-erik-thuno/)
 
 Mariam Didebulidze dates Grigol Guljavarashvili’s paintings on the Life-Giving Pillar to 1678–1688. She identifies the shrine on the south side, its narrative scenes, and a New Testament Trinity on the north face. The game uses a cubic masonry base, an open arched canopy and four original AI-assisted painted compositions. They depict the rising pillar, Mirian and Nana in veneration, the Trinity and Mirian’s conversion. Their simplified arrangement and proportions are game artwork. [ATINATI, *Murals of Svetitskhoveli Cathedral in Mtskheta*](https://www.atinati.com/news/64a7236089f23d0038776c70)
 
@@ -41,9 +41,9 @@ Historical references:
 
 | Part | Triangles |
 | --- | ---: |
-| Existing cathedral near LOD | 23,984 |
-| Existing cathedral mid LOD | 6,985 |
-| Existing cathedral far LOD | 2,184 |
+| Existing cathedral near LOD | 24,067 |
+| Existing cathedral mid LOD | 7,068 |
+| Existing cathedral far LOD | 2,267 |
 | New masonry and battlements | 10,944 |
 | Clay roofs | 12 |
 | Dark architectural recesses | 138 |
@@ -53,7 +53,20 @@ The enclosure is static. Three merged mesh instances use two small repeating tex
 
 ## Measured frame times
 
-Godot 4.7.2 rendered four fixed gameplay views on Mesa llvmpipe with eight CPU rasterizer threads. Each run used the Performance profile at 1280 × 720 output and 80% 3D scale. Each view had 13 warm-up frames and 96 measured frames. The first pass measured commit `4a05617` then the new complex. The second pass reversed the order. Each table cell gives the frame time in milliseconds for the first and second passes.
+The western entrance pass compared commit `8719d1a` with the corrected exterior using the same four cameras, 72 measured frames per view, and the Performance profile at 1280 × 720 output with 80% 3D scale. Times are milliseconds from the Mesa llvmpipe software renderer.
+
+| View | Previous median / p95 | Corrected median / p95 | Draw calls in both |
+| --- | ---: | ---: | ---: |
+| Gate | 50.98 / 84.24 | 49.87 / 53.46 | 31 |
+| Courtyard | 45.47 / 52.14 | 45.27 / 48.81 | 22 |
+| South wall | 43.45 / 50.08 | 43.44 / 57.42 | 35 |
+| Nave | 52.99 / 62.11 | 53.32 / 60.78 | 18 |
+
+The western entrance rebuild adds 83 triangles to each cathedral detail level and uses the existing material and texture dimensions. The MX330 still needs a hardware measurement.
+
+### Earlier compound benchmark
+
+The previous compound pass measured four fixed gameplay views on Mesa llvmpipe with eight CPU rasterizer threads in Godot 4.7.2. Each run used the Performance profile at 1280 × 720 output and 80% 3D scale. Each view had 13 warm-up frames and 96 measured frames. The first pass measured commit `4a05617` then the new complex. The second pass reversed the order. Each table cell gives the frame time in milliseconds for the first and second passes.
 
 | View | Previous median | New median | Previous 95th percentile | New 95th percentile | Draw calls in both |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -76,7 +89,7 @@ The saved profile is sufficient to regenerate the enclosure geometry and texture
 
 The builder uses NumPy, SciPy, OpenCV, Pillow, Numba and the existing two offline cathedral/enclosure tools. It verifies the source hash and records sampled profiles, measurements, triangle counts and collision shapes in `full_complex_report.json`. Generated *_preview.npz files are offline intermediates; do not commit them. The report also records the offline capsule-clearance checks performed after building.
 
-The builder checks the two gateway corridors against a 0.35 m radius, 1.7 m tall capsule. Godot 4.7.2 Compatibility rendered the gate, east elevation, courtyard, nave and shrine during visual review. Blender 4.3.2 separately imported the three glTF meshes and verified their triangle counts, finite positions and UV layer. Run the Godot checks after import.
+The builder checks the two gateway corridors against a 0.35 m radius, 1.7 m tall capsule. Godot 4.7.2 Compatibility rendered the corrected exterior from five camera angles. The compound smoke test checks porch clearance, solid piers and the setbacks beyond the aisle ends. Blender separately imported all three glTF meshes. Run the Godot checks after import.
 
 ```powershell
 godot_console --headless --path . --script res://tests/svetitskhoveli_full_smoke.gd

@@ -1,0 +1,413 @@
+"""Restore the stepped entrance at local +X using the archived scan crop.
+
+Measure the section in near.res from the original ZIP. The three front planes
+are fitted behind the scaffold. All coordinates below are in game metres.
+"""
+
+import json
+from itertools import pairwise
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ASSET = Path("assets/environments/svetitskhoveli")
+SIZE = 2464
+# (atlas left, top, horizontal world minimum, world top, texels per metre)
+PANELS = {
+    "upper": (9, 1863, -13.8, 29.0, 20),
+    "narthex": (581, 1863, -13.8, 18.0, 22),
+    "porch": (1205, 1863, -5.5, 11.6, 34),
+    "side": (1595, 1863, 20.0, 27.9, 21),
+    "flags": (821, 2300, 28.0, 3.0, 22),
+    "vault": (587, 2300, 28.0, 7.20, 22),
+    "roof": (2018, 1863, 19.5, 14.0, 21),
+}
+BASE = 0.72
+SKEW = 0.044
+
+
+def west_mesh():
+    positions, normals, uv, triangles = [], [], [], []
+
+    def face(points, outward, panel):
+        local = np.array(points, dtype=float)
+        # The longitudinal axis is slightly oblique to the project's X-axis.
+        x, y, z = local.T
+        world = np.column_stack((x - SKEW * z, y, z + SKEW * (x - 16)))
+        normal = np.cross(world[1] - world[0], world[2] - world[0])
+        normal /= np.linalg.norm(normal)
+        if np.dot(normal, outward) < 0:
+            world, local, normal = world[::-1], local[::-1], -normal
+        x, y, z = local.T
+        left, top, umin, vmax, scale = PANELS[panel]
+        u = x if panel in ("roof", "side", "vault", "flags") else -z
+        v = z if panel in ("roof", "flags") else y
+        texels = np.column_stack((left + (u - umin) * scale, top + (vmax - v) * scale))
+        start = len(positions)
+        positions.extend(world)
+        normals.extend([normal] * len(world))
+        uv.extend(texels / SIZE)
+        triangles.extend(
+            (start, start + i, start + i + 1) for i in range(1, len(world) - 1)
+        )
+
+    def tier(back, front, width, eave, ridge, panel, bottom=BASE, cap=True):
+        # Sloped faces are continuous across each gable. Stone wall caps and
+        # projecting eaves have depth so their silhouette reads in side light.
+        for sign in (-1, 1):
+            wall = sign * width
+            lip = sign * (width + 0.18)
+            high = eave + 0.13
+            face(
+                [
+                    (back, bottom, wall),
+                    (front, bottom, wall),
+                    (front, eave, wall),
+                    (back, eave, wall),
+                ],
+                [0, 0, sign],
+                "side",
+            )
+            face(
+                [
+                    (back, eave, wall),
+                    (front, eave, wall),
+                    (front, high, lip),
+                    (back, high, lip),
+                ],
+                [0, -1, sign],
+                "roof",
+            )
+            face(
+                [
+                    (back, high, lip),
+                    (front + 0.15, high, lip),
+                    (front + 0.15, ridge, 0),
+                    (back, ridge, 0),
+                ],
+                [0, 1, sign],
+                "roof",
+            )
+            face(
+                [
+                    (front, eave, wall),
+                    (front + 0.15, high, lip),
+                    (front + 0.15, ridge, 0),
+                    (front, ridge - 0.22, 0),
+                ],
+                [1, 0, 0],
+                panel,
+            )
+        if cap:
+            face(
+                [
+                    (front, bottom, -width),
+                    (front, bottom, width),
+                    (front, eave, width),
+                    (front, eave, -width),
+                ],
+                [1, 0, 0],
+                panel,
+            )
+        face(
+            [(front, eave, -width), (front, eave, width), (front, ridge - 0.22, 0)],
+            [1, 0, 0],
+            panel,
+        )
+
+    # The scanner crop breaks off between 21 and 22 m. Tuck the rear edge
+    # underneath its irregular boundary and match the original clerestory.
+    tier(20.75, 22.48, 12.65, 13.55, 19.18, "upper")
+    tier(20.75, 22.48, 5.95, 23.02, 27.78, "upper", 17.0)
+    tier(22.48, 28.98, 12.33, 8.38, 13.55, "narthex")
+    tier(22.48, 28.98, 4.68, 14.48, 16.96, "narthex", 11.30)
+
+    # Leave the porch mouth open. Build its two piers and a barrel vault.
+    front, back, half, radius, spring, eave = 36.28, 28.98, 4.62, 2.61, 4.30, 7.24
+    tier(back, front, half, eave, 10.76, "porch", cap=False)
+    for sign in (-1, 1):
+        a, b = sign * radius, sign * half
+        face(
+            [(front, BASE, a), (front, BASE, b), (front, eave, b), (front, eave, a)],
+            [1, 0, 0],
+            "porch",
+        )
+        face(
+            [(back, BASE, a), (front, BASE, a), (front, spring, a), (back, spring, a)],
+            [0, 0, -sign],
+            "vault",
+        )
+    angles = np.linspace(0, np.pi, 13)
+    arc = [(spring + radius * np.sin(a), radius * np.cos(a)) for a in angles]
+    for (y0, z0), (y1, z1) in pairwise(arc):
+        face(
+            [(front, y0, z0), (front, y1, z1), (front, eave, z1), (front, eave, z0)],
+            [1, 0, 0],
+            "porch",
+        )
+        face(
+            [(front, y0, z0), (back, y0, z0), (back, y1, z1), (front, y1, z1)],
+            [0, -1, -(z0 + z1) / 2],
+            "vault",
+        )
+    face(
+        [
+            (back, 1.235, -radius),
+            (front + 0.08, 1.235, -radius),
+            (front + 0.08, 1.235, radius),
+            (back, 1.235, radius),
+        ],
+        [0, 1, 0],
+        "flags",
+    )
+    # Shared normals/UVs are welded off-line; no extra material or scene node.
+    attrs = np.column_stack((positions, normals, uv)).astype(np.float32)
+    unique, remap = np.unique(attrs, axis=0, return_inverse=True)
+    return unique[:, :3], unique[:, 3:6], unique[:, 6:], remap[np.asarray(triangles)]
+
+
+def replace_west_end():
+    path = ASSET / "historical_lods.gltf"
+    model = json.loads(path.read_text())
+    binary = ASSET / model["buffers"][0]["uri"]
+    original = binary.read_bytes()
+    output = bytearray()
+    repair = west_mesh()
+    for mesh in model["meshes"]:
+        primitive = mesh["primitives"][0]
+        ids = [
+            primitive["attributes"][k] for k in ("POSITION", "NORMAL", "TEXCOORD_0")
+        ] + [primitive["indices"]]
+        arrays = []
+        for idx in ids:
+            accessor = model["accessors"][idx]
+            view = model["bufferViews"][accessor["bufferView"]]
+            dtype = {5126: "<f4", 5123: "<u2"}[accessor["componentType"]]
+            arrays.append(
+                np.frombuffer(
+                    original[
+                        view["byteOffset"] : view["byteOffset"] + view["byteLength"]
+                    ],
+                    dtype=dtype,
+                ).reshape(accessor["count"], -1)
+            )
+        indices = arrays[3].reshape(-1, 3)
+        # Original scanner triangles precede the authored extension at every LOD.
+        # Fixed boundaries also permit an overlap at the ragged scan cut.
+        retained = {"LODNear": 23916, "LODMid": 6917, "LODFar": 2116}[mesh["name"]]
+        scan, previous = indices[:retained], indices[retained:]
+        if len(previous) not in (68, 83, len(repair[3])) or np.any(
+            arrays[0][scan, 0].min(axis=1) >= 22
+        ):
+            raise ValueError("Unexpected scan boundary in " + mesh["name"])
+        used, remap = np.unique(scan, return_inverse=True)
+        new = [np.concatenate((a[used], b)) for a, b in zip(arrays[:3], repair[:3])]
+        new.append(
+            np.concatenate((remap.reshape(-1, 3), repair[3] + len(used))).reshape(-1, 1)
+        )
+        for idx, a, old in zip(ids, new, arrays, strict=True):
+            a = a.astype(old.dtype)
+            view = model["bufferViews"][model["accessors"][idx]["bufferView"]]
+            output.extend(bytes(-len(output) % 4))
+            view.update(byteOffset=len(output), byteLength=a.nbytes)
+            output.extend(a.tobytes())
+            acc = model["accessors"][idx]
+            acc["count"] = len(a)
+            if "min" in acc:
+                acc.update(min=a.min(axis=0).tolist(), max=a.max(axis=0).tolist())
+    metrics = {
+        "lods": [],
+        "atlas": [SIZE, SIZE],
+        "method": "Cleaned scan with measured western roof setbacks, narthex and recessed porch on one atlas.",
+    }
+    for mesh in model["meshes"]:
+        group = mesh["primitives"][0]
+        positions = model["accessors"][group["attributes"]["POSITION"]]
+        indices = model["accessors"][group["indices"]]
+        metrics["lods"].append(
+            {
+                "name": mesh["name"],
+                "triangles": indices["count"] // 3,
+                "vertices": positions["count"],
+                "bounds": [positions["min"], positions["max"]],
+            }
+        )
+    (ASSET / "historical_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    model["buffers"][0]["byteLength"] = len(output)
+    binary.write_bytes(output)
+    path.write_text(json.dumps(model, separators=(",", ":")) + "\n")
+
+
+def paint_panel(name, width, height, source, seed):
+    _, _, umin, vmax, scale = PANELS[name]
+    yy, xx = np.mgrid[:height, :width]
+    u = (xx - 4.5) / scale + umin
+    y = vmax - (yy - 4.5) / scale
+    rng = np.random.default_rng(seed)
+
+    def noise(cells):
+        small = Image.fromarray(
+            rng.integers(
+                0,
+                256,
+                (max(3, height // cells), max(3, width // cells)),
+                dtype=np.uint8,
+            )
+        )
+        return (
+            np.asarray(small.resize((width, height), Image.Resampling.BICUBIC)) / 128.0
+            - 1
+        )
+
+    broad = noise(35)
+    small = noise(5)
+    patina = noise(77)
+    if name == "roof":
+        # The scanned roof has long straight seams down each slope.
+        seam = (u * 2.72 + 0.019 * broad) % 1
+        dist = np.minimum(seam, 1 - seam)
+        course = np.floor(u * 2.72)
+        variation = np.sin(course * 7.13) * 3.5 + 4 * broad + 2.2 * small + 3 * patina
+        relief = 16 * np.exp(-((dist / 0.095) ** 2)) - 11 * np.exp(
+            -(((seam - 0.12) / 0.07) ** 2)
+        )
+        rgb = np.array([151, 113, 91]) + (variation + relief)[..., None] * [
+            1,
+            0.87,
+            0.78,
+        ]
+    else:
+        rows = np.cumsum(rng.uniform(0.42, 0.7, 85)) - 3
+        yc = y + 0.012 * small
+        row = np.clip(np.searchsorted(rows, yc) - 1, 0, len(rows) - 2)
+        joint_h = np.minimum(yc - rows[row], rows[row + 1] - yc)
+        widths = rng.uniform(0.74, 1.49, (len(rows), 90))
+        starts = np.cumsum(widths, axis=1) - 25
+        col = np.empty_like(row)
+        for n in np.unique(row):
+            mask = row == n
+            col[mask] = np.clip(
+                np.searchsorted(starts[n], (u + 0.014 * small)[mask]) - 1, 0, 88
+            )
+        joint_v = np.minimum(u - starts[row, col], starts[row, col + 1] - u)
+        division = np.minimum(joint_v, joint_h)
+        joint = np.exp(-((division / 0.027) ** 2))
+        arris = np.exp(-(((division - 0.046) / 0.030) ** 2))
+        tint = rng.normal(0, 4.0, (len(rows), 90))[row, col]
+        photo = (
+            np.asarray(source)[
+                (yy + row * 7) % source.height, (xx + col * 11) % source.width
+            ].astype(float)
+            - 128
+        )
+        tone = 3.2 * broad + 3.8 * patina + 1.4 * small + tint - 18 * joint + 6 * arris
+        rgb = (
+            np.array([165, 144, 114])
+            + tone[..., None] * [0.99, 0.91, 0.73]
+            + np.clip(photo, -14, 14) * 0.33
+        )
+        rgb += np.clip((2.7 - y) / 2.7, 0, 1)[..., None] * np.array([-12, -9, -5])
+
+        # Signed distance to an arch; the lower limit clips its straight jambs.
+        def arch(radius, spring, base):
+            return np.maximum(np.hypot(u, np.maximum(0, y - spring)) - radius, base - y)
+
+        def mould(d):
+            return 12 * np.exp(-(((d - 0.04) / 0.055) ** 2)) - 16 * np.exp(
+                -(((d + 0.075) / 0.065) ** 2)
+            )
+
+        def band(line, strength=1):
+            return strength * (
+                14 * np.exp(-(((y - line) / 0.055) ** 2))
+                - 18 * np.exp(-(((y - line + 0.11) / 0.08) ** 2))
+            )
+
+        if name == "upper":
+            edge = arch(4.83, 19.3, 12.3)
+            relief = 1.55 * (
+                mould(edge) + mould(edge + 0.26) + mould(edge + 0.47)
+            ) - 10 * np.clip(-edge * 3, 0, 1)
+            recess = arch(0.28, 21.70, 19.0)
+            relief -= 45 * np.clip(-recess * 20, 0, 1)
+            relief += mould(arch(0.72, 21.70, 18.75))
+            relief += band(22.91 - 0.73 * (np.abs(u) - 5.9))
+            rgb += relief[..., None]
+        if name == "narthex":
+            rgb += band(14.44 - 0.49 * (np.abs(u) - 4.68))[..., None]
+            rgb += band(14.04 - 0.49 * (np.abs(u) - 4.68), 0.62)[..., None]
+            opening = arch(0.24, 15.18, 13.13)
+            rgb -= np.clip(-opening * 24, 0, 1)[..., None] * [60, 54, 40]
+            rgb += mould(arch(0.41, 15.18, 12.98))[..., None]
+            # Timber leaves at the back of the porch, seven metres behind the arch.
+            entry = arch(1.68, 3.55, 0.45)
+            w = np.clip(-entry * 20, 0, 1)
+            plank = (u + 0.04) * 4.9 % 1
+            timbre = (
+                4.5 * broad
+                + 2 * small
+                - 10 * np.exp(-((np.minimum(plank, 1 - plank) / 0.055) ** 2))
+            )
+            timbre -= 13 * np.exp(-((u / 0.045) ** 2))
+            wood = np.array([88, 66, 45]) + timbre[..., None]
+            rgb = rgb * (1 - w[..., None]) + wood * w[..., None]
+            rgb += mould(arch(1.89, 3.55, 0.40))[..., None]
+            shade = np.clip((6.95 - y) * 1.8, 0, 1) * np.clip(
+                (2.65 - np.abs(u)) * 1.8, 0, 1
+            )
+            rgb *= 1 - 0.32 * shade[..., None]
+        if name == "porch":
+            edge = arch(2.63, 4.30, BASE - 0.4)
+            relief = (
+                mould(edge - 0.14)
+                + mould(edge - 0.40)
+                + band(7.23 - 0.75 * (np.abs(u) - 4.62))
+            )
+            # Radial joints follow the structural arch ring.
+            angle = np.arctan2(np.maximum(0, y - 4.30), u)
+            radial = angle / np.pi * 17
+            relief -= (
+                21
+                * np.exp(-(((radial - np.rint(radial)) / 0.057) ** 2))
+                * ((edge >= 0) & (edge < 0.42) & (y > 4.30))
+            )
+            rgb += relief[..., None]
+        if name == "side":
+            cornice = np.where(u < 22.48, 13.46, np.where(u < 29.0, 8.28, 7.12))
+            rgb += (band(cornice) + band(cornice - 0.24, 0.55))[..., None]
+        if name == "vault":
+            rgb *= np.clip(0.62 + 0.25 * (u - 29) / 7.3, 0.59, 0.91)[..., None]
+        if name == "flags":
+            rgb = (rgb - 148) * 0.65 + [151, 137, 116]
+            rgb *= np.clip(0.74 + 0.22 * (u - 29) / 7.3, 0.71, 0.98)[..., None]
+    return np.clip(rgb, 0, 255)
+
+
+def paint_atlas(atlas):
+    """Bake joints, spring mouldings and shaded vault into spare atlas space."""
+    # Each patch includes a mip gutter. The source sample is lower nave masonry
+    # from the untouched first projection, avoiding the scan's scaffold boards.
+    stone = atlas[679:776, 502:553].astype(float)
+    stone -= np.median(stone, axis=(0, 1))
+    source = Image.fromarray(np.uint8(np.clip(stone + 128, 0, 255)))
+    # Width and height of the reserved slot, including its padding.
+    extents = {
+        "upper": (560, 590),
+        "narthex": (613, 417),
+        "porch": (379, 398),
+        "side": (387, 594),
+        "vault": (203, 157),
+        "flags": (203, 145),
+        "roof": (391, 595),
+    }
+    for index, (name, (width, height)) in enumerate(extents.items()):
+        left, top, *_ = PANELS[name]
+        x, y = left - 5, top - 5
+        atlas[y : y + height, x : x + width] = paint_panel(
+            name, width, height, source, 714 + index
+        )
+
+
+if __name__ == "__main__":
+    replace_west_end()

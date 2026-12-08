@@ -13,7 +13,7 @@
 metadata/source_url = "https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c"
 metadata/creator = "bumbeishvili"
 metadata/license = "CC-BY-4.0"
-metadata/scope = "Historical-style exterior adaptation; reconstructed eastern facade, approximate game scale"
+metadata/scope = "Historical-style exterior adaptation; scan-fitted western narthex and porch, approximate game scale"
 
 [node name="Visuals" parent="." instance=ExtResource("1_lods")]
 

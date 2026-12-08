@@ -64,9 +64,13 @@ func _run() -> void:
 	_check(not _ray(world, Vector3(80, 1, 22), Vector3(53, 1, 22)).is_empty(), "Main gate pier is solid.")
 	_check(not _ray(world, Vector3(80, 1, 43), Vector3(53, 1, 43)).is_empty(), "Second gate pier is solid.")
 	_check(not _ray(world, Vector3(-78, 1, 65.4), Vector3(-53, 1, 65.4)).is_empty(), "Round tower is solid.")
-	for z in [-10.0, 0.0, 10.0]:
-		var front := _ray(world, Vector3(39, 2, z), Vector3(33, 2, z))
-		_check(not front.is_empty() and absf(front.position.x - 35.5) < .2, "East gable collider follows its front face.")
+	var porch := _ray(world, Vector3(39, 2, 0.8), Vector3(26, 2, 0.8))
+	_check(not porch.is_empty() and absf(porch.position.x - 29.0) < .22, "The open west porch leads back to the narthex door.")
+	for z in [-2.89, 4.35]:
+		var pier := _ray(world, Vector3(39, 2, z), Vector3(33, 2, z))
+		_check(not pier.is_empty() and absf(pier.position.x - 36.3) < .30, "Both western porch piers are solid.")
+	for z in [-10.0, 10.0]:
+		_check(_ray(world, Vector3(39, 2, z), Vector3(30, 2, z)).is_empty(), "The aisle ends step back from the narrower porch.")
 	var trees := exterior.get_node("CourtyardPlanting/TreeTrunks") as StaticBody3D
 	var tree_hit := _ray(world, Vector3(38, 1, 23), Vector3(40, 1, 23))
 	_check(trees.get_child_count() == 20 and tree_hit.get("collider") == trees, "Tree trunks provide simple physical obstacles.")

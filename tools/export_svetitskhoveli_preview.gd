@@ -11,6 +11,17 @@ func _initialize() -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT))
+	if "--scan-reference" in OS.get_cmdline_user_args():
+		var reference := MeshInstance3D.new()
+		reference.mesh = load("res://assets/environments/svetitskhoveli/near.res")
+		var document := GLTFDocument.new()
+		var state := GLTFState.new()
+		var error := document.append_from_scene(reference, state)
+		if error == OK:
+			error = document.write_to_filesystem(state, ProjectSettings.globalize_path(OUTPUT + "reference.gltf"))
+		reference.free()
+		quit(error)
+		return
 	var source := (load("res://world/mtskheta/svetitskhoveli_exterior.tscn") as PackedScene).instantiate()
 	root.add_child(source)
 	var inspection := Node3D.new()
