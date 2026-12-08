@@ -23,6 +23,8 @@ PANELS = {
     "vault": (587, 2300, 28.0, 7.20, 22),
     "roof": (2018, 1863, 19.5, 14.0, 21),
 }
+LIMESTONE = (165, 144, 114)
+CLAY = (151, 113, 91)
 BASE = 0.72
 SKEW = 0.044
 
@@ -239,6 +241,28 @@ def replace_west_end():
     path.write_text(json.dumps(model, separators=(",", ":")) + "\n")
 
 
+def ashlar(u, y, grain, rng):
+    """Return mortar, arris and pigment variation for staggered limestone courses."""
+    rows = np.cumsum(rng.uniform(0.42, 0.7, 85)) - 3
+    yc = y + 0.012 * grain
+    row = np.clip(np.searchsorted(rows, yc) - 1, 0, len(rows) - 2)
+    joint_h = np.minimum(yc - rows[row], rows[row + 1] - yc)
+    widths = rng.uniform(0.74, 1.49, (len(rows), 90))
+    starts = np.cumsum(widths, axis=1) - 25
+    col = np.empty_like(row)
+    for n in np.unique(row):
+        mask = row == n
+        col[mask] = np.clip(
+            np.searchsorted(starts[n], (u + 0.014 * grain)[mask]) - 1, 0, 88
+        )
+    joint_v = np.minimum(u - starts[row, col], starts[row, col + 1] - u)
+    division = np.minimum(joint_v, joint_h)
+    joint = np.exp(-((division / 0.027) ** 2))
+    arris = np.exp(-(((division - 0.046) / 0.030) ** 2))
+    tint = rng.normal(0, 4.0, (len(rows), 90))[row, col]
+    return joint, arris, tint, row, col
+
+
 def paint_panel(name, width, height, source, seed):
     _, _, umin, vmax, scale = PANELS[name]
     yy, xx = np.mgrid[:height, :width]
@@ -272,29 +296,13 @@ def paint_panel(name, width, height, source, seed):
         relief = 16 * np.exp(-((dist / 0.095) ** 2)) - 11 * np.exp(
             -(((seam - 0.12) / 0.07) ** 2)
         )
-        rgb = np.array([151, 113, 91]) + (variation + relief)[..., None] * [
+        rgb = np.array(CLAY) + (variation + relief)[..., None] * [
             1,
             0.87,
             0.78,
         ]
     else:
-        rows = np.cumsum(rng.uniform(0.42, 0.7, 85)) - 3
-        yc = y + 0.012 * small
-        row = np.clip(np.searchsorted(rows, yc) - 1, 0, len(rows) - 2)
-        joint_h = np.minimum(yc - rows[row], rows[row + 1] - yc)
-        widths = rng.uniform(0.74, 1.49, (len(rows), 90))
-        starts = np.cumsum(widths, axis=1) - 25
-        col = np.empty_like(row)
-        for n in np.unique(row):
-            mask = row == n
-            col[mask] = np.clip(
-                np.searchsorted(starts[n], (u + 0.014 * small)[mask]) - 1, 0, 88
-            )
-        joint_v = np.minimum(u - starts[row, col], starts[row, col + 1] - u)
-        division = np.minimum(joint_v, joint_h)
-        joint = np.exp(-((division / 0.027) ** 2))
-        arris = np.exp(-(((division - 0.046) / 0.030) ** 2))
-        tint = rng.normal(0, 4.0, (len(rows), 90))[row, col]
+        joint, arris, tint, row, col = ashlar(u, y, small, rng)
         photo = (
             np.asarray(source)[
                 (yy + row * 7) % source.height, (xx + col * 11) % source.width
@@ -303,7 +311,7 @@ def paint_panel(name, width, height, source, seed):
         )
         tone = 3.2 * broad + 3.8 * patina + 1.4 * small + tint - 18 * joint + 6 * arris
         rgb = (
-            np.array([165, 144, 114])
+            np.array(LIMESTONE)
             + tone[..., None] * [0.99, 0.91, 0.73]
             + np.clip(photo, -14, 14) * 0.33
         )

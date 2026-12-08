@@ -51,7 +51,8 @@ def paint_window_recesses(atlas):
 
 
 def refine_atlas(source, scan_reference):
-    from svetitskhoveli_tower import paint_tower
+    from svetitskhoveli_masonry import unify_masonry
+    from svetitskhoveli_tower import paint_tower, read_scan_reference
 
     image = Image.open(source).convert("RGB")
     rgb = pixels(image)
@@ -83,17 +84,21 @@ def refine_atlas(source, scan_reference):
         paint_masonry(surface, luminance, stone, broad, projection["projection"], rng)
     paint_window_recesses(result)
     paint_atlas(result)
-    paint_tower(result, scan_reference)
+    reference = read_scan_reference(scan_reference)
+    unify_masonry(result, report["projections"], reference, rng)
+    paint_tower(result, reference)
     output = EXTERIOR / "living_fresco.webp"
     image_from(result).save(output, quality=96, method=6)
     report["atlas_bytes"] = output.stat().st_size
     report.pop("active_east_triangles", None)
     report["active_west_triangles"] = len(west_mesh()[3])
-    report["method"] = "Five source projections, scan-derived drum and dome details, and a measured western entrance on one shared atlas."
+    report["method"] = "One baked limestone and clay palette across the four elevations, roof, drum and rebuilt western entrance."
     report["refinement"] = (
         "Modest per-projection local contrast and warm-neutral stone separation "
         "applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. "
-        "The western narthex and porch use spare UV space for dressed masonry, vault, roof seams and carved mouldings. Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution."
+        "The scanned exterior shares the porch’s limestone and clay colours. Subtle ashlar courses blend into the flatter walls. "
+        "Baked photographic highlights are softened while the scanned relief and shadowed openings retain depth. "
+        "The existing UVs and atlas dimensions are retained."
     )
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 

@@ -15,7 +15,7 @@
   ],
   "linear_resolution_increase_percent": 20.3125,
   "texel_count_increase_percent": 44.7509765625,
-  "atlas_bytes": 837442,
+  "atlas_bytes": 906530,
   "source_crop_triangles": 345687,
   "existing_repair_triangles": 83,
   "projections": [
@@ -76,7 +76,7 @@
     }
   ],
   "existing_mesh_blob": "9b48773ed231acd36f11a8e7080828e38ff28142",
-  "method": "Five source projections, scan-derived drum and dome details, and a measured western entrance on one shared atlas.",
-  "refinement": "Modest per-projection local contrast and warm-neutral stone separation applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. The western narthex and porch use spare UV space for dressed masonry, vault, roof seams and carved mouldings. Offline limestone pigment, subtle pitting and low olive patina preserve the original atlas UVs and resolution.",
+  "method": "One baked limestone and clay palette across the four elevations, roof, drum and rebuilt western entrance.",
+  "refinement": "Modest per-projection local contrast and warm-neutral stone separation applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. The scanned exterior shares the porch\u2019s limestone and clay colours. Subtle ashlar courses blend into the flatter walls. Baked photographic highlights are softened while the scanned relief and shadowed openings retain depth. The existing UVs and atlas dimensions are retained.",
   "active_west_triangles": 151
 }

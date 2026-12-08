@@ -16,7 +16,7 @@ The footprint is traced from the scan's calibrated top projection; height, secti
 ## Active resources
 
 - `historical_lods.gltf` and `historical_lods.bin`: the three meshes retain the scan and share the western entrance rebuild. Near 24,067, mid 7,068, far 2,267 triangles. The 60/115 m bands remain the visual transitions. A dedicated solid mesh now provides a common shadow across those bands.
-- `living_fresco.webp`: 2464 x 2464; 20.3125% more linear resolution and about 44.75% more texels than the 2048 atlas. Reprojected from original 4096 texture and existing five UV projections. Not a claim of a quantified subjective visual-quality improvement. Warm pigments and edge-preserving filtering retain stone and roof detail. The texture refinement adds mild stone contrast, painted chalk variation, fine pitting and restrained olive patina at the foot of the walls. Window grids in the scan are painted into dark recesses. One shared material, VRAM compression and mipmaps. The courtyard pass adds a small limestone shader using the same atlas. Original atlas is retained.
+- `living_fresco.webp` is the shared 2464 × 2464 atlas for all three detail levels. The four façades use the western porch’s limestone palette, ashlar courses and muted mortar. Roof slopes use its clay palette and retain tile relief from the scan. The bake softens broad photographic highlights while preserving dark openings and carved mouldings. Godot uses the same opaque material, VRAM compression and mipmaps.
 - `enclosure.obj`, `enclosure.tscn`: 608 authored triangles, one opaque material, one 1024 px masonry texture (27,496 bytes), ten simple static collision proxies. The arch is open; overhead collision is simplified. No added simulation.
 - `world/mtskheta/svetitskhoveli_exterior.tscn`: instantiates the existing cathedral and separate enclosure, repositioned together at world Z=-104 so the scan-derived footprint fits the course. Flat prototype ground and path connect the original north gate to the new arch at X=6, Z≈-27.4. Outer invisible safety boundaries keep exploration on the ground. Main scene lighting is warmer; no story changes.
 
@@ -32,10 +32,10 @@ python tools/refine_svetitskhoveli_surfaces.py --atlas-source assets/environment
 python tools/build_svetitskhoveli_enclosure.py assets/environments/svetitskhoveli
 ```
 
-The Godot export uses the preserved near mesh from the supplied scan to transfer drum and dome detail. The atlas source is the base product of `style_svetitskhoveli.py`. The reports record the western entrance geometry and each level of detail.
+The Godot export uses the preserved near mesh from the supplied scan to distinguish clay roofs from limestone and transfer drum and dome detail. The atlas source is the base product of `style_svetitskhoveli.py`. The reports record the western entrance geometry and each level of detail.
 
 ## Verification and local review
 
-The Godot comparison shows the western profile and porch under the same play-scene lighting. Across all three meshes, existing scanned triangles retain their positions, normals and UVs. In 5,694 height samples from the central narthex and porch roof slopes, the median absolute difference from the archived scan crop fell from 14.92 m to 0.13 m. The reconstruction uses its own ashlar, recesses and timber door where scaffolding hid the masonry.
+The Godot comparisons show the western profile and the shared exterior finish under the play scene’s lighting. [Masonry and roof comparison](../previews/svetitskhoveli_masonry.webp) Across all three meshes, existing scanned triangles retain their positions, normals and UVs. In 5,694 height samples from the central narthex and porch roof slopes, the median absolute difference from the archived scan crop fell from 14.92 m to 0.13 m. The reconstruction uses its own ashlar, recesses and timber door where scaffolding hid the masonry.
 
 **Later integration:** The author subsequently selected the full fortified complex for the main game. The simpler exterior and its assets remain unchanged as an alternative. See [full complex and current main route](svetitskhoveli-full-complex.md).

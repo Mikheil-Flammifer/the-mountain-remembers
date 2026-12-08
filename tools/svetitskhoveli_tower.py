@@ -7,9 +7,10 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from style_svetitskhoveli import SIZE, VIEWS, project, raster, smoothstep
+from svetitskhoveli_west_end import LIMESTONE
 
 
-def paint_tower(atlas, reference):
+def read_scan_reference(reference):
     model = json.loads(reference.read_text())
     raw = (reference.parent / model["buffers"][0]["uri"]).read_bytes()
     surface = model["meshes"][0]["primitives"][0]
@@ -30,12 +31,17 @@ def paint_tower(atlas, reference):
     position = accessor(surface["attributes"]["POSITION"])
     uv = accessor(surface["attributes"]["TEXCOORD_0"])
     indices = accessor(surface["indices"]).reshape(-1, 3)
-    triangles = indices[position[indices, 1].max(axis=1) > 26.5]
     source = np.asarray(
         Image.open(Path("assets/environments/svetitskhoveli/albedo.webp")).convert(
             "RGB"
         )
     )
+    return position, uv, indices, source
+
+
+def paint_tower(atlas, reference):
+    position, uv, indices, source = reference
+    triangles = indices[position[indices, 1].max(axis=1) > 26.5]
     for spec in VIEWS:
         _, axis_u, axis_v, axis_depth, sign, us, uo, vs, vo, _ = spec
         # Restrict the baking work to a padded projection of the central tower.
@@ -68,8 +74,8 @@ def paint_tower(atlas, reference):
         luma = pix[near] @ [0.2126, 0.7152, 0.0722]
         broad = gaussian_filter(luma, 16)
         relief = np.clip((luma - broad) * 1.20 + (broad - 137) * 0.23, -78, 37)
-        stone = [170, 148, 117] + relief[..., None] * [1, 0.93, 0.84]
-        roof = [124, 111, 99] + relief[..., None] * [0.97, 0.94, 0.87]
+        stone = np.array(LIMESTONE) + relief[..., None] * [1, 0.93, 0.84]
+        roof = [117, 104, 94] + relief[..., None] * [0.83, 0.82, 0.76]
         y = height[near]
         mix = smoothstep(38.15, 39.0, y)[..., None]
         color = stone * (1 - mix) + roof * mix
