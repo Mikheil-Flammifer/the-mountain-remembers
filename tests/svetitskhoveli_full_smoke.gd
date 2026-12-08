@@ -18,7 +18,7 @@ func _ray(world: World3D, from: Vector3, to: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	return world.direct_space_state.intersect_ray(query)
 
-func _check_nave_shell(cathedral: Node3D) -> void:
+func _check_cathedral_shell(cathedral: Node3D) -> void:
 	for lod_name in ["LODNear", "LODMid", "LODFar"]:
 		var detail := cathedral.get_node("Visuals/" + lod_name) as MeshInstance3D
 		var shell := detail.mesh.generate_triangle_mesh()
@@ -48,6 +48,25 @@ func _check_nave_shell(cathedral: Node3D) -> void:
 		var dome_roof := shell.intersect_segment(Vector3(3.27, 50.2, -1.3), Vector3(3.27, 37.0, -1.3))
 		_check(not dome_roof.is_empty() and dome_roof.position.y > 41.0, "%s contains the conical roof slope." % lod_name)
 
+		# Probe the upper crossing and lower valleys where the roof had holes.
+		for sample in [
+			Vector3(-7.48, 26.8, -2.48), Vector3(6.02, 27.0, -0.48),
+			Vector3(-8.48, 23.6, 4.52), Vector3(-5.98, 24.8, 3.52),
+			Vector3(9.52, 17.5, 6.52), Vector3(8.02, 18.2, -7.02),
+		]:
+			var roof := shell.intersect_segment(Vector3(sample.x, 32.0, sample.z), sample)
+			_check(not roof.is_empty(), "%s seals the roof junction at %s." % [lod_name, sample])
+		for x in [-5.0, -2.0, 0.0, 4.0, 9.0]:
+			var footing := shell.intersect_segment(Vector3(x, 1.25, 13.2), Vector3(x, 1.25, 10.5))
+			_check(not footing.is_empty(), "%s closes the south foundation at x=%s." % [lod_name, x])
+		var north_footing := shell.intersect_segment(Vector3(-1.0, 1.25, -15.0), Vector3(-1.0, 1.25, -12.9))
+		_check(not north_footing.is_empty(), "%s closes the broken north foundation." % lod_name)
+		var leftover := shell.intersect_segment(Vector3(-4.0, 1.75, 16.0), Vector3(-4.0, 1.75, 12.2))
+		_check(leftover.is_empty(), "%s has no stray scan geometry beyond the south footing." % lod_name)
+		var moulding := shell.intersect_segment(Vector3(-25.0, 10.0, -5.88), Vector3(-22.8, 10.0, -5.88))
+		var wall := shell.intersect_segment(Vector3(-25.0, 10.0, -5.45), Vector3(-22.8, 10.0, -5.45))
+		_check(not moulding.is_empty() and not wall.is_empty() and moulding.position.x < wall.position.x - 0.19, "%s gives the carved east arch real relief." % lod_name)
+
 
 func _run() -> void:
 	var resource := load(EXTERIOR) as PackedScene
@@ -64,7 +83,7 @@ func _run() -> void:
 	var cathedral := compound.get_node_or_null("Cathedral") as Node3D
 	_check(cathedral != null and cathedral.scene_file_path == EXISTING, "The original cathedral is instanced, not duplicated.")
 	if cathedral != null:
-		_check_nave_shell(cathedral)
+		_check_cathedral_shell(cathedral)
 	var shadow := cathedral.get_node_or_null("ShadowShell") as MeshInstance3D
 	_check(shadow != null and shadow.mesh != null and shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "One solid shadow-only mesh covers all cathedral detail levels.")
 	var backing := cathedral.get_node_or_null("WallBacking") as MeshInstance3D

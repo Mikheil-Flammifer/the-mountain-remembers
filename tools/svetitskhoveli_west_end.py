@@ -33,7 +33,15 @@ from svetitskhoveli_east_roofs import (
     without_east_roofs,
     without_transept_roofs,
 )
+from svetitskhoveli_seams import (
+    build_foundations,
+    build_lower_roof_seams,
+    recess_south_footing,
+    without_crossing_scraps,
+    without_ground_spikes,
+)
 from svetitskhoveli_skin import relax_scan_skin
+from svetitskhoveli_stonework import build_stonework, paint_carving_stone
 
 ASSET = Path("assets/environments/svetitskhoveli")
 SIZE = 2464
@@ -69,6 +77,8 @@ def section_texels(atlas_panel, panel, x, y, z):
     u = x if longitudinal else -z
     if panel == "nave_roof":
         u = x + 13.2
+    if panel == "nave_roof_overlap":
+        u = x + 16.14
     if panel == "east_roof":
         u = x + 43.4
     if panel == "east_return":
@@ -114,6 +124,7 @@ def west_mesh(distant=False):
             x, y, z = local.T
             atlas_panel = {
                 "nave_roof": "roof",
+                "nave_roof_overlap": "roof",
                 "east_roof": "roof",
                 "east_return": "side",
                 "transept_roof": "roof",
@@ -223,6 +234,18 @@ def west_mesh(distant=False):
         ARC_BASE,
         side_walls=False,
     )
+    for sign in (-1, 1):
+        lip = sign * (NAVE_WIDTH + 0.18)
+        face(
+            [
+                (4.41, NAVE_EAVE - 0.02, lip),
+                (NAVE_START + 0.10, NAVE_EAVE - 0.02, lip),
+                (NAVE_START + 0.10, NAVE_RIDGE - 0.15, 0),
+                (4.41, NAVE_RIDGE - 0.15, 0),
+            ],
+            [0, 1, sign],
+            "nave_roof_overlap",
+        )
     build_arcades(face)
     tier(22.48, 28.98, 12.33, 8.38, 13.55, "narthex")
     tier(22.48, 28.98, 4.68, 14.48, 16.96, "narthex", 11.30)
@@ -295,6 +318,9 @@ def west_mesh(distant=False):
     build_east_roofs(face)
     build_east_gable(face)
     build_transept_roofs(face)
+    build_lower_roof_seams(face)
+    build_foundations(face)
+    build_stonework(face, distant)
     # Shared normals/UVs are welded off-line; no extra material or scene node.
     attrs = np.column_stack((positions, normals, uv)).astype(np.float32)
     unique, remap = np.unique(attrs, axis=0, return_inverse=True)
@@ -392,6 +418,8 @@ def replace_west_end():
             583,
             1627,
             1971,
+            1600,
+            2112,
             len(repair[3]),
         ) or np.any(arrays[0][scan, 0].min(axis=1) >= 22):
             raise ValueError("Unexpected scan boundary in " + mesh["name"])
@@ -402,6 +430,9 @@ def replace_west_end():
             scan = without_transept_roofs(arrays[0], scan)
             scan = without_east_gable(arrays[0], scan)
             arrays[0] = relax_scan_skin(arrays[0], scan)
+        scan = without_ground_spikes(arrays[0], scan)
+        scan = without_crossing_scraps(arrays[0], scan)
+        arrays[0] = recess_south_footing(arrays[0])
         retained_counts[mesh["name"]] = len(scan)
         used, remap = np.unique(scan, return_inverse=True)
         new = [np.concatenate((a[used], b)) for a, b in zip(arrays[:3], repair[:3])]
@@ -422,7 +453,7 @@ def replace_west_end():
         "lods": [],
         "atlas": [SIZE, SIZE],
         "outer_shell_rebuilt": True,
-        "method": "Rebuilt dome, east and west roof sections, arcades and porch with repaired scan masonry.",
+        "method": "Rebuilt roof junctions, fitted foundations and beveled stone ornaments over the archived scan.",
     }
     for mesh in model["meshes"]:
         group = mesh["primitives"][0]
@@ -628,6 +659,7 @@ def paint_atlas(atlas):
 
     paint_dome(atlas, ashlar)
     paint_east_wall(atlas, ashlar)
+    paint_carving_stone(atlas, source)
 
 
 if __name__ == "__main__":

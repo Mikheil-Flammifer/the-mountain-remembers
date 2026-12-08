@@ -41,9 +41,9 @@ Historical references:
 
 | Part | Triangles |
 | --- | ---: |
-| Cathedral near LOD | 13,913 |
-| Cathedral mid LOD | 5,539 |
-| Cathedral far LOD | 2,665 |
+| Cathedral near LOD | 14,975 |
+| Cathedral mid LOD | 6,838 |
+| Cathedral far LOD | 3,200 |
 | New masonry and battlements | 10,944 |
 | Clay roofs | 12 |
 | Dark architectural recesses | 138 |
@@ -54,6 +54,8 @@ The enclosure is static. Three merged mesh instances use two small repeating tex
 The main tower, eastern roof wings and east gable use newly authored geometry. The dome’s windows have modeled recesses at near and mid distances. The far mesh uses texture shading for those recesses. [Dome and eastern elevation comparison](../previews/svetitskhoveli_exterior_rebuild.webp)
 
 The upper nave rebuild replaces broken scan surfaces with backed arches and closes the junction between the roof and western gable. Fitted plinth courses hide openings along the foundation. The repair shares the existing material and atlas across all three detail levels. [Godot comparison](../previews/svetitskhoveli_nave_repair.webp)
+
+Beveled mouldings give the cathedral's east ornaments and west portal real depth. Overlapping tile surfaces seal the roof cuts at the crossing and along the aisles. Fitted masonry closes the gaps at ground level after removing stretched scan fragments from the south wall. The updated detail levels still share one opaque surface and the existing texture atlas. [Godot comparison](../previews/svetitskhoveli_ornament_repairs.webp)
 
 ## Measured frame times
 

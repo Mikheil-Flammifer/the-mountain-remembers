@@ -15,7 +15,7 @@
   ],
   "linear_resolution_increase_percent": 20.3125,
   "texel_count_increase_percent": 44.7509765625,
-  "atlas_bytes": 915628,
+  "atlas_bytes": 919214,
   "source_crop_triangles": 345687,
   "existing_repair_triangles": 83,
   "projections": [
@@ -76,7 +76,7 @@
     }
   ],
   "existing_mesh_blob": "9b48773ed231acd36f11a8e7080828e38ff28142",
-  "method": "One shared atlas with a rebuilt dome, drum and western entrance, plus the scan-derived outer walls.",
-  "refinement": "Modest per-projection local contrast and warm-neutral stone separation applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. The scanned exterior shares the porch\u2019s limestone and clay colours. Subtle ashlar courses blend into the flatter walls. Baked photographic highlights are softened while the scanned relief and shadowed openings retain depth. Depth-based shading picks out recessed masonry. The modeled exterior uses that palette on the dome drum, vaulted nave and eastern gable. The east fan, window surround and north door are hand-finished. The existing UVs and atlas dimensions are retained.",
-  "authored_near_triangles": 2112
+  "method": "One shared atlas for the scan-derived walls, rebuilt roof sections, foundation and carved stone.",
+  "refinement": "Modest per-projection local contrast and warm-neutral stone separation applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. The scanned exterior shares the porch\u2019s limestone and clay colours. Subtle ashlar courses blend into the flatter walls. Baked photographic highlights are softened while the scanned relief and shadowed openings retain depth. Depth-based shading picks out recessed masonry. The modeled exterior uses that palette on the dome drum, vaulted nave and eastern gable. A limestone and rose-stone swatch colours the beveled ornament, while finer incisions remain in the texture. The existing UVs and atlas dimensions are retained.",
+  "authored_near_triangles": 3496
 }

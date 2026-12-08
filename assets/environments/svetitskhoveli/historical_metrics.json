@@ -2,9 +2,9 @@
   "lods": [
     {
       "name": "LODNear",
-      "triangles": 13913,
-      "scan_triangles": 11801,
-      "vertices": 11939,
+      "triangles": 14975,
+      "scan_triangles": 11479,
+      "vertices": 14466,
       "bounds": [
         [
           -24.799999237060547,
@@ -12,17 +12,17 @@
           -15.535040855407715
         ],
         [
-          36.64120101928711,
+          36.673858642578125,
           50.02000045776367,
-          15.998211860656738
+          13.195500373840332
         ]
       ]
     },
     {
       "name": "LODMid",
-      "triangles": 5539,
-      "scan_triangles": 3427,
-      "vertices": 6570,
+      "triangles": 6838,
+      "scan_triangles": 3342,
+      "vertices": 9271,
       "bounds": [
         [
           -24.799999237060547,
@@ -30,17 +30,17 @@
           -15.535040855407715
         ],
         [
-          36.64120101928711,
+          36.673858642578125,
           50.02000045776367,
-          15.822364807128906
+          13.183046340942383
         ]
       ]
     },
     {
       "name": "LODFar",
-      "triangles": 2665,
-      "scan_triangles": 1065,
-      "vertices": 3947,
+      "triangles": 3200,
+      "scan_triangles": 1044,
+      "vertices": 5057,
       "bounds": [
         [
           -24.799999237060547,
@@ -48,9 +48,9 @@
           -15.535040855407715
         ],
         [
-          36.64120101928711,
+          36.673858642578125,
           50.02000045776367,
-          15.82555103302002
+          13.182950973510742
         ]
       ]
     }
@@ -60,5 +60,5 @@
     2464
   ],
   "outer_shell_rebuilt": true,
-  "method": "Rebuilt dome, east and west roof sections, arcades and porch with repaired scan masonry."
+  "method": "Rebuilt roof junctions, fitted foundations and beveled stone ornaments over the archived scan."
 }

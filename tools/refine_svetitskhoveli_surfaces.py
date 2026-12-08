@@ -95,14 +95,14 @@ def refine_atlas(source, scan_reference):
     report.pop("active_east_triangles", None)
     report.pop("active_west_triangles", None)
     report["authored_near_triangles"] = len(west_mesh()[3])
-    report["method"] = "One shared atlas with a rebuilt dome, drum and western entrance, plus the scan-derived outer walls."
+    report["method"] = "One shared atlas for the scan-derived walls, rebuilt roof sections, foundation and carved stone."
     report["refinement"] = (
         "Modest per-projection local contrast and warm-neutral stone separation "
         "applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. "
         "The scanned exterior shares the porch’s limestone and clay colours. Subtle ashlar courses blend into the flatter walls. "
         "Baked photographic highlights are softened while the scanned relief and shadowed openings retain depth. "
         "Depth-based shading picks out recessed masonry. The modeled exterior uses that palette on the dome drum, vaulted nave and eastern gable. "
-        "The east fan, window surround and north door are hand-finished. "
+        "A limestone and rose-stone swatch colours the beveled ornament, while finer incisions remain in the texture. "
         "The existing UVs and atlas dimensions are retained."
     )
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

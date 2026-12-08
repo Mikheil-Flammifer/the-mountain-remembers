@@ -37,6 +37,20 @@ def build_east_roofs(face):
             "east_roof",
             aligned=True,
         )
+        # Run the old slope beneath the crossing and the drum. The small
+        # drop keeps its upper course clear of the main tile surface.
+        lap_start, lap_end = CROSSING - 0.12, -5.00
+        face(
+            [
+                point(lap_start, EAVE - 0.03, lip),
+                point(lap_end, EAVE - 0.03, lip),
+                point(lap_end, RIDGE - 0.50, 0),
+                point(lap_start, RIDGE - 0.50, 0),
+            ],
+            [0, 1, side],
+            "east_roof",
+            aligned=True,
+        )
         # The eave and return cover the torn orange edge of the scan.
         face(
             [
@@ -250,6 +264,18 @@ def build_transept_roofs(face):
                 (first[0], first[1], start),
             ]
             face(bounds, [0, 1, 0], "transept_roof", aligned=True)
+            lap_end = start - 1.30 * direction
+            face(
+                [
+                    (first[0], first[1] - 0.12, start + 0.12 * direction),
+                    (last[0], last[1] - 0.12, start + 0.12 * direction),
+                    (last[0], last[1] - 0.12, lap_end),
+                    (first[0], first[1] - 0.12, lap_end),
+                ],
+                [0, 1, 0],
+                "transept_roof",
+                aligned=True,
+            )
             # A slim clay return closes the rake against the retained carving.
             face(
                 [
