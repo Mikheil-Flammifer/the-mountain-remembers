@@ -101,7 +101,8 @@ def refine_atlas(source, scan_reference):
         "applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. "
         "The scanned exterior shares the porch’s limestone and clay colours. Subtle ashlar courses blend into the flatter walls. "
         "Baked photographic highlights are softened while the scanned relief and shadowed openings retain depth. "
-        "Depth-based shading picks out recessed masonry. The east fan, window surround and north door are hand-finished. "
+        "Depth-based shading picks out recessed masonry. The rebuilt upper arcade and foundation courses share the west entrance palette. "
+        "The east fan, window surround and north door are hand-finished. "
         "The existing UVs and atlas dimensions are retained."
     )
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

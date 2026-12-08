@@ -18,6 +18,23 @@ func _ray(world: World3D, from: Vector3, to: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	return world.direct_space_state.intersect_ray(query)
 
+func _check_nave_shell(cathedral: Node3D) -> void:
+	for lod_name in ["LODNear", "LODMid", "LODFar"]:
+		var detail := cathedral.get_node("Visuals/" + lod_name) as MeshInstance3D
+		var shell := detail.mesh.generate_triangle_mesh()
+		# A ray through the arch must reach its masonry back. Alongside it,
+		# the pier is closer to the roof edge. Check both sides at all LODs.
+		for sign_z in [-1.0, 1.0]:
+			var recess := shell.intersect_segment(Vector3(13.37, 19.8, 7.3 * sign_z), Vector3(13.37, 19.8, 4.5 * sign_z))
+			var pier := shell.intersect_segment(Vector3(11.10, 20.1, 7.3 * sign_z), Vector3(11.10, 20.1, 4.5 * sign_z))
+			_check(not recess.is_empty() and absf(recess.position.z) < 5.45, "%s has a recessed arcade back." % lod_name)
+			_check(not pier.is_empty() and absf(pier.position.z) > 5.6, "%s keeps a solid arcade pier." % lod_name)
+			var vault := shell.intersect_segment(Vector3(13.37, 19.8, 5.55 * sign_z), Vector3(13.37, 22.1, 5.55 * sign_z))
+			_check(not vault.is_empty() and vault.position.y < 21.1, "%s closes the arcade above the opening." % lod_name)
+		var sill := shell.intersect_segment(Vector3(-27, 1.36, -5), Vector3(-22.5, 1.36, -5))
+		_check(not sill.is_empty(), "%s retains foundation masonry at courtyard level." % lod_name)
+
+
 func _run() -> void:
 	var resource := load(EXTERIOR) as PackedScene
 	if resource == null:
@@ -32,6 +49,8 @@ func _run() -> void:
 	await physics_frame
 	var cathedral := compound.get_node_or_null("Cathedral") as Node3D
 	_check(cathedral != null and cathedral.scene_file_path == EXISTING, "The original cathedral is instanced, not duplicated.")
+	if cathedral != null:
+		_check_nave_shell(cathedral)
 	var shadow := cathedral.get_node_or_null("ShadowShell") as MeshInstance3D
 	_check(shadow != null and shadow.mesh != null and shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "One solid shadow-only mesh covers all cathedral detail levels.")
 	var backing := cathedral.get_node_or_null("WallBacking") as MeshInstance3D

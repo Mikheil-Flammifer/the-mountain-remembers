@@ -10,6 +10,17 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from svetitskhoveli_arcades import (
+    ARC_BASE,
+    NAVE_EAVE,
+    NAVE_END,
+    NAVE_RIDGE,
+    NAVE_START,
+    NAVE_WIDTH,
+    build_arcades,
+    paint_arcade,
+    retained_scan_triangles,
+)
 
 ASSET = Path("assets/environments/svetitskhoveli")
 SIZE = 2464
@@ -18,9 +29,12 @@ PANELS = {
     "upper": (9, 1863, -13.8, 29.0, 20),
     "narthex": (581, 1863, -13.8, 18.0, 22),
     "porch": (1205, 1863, -5.5, 11.6, 34),
-    "side": (1595, 1863, 20.0, 27.9, 21),
+    "side": (1595, 1863, 19.0, 27.9, 21),
     "flags": (821, 2300, 28.0, 3.0, 22),
     "vault": (587, 2300, 28.0, 7.20, 22),
+    "nave_wall": (1240, 1620, 6.35, 23.45, 28),
+    "nave_recess": (1750, 1620, 6.35, 23.45, 28),
+    "plinth": (2240, 1620, -14.4, 2.5, 8.5),
     "roof": (2018, 1863, 19.5, 14.0, 21),
 }
 LIMESTONE = (165, 144, 114)
@@ -32,20 +46,41 @@ SKEW = 0.044
 def west_mesh():
     positions, normals, uv, triangles = [], [], [], []
 
-    def face(points, outward, panel):
+    def face(points, outward, panel, *, aligned=False):
         local = np.array(points, dtype=float)
         # The longitudinal axis is slightly oblique to the project's X-axis.
         x, y, z = local.T
-        world = np.column_stack((x - SKEW * z, y, z + SKEW * (x - 16)))
+        world = (
+            local
+            if aligned
+            else np.column_stack((x - SKEW * z, y, z + SKEW * (x - 16)))
+        )
         normal = np.cross(world[1] - world[0], world[2] - world[0])
         normal /= np.linalg.norm(normal)
         if np.dot(normal, outward) < 0:
             world, local, normal = world[::-1], local[::-1], -normal
         x, y, z = local.T
-        left, top, umin, vmax, scale = PANELS[panel]
-        u = x if panel in ("roof", "side", "vault", "flags") else -z
-        v = z if panel in ("roof", "flags") else y
-        texels = np.column_stack((left + (u - umin) * scale, top + (vmax - v) * scale))
+        atlas_panel = {"nave_roof": "roof", "side_plinth": "plinth"}.get(panel, panel)
+        left, top, umin, vmax, scale = PANELS[atlas_panel]
+        longitudinal = atlas_panel in (
+            "roof",
+            "side",
+            "vault",
+            "flags",
+            "nave_wall",
+            "nave_recess",
+        )
+        u = x if longitudinal else -z
+        if panel == "nave_roof":
+            u = x + 13.2
+        v = z if atlas_panel in ("roof", "flags") else y
+        texel_y = scale
+        if atlas_panel == "plinth":
+            u = x - 20.0 if panel == "side_plinth" else z
+            texel_y = 46
+        texels = np.column_stack(
+            (left + (u - umin) * scale, top + (vmax - v) * texel_y)
+        )
         start = len(positions)
         positions.extend(world)
         normals.extend([normal] * len(world))
@@ -54,23 +89,26 @@ def west_mesh():
             (start, start + i, start + i + 1) for i in range(1, len(world) - 1)
         )
 
-    def tier(back, front, width, eave, ridge, panel, bottom=BASE, cap=True):
+    def tier(
+        back, front, width, eave, ridge, panel, bottom=BASE, cap=True, side_walls=True
+    ):
         # Sloped faces are continuous across each gable. Stone wall caps and
         # projecting eaves have depth so their silhouette reads in side light.
         for sign in (-1, 1):
             wall = sign * width
             lip = sign * (width + 0.18)
             high = eave + 0.13
-            face(
-                [
-                    (back, bottom, wall),
-                    (front, bottom, wall),
-                    (front, eave, wall),
-                    (back, eave, wall),
-                ],
-                [0, 0, sign],
-                "side",
-            )
+            if side_walls:
+                face(
+                    [
+                        (back, bottom, wall),
+                        (front, bottom, wall),
+                        (front, eave, wall),
+                        (back, eave, wall),
+                    ],
+                    [0, 0, sign],
+                    "side",
+                )
             face(
                 [
                     (back, eave, wall),
@@ -79,7 +117,7 @@ def west_mesh():
                     (back, high, lip),
                 ],
                 [0, -1, sign],
-                "roof",
+                "roof" if side_walls else "nave_roof",
             )
             face(
                 [
@@ -89,7 +127,7 @@ def west_mesh():
                     (back, ridge, 0),
                 ],
                 [0, 1, sign],
-                "roof",
+                "roof" if side_walls else "nave_roof",
             )
             face(
                 [
@@ -120,8 +158,18 @@ def west_mesh():
 
     # The scanner crop breaks off between 21 and 22 m. Tuck the rear edge
     # underneath its irregular boundary and match the original clerestory.
-    tier(20.75, 22.48, 12.65, 13.55, 19.18, "upper")
-    tier(20.75, 22.48, 5.95, 23.02, 27.78, "upper", 17.0)
+    tier(19.48, 22.48, 12.30, 13.49, 19.18, "upper")
+    tier(
+        NAVE_START,
+        NAVE_END,
+        NAVE_WIDTH,
+        NAVE_EAVE,
+        NAVE_RIDGE,
+        "upper",
+        ARC_BASE,
+        side_walls=False,
+    )
+    build_arcades(face)
     tier(22.48, 28.98, 12.33, 8.38, 13.55, "narthex")
     tier(22.48, 28.98, 4.68, 14.48, 16.96, "narthex", 11.30)
 
@@ -163,10 +211,76 @@ def west_mesh():
         [0, 1, 0],
         "flags",
     )
+    # Replace the broken ground edge with stepped masonry fitted to
+    # horizontal scan sections. Start the side runs clear of both doors.
+    build_plinth(
+        face,
+        [
+            [-22.93, -13.9],
+            [-23.37, -8.0],
+            [-23.76, -2.0],
+            [-24.16, 4.0],
+            [-24.80, 10.7],
+        ],
+        [-1, 0, 0],
+        "plinth",
+    )
+    build_plinth(
+        face,
+        [[10.2, -13.16], [15.5, -12.93], [20.0, -12.75], [22.44, -12.30]],
+        [0, 0, -1],
+        "side_plinth",
+    )
+    build_plinth(
+        face,
+        [[10.65, 12.43], [16.2, 12.66], [20.45, 12.82], [22.44, 12.81]],
+        [0, 0, 1],
+        "side_plinth",
+    )
     # Shared normals/UVs are welded off-line; no extra material or scene node.
     attrs = np.column_stack((positions, normals, uv)).astype(np.float32)
     unique, remap = np.unique(attrs, axis=0, return_inverse=True)
     return unique[:, :3], unique[:, 3:6], unique[:, 6:], remap[np.asarray(triangles)]
+
+
+def build_plinth(face, footprint, outward, panel):
+    # The last course tucks inside the retained scan to avoid a raised seam.
+    profile = (
+        (0.0, 1.02),
+        (0.0, 1.40),
+        (0.09, 1.51),
+        (0.09, 1.67),
+        (0.30, 1.90),
+        (0.53, 1.91),
+    )
+    offset = np.array([outward[0], outward[2]])
+
+    def position(point, course):
+        inset, height = course
+        x, z = point - inset * offset
+        return (x, height, z)
+
+    for start, end in pairwise(np.asarray(footprint)):
+        for lower, upper in pairwise(profile):
+            face(
+                [
+                    position(start, lower),
+                    position(end, lower),
+                    position(end, upper),
+                    position(start, upper),
+                ],
+                np.array(outward) + [0, 0.30, 0],
+                panel,
+                aligned=True,
+            )
+    for end, facing in ((0, footprint[0]), (-1, footprint[-1])):
+        boundary = np.asarray(facing)
+        inward = boundary - 0.54 * offset
+        cap = [position(inward, (0, profile[0][1]))]
+        cap.extend(position(boundary, course) for course in profile)
+        cap.append(position(inward, (0, profile[-1][1])))
+        direction = boundary - np.asarray(footprint[1 if end == 0 else -2])
+        face(cap, [direction[0], 0, direction[1]], panel, aligned=True)
 
 
 def replace_west_end():
@@ -176,6 +290,11 @@ def replace_west_end():
     original = binary.read_bytes()
     output = bytearray()
     repair = west_mesh()
+    old_metrics = json.loads((ASSET / "historical_metrics.json").read_text())
+    saved_scan_counts = {
+        lod["name"]: lod.get("scan_triangles") for lod in old_metrics["lods"]
+    }
+    retained_counts = {}
     for mesh in model["meshes"]:
         primitive = mesh["primitives"][0]
         ids = [
@@ -197,12 +316,21 @@ def replace_west_end():
         indices = arrays[3].reshape(-1, 3)
         # Original scanner triangles precede the authored extension at every LOD.
         # Fixed boundaries also permit an overlap at the ragged scan cut.
-        retained = {"LODNear": 23916, "LODMid": 6917, "LODFar": 2116}[mesh["name"]]
+        retained = (
+            saved_scan_counts.get(mesh["name"])
+            or {
+                "LODNear": 23916,
+                "LODMid": 6917,
+                "LODFar": 2116,
+            }[mesh["name"]]
+        )
         scan, previous = indices[:retained], indices[retained:]
-        if len(previous) not in (68, 83, len(repair[3])) or np.any(
+        if len(previous) not in (68, 83, 151, len(repair[3])) or np.any(
             arrays[0][scan, 0].min(axis=1) >= 22
         ):
             raise ValueError("Unexpected scan boundary in " + mesh["name"])
+        scan = retained_scan_triangles(arrays[0], scan)
+        retained_counts[mesh["name"]] = len(scan)
         used, remap = np.unique(scan, return_inverse=True)
         new = [np.concatenate((a[used], b)) for a, b in zip(arrays[:3], repair[:3])]
         new.append(
@@ -221,7 +349,7 @@ def replace_west_end():
     metrics = {
         "lods": [],
         "atlas": [SIZE, SIZE],
-        "method": "Cleaned scan with measured western roof setbacks, narthex and recessed porch on one atlas.",
+        "method": "Cleaned scan with rebuilt western nave arcades, roof, narthex and porch on one atlas.",
     }
     for mesh in model["meshes"]:
         group = mesh["primitives"][0]
@@ -231,6 +359,7 @@ def replace_west_end():
             {
                 "name": mesh["name"],
                 "triangles": indices["count"] // 3,
+                "scan_triangles": retained_counts[mesh["name"]],
                 "vertices": positions["count"],
                 "bounds": [positions["min"], positions["max"]],
             }
@@ -267,7 +396,7 @@ def paint_panel(name, width, height, source, seed):
     _, _, umin, vmax, scale = PANELS[name]
     yy, xx = np.mgrid[:height, :width]
     u = (xx - 4.5) / scale + umin
-    y = vmax - (yy - 4.5) / scale
+    y = vmax - (yy - 4.5) / (46 if name == "plinth" else scale)
     rng = np.random.default_rng(seed)
 
     def noise(cells):
@@ -381,9 +510,14 @@ def paint_panel(name, width, height, source, seed):
                 * ((edge >= 0) & (edge < 0.42) & (y > 4.30))
             )
             rgb += relief[..., None]
+        if name in ("nave_wall", "nave_recess"):
+            paint_arcade(rgb, u, y, name)
         if name == "side":
             cornice = np.where(u < 22.48, 13.46, np.where(u < 29.0, 8.28, 7.12))
             rgb += (band(cornice) + band(cornice - 0.24, 0.55))[..., None]
+        if name == "plinth":
+            rgb += (band(1.48, 0.54) + band(1.85, 0.46))[..., None]
+            rgb -= (7 * np.clip((1.66 - y) / 0.48, 0, 1))[..., None]
         if name == "vault":
             rgb *= np.clip(0.62 + 0.25 * (u - 29) / 7.3, 0.59, 0.91)[..., None]
         if name == "flags":
@@ -408,6 +542,9 @@ def paint_atlas(atlas):
         "vault": (203, 157),
         "flags": (203, 145),
         "roof": (391, 595),
+        "nave_wall": (472, 221),
+        "nave_recess": (472, 221),
+        "plinth": (215, 80),
     }
     for index, (name, (width, height)) in enumerate(extents.items()):
         left, top, *_ = PANELS[name]

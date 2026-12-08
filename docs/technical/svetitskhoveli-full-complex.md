@@ -41,15 +41,17 @@ Historical references:
 
 | Part | Triangles |
 | --- | ---: |
-| Existing cathedral near LOD | 24,067 |
-| Existing cathedral mid LOD | 7,068 |
-| Existing cathedral far LOD | 2,267 |
+| Cathedral near LOD | 22,089 |
+| Cathedral mid LOD | 6,781 |
+| Cathedral far LOD | 2,469 |
 | New masonry and battlements | 10,944 |
 | Clay roofs | 12 |
 | Dark architectural recesses | 138 |
 | Total added geometry | 11,094 |
 
 The enclosure is static. Three merged mesh instances use two small repeating textures (1024px stone and 512px clay), and the masonry uses the courtyard's height-based tint. Geometry is saved in the project, with simple collision proxies and no dynamic simulation. There are 29 explicit box/cylinder collision proxies, with separate gate piers and overhead collision leaving the openings clear. Collision and wall top access are approximate; only ground-level exterior traversal is intended. The palace remains exterior geometry. The church interior loads through the south-door portal. The prototype ground and paths are authored for the standalone scene, not modern roads extracted from the scan.
+
+The upper nave rebuild replaces broken scan surfaces with backed arches and closes the junction between the roof and western gable. Fitted plinth courses hide openings along the foundation. The repair shares the existing material and atlas across all three detail levels. [Godot comparison](../previews/svetitskhoveli_nave_repair.webp)
 
 ## Measured frame times
 
