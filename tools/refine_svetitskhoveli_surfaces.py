@@ -52,6 +52,7 @@ def paint_window_recesses(atlas):
 
 def refine_atlas(source, scan_reference):
     from svetitskhoveli_masonry import unify_masonry
+    from svetitskhoveli_relief import finish_east_gable, paint_north_door
     from svetitskhoveli_tower import paint_tower, read_scan_reference
 
     image = Image.open(source).convert("RGB")
@@ -87,6 +88,8 @@ def refine_atlas(source, scan_reference):
     reference = read_scan_reference(scan_reference)
     unify_masonry(result, report["projections"], reference, rng)
     paint_tower(result, reference)
+    finish_east_gable(result)
+    paint_north_door(result)
     output = EXTERIOR / "living_fresco.webp"
     image_from(result).save(output, quality=96, method=6)
     report["atlas_bytes"] = output.stat().st_size
@@ -98,6 +101,7 @@ def refine_atlas(source, scan_reference):
         "applied to the original Living Fresco atlas, with scanned window grids painted into dark recesses. "
         "The scanned exterior shares the porch’s limestone and clay colours. Subtle ashlar courses blend into the flatter walls. "
         "Baked photographic highlights are softened while the scanned relief and shadowed openings retain depth. "
+        "Depth-based shading picks out recessed masonry. The east fan, window surround and north door are hand-finished. "
         "The existing UVs and atlas dimensions are retained."
     )
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -174,6 +174,18 @@ def build_masonry():
             recess.face([(x, spring, z), (x, spring + r*np.sin(a), z + r*np.cos(a)),
                          (x, spring + r*np.sin(b), z + r*np.cos(b))],
                         [-1,0,0], True, project_apse)
+    # Fit the oak leaves just behind the north jambs. Map the clean part of the
+    # matching atlas doorway so the inset covers the bright scan fragments.
+    recess.face(
+        [(7.24, 1.02, -12.63), (8.83, 1.02, -12.78),
+         (8.83, 4.37, -12.78), (7.24, 4.37, -12.63)],
+        [0, 0, -1],
+        True,
+        lambda point: (
+            (1761.5 - (point[0] - 7.24) * 13.8) / 2464,
+            1 - (874.5 - (point[1] - 1.02) * 15.6) / 2464,
+        ),
+    )
     recess.write("west_recess_insets.obj")
 
     # A single closed, coarse caster stays present across all visual LODs.
