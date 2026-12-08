@@ -1,28 +1,31 @@
 extends Control
-## Living Fresco gameplay HUD: compact enamel-style meters, bronze medallions,
-## and item-specific illustrated icons. No per-frame work while fully settled.
+## Gameplay vitals and equipped-item portraits. Animates only while values settle
+## or a shield impact is visible.
 
 const Stats = preload("res://actors/components/player_stats.gd")
 const Equipment = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
-const MEDALLION: Texture2D = preload("res://assets/ui/equipment/medallion.svg")
-const EMPTY_SHIELD: Texture2D = preload("res://assets/ui/equipment/khevsur_shield_riveted.svg")
-const EMPTY_SWORD: Texture2D = preload("res://assets/ui/equipment/georgian_straight_sword.svg")
+const SLOT_WELL: Texture2D = preload("res://assets/ui/equipment/slot_well.svg")
+const EMPTY_SHIELD: Texture2D = preload("res://assets/ui/equipment/khevsur_shield_riveted.webp")
+const EMPTY_SWORD: Texture2D = preload("res://assets/ui/equipment/georgian_straight_sword.webp")
 
-const IVORY := Color("f0e4ca")
-const GOLD := Color("c6a570")
-const DARK_GOLD := Color("725435")
-const SHADOW := Color(0.045, 0.035, 0.025, 0.92)
-const INSET := Color("211c17")
-const HEALTH := Color("a34135")
-const HEALTH_LIGHT := Color("e59471")
-const STAMINA := Color("637d3f")
-const STAMINA_LIGHT := Color("bdc987")
-const MUTED := Color("b0a28a")
-const GUARD_LIGHT := Color("e3d3a2")
-const GUARD_BREAK := Color("e18566")
+const MARGIN := 26.0
+const GEAR_SIZE := Vector2(244, 141)
+const IMPACT_DURATION := 0.32
+const INK := Color(0.066, 0.067, 0.062, 0.93)
+const SHADOW := Color(0.025, 0.023, 0.02, 0.74)
+const BRONZE := Color("74634b")
+const RULE := Color("463e33")
+const PAPER := Color("f4e9d6")
+const MUTED := Color("beb5a5")
+const HEALTH_LIGHT := Color("eda98e")
+const STAMINA_LIGHT := Color("b8d3a6")
+const GUARD_LIGHT := Color("eaca89")
+const GUARD_BREAK := Color("ed947b")
 
+var _health_fill := _make_fill(HEALTH_LIGHT, Color("b25344"), Color("7c322e"))
+var _stamina_fill := _make_fill(STAMINA_LIGHT, Color("648e64"), Color("36573e"))
 var _stats: Stats
 var _equipment: Equipment
 var _shown_health: float = 0.0
@@ -60,14 +63,13 @@ func set_actor(stats: Stats, equipment: Equipment) -> void:
 
 
 func _on_stats_changed() -> void:
-	# Actual values remain authoritative; the visual fills catch up smoothly.
 	set_process(true)
 	queue_redraw()
 
 
 func _on_shield_impact(blocked: bool) -> void:
 	_last_block_succeeded = blocked
-	_impact_flash = 0.32
+	_impact_flash = IMPACT_DURATION
 	set_process(true)
 	queue_redraw()
 
@@ -97,95 +99,86 @@ func _draw() -> void:
 
 
 func _draw_vitals() -> void:
-	var width := minf(324.0, maxf(170.0, size.x * 0.50 - 40.0))
-	var x := 29.0
-	# The dark shaped backplate keeps the text legible against warm limestone,
-	# snow, and dark interiors without turning the HUD into a large black box.
-	var panel := PackedVector2Array([
-		Vector2(x - 13, 16), Vector2(x + width + 9, 16),
-		Vector2(x + width + 16, 23), Vector2(x + width + 16, 126),
-		Vector2(x + width + 9, 133), Vector2(x - 13, 133),
-		Vector2(x - 20, 126), Vector2(x - 20, 23)
-	])
-	draw_colored_polygon(panel, Color(0.065, 0.05, 0.04, 0.78))
-	var outline := panel.duplicate()
-	outline.append(panel[0])
-	draw_polyline(outline, DARK_GOLD, 1.0, true)
-	draw_line(Vector2(x - 7, 18), Vector2(x + 35, 18), GOLD, 1.0, true)
-	draw_line(Vector2(x + width - 35, 18), Vector2(x + width + 7, 18), GOLD, 1.0, true)
+	var width := clampf(size.x * 0.36, 208.0, 316.0)
+	var panel := Rect2(MARGIN, MARGIN, width, 116)
+	_draw_panel(panel)
+	var row := Rect2(panel.position + Vector2(14, 12), Vector2(width - 28, 33))
+	_draw_vital(row, tr("Health"), _stats.health, _stats.max_health(), _shown_health, _health_fill, HEALTH_LIGHT)
+	row.position.y += 37
+	row.size.y = 29
+	_draw_vital(row, tr("Stamina"), _stats.stamina, _stats.max_stamina(), _shown_stamina, _stamina_fill, STAMINA_LIGHT)
 
-	_text(Vector2(x, 36), tr("Health"), 15, IVORY)
-	_text(Vector2(x, 36), _vital_text(_stats.health, _stats.max_health()), 14, IVORY, width, HORIZONTAL_ALIGNMENT_RIGHT)
-	_bar(Rect2(x, 43, width, 17), _shown_health / _stats.max_health(), HEALTH, HEALTH_LIGHT)
-	_text(Vector2(x, 78), tr("Stamina"), 14, IVORY)
-	_text(Vector2(x, 78), _vital_text(_stats.stamina, _stats.max_stamina()), 13, IVORY, width, HORIZONTAL_ALIGNMENT_RIGHT)
-	_bar(Rect2(x, 84, width, 12), _shown_stamina / _stats.max_stamina(), STAMINA, STAMINA_LIGHT)
 	var levels := tr("Health %d · Strength %d · Endurance %d") % [_stats.health_level, _stats.strength_level, _stats.endurance_level]
-	_text(Vector2(x, 116), levels, 13, IVORY, width, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_line(Vector2(x, 125), Vector2(x + width * 0.5 - 8, 125), DARK_GOLD, 1.0, true)
-	draw_line(Vector2(x + width * 0.5 + 8, 125), Vector2(x + width, 125), DARK_GOLD, 1.0, true)
-	_diamond(Vector2(x + width * 0.5, 125), 3.0, GOLD)
+	var divider := Vector2(row.position.x, panel.position.y + 90)
+	draw_line(divider, divider + Vector2(row.size.x, 0), RULE)
+	_text(divider + Vector2(0, 17), levels, 12, MUTED, row.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-func _vital_text(current: float, maximum: float) -> String:
-	return "%d / %d" % [ceili(current), roundi(maximum)]
+func _draw_vital(row: Rect2, label: String, current: float, maximum: float, shown: float, fill: Texture2D, accent: Color) -> void:
+	var baseline := row.position + Vector2(0, 12)
+	var value := "%d / %d" % [ceili(current), roundi(maximum)]
+	var value_width := get_theme_default_font().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	_text(baseline, label, 14, PAPER, row.size.x - value_width - 12)
+	_text(baseline + Vector2(row.size.x - value_width, 0), value, 13, accent)
 
-
-func _bar(rect: Rect2, ratio: float, pigment: Color, highlight: Color) -> void:
-	draw_rect(Rect2(rect.position + Vector2(0, 3), rect.size).grow(3.0), SHADOW)
-	draw_rect(rect.grow(3.0), DARK_GOLD)
-	draw_rect(rect.grow(2.0), GOLD)
-	draw_rect(rect.grow(1.0), INSET)
-	draw_rect(rect, Color("302a24"))
-	var inner := rect.grow(-1.0)
-	var fill_width := inner.size.x * clampf(ratio, 0.0, 1.0)
+	var track := Rect2(row.position + Vector2(0, 20), row.size - Vector2(0, 20))
+	draw_rect(track.grow(1), RULE)
+	draw_rect(track, Color("10110f"))
+	draw_line(track.position + Vector2(0, 1), Vector2(track.end.x, track.position.y + 1), Color("242622"))
+	var inner := track.grow(-2)
+	var ratio := clampf(shown / maximum, 0.0, 1.0)
+	var fill_width := inner.size.x * ratio
 	if fill_width > 0.0:
-		# Six broad painted tonal bands, not a runtime shader or animated texture.
-		for i in range(6):
-			var y := floorf(inner.size.y * i / 6.0)
-			var bottom := floorf(inner.size.y * (i + 1) / 6.0)
-			var tone := highlight.lerp(pigment, float(i) / 5.0).darkened(float(i) * 0.035)
-			draw_rect(Rect2(inner.position + Vector2(0, y), Vector2(fill_width, bottom - y)), tone)
-		draw_line(inner.position + Vector2(fill_width, 1), inner.position + Vector2(fill_width, inner.size.y - 1), highlight, 1.0, true)
-	draw_line(rect.position + Vector2(0, -2), Vector2(rect.end.x, rect.position.y - 2), IVORY.darkened(0.18), 1.0, true)
-	_diamond(Vector2(rect.position.x - 4, rect.get_center().y), 4.0, GOLD)
-	_diamond(Vector2(rect.end.x + 4, rect.get_center().y), 4.0, GOLD)
+		draw_texture_rect(fill, Rect2(inner.position, Vector2(fill_width, inner.size.y)), false)
+		if ratio < 1.0:
+			draw_rect(Rect2(Vector2(inner.position.x + fill_width - minf(1, fill_width), inner.position.y),
+				Vector2(minf(1, fill_width), inner.size.y)), accent)
+	for fraction in [0.25, 0.5, 0.75]:
+		var notch := Vector2(roundf(inner.position.x + inner.size.x * fraction) + 0.5, track.end.y)
+		draw_line(notch, notch - Vector2(0, 3), Color(0.08, 0.075, 0.065, 0.64))
 
 
 func _draw_equipment() -> void:
-	# Keep these anchored to the lower left, independent of viewport height.
-	var left := Vector2(65, size.y - 77)
-	var right := Vector2(173, size.y - 77)
-	var upper := Vector2(119, size.y - 162)
+	var panel := Rect2(Vector2(MARGIN, size.y - MARGIN - GEAR_SIZE.y), GEAR_SIZE)
+	_draw_panel(panel)
 	var shield := _get_item(&"left_hand")
 	var sword := _get_item(&"right_hand")
-	var has_shield := shield != null
-	var has_sword := sword != null
-	var guarding := has_shield and _stats.guarding
+	var left := panel.position + Vector2(61, 53)
+	var right := panel.position + Vector2(183, 53)
+	var guarding := shield != null and _stats.guarding
+	var divider := panel.position + Vector2(GEAR_SIZE.x * 0.5, 15)
+	draw_line(divider, divider + Vector2(0, 95), RULE)
 
-	draw_line(left + Vector2(30, -30), upper + Vector2(-16, 21), DARK_GOLD, 2.0, true)
-	draw_line(right + Vector2(-30, -30), upper + Vector2(16, 21), DARK_GOLD, 2.0, true)
-	_medallion(upper, 31, false, false)
-	_diamond(upper, 10.0, MUTED.darkened(0.45))
-	_diamond(upper, 5.0, INSET)
-	_text(upper + Vector2(-45, -35), tr("Reserved"), 11, MUTED, 90, HORIZONTAL_ALIGNMENT_CENTER)
-
-	_medallion(left, 47, has_shield, guarding)
-	_medallion(right, 47, has_sword, false)
-	_item_art(left, get_equipped_icon(&"left_hand"), EMPTY_SHIELD, has_shield)
-	_item_art(right, get_equipped_icon(&"right_hand"), EMPTY_SWORD, has_sword)
-	if _impact_flash > 0.0:
+	_draw_slot(left, shield, EMPTY_SHIELD, &"left_hand", &"toggle_shield")
+	_draw_slot(right, sword, EMPTY_SWORD, &"right_hand", &"toggle_sword")
+	if guarding:
+		draw_arc(left, 43.5, 0, TAU, 80, GUARD_LIGHT, 1.5, true)
+	if _impact_flash > 0.0 and shield != null:
 		var flash_color := GUARD_LIGHT if _last_block_succeeded else GUARD_BREAK
-		flash_color.a = _impact_flash / 0.32
-		draw_arc(left, 45, 0.0, TAU, 64, flash_color, 3.0, true)
+		flash_color.a = _impact_flash / IMPACT_DURATION
+		draw_arc(left, 45.5, 0, TAU, 80, flash_color, 2.0, true)
 
-	# Name the actual design, not just the equipment category.
-	_text(left + Vector2(-52, 54), _short_name(shield, &"left_hand"), 12, IVORY if has_shield else MUTED, 104, HORIZONTAL_ALIGNMENT_CENTER)
-	_text(right + Vector2(-52, 54), _short_name(sword, &"right_hand"), 12, IVORY if has_sword else MUTED, 104, HORIZONTAL_ALIGNMENT_CENTER)
-	_key_hint(left + Vector2(0, 65), InputLabels.key_label(&"toggle_shield"))
-	_key_hint(right + Vector2(0, 65), InputLabels.key_label(&"toggle_sword"))
-	if has_shield:
-		_text(Vector2(13, size.y - 133), tr("%s Guard") % InputLabels.key_label(&"guard_shield"), 11, GUARD_LIGHT if guarding else IVORY, 104, HORIZONTAL_ALIGNMENT_CENTER)
+	if shield != null:
+		var hint := tr("%s Guard") % InputLabels.key_label(&"guard_shield")
+		var rule := panel.position + Vector2(14, 118)
+		draw_line(rule, rule + Vector2(panel.size.x - 28, 0), RULE)
+		_text(rule + Vector2(0, 16), hint, 12, GUARD_LIGHT if guarding else MUTED, panel.size.x - 28, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_slot(center: Vector2, item: EquipmentItem, fallback: Texture2D, slot: StringName, action: StringName) -> void:
+	var equipped := item != null
+	var tint := Color.WHITE if equipped else Color(0.66, 0.64, 0.59, 1)
+	draw_texture_rect(SLOT_WELL, Rect2(center - Vector2(45, 45), Vector2(90, 90)), false, tint)
+	var portrait := item.hud_icon if equipped else null
+	var portrait_rect := Rect2(center - Vector2(40, 40), Vector2(80, 80))
+	if portrait != null:
+		var shadow := Rect2(portrait_rect.position + Vector2(1, 2), portrait_rect.size)
+		draw_texture_rect(portrait, shadow, false, Color(0, 0, 0, 0.54))
+		draw_texture_rect(portrait, portrait_rect, false)
+	elif not equipped:
+		draw_texture_rect(fallback, portrait_rect, false, Color(0.68, 0.64, 0.56, 0.24))
+	_key_hint(center + Vector2(33, 31), InputLabels.key_label(action))
+	_text(center + Vector2(-58, 58), _short_name(item, slot), 13, PAPER if equipped else MUTED, 116, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _get_item(slot: StringName) -> EquipmentItem:
@@ -216,30 +209,34 @@ func _short_name(item: EquipmentItem, slot: StringName) -> String:
 			return tr(item.display_name)
 
 
-func _medallion(center: Vector2, radius: float, active: bool, guarding: bool) -> void:
-	var tint := Color.WHITE if active else Color(0.67, 0.62, 0.53, 0.88)
-	draw_texture_rect(MEDALLION, Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2), false, tint)
-	if guarding:
-		draw_arc(center, radius - 2.0, 0.0, TAU, 64, GUARD_LIGHT, 2.5, true)
-
-
-func _item_art(center: Vector2, icon: Texture2D, fallback: Texture2D, active: bool) -> void:
-	var texture := icon if icon != null else fallback
-	var tint := Color.WHITE if active else Color(0.55, 0.48, 0.38, 0.31)
-	draw_texture_rect(texture, Rect2(center - Vector2(42, 42), Vector2(84, 84)), false, tint)
+func _draw_panel(rect: Rect2) -> void:
+	var start := rect.position
+	var end := rect.end
+	const CUT := 7.0
+	var edge := PackedVector2Array([
+		start + Vector2(CUT, 0), Vector2(end.x - CUT, start.y),
+		Vector2(end.x, start.y + CUT), Vector2(end.x, end.y - CUT),
+		end - Vector2(CUT, 0), Vector2(start.x + CUT, end.y),
+		Vector2(start.x, end.y - CUT), start + Vector2(0, CUT),
+	])
+	var shadow := edge.duplicate()
+	for i in range(shadow.size()):
+		shadow[i].y += 3.0
+	draw_colored_polygon(shadow, SHADOW)
+	draw_colored_polygon(edge, INK)
+	edge.append(edge[0])
+	draw_polyline(edge, RULE, 1.0, true)
+	draw_line(start + Vector2(CUT, 0), Vector2(end.x - CUT, start.y), BRONZE, 1.0, true)
+	draw_line(start + Vector2(1, CUT + 1), start + Vector2(1, 27), BRONZE, 1.0, true)
 
 
 func _key_hint(center: Vector2, key: String) -> void:
 	var font := get_theme_default_font()
-	var width := maxf(19.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 8.0)
-	var rect := Rect2(center - Vector2(width * 0.5, 7), Vector2(width, 15))
-	draw_rect(rect, SHADOW)
-	draw_rect(rect, DARK_GOLD, false, 1.0)
-	_text(rect.position + Vector2(0, 11), key, 10, IVORY, width, HORIZONTAL_ALIGNMENT_CENTER)
-
-
-func _diamond(center: Vector2, radius: float, color: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([center + Vector2(0, -radius), center + Vector2(radius, 0), center + Vector2(0, radius), center + Vector2(-radius, 0)]), color)
+	var width := clampf(ceilf(font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x) + 8, 19, 50)
+	var rect := Rect2(center - Vector2(width * 0.5, 8), Vector2(width, 17))
+	draw_rect(rect, Color("151510"))
+	draw_rect(rect, BRONZE, false, 1.0)
+	_text(rect.position + Vector2(1, 12), key, 11, PAPER, width - 2, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _text(at: Vector2, value: String, font_size: int, color: Color, width: float = -1.0, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
@@ -248,5 +245,16 @@ func _text(at: Vector2, value: String, font_size: int, color: Color, width: floa
 	if width > 0:
 		while fitted > 9 and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, fitted).x > width:
 			fitted -= 1
-	draw_string(font, at + Vector2(1, 2), value, alignment, width, fitted, SHADOW)
 	draw_string(font, at, value, alignment, width, fitted, color)
+
+
+static func _make_fill(highlight: Color, middle: Color, base: Color) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	gradient.colors = PackedColorArray([highlight, middle, base])
+	var texture := GradientTexture2D.new()
+	texture.width = 2
+	texture.height = 32
+	texture.gradient = gradient
+	texture.fill_to = Vector2(0, 1)
+	return texture

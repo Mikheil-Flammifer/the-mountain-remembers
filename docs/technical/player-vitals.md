@@ -1,6 +1,13 @@
 # Player vitals and progression
 
-Author-requested HUD milestone. The Living Fresco HUD now has a restrained dark backplate, enamel-style red/olive meters with animated fills, engraved bronze circular medallions, and four distinct illustrated item icons. The original player equipment source records guide the icon artwork: the large riveted steel shield has its ringed bands and stepped central boss plate, the smaller dark shield has four reinforcing plates; the curved and straight swords have different blade silhouettes, guards and grips. These are authored SVG illustrations of the current game designs, not exact rendered mesh thumbnails or historical reconstructions. All five small 192-pixel SVG assets are imported by Godot. Each item definition owns its icon reference; the HUD uses the actual equipped item. Unequipped slots are subdued, while raised guard and confirmed impacts have distinct ring highlights. Short names, current remapped keys, and both languages are supported. The upper slot stays reserved.
+Health and stamina use animated terracotta and green fills in recessed tracks. Each row shows the current and maximum value, with attribute levels in a separate footer. The two equipment slots sit at the lower left, with the shield on the left and sword on the right. Each item definition references a transparent 224 × 224 WebP portrait rendered from its actual game mesh and materials. The HUD updates the portrait and localized name when an item changes, dims empty slots, and highlights the shield ring when guarding or receiving a confirmed impact. Key hints use the current bindings.
+
+To regenerate the portraits after editing an equipment model, export the actual Godot meshes and render them offline with Blender. The game uses the resulting textures directly.
+
+```powershell
+godot --headless --path . --script res://tools/export_equipment_preview.gd
+blender --background --threads 2 --python tools/render_equipment_preview.py -- --input .godot/equipment_preview/poses.json --output assets/ui/equipment --hud-icons --samples 128 --resolution 224
+```
 
 ## Provisional balance
 

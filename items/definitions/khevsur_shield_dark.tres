@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://items/equipment_item.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://actors/humanoid/equipment/khevsur_shield_dark.tscn" id="2_visual"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/equipment/khevsur_shield_dark.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/equipment/khevsur_shield_dark.webp" id="3_icon"]
 
 [resource]
 script = ExtResource("1_item")

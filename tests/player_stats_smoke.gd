@@ -61,8 +61,8 @@ func _run() -> void:
 	_check(not stats.spend_stamina(999.0) and not stats.spend_stamina(-1.0), "Invalid or unaffordable expenditure rejected")
 	_check(view.get_equipped_id(&"right_hand") == &"georgian_curved_sword", "HUD binds actual sword")
 	_check(view.get_equipped_id(&"left_hand") == &"khevsur_shield_riveted", "HUD binds actual shield")
-	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_riveted.svg"), "HUD uses riveted shield art")
-	_check(view.get_equipped_icon(&"right_hand") != null and view.get_equipped_icon(&"right_hand").resource_path.ends_with("georgian_curved_sword.svg"), "HUD uses curved sword art")
+	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_riveted.webp"), "HUD uses riveted shield art")
+	_check(view.get_equipped_icon(&"right_hand") != null and view.get_equipped_icon(&"right_hand").resource_path.ends_with("georgian_curved_sword.webp"), "HUD uses curved sword art")
 	var previous_stamina := stats.stamina
 	_check(stats.try_jump() and is_equal_approx(stats.stamina, previous_stamina - Stats.JUMP_COST), "Accepted jump spends exactly its cost")
 	stats.update_stamina(10.0, false, false)
@@ -97,9 +97,9 @@ func _run() -> void:
 	equipment.call("toggle_slot", &"left_hand")
 	equipment.call("cycle_slot", &"right_hand", player.get("sword_variants"))
 	_check(view.get_equipped_id(&"right_hand") == &"georgian_straight_sword", "HUD observes sword variant")
-	_check(view.get_equipped_icon(&"right_hand") != null and view.get_equipped_icon(&"right_hand").resource_path.ends_with("georgian_straight_sword.svg"), "Straight sword uses distinct icon")
+	_check(view.get_equipped_icon(&"right_hand") != null and view.get_equipped_icon(&"right_hand").resource_path.ends_with("georgian_straight_sword.webp"), "Straight sword uses distinct icon")
 	equipment.call("cycle_slot", &"left_hand", player.get("shield_variants"))
-	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_dark.svg"), "Dark shield uses distinct icon")
+	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_dark.webp"), "Dark shield uses distinct icon")
 	await process_frame
 	fixture.queue_free()
 	current_scene = null

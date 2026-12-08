@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 
 def arguments():
@@ -30,6 +30,7 @@ def arguments():
     parser.add_argument("--gallery", action="store_true", help="Render the shield/garment overview")
     parser.add_argument("--swords", action="store_true", help="Render the two swords with English/Georgian names")
     parser.add_argument("--warrior", action="store_true", help="Render the complete warrior outfit with both shield sizes")
+    parser.add_argument("--hud-icons", action="store_true", help="Render transparent WebP portraits for the equipment HUD")
     return parser.parse_args(tail)
 
 
@@ -312,6 +313,56 @@ def warrior_gallery(options, poses, scene, camera):
     print("VALIDATION_GALLERY " + str(path), flush=True)
 
 
+def hud_icons(options, poses, scene, camera):
+    scene.render.film_transparent = True
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.quality = 96
+    scene.view_settings.view_transform = "AgX"
+    bpy.data.objects["InspectionFloor"].hide_render = True
+    by_label = {pose["label"]: pose for pose in poses}
+    for name, angle, roll in [
+        ("khevsur_shield_riveted", (1.2, 5.0, 0.75), 0.08),
+        ("khevsur_shield_dark", (1.1, 5.0, 0.55), 0.08),
+        ("georgian_curved_sword", (0.48, 5.0, 0.15), -2.28),
+        ("georgian_straight_sword", (0.55, 5.0, 0.1), -2.28),
+    ]:
+        collection = bpy.data.collections.new(name)
+        scene.collection.children.link(collection)
+        for source in by_label[name]["meshes"]:
+            create_mesh(source, Vector((0, 0, 0)), collection)
+
+        rotation = Vector(angle).to_track_quat("Z", "Y") @ Quaternion((0, 0, 1), roll)
+        points = [rotation.inverted() @ vertex.co for obj in collection.objects for vertex in obj.data.vertices]
+        low = Vector(tuple(min(point[axis] for point in points) for axis in range(3)))
+        high = Vector(tuple(max(point[axis] for point in points) for axis in range(3)))
+        center = (low + high) / 2
+        target = rotation @ center
+        camera.location = target + rotation @ Vector((0, 0, 5))
+        camera.rotation_euler = rotation.to_euler()
+        # Fit to a circle so the blade and boss stay within the HUD well.
+        radius = max((point.xy - center.xy).length for point in points)
+        camera.data.ortho_scale = radius * 2.1
+
+        for light, offset, energy, size, color in [
+            ("Key", (1.55, 2.2, 2.6), 310, 2.6, (1.0, 0.9, 0.76)),
+            ("Fill", (-1.3, 2.0, -0.2), 135, 2.3, (0.77, 0.88, 1.0)),
+            ("Rim", (-0.6, -1.5, 1.5), 220, 1.5, (1.0, 0.91, 0.8)),
+        ]:
+            lamp = bpy.data.objects[light]
+            lamp.location = target + Vector(offset)
+            lamp.rotation_euler = (target - lamp.location).to_track_quat("-Z", "Y").to_euler()
+            lamp.data.energy = energy
+            lamp.data.size = size
+            lamp.data.color = color
+
+        scene.render.filepath = str(options.output / f"{name}.webp")
+        bpy.ops.render.render(write_still=True)
+        for obj in list(collection.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.collections.remove(collection)
+
+
 def main():
     options = arguments()
     payload = json.loads(options.input.read_text(encoding="utf-8"))
@@ -320,6 +371,9 @@ def main():
         raise ValueError("Input has no poses")
     options.output.mkdir(parents=True, exist_ok=True)
     scene, camera = setup_scene(options)
+    if options.hud_icons:
+        hud_icons(options, poses, scene, camera)
+        return
     if options.gallery:
         gallery(options, poses, scene, camera)
         return
