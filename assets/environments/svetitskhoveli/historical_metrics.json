@@ -2,27 +2,27 @@
   "lods": [
     {
       "name": "LODNear",
-      "triangles": 22089,
-      "scan_triangles": 21506,
-      "vertices": 15216,
+      "triangles": 13913,
+      "scan_triangles": 11801,
+      "vertices": 11939,
       "bounds": [
         [
-          -24.983762741088867,
+          -24.799999237060547,
           0.6718225479125977,
           -15.535040855407715
         ],
         [
           36.64120101928711,
-          50.0,
+          50.02000045776367,
           15.998211860656738
         ]
       ]
     },
     {
       "name": "LODMid",
-      "triangles": 6781,
-      "scan_triangles": 6198,
-      "vertices": 5583,
+      "triangles": 5539,
+      "scan_triangles": 3427,
+      "vertices": 6570,
       "bounds": [
         [
           -24.799999237060547,
@@ -31,25 +31,25 @@
         ],
         [
           36.64120101928711,
-          49.99201583862305,
+          50.02000045776367,
           15.822364807128906
         ]
       ]
     },
     {
       "name": "LODFar",
-      "triangles": 2469,
-      "scan_triangles": 1886,
-      "vertices": 2654,
+      "triangles": 2665,
+      "scan_triangles": 1065,
+      "vertices": 3947,
       "bounds": [
         [
-          -24.858762741088867,
+          -24.799999237060547,
           0.7200000286102295,
           -15.535040855407715
         ],
         [
           36.64120101928711,
-          50.0,
+          50.02000045776367,
           15.82555103302002
         ]
       ]
@@ -59,5 +59,6 @@
     2464,
     2464
   ],
-  "method": "Cleaned scan with rebuilt western nave arcades, roof, narthex and porch on one atlas."
+  "outer_shell_rebuilt": true,
+  "method": "Rebuilt dome, east and west roof sections, arcades and porch with repaired scan masonry."
 }

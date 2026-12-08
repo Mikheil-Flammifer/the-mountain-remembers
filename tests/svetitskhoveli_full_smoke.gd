@@ -33,6 +33,20 @@ func _check_nave_shell(cathedral: Node3D) -> void:
 			_check(not vault.is_empty() and vault.position.y < 21.1, "%s closes the arcade above the opening." % lod_name)
 		var sill := shell.intersect_segment(Vector3(-27, 1.36, -5), Vector3(-22.5, 1.36, -5))
 		_check(not sill.is_empty(), "%s retains foundation masonry at courtyard level." % lod_name)
+		var east := shell.intersect_segment(Vector3(-27, 21.0, -2.48), Vector3(-22.8, 21.0, -2.48))
+		_check(not east.is_empty(), "%s closes the east façade above the carved window." % lod_name)
+		var drum_center := Vector3(-0.73, 32.0, -1.30)
+		var slit_axis := Vector3(cos(deg_to_rad(6.25)), 0, sin(deg_to_rad(6.25)))
+		var pier_axis := Vector3(cos(deg_to_rad(15.0)), 0, sin(deg_to_rad(15.0)))
+		var slit := shell.intersect_segment(drum_center + slit_axis * 7.2, drum_center + slit_axis * 5.4)
+		var drum_pier := shell.intersect_segment(drum_center + pier_axis * 7.2, drum_center + pier_axis * 5.4)
+		if lod_name == "LODFar":
+			_check(not slit.is_empty() and slit.position.distance_to(drum_center) > 5.95, "The far dome uses a solid bay with a baked slit.")
+		else:
+			_check(not slit.is_empty() and slit.position.distance_to(drum_center) < 5.85, "%s models the central drum slit behind its stone reveals." % lod_name)
+		_check(not drum_pier.is_empty() and drum_pier.position.distance_to(drum_center) > 5.95, "%s keeps solid stone beside the drum slit." % lod_name)
+		var dome_roof := shell.intersect_segment(Vector3(3.27, 50.2, -1.3), Vector3(3.27, 37.0, -1.3))
+		_check(not dome_roof.is_empty() and dome_roof.position.y > 41.0, "%s contains the conical roof slope." % lod_name)
 
 
 func _run() -> void:

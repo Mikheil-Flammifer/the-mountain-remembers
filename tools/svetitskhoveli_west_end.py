@@ -1,7 +1,8 @@
-"""Restore the stepped entrance at local +X using the archived scan crop.
+"""Rebuild the cathedral exterior in the original three-mesh glTF.
 
-Measure the section in near.res from the original ZIP. The three front planes
-are fitted behind the scaffold. All coordinates below are in game metres.
+Fit the stone and roof sections in game metres using the archived scan.
+Keep the single shared Living Fresco texture and retain the scan where its
+architectural relief supplies detail.
 """
 
 import json
@@ -21,6 +22,18 @@ from svetitskhoveli_arcades import (
     paint_arcade,
     retained_scan_triangles,
 )
+from svetitskhoveli_dome import build_dome, paint_dome, without_dome
+from svetitskhoveli_east_roofs import (
+    EAST_TILE,
+    build_east_gable,
+    build_east_roofs,
+    build_transept_roofs,
+    paint_east_wall,
+    without_east_gable,
+    without_east_roofs,
+    without_transept_roofs,
+)
+from svetitskhoveli_skin import relax_scan_skin
 
 ASSET = Path("assets/environments/svetitskhoveli")
 SIZE = 2464
@@ -43,10 +56,46 @@ BASE = 0.72
 SKEW = 0.044
 
 
-def west_mesh():
+def section_texels(atlas_panel, panel, x, y, z):
+    left, top, umin, vmax, scale = PANELS[atlas_panel]
+    longitudinal = atlas_panel in (
+        "roof",
+        "side",
+        "vault",
+        "flags",
+        "nave_wall",
+        "nave_recess",
+    )
+    u = x if longitudinal else -z
+    if panel == "nave_roof":
+        u = x + 13.2
+    if panel == "east_roof":
+        u = x + 43.4
+    if panel == "east_return":
+        u = x + 43.9
+    if panel == "transept_roof":
+        u = np.where(z < 0, z + 34, z + 16)
+    v = (
+        0.85 * z
+        if panel == "east_roof"
+        else z
+        if atlas_panel in ("roof", "flags")
+        else y
+    )
+    if panel == "transept_roof":
+        v = x
+    texel_y = scale
+    if atlas_panel == "plinth":
+        u = x - 20.0 if panel == "side_plinth" else z
+        texel_y = 46
+    texels = np.column_stack((left + (u - umin) * scale, top + (vmax - v) * texel_y))
+    return texels
+
+
+def west_mesh(distant=False):
     positions, normals, uv, triangles = [], [], [], []
 
-    def face(points, outward, panel, *, aligned=False):
+    def face(points, outward, panel, *, aligned=False, texels=None):
         local = np.array(points, dtype=float)
         # The longitudinal axis is slightly oblique to the project's X-axis.
         x, y, z = local.T
@@ -59,32 +108,37 @@ def west_mesh():
         normal /= np.linalg.norm(normal)
         if np.dot(normal, outward) < 0:
             world, local, normal = world[::-1], local[::-1], -normal
-        x, y, z = local.T
-        atlas_panel = {"nave_roof": "roof", "side_plinth": "plinth"}.get(panel, panel)
-        left, top, umin, vmax, scale = PANELS[atlas_panel]
-        longitudinal = atlas_panel in (
-            "roof",
-            "side",
-            "vault",
-            "flags",
-            "nave_wall",
-            "nave_recess",
-        )
-        u = x if longitudinal else -z
-        if panel == "nave_roof":
-            u = x + 13.2
-        v = z if atlas_panel in ("roof", "flags") else y
-        texel_y = scale
-        if atlas_panel == "plinth":
-            u = x - 20.0 if panel == "side_plinth" else z
-            texel_y = 46
-        texels = np.column_stack(
-            (left + (u - umin) * scale, top + (vmax - v) * texel_y)
-        )
+            if texels is not None:
+                texels = texels[::-1]
+        if texels is None:
+            x, y, z = local.T
+            atlas_panel = {
+                "nave_roof": "roof",
+                "east_roof": "roof",
+                "east_return": "side",
+                "transept_roof": "roof",
+                "east_aisle_eave": "east_wall",
+                "side_plinth": "plinth",
+            }.get(panel, panel)
+            if panel == "transept_closure":
+                u = 0.007036 * x + 0.187847 if z[0] > 0 else 0.767134 - 0.007033 * x
+                texels = SIZE * np.column_stack((u, 0.362770 - 0.007034 * (y - 0.48)))
+            elif panel == "east_front":
+                texels = SIZE * np.column_stack(
+                    (0.007043 * z + 0.372577, 0.738326 - 0.007044 * y)
+                )
+            elif atlas_panel == "east_wall":
+                left, top, _, _ = EAST_TILE
+                height = y if panel == "east_wall" else y + 9.35
+                texels = np.column_stack(
+                    (left + (x + 23.55) * 16, top + (23.75 - height) * 18)
+                )
+            else:
+                texels = section_texels(atlas_panel, panel, x, y, z)
         start = len(positions)
         positions.extend(world)
         normals.extend([normal] * len(world))
-        uv.extend(texels / SIZE)
+        uv.extend(np.asarray(texels) / SIZE)
         triangles.extend(
             (start, start + i, start + i + 1) for i in range(1, len(world) - 1)
         )
@@ -237,6 +291,10 @@ def west_mesh():
         [0, 0, 1],
         "side_plinth",
     )
+    build_dome(face, distant)
+    build_east_roofs(face)
+    build_east_gable(face)
+    build_transept_roofs(face)
     # Shared normals/UVs are welded off-line; no extra material or scene node.
     attrs = np.column_stack((positions, normals, uv)).astype(np.float32)
     unique, remap = np.unique(attrs, axis=0, return_inverse=True)
@@ -289,13 +347,15 @@ def replace_west_end():
     binary = ASSET / model["buffers"][0]["uri"]
     original = binary.read_bytes()
     output = bytearray()
-    repair = west_mesh()
+    near_repair = west_mesh()
+    far_repair = west_mesh(distant=True)
     old_metrics = json.loads((ASSET / "historical_metrics.json").read_text())
     saved_scan_counts = {
         lod["name"]: lod.get("scan_triangles") for lod in old_metrics["lods"]
     }
     retained_counts = {}
     for mesh in model["meshes"]:
+        repair = far_repair if mesh["name"] == "LODFar" else near_repair
         primitive = mesh["primitives"][0]
         ids = [
             primitive["attributes"][k] for k in ("POSITION", "NORMAL", "TEXCOORD_0")
@@ -325,11 +385,23 @@ def replace_west_end():
             }[mesh["name"]]
         )
         scan, previous = indices[:retained], indices[retained:]
-        if len(previous) not in (68, 83, 151, len(repair[3])) or np.any(
-            arrays[0][scan, 0].min(axis=1) >= 22
-        ):
+        if len(previous) not in (
+            68,
+            83,
+            151,
+            583,
+            1627,
+            1971,
+            len(repair[3]),
+        ) or np.any(arrays[0][scan, 0].min(axis=1) >= 22):
             raise ValueError("Unexpected scan boundary in " + mesh["name"])
-        scan = retained_scan_triangles(arrays[0], scan)
+        if not old_metrics.get("outer_shell_rebuilt"):
+            scan = retained_scan_triangles(arrays[0], scan)
+            scan = without_dome(arrays[0], scan)
+            scan = without_east_roofs(arrays[0], scan)
+            scan = without_transept_roofs(arrays[0], scan)
+            scan = without_east_gable(arrays[0], scan)
+            arrays[0] = relax_scan_skin(arrays[0], scan)
         retained_counts[mesh["name"]] = len(scan)
         used, remap = np.unique(scan, return_inverse=True)
         new = [np.concatenate((a[used], b)) for a, b in zip(arrays[:3], repair[:3])]
@@ -349,7 +421,8 @@ def replace_west_end():
     metrics = {
         "lods": [],
         "atlas": [SIZE, SIZE],
-        "method": "Cleaned scan with rebuilt western nave arcades, roof, narthex and porch on one atlas.",
+        "outer_shell_rebuilt": True,
+        "method": "Rebuilt dome, east and west roof sections, arcades and porch with repaired scan masonry.",
     }
     for mesh in model["meshes"]:
         group = mesh["primitives"][0]
@@ -552,6 +625,9 @@ def paint_atlas(atlas):
         atlas[y : y + height, x : x + width] = paint_panel(
             name, width, height, source, 714 + index
         )
+
+    paint_dome(atlas, ashlar)
+    paint_east_wall(atlas, ashlar)
 
 
 if __name__ == "__main__":

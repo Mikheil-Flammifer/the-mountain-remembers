@@ -161,19 +161,7 @@ def build_masonry():
     backing.blocks([(-18.6,9.1),(-7.5,9.4),(-7.5,11.4),(-18.6,11.35)], -.7, 3.8, True)
     backing.write("wall_backing.obj")
 
-    # Bring the scanned backs of the two eastern sanctuary niches forward only within
-    # their recesses. Keep the original carved arches as the front surface.
     recess = SolidMesh()
-    project_apse = lambda point: (0.007043 * point[2] + 0.372577, 0.261674 + 0.007044 * point[1])
-    for x, z, base, spring, r in [(-22.88, -7.45, 2.15, 13.62, 1.53),
-                                   (-22.87, 2.7, 2.17, 13.65, 1.48)]:
-        recess.face([(x, base, z-r), (x, spring, z-r), (x, spring, z+r), (x, base, z+r)],
-                    [-1,0,0], True, project_apse)
-        for i in range(12):
-            a, b = i * np.pi / 12, (i + 1) * np.pi / 12
-            recess.face([(x, spring, z), (x, spring + r*np.sin(a), z + r*np.cos(a)),
-                         (x, spring + r*np.sin(b), z + r*np.cos(b))],
-                        [-1,0,0], True, project_apse)
     # Fit the oak leaves just behind the north jambs. Map the clean part of the
     # matching atlas doorway so the inset covers the bright scan fragments.
     recess.face(
@@ -204,11 +192,14 @@ def build_masonry():
         footprint=[(x-.044*z,z+.044*(x-16)) for x,z in
                    [(29,inner),(36.2,inner),(36.2,outer),(29,outer)]]
         shadow.blocks(footprint,-.6,7.06)
-    center_x, center_z = -0.75, -1.25
+    from svetitskhoveli_dome import CENTER, ROOF_RINGS
+
+    center_x, center_z = CENTER
     theta = np.arange(12) * 2 * np.pi / 12
+    tower_profile = [(27.2, 6.20), (36.74, 6.22), (37.52, 6.60), *ROOF_RINGS[2:]]
     shadow.ring_prism([
         [(center_x + radius * np.cos(t), y, center_z + radius * np.sin(t)) for t in theta]
-        for y, radius in [(27.5,5.85), (37.3,5.85), (39.7,5.98), (40.2,5.6), (49.5,.16)]
+        for y, radius in tower_profile
     ])
     shadow.write("shadow_shell.obj")
 
