@@ -34,7 +34,7 @@ Xizane starts with 100 health and 100 stamina. The upper-left red and olive enam
 | W / A / S / D | Move relative to the camera |
 | Hold Shift | Run (uses stamina) |
 | Hold Q | Raise equipped shield; stamina is spent only on a confirmed impact |
-| Space | Jump while grounded, if enough stamina |
+| Space | Jump (hold for more height, uses stamina) |
 | Move mouse | Orbit the camera |
 | Mouse wheel | Zoom in or out |
 | E | Interact with the prompted NPC/object; continue dialogue without choices |
@@ -149,7 +149,7 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 ## What to test locally
 
 1. Walk forward from the spawn and run along the clear central path. Try diagonal movement and quick changes in direction.
-2. Walk up and down the central ramp and jump from the raised platform.
+2. Walk up and down the central ramp. Tap and hold Jump to compare heights. Try jumping just after stepping off the raised platform and pressing Jump again just before landing.
 3. Try the low obstacles on the right. Higher obstacles intentionally require a different route; this controller does not automatically step up arbitrary ledges.
 4. Walk through the doorway on the right and orbit the camera near its walls. The camera should pull inward when obstructed and extend again in open space.
 5. Press Escape while moving, then click to resume. Test switching away from the game and returning.

@@ -22,12 +22,12 @@ blender --background --threads 2 --python tools/render_equipment_preview.py -- -
 | Action | Stamina cost |
 | --- | --- |
 | Ground sprint with actual movement | 18 per second |
-| Successful grounded jump | 15 |
+| Successful jump | 15 |
 | Confirmed hit on a raised equipped shield | 20 by default, adjustable per future impact |
 | Raising/holding shield without impact | 0 |
 | Walking, standing, pushing into a wall | 0 |
 
-Stamina regenerates steadily at 24 per second after 0.85 seconds without expenditure, including while holding the shield without a hit. Insufficient stamina prevents jumping. Exhaustion falls back to walking; release the sprint request and recover at least 25 stamina before running again. No separate sprint drain while airborne or on the jump tick. The existing R/fall recovery resets position and camera, not attributes.
+Stamina regenerates steadily at 24 per second after 0.85 seconds without expenditure, including while holding the shield without a hit. Jumping costs stamina at takeoff, including when pressing the button up to 0.10 s after leaving a ledge or up to 0.12 s before landing. Insufficient stamina prevents jumping. Exhaustion falls back to walking; release the sprint request and recover at least 25 stamina before running again. No separate sprint drain while airborne or on the jump tick. The existing R/fall recovery resets position and camera, not attributes.
 
 Hold Q to guard (remappable in F1). The shield follows a blended left-arm pose over locomotion; guarding prevents sprinting, but does not consume stamina. The guard pose is a first authored approximation and needs in-game visual/clipping review. Future hit-detection code must call player.receive_hit(damage, shield_contact, guard_cost) once per actual hit. Only a confirmed shield contact with an equipped, raised shield and active controls can spend stamina to block damage. If guard stamina is insufficient, the impact consumes the remainder and damage passes through. Unblocked hits reduce health without spending stamina. There is no enemy, hitbox system, automatic collision damage, or attack animation yet. The test calls the impact API explicitly.
 

@@ -58,7 +58,13 @@ func _run() -> void:
 	_check(diagonal["speed"] >= walk["speed"] * 0.85, "Diagonal movement remains responsive.")
 	_check(absf(diagonal["offset_x"]) > 0.3 and absf(diagonal["offset_z"]) > 0.3, "Diagonal input moves along both ground axes.")
 
-	await _check_jump()
+	await _check_ground_response()
+	var short_jump := await _check_jump(false)
+	var full_jump := await _check_jump(true)
+	_check(full_jump > short_jump + 0.2, "Holding jump produces a higher arc than tapping.")
+	await _check_air_momentum()
+	await _check_buffered_jump()
+	await _check_ledge_jump()
 	await _check_released_controls()
 	await _check_ramp()
 	await _check_wall()
@@ -88,7 +94,24 @@ func _measure_run(sprinting: bool, diagonal: bool) -> Dictionary:
 	return result
 
 
-func _check_jump() -> void:
+func _check_ground_response() -> void:
+	await _reset_fixture()
+	Input.action_press(&"move_forward")
+	await _physics_ticks(1)
+	_check(_player.velocity.z < -0.1 and _player.velocity.z > -1.0, "Movement starts immediately with gradual acceleration.")
+	await _physics_ticks(15)
+	Input.action_release(&"move_forward")
+	Input.action_press(&"move_backward")
+	await _physics_ticks(1)
+	_check(_player.velocity.z < 0.0, "A reversal brakes forward motion before moving backward.")
+	await _physics_ticks(10)
+	_check(_player.velocity.z > 0.5, "A reversal responds quickly.")
+	Input.action_release(&"move_backward")
+	await _physics_ticks(8)
+	_check(absf(_player.velocity.z) < 0.01, "Releasing grounded movement brings the player to a full stop.")
+
+
+func _check_jump(hold_jump: bool) -> float:
 	await _reset_fixture()
 	var stats := _player.get_node("PlayerStats")
 	var stamina_before: float = stats.get("stamina")
@@ -103,7 +126,7 @@ func _check_jump() -> void:
 		if not _player.is_on_floor() and not left_ground:
 			left_ground = true
 			_check(is_equal_approx(float(stats.get("stamina")), stamina_before - 15.0), "Ground jump consumes 15 stamina exactly once.")
-		if tick == 2:
+		if not hold_jump and tick == 2:
 			Input.action_release(&"jump")
 		if left_ground and _player.is_on_floor():
 			landed = true
@@ -111,6 +134,63 @@ func _check_jump() -> void:
 	Input.action_release(&"jump")
 	_check(left_ground and peak_height - ground_height > 0.3, "Jump leaves the ground and produces visible height.")
 	_check(landed and absf(_player.global_position.y - ground_height) < 0.15, "Jump returns to the same floor under gravity.")
+	return peak_height - ground_height
+
+
+func _check_air_momentum() -> void:
+	await _reset_fixture()
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	await _physics_ticks(20)
+	Input.action_press(&"jump")
+	await _physics_ticks(2)
+	var takeoff_speed := _player.velocity.z
+	_release_actions()
+	await _physics_ticks(6)
+	_check(not _player.is_on_floor() and takeoff_speed < -4.0, "A sprint jump leaves the ground at running speed.")
+	_check(absf(_player.velocity.z - takeoff_speed) < 0.05, "Releasing movement in the air preserves takeoff momentum.")
+	Input.action_press(&"move_right")
+	await _physics_ticks(6)
+	_check(not _player.is_on_floor() and _player.velocity.x > 0.2 and _player.velocity.z < -3.0, "Air steering adjusts the jump gradually.")
+	_release_actions()
+
+
+func _check_buffered_jump() -> void:
+	await _reset_fixture()
+	var stats := _player.get_node("PlayerStats")
+	stats.call("update_stamina", 10.0, false, false)
+	var before: float = stats.get("stamina")
+	var floor_y := _player.global_position.y
+	_player.call("place_at", _spawn_position + Vector3.UP, 0.0)
+	for _tick in range(45):
+		await _physics_ticks(1)
+		if not _player.is_on_floor() and _player.global_position.y < floor_y + 0.20:
+			break
+	_check(not _player.is_on_floor() and _player.velocity.y < 0.0, "Buffer test presses jump just before landing.")
+	Input.action_press(&"jump")
+	await _physics_ticks(1)
+	Input.action_release(&"jump")
+	_check(float(stats.get("stamina")) >= before, "Buffering a jump in the air spends no stamina yet.")
+	await _physics_ticks(7)
+	_check(not _player.is_on_floor() and _player.velocity.y > 0.0, "A buffered tap jumps on landing.")
+	_check(is_equal_approx(float(stats.get("stamina")), before - 15.0), "A buffered jump spends stamina once on takeoff.")
+
+
+func _check_ledge_jump() -> void:
+	await _reset_fixture()
+	# The south edge of the course floor is open at Z = 16.
+	_player.call("place_at", Vector3(0.0, 0.1, 15.0), 0.0)
+	_check(await _wait_for_ground(60), "Ledge approach begins on the course floor.")
+	Input.action_press(&"move_backward")
+	for _tick in range(45):
+		await _physics_ticks(1)
+		if not _player.is_on_floor():
+			break
+	_check(not _player.is_on_floor(), "The player steps off the course edge before the jump input.")
+	Input.action_press(&"jump")
+	await _physics_ticks(2)
+	_check(_player.velocity.y > 0.0 and not _player.is_on_floor(), "A jump just after leaving the ledge uses the grace window.")
+	_release_actions()
 
 
 func _check_fall_recovery() -> void:
@@ -231,7 +311,7 @@ func _check(condition: bool, message: String) -> void:
 func _finish() -> void:
 	_release_actions()
 	if _failures.is_empty():
-		print("PASS: movement integration smoke (spawn, walk, sprint, diagonal speed, jump/landing, released controls, ramp, wall, camera sweep, fall recovery).")
+		print("PASS: movement integration smoke (spawn, walk, sprint, diagonal speed, braking/reversal, jump arcs and timing, air momentum, released controls, ramp, wall, camera sweep, fall recovery).")
 		quit(0)
 	else:
 		for failure in _failures:

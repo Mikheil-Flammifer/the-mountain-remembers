@@ -73,7 +73,7 @@ func spend_stamina(amount: float) -> bool:
 
 
 func try_jump() -> bool:
-	# The controller calls this only when a grounded jump is accepted.
+	# The controller calls this only when a jump can take off.
 	return spend_stamina(JUMP_COST)
 
 
