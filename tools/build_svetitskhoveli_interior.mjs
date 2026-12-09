@@ -1,13 +1,15 @@
 // Original static interior; no runtime generation. Node.js standard library only.
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
+import { carveDrum, drumSun, Fresco, frescoUV, periodDecor } from "./svetitskhoveli_period_art.mjs";
 
 const WEST_DOOR_Z = 23.65;
 
 function build(){
- const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","sand","wax","flame"], votiveLights=[];
+ const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
  const fmt=v=>Math.abs(v)<.000001?"0":Number(v.toFixed(5)).toString(), sub=(a,b)=>a.map((v,i)=>v-b[i]), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
- for(const k of categories)meshes[k]={v:[],uv:[],n:[],f:[],vm:new Map(),um:new Map(),nm:new Map(),tri:0};
+ const meshKeys = [...categories, "beam"];
+ for(const k of meshKeys)meshes[k]={v:[],uv:[],n:[],f:[],vm:new Map(),um:new Map(),nm:new Map(),tri:0};
  function idx(a,map,values){const key=values.map(fmt).join(" ");if(!map.has(key)){map.set(key,a.length+1);a.push(key)}return map.get(key)}
  function face(k,p,uv=null,wanted=null){
   let n=cross(sub(p[1],p[0]),sub(p[2],p[0])),l=Math.hypot(...n);if(l<1e-7)throw Error("degenerate "+k);
@@ -102,14 +104,31 @@ function build(){
    }
   }
   collision.push({name, pos: [x, .55, z], size: [1.10 * oval, 1.10, 1.10]});
-  votiveLights.push([name, [x, 1.36, z], [1, .61, .29], .80, 3.5]);
+  votiveLights.push([name, [x, 1.36, z], [1, .61, .29], 1.10, 3.7]);
  }
  function arch(k,cx,cz,spring,r,t,d,axis="x",n=16){
   const P=(rad,a,v)=>axis==="x"?[cx+rad*Math.cos(a),spring+rad*Math.sin(a),cz+v]:[cx+v,spring+rad*Math.sin(a),cz+rad*Math.cos(a)];
   for(let i=0;i<n;i++){const a=i*PI/n,b=(i+1)*PI/n,m=(a+b)/2;let p=P(r,a,-d/2),q=P(r,b,-d/2),s=P(r+t,a,-d/2),u=P(r+t,b,-d/2),p2=P(r,a,d/2),q2=P(r,b,d/2),s2=P(r+t,a,d/2),u2=P(r+t,b,d/2);
    face(k,[p,s,u,q],null,axis==="x"?[0,0,-1]:[-1,0,0]);face(k,[p2,q2,u2,s2],null,axis==="x"?[0,0,1]:[1,0,0]);face(k,[p,q,q2,p2],null,axis==="x"?[-Math.cos(m),-Math.sin(m),0]:[0,-Math.sin(m),-Math.cos(m)]);face(k,[s,s2,u2,u],null,axis==="x"?[Math.cos(m),Math.sin(m),0]:[0,Math.sin(m),Math.cos(m)])}
  }
- function vault(cx,z0,z1,spring,r,n=24){for(let i=0;i<n;i++){const a=i*PI/n,b=(i+1)*PI/n,P=(t,z)=>[cx+r*Math.cos(t),spring+r*Math.sin(t),z];face("stone",[P(a,z0),P(b,z0),P(b,z1),P(a,z1)],[[i*.3,z0/3],[(i+1)*.3,z0/3],[(i+1)*.3,z1/3],[i*.3,z1/3]],[-Math.cos((a+b)/2),-Math.sin((a+b)/2),0])}}
+ function vault(cx, z0, z1, spring, radius, segments = 24) {
+  const bays = Math.ceil((z1 - z0) / 5.1);
+  const stripes = 4, sidesPerStripe = segments / stripes;
+  // Leave a small reveal behind the carved archivolts.
+  const plasterRadius = radius + .057;
+  const point = (angle, z) => [cx + plasterRadius * Math.cos(angle), spring + plasterRadius * Math.sin(angle), z];
+  const motifs = [Fresco.border, Fresco.prophets, Fresco.pillar, Fresco.border];
+  for (let bay = 0; bay < bays; bay++) for (let i = 0; i < segments; i++) {
+   const a = i * PI / segments, b = (i + 1) * PI / segments, mid = (a + b) * .5;
+   const near = z0 + (z1 - z0) * bay / bays, far = z0 + (z1 - z0) * (bay + 1) / bays;
+   const u = i % sidesPerStripe / sidesPerStripe, next = u + 1 / sidesPerStripe;
+   const stripe = Math.floor(i / sidesPerStripe);
+   const slot = stripe === 2 && bay % 2 === 0 ? Fresco.apocalypse : motifs[stripe];
+   const tex = [[0, u], [0, next], [1, next], [1, u]].map(([x, y]) => frescoUV(slot, x, y));
+   face("fresco", [point(a, near), point(b, near), point(b, far), point(a, far)],
+    tex, [-Math.cos(mid), -Math.sin(mid), 0]);
+  }
+ }
  function panel(k,cx,y,cz,w,h,axis,normal){
   const P=(u,v)=>axis==="x"?[cx+u,y+v,cz]:[cx,y+v,cz+u];const uv=(u,v)=>[u/w+.5,v/h];
   const spring=h-w/2;
@@ -208,22 +227,27 @@ function build(){
     point(v, 18.04), point(u, 18.04)], null, normal);
   }
  }
- // Square-to-circle transition, drum, twelve luminous window niches, dome.
+ // Painted pendentives, stone drum with twelve recessed openings, and the dome.
  const N=48,CZ=-2,ring=(r,y,t)=>[r*Math.cos(t),y,CZ+r*Math.sin(t)];
  for(let i=0;i<N;i++){
   const a=i*2*PI/N,b=(i+1)*2*PI/N,m=(a+b)/2,sq=t=>6/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t)));
-  face("stone",[ring(sq(a),17.9,a),ring(sq(b),17.9,b),ring(5.8,20,b),ring(5.8,20,a)],null,[-Math.cos(m),-.5,-Math.sin(m)]);
+  const u = (i % 6) / 6, next = u + 1 / 6;
+  const transitionSlot = Math.floor(i / 6) % 2 === 0 ? Fresco.prophets : Fresco.border;
+  face("fresco", [ring(sq(a),17.9,a),ring(sq(b),17.9,b),ring(5.8,20,b),ring(5.8,20,a)],
+   [[u,0], [next,0], [next,1], [u,1]].map(([x,y])=>frescoUV(transitionSlot,x,y)), [-Math.cos(m),-.5,-Math.sin(m)]);
   face("trim",[ring(5.77,19.9,a),ring(5.77,19.9,b),ring(5.77,20.22,b),ring(5.77,20.22,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
-  face("stone",[ring(5.8,20.2,a),ring(5.8,20.2,b),ring(5.8,26,b),ring(5.8,26,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
-  face("gold",[ring(5.74,25.62,a),ring(5.74,25.62,b),ring(5.74,25.78,b),ring(5.74,25.78,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
-  for(let j=0;j<10;j++){const t0=j*PI/20,t1=(j+1)*PI/20,P=(t,u)=>ring(5.8*Math.cos(u),26+6.2*Math.sin(u),t),normal=[-Math.cos(m)*Math.cos(t0),-Math.sin(t1),-Math.sin(m)*Math.cos(t0)];if(j===9)face("stone",[P(a,t0),P(b,t0),[0,32.2,CZ]],null,normal);else face("stone",[P(a,t0),P(b,t0),P(b,t1),P(a,t1)],null,normal)}
+  face("gold",[ring(5.74,25.71,a),ring(5.74,25.71,b),ring(5.74,25.83,b),ring(5.74,25.83,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
+  for (let j = 0; j < 10; j++) {
+   const t0 = j * PI / 20, t1 = (j + 1) * PI / 20;
+   const p = (t, h) => ring(5.8 * Math.cos(h), 26 + 6.2 * Math.sin(h), t);
+   const normal = [-Math.cos(m)*Math.cos(t0),-Math.sin(t1),-Math.sin(m)*Math.cos(t0)];
+   const points = [p(a,t0), p(b,t0)];
+   if (j === 9) points.push([0, 32.2, CZ]);
+   else points.push(p(b,t1), p(a,t1));
+   face("fresco", points, points.map(([x,,z]) => frescoUV(Fresco.canopy, .5 + x / 11.6, .5 + (z-CZ) / 11.6)), normal);
+  }
  }
- for(let i=0;i<12;i++){
-  const t=(i+.5)*2*PI/12,cx=5.64*Math.cos(t),cz=CZ+5.64*Math.sin(t),n=[-Math.cos(t),0,-Math.sin(t)],P=(u,y)=>[cx-Math.sin(t)*u,y,cz+Math.cos(t)*u];
-  face("window",[P(-.525,21.15),P(.525,21.15),P(.525,24.25),P(-.525,24.25)],null,n);
-  for(let j=0;j<12;j++){const a=j*PI/12,b=(j+1)*PI/12;face("window",[P(0,24.25),P(.525*Math.cos(a),24.25+.525*Math.sin(a)),P(.525*Math.cos(b),24.25+.525*Math.sin(b))],null,n)}
-  for(const side of [-1,1])face("trim",[P(side*.64,20.95),P(side*.49,20.95),P(side*.49,24.27),P(side*.64,24.27)],null,n);
- }
+ carveDrum(face);
  for (const side of [-1, 1]) {
   box("stone", side * 6.11, 12.26, -8.10, .62, 1.82, 1.02);
   box("stone", side * 6.11, 12.23, 4.10, .62, 1.82, 1.02);
@@ -446,30 +470,44 @@ function build(){
  for (const side of [-1,1]) for (const z of [-18,-10,-2,6,14,21]) {
   paintedBand(11.819*side,6.11,z,z===21?4.6:7.75,.58,-side,0);
  }
- const out={},report={scope:"Period-inspired Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length};
- for(const k of categories){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
+ periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision});
+ // Three soft-edged ribbons give each shaft depth from every horizontal angle.
+ for (let i = 0; i < 3; i++) {
+  const angle = i * PI / 3;
+  const point = (width, distance) => [width * Math.cos(angle), .77 * width * Math.sin(angle), distance];
+  face("beam", [point(-.51, -12.20), point(.51, -12.20), point(1.29, 12.20), point(-1.29, 12.20)],
+   [[0, 0], [1, 0], [1, 1], [0, 1]]);
+ }
+ const out={},report={scope:"Late-17th-century Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length,drum_daylight_shafts:drumSun.length};
+ for(const k of meshKeys){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
  report.total_triangles=Object.values(report.triangles).reduce((a,b)=>a+b,0);return {out,collision,report,categories,votiveLights}
 }
 function makeScene(b,dir){
- const v = a => `Vector3(${a.map(x=>Number(x.toFixed(5))).join(", ")})`;
+ const numbers = array => array.map(x => Number(x.toFixed(5))).join(", ");
+ const v = array => `Vector3(${numbers(array)})`;
+ // TSCN writes the three rows before the translation.
+ const transform = array => `Transform3D(${numbers([0,3,6,1,4,7,2,5,8,9,10,11].map(i => array[i]))})`;
  const mats = {
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
   gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
   paint:'specular_mode = 2\nalbedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
-  window:'albedo_color = Color(0.86, 0.88, 0.83, 1)\nemission_enabled = true\nemission = Color(0.9, 0.93, 0.85, 1)\nemission_energy_multiplier = 0.68',
+  window:'albedo_color = Color(0.81, 0.83, 0.76, 1)\nemission_enabled = true\nemission = Color(0.94, 0.92, 0.83, 1)\nemission_energy_multiplier = 0.61',
+  drumglazing:'albedo_color = Color(0.54, 0.59, 0.61, 1)\nemission_enabled = true\nemission = Color(0.67, 0.72, 0.77, 1)\nemission_energy_multiplier = 0.41',
+  fresco:'specular_mode = 2\nalbedo_texture = ExtResource("period_frescoes")\nemission_enabled = true\nemission_texture = ExtResource("period_frescoes")\nemission_energy_multiplier = 0.15',
   mural:'albedo_texture = ExtResource("apse")\nalbedo_color = Color(1, 0.976, 0.93, 0.97)\ntransparency = 1\ndepth_draw_mode = 2',
   sand:'albedo_texture = ExtResource("sand_tex")',
   wax:'albedo_color = Color(0.90, 0.65, 0.30, 1)'
  };
  const ext = b.categories.map(k => `[ext_resource type="ArrayMesh" path="res://${dir}/${k}.obj" id="mesh_${k}"]`).join("\n");
  const lights = [
-  ["WestClerestory", [0, 10.0, 15], [1,.945,.837], .98, 18],
-  ["DrumDaylight", [0, 22, -2], [.94,.956,1], 1.9, 25],
-  ["ApseWindow", [0, 6.7, -21.8], [1,.945,.865], 1.36, 16],
-  ["VigilOilLamp", [-2.35, 5.06, -12.4], [1,.72,.44], .44, 3.4],
+  ["ApseWindow", [0, 6.2, -21.7], [1,.95,.86], .92, 11.0],
+  ["SanctuaryVigil", [0, 2.06, -17.9], [1,.68,.42], .60, 5.4],
+  ["PillarVigil", [4.1, 3.05, 7.17], [1,.73,.47], .58, 4.9],
+  ["JerusalemLamp", [8.25, 2.29, .29], [1,.68,.42], .51, 3.9],
+  ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .72, 8.0],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 11} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 15} format=3]
 
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
@@ -481,24 +519,33 @@ ${ext}
 [ext_resource type="Shader" path="res://${dir}/baked_stone_light.gdshader" id="stone_light_shader"]
 [ext_resource type="Texture2D" path="res://${dir}/indirect_lightmap.webp" id="room_lightmap"]
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="interactable"]
+[ext_resource type="Texture2D" path="res://${dir}/period_frescoes.webp" id="period_frescoes"]
+[ext_resource type="Shader" path="res://${dir}/drum_daylight.gdshader" id="daylight_shader"]
+[ext_resource type="ArrayMesh" path="res://${dir}/beam.obj" id="mesh_beam"]
 
 ${[
- ["stone", "limestone", "0.96, 0.935, 0.875", .68],
- ["trim", "limestone", "1, 0.976, 0.918", .78],
- ["floor", "floor_tex", "1, 1, 1", 1.0]
+ ["stone", "limestone", "0.96, 0.935, 0.875", .25],
+ ["trim", "limestone", "1, 0.976, 0.918", .31],
+ ["floor", "floor_tex", "1, 1, 1", .39]
 ].map(([name, texture, tint, weight]) =>
 `[sub_resource type="ShaderMaterial" id="Mat_${name}"]
 shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("${texture}")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(${tint}, 1)
-shader_parameter/bounce_strength = ${weight}`).join("\n\n")}
+shader_parameter/bounce_strength = ${weight}${name === "floor" ? `
+shader_parameter/receives_drum_sun = true
+shader_parameter/drum_patch_a = Vector2(${numbers([drumSun[0].floor[0], drumSun[0].floor[2]])})
+shader_parameter/drum_patch_b = Vector2(${numbers([drumSun[1].floor[0], drumSun[1].floor[2]])})` : ""}`).join("\n\n")}
 
 ${Object.entries(mats).map(([k, mat]) =>
  `[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\nroughness = 0.9\n${mat}`).join("\n\n")}
 
 [sub_resource type="ShaderMaterial" id="Mat_flame"]
 shader = ExtResource("flame_shader")
+
+[sub_resource type="ShaderMaterial" id="Mat_drum_sun"]
+shader = ExtResource("daylight_shader")
 
 ${b.collision.map((c,i)=>`[sub_resource type="BoxShape3D" id="Shape_${i}"]\nsize = ${v(c.size)}`).join("\n\n")}
 
@@ -522,14 +569,20 @@ ${b.collision.map((c,i)=>`[node name="${c.name}" type="CollisionShape3D" parent=
 
 ${lights.map(([name,pos,c,energy,range])=>`[node name="${name}" type="OmniLight3D" parent="Lighting"]\nposition = ${v(pos)}\nlight_color = Color(${c.join(", ")}, 1)\nlight_energy = ${energy}\nomni_range = ${range}\nomni_attenuation = 0.8\nshadow_enabled = false`).join("\n\n")}
 
-[node name="ClerestorySunPatch" type="SpotLight3D" parent="Lighting"]
-position = Vector3(5.96, 11.2, 8.8)
-rotation_degrees = Vector3(-56, 61, 0)
-light_color = Color(1, 0.91, 0.73, 1)
-light_energy = 1.14
-spot_range = 17.0
-spot_angle = 26.0
-spot_attenuation = 0.72
+${drumSun.map(sun => `[node name="${sun.name}" type="SpotLight3D" parent="Lighting"]
+transform = ${transform(sun.spot)}
+light_color = Color(1, 0.926, 0.81, 1)
+light_energy = 1.30
+spot_range = 29.2
+spot_angle = 10.5
+spot_angle_attenuation = 0.8
+spot_attenuation = 0.50
+
+[node name="${sun.name}Shaft" type="MeshInstance3D" parent="Lighting"]
+transform = ${transform(sun.shaft)}
+mesh = ExtResource("mesh_beam")
+material_override = SubResource("Mat_drum_sun")
+cast_shadow = 0`).join("\n\n")}
 
 [node name="RoomReflections" type="ReflectionProbe" parent="."]
 position = Vector3(0, 5.4, -0.8)

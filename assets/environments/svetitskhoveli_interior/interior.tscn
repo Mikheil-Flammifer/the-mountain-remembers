@@ -1,4 +1,4 @@
-[gd_scene load_steps=71 format=3]
+[gd_scene load_steps=97 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -11,6 +11,8 @@
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/sand.obj" id="mesh_sand"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/wax.obj" id="mesh_wax"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/flame.obj" id="mesh_flame"]
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/fresco.obj" id="mesh_fresco"]
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/drumglazing.obj" id="mesh_drumglazing"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/nave_limestone.webp" id="limestone"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/floor_limestone.webp" id="floor_tex"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_icons.webp" id="icons"]
@@ -20,27 +22,33 @@
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/baked_stone_light.gdshader" id="stone_light_shader"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/indirect_lightmap.webp" id="room_lightmap"]
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="interactable"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/period_frescoes.webp" id="period_frescoes"]
+[ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/drum_daylight.gdshader" id="daylight_shader"]
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/beam.obj" id="mesh_beam"]
 
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
 shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("limestone")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(0.96, 0.935, 0.875, 1)
-shader_parameter/bounce_strength = 0.68
+shader_parameter/bounce_strength = 0.25
 
 [sub_resource type="ShaderMaterial" id="Mat_trim"]
 shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("limestone")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(1, 0.976, 0.918, 1)
-shader_parameter/bounce_strength = 0.78
+shader_parameter/bounce_strength = 0.31
 
 [sub_resource type="ShaderMaterial" id="Mat_floor"]
 shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("floor_tex")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(1, 1, 1, 1)
-shader_parameter/bounce_strength = 1
+shader_parameter/bounce_strength = 0.39
+shader_parameter/receives_drum_sun = true
+shader_parameter/drum_patch_a = Vector2(-1.54775, -4.72925)
+shader_parameter/drum_patch_b = Vector2(-3.03596, -2.1516)
 
 [sub_resource type="StandardMaterial3D" id="Mat_dark"]
 roughness = 0.9
@@ -62,10 +70,25 @@ depth_draw_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Mat_window"]
 roughness = 0.9
-albedo_color = Color(0.86, 0.88, 0.83, 1)
+albedo_color = Color(0.81, 0.83, 0.76, 1)
 emission_enabled = true
-emission = Color(0.9, 0.93, 0.85, 1)
-emission_energy_multiplier = 0.68
+emission = Color(0.94, 0.92, 0.83, 1)
+emission_energy_multiplier = 0.61
+
+[sub_resource type="StandardMaterial3D" id="Mat_drumglazing"]
+roughness = 0.9
+albedo_color = Color(0.54, 0.59, 0.61, 1)
+emission_enabled = true
+emission = Color(0.67, 0.72, 0.77, 1)
+emission_energy_multiplier = 0.41
+
+[sub_resource type="StandardMaterial3D" id="Mat_fresco"]
+roughness = 0.9
+specular_mode = 2
+albedo_texture = ExtResource("period_frescoes")
+emission_enabled = true
+emission_texture = ExtResource("period_frescoes")
+emission_energy_multiplier = 0.15
 
 [sub_resource type="StandardMaterial3D" id="Mat_mural"]
 roughness = 0.9
@@ -84,6 +107,9 @@ albedo_color = Color(0.90, 0.65, 0.30, 1)
 
 [sub_resource type="ShaderMaterial" id="Mat_flame"]
 shader = ExtResource("flame_shader")
+
+[sub_resource type="ShaderMaterial" id="Mat_drum_sun"]
+shader = ExtResource("daylight_shader")
 
 [sub_resource type="BoxShape3D" id="Shape_0"]
 size = Vector3(24.7, 0.48, 49.4)
@@ -199,6 +225,60 @@ size = Vector3(0.48, 8, 1.6)
 [sub_resource type="BoxShape3D" id="Shape_37"]
 size = Vector3(2.74, 2.7, 2.74)
 
+[sub_resource type="BoxShape3D" id="Shape_38"]
+size = Vector3(3.74, 0.34, 13.86)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_40"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_41"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_42"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_43"]
+size = Vector3(2.65, 0.22, 4.42)
+
+[sub_resource type="BoxShape3D" id="Shape_44"]
+size = Vector3(3.74, 0.34, 13.86)
+
+[sub_resource type="BoxShape3D" id="Shape_45"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_46"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_47"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_48"]
+size = Vector3(0.41, 5.2, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_49"]
+size = Vector3(2.65, 0.22, 4.42)
+
+[sub_resource type="BoxShape3D" id="Shape_50"]
+size = Vector3(3.15, 0.2, 3.06)
+
+[sub_resource type="BoxShape3D" id="Shape_51"]
+size = Vector3(1.38, 2.9, 2.71)
+
+[sub_resource type="BoxShape3D" id="Shape_52"]
+size = Vector3(1.24, 2.55, 0.7)
+
+[sub_resource type="BoxShape3D" id="Shape_53"]
+size = Vector3(1.24, 2.55, 0.7)
+
+[sub_resource type="BoxShape3D" id="Shape_54"]
+size = Vector3(0.79, 0.4, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_55"]
+size = Vector3(0.79, 0.4, 0.52)
+
 [sub_resource type="SphereShape3D" id="DoorFocus"]
 radius = 0.48
 
@@ -260,6 +340,16 @@ cast_shadow = 0
 [node name="Flame" type="MeshInstance3D" parent="Architecture"]
 mesh = ExtResource("mesh_flame")
 material_override = SubResource("Mat_flame")
+cast_shadow = 0
+
+[node name="Fresco" type="MeshInstance3D" parent="Architecture"]
+mesh = ExtResource("mesh_fresco")
+material_override = SubResource("Mat_fresco")
+cast_shadow = 0
+
+[node name="Drumglazing" type="MeshInstance3D" parent="Architecture"]
+mesh = ExtResource("mesh_drumglazing")
+material_override = SubResource("Mat_drumglazing")
 cast_shadow = 0
 
 [node name="Collision" type="StaticBody3D" parent="."]
@@ -430,72 +520,173 @@ shape = SubResource("Shape_36")
 position = Vector3(4.65, 1.55, 8.4)
 shape = SubResource("Shape_37")
 
+[node name="NorthGalleryDeck" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-9.93, 5.5, 16.49)
+shape = SubResource("Shape_38")
+
+[node name="NorthGalleryColumn10" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-8.25, 2.6, 10.05)
+shape = SubResource("Shape_39")
+
+[node name="NorthGalleryColumn14" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-8.25, 2.6, 14.25)
+shape = SubResource("Shape_40")
+
+[node name="NorthGalleryColumn19" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-8.25, 2.6, 18.85)
+shape = SubResource("Shape_41")
+
+[node name="NorthGalleryColumn23" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-8.25, 2.6, 23.03)
+shape = SubResource("Shape_42")
+
+[node name="NorthUpperGallery" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-9.66, 7.65, 21.33)
+shape = SubResource("Shape_43")
+
+[node name="SouthGalleryDeck" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.93, 5.5, 16.49)
+shape = SubResource("Shape_44")
+
+[node name="SouthGalleryColumn10" type="CollisionShape3D" parent="Collision"]
+position = Vector3(8.25, 2.6, 10.05)
+shape = SubResource("Shape_45")
+
+[node name="SouthGalleryColumn14" type="CollisionShape3D" parent="Collision"]
+position = Vector3(8.25, 2.6, 14.25)
+shape = SubResource("Shape_46")
+
+[node name="SouthGalleryColumn19" type="CollisionShape3D" parent="Collision"]
+position = Vector3(8.25, 2.6, 18.85)
+shape = SubResource("Shape_47")
+
+[node name="SouthGalleryColumn23" type="CollisionShape3D" parent="Collision"]
+position = Vector3(8.25, 2.6, 23.03)
+shape = SubResource("Shape_48")
+
+[node name="SouthUpperGallery" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.66, 7.65, 21.33)
+shape = SubResource("Shape_49")
+
+[node name="JerusalemChapelBase" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.45, 0.1, 0.26)
+shape = SubResource("Shape_50")
+
+[node name="JerusalemChapel" type="CollisionShape3D" parent="Collision"]
+position = Vector3(10.09, 1.55, 0.26)
+shape = SubResource("Shape_51")
+
+[node name="ChapelJamb-1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(8.79, 1.41, -0.75)
+shape = SubResource("Shape_52")
+
+[node name="ChapelJamb1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(8.79, 1.41, 1.27)
+shape = SubResource("Shape_53")
+
+[node name="NorthIconStand" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-8.1, 0.2, -8.14)
+shape = SubResource("Shape_54")
+
+[node name="SouthIconStand" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.35, 0.2, 2.78)
+shape = SubResource("Shape_55")
+
 [node name="Lighting" type="Node3D" parent="."]
 
-[node name="WestClerestory" type="OmniLight3D" parent="Lighting"]
-position = Vector3(0, 10, 15)
-light_color = Color(1, 0.945, 0.837, 1)
-light_energy = 0.98
-omni_range = 18
-omni_attenuation = 0.8
-shadow_enabled = false
-
-[node name="DrumDaylight" type="OmniLight3D" parent="Lighting"]
-position = Vector3(0, 22, -2)
-light_color = Color(0.94, 0.956, 1, 1)
-light_energy = 1.9
-omni_range = 25
-omni_attenuation = 0.8
-shadow_enabled = false
-
 [node name="ApseWindow" type="OmniLight3D" parent="Lighting"]
-position = Vector3(0, 6.7, -21.8)
-light_color = Color(1, 0.945, 0.865, 1)
-light_energy = 1.36
-omni_range = 16
+position = Vector3(0, 6.2, -21.7)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 0.92
+omni_range = 11
 omni_attenuation = 0.8
 shadow_enabled = false
 
-[node name="VigilOilLamp" type="OmniLight3D" parent="Lighting"]
-position = Vector3(-2.35, 5.06, -12.4)
-light_color = Color(1, 0.72, 0.44, 1)
-light_energy = 0.44
-omni_range = 3.4
+[node name="SanctuaryVigil" type="OmniLight3D" parent="Lighting"]
+position = Vector3(0, 2.06, -17.9)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.6
+omni_range = 5.4
+omni_attenuation = 0.8
+shadow_enabled = false
+
+[node name="PillarVigil" type="OmniLight3D" parent="Lighting"]
+position = Vector3(4.1, 3.05, 7.17)
+light_color = Color(1, 0.73, 0.47, 1)
+light_energy = 0.58
+omni_range = 4.9
+omni_attenuation = 0.8
+shadow_enabled = false
+
+[node name="JerusalemLamp" type="OmniLight3D" parent="Lighting"]
+position = Vector3(8.25, 2.29, 0.29)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.51
+omni_range = 3.9
+omni_attenuation = 0.8
+shadow_enabled = false
+
+[node name="NaveChandelier" type="OmniLight3D" parent="Lighting"]
+position = Vector3(0, 8.6, -1.5)
+light_color = Color(1, 0.69, 0.42, 1)
+light_energy = 0.72
+omni_range = 8
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="WestVotiveSandTray" type="OmniLight3D" parent="Lighting"]
 position = Vector3(-4.27, 1.36, 15.62)
 light_color = Color(1, 0.61, 0.29, 1)
-light_energy = 0.8
-omni_range = 3.5
+light_energy = 1.1
+omni_range = 3.7
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="EastVotiveSandTray" type="OmniLight3D" parent="Lighting"]
 position = Vector3(4.4, 1.36, -10.75)
 light_color = Color(1, 0.61, 0.29, 1)
-light_energy = 0.8
-omni_range = 3.5
+light_energy = 1.1
+omni_range = 3.7
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="AisleVotiveSandTray" type="OmniLight3D" parent="Lighting"]
 position = Vector3(8.13, 1.36, 5.2)
 light_color = Color(1, 0.61, 0.29, 1)
-light_energy = 0.8
-omni_range = 3.5
+light_energy = 1.1
+omni_range = 3.7
 omni_attenuation = 0.8
 shadow_enabled = false
 
-[node name="ClerestorySunPatch" type="SpotLight3D" parent="Lighting"]
-position = Vector3(5.96, 11.2, 8.8)
-rotation_degrees = Vector3(-56, 61, 0)
-light_color = Color(1, 0.91, 0.73, 1)
-light_energy = 1.14
-spot_range = 17.0
-spot_angle = 26.0
-spot_attenuation = 0.72
+[node name="DrumSunEast" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(0.51061, -0.80834, 0.29304, 0, 0.34082, 0.94013, -0.85981, -0.48004, 0.17402, 5.53063, 22.72479, -0.52571)
+light_color = Color(1, 0.926, 0.81, 1)
+light_energy = 1.30
+spot_range = 29.2
+spot_angle = 10.5
+spot_angle_attenuation = 0.8
+spot_attenuation = 0.50
+
+[node name="DrumSunEastShaft" type="MeshInstance3D" parent="Lighting"]
+transform = Transform3D(-0.51061, -0.80834, -0.29304, 0, 0.34082, -0.94013, 0.85981, -0.48004, -0.17402, 1.97898, 11.33042, -2.63488)
+mesh = ExtResource("mesh_beam")
+material_override = SubResource("Mat_drum_sun")
+cast_shadow = 0
+
+[node name="DrumSunWest" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(0.51061, -0.80834, 0.29304, 0, 0.34082, 0.94013, -0.85981, -0.48004, 0.17402, 4.04242, 22.72479, 2.05194)
+light_color = Color(1, 0.926, 0.81, 1)
+light_energy = 1.30
+spot_range = 29.2
+spot_angle = 10.5
+spot_angle_attenuation = 0.8
+spot_attenuation = 0.50
+
+[node name="DrumSunWestShaft" type="MeshInstance3D" parent="Lighting"]
+transform = Transform3D(-0.51061, -0.80834, -0.29304, 0, 0.34082, -0.94013, 0.85981, -0.48004, -0.17402, 0.49077, 11.33042, -0.05723)
+mesh = ExtResource("mesh_beam")
+material_override = SubResource("Mat_drum_sun")
+cast_shadow = 0
 
 [node name="RoomReflections" type="ReflectionProbe" parent="."]
 position = Vector3(0, 5.4, -0.8)

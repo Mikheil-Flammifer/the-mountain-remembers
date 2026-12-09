@@ -1,19 +1,23 @@
 {
-  "scope": "Period-inspired Living Fresco interior",
+  "scope": "Late-17th-century Living Fresco interior",
   "triangles": {
-    "stone": 5212,
-    "trim": 8234,
+    "stone": 4288,
+    "trim": 10082,
     "floor": 1442,
-    "dark": 1410,
-    "gold": 2336,
+    "dark": 4492,
+    "gold": 3544,
     "paint": 834,
-    "window": 462,
+    "window": 318,
     "mural": 1344,
     "sand": 72,
-    "wax": 2120,
-    "flame": 705
+    "wax": 2920,
+    "flame": 1050,
+    "fresco": 2186,
+    "drumglazing": 120,
+    "beam": 6
   },
-  "collision_shapes": 38,
+  "collision_shapes": 56,
   "votive_trays": 3,
-  "total_triangles": 24171
+  "drum_daylight_shafts": 2,
+  "total_triangles": 32698
 }

@@ -68,13 +68,25 @@ func _run() -> void:
 		_check(false, "Interior was instanced")
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
-		_check(room.get_node("Architecture").get_child_count() == 11, "Eleven shared interior material meshes")
+		_check(room.get_node("Architecture").get_child_count() == 13, "Thirteen shared interior material meshes")
+		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
+		var atlas := (fresco.material_override as StandardMaterial3D).albedo_texture
+		_check(atlas != null and atlas.resource_path.ends_with("period_frescoes.webp"),
+			"Walls and vaults use the shared period fresco atlas")
 		for part in room.get_node("Architecture").get_children():
 			var mesh_instance := part as MeshInstance3D
 			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
-		_check(room.get_node("Collision").get_child_count() == 38 and room.has_node("Collision/LifeGivingPillar"), "38 collision proxies include the pillar shrine")
-		_check(room.get_node("Lighting").get_child_count() == 8, "Eight daylight and candle light sources")
-		_check(room.get_node("Lighting/ClerestorySunPatch") is SpotLight3D, "Clerestory has directional indoor daylight")
+		for part in ["LifeGivingPillar", "JerusalemChapel", "NorthGalleryDeck", "SouthGalleryDeck", "NorthUpperGallery", "SouthUpperGallery"]:
+			_check(room.get_node_or_null("Collision/" + part) is CollisionShape3D, part + " has static collision")
+		var lighting := room.get_node("Lighting")
+		_check(lighting.find_children("*", "OmniLight3D").size() == 8, "Eight localized fill or candle lights")
+		for name in ["DrumSunEast", "DrumSunWest"]:
+			var spot := lighting.get_node_or_null(name) as SpotLight3D
+			var shaft := lighting.get_node_or_null(name + "Shaft") as MeshInstance3D
+			_check(spot != null and shaft != null, name + " has a spot and a visible shaft")
+			if spot != null and shaft != null:
+				_check(spot.position.y > 21.0 and shaft.basis.z.dot(-spot.basis.z) > 0.99,
+					name + " follows the same path from the drum to the floor")
 		var probe := room.get_node("RoomReflections") as ReflectionProbe
 		_check(probe.interior and probe.update_mode == ReflectionProbe.UPDATE_ONCE, "The room uses one static interior reflection capture")
 		var preferences := root.get_node("GameSettings")
@@ -95,6 +107,7 @@ func _run() -> void:
 		_check(flame.material_override is ShaderMaterial, "Beeswax flames use the shared flicker material")
 		_check(_scene.get_node("Xizane") == _actor and equipment.call("get_equipped_item", &"right_hand") == sword, "Actor and equipment preserved")
 		_check(camera.environment != old_env and not sun.visible, "Interior lighting is active")
+		_check(camera.environment.ambient_light_energy < 0.26, "The nave retains low ambient fill")
 		_check(_actor.is_on_floor() and _rig.call("is_control_active"), "Indoor arrival is grounded and playable")
 		var first := room.to_local(_actor.global_position)
 		_check(first.distance_to(Vector3(0, 0, 19.65)) < 0.3, "Arrival is inside the west door on the nave axis")

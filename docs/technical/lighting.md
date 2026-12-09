@@ -9,7 +9,7 @@ The Kartli sky uses a seamless 2048 × 1024 painted cloud panorama. The sky shad
 | Renderer | Antialiasing | Indirect light | Atmosphere |
 | --- | --- | --- | --- |
 | Compatibility, the normal F5 launch | Full quality uses 2× 3D MSAA | Painted bounce and the cathedral's static lightmap | Depth haze |
-| Forward+ | SMAA, or 2× MSAA with `--msaa` | Half-resolution SSIL. Courtyard intensity 0.42, Jvari 0.32, cathedral interior 0.60 | Depth haze in Kartli, volumetric mist in the high-mountain lighting scene |
+| Forward+ | SMAA, or 2× MSAA with `--msaa` | Half-resolution SSIL. Courtyard intensity 0.42, Jvari 0.32, cathedral interior 0.25 | Depth haze in Kartli, volumetric mist in the high-mountain lighting scene |
 
 Set the graphics profile in F1. Performance renders 3D at 80% of each window dimension, reducing the internal pixel count by 36%. Text and menus render at full resolution. New preferences start with a 60 FPS cap. Full quality renders natively. Existing saved caps are kept.
 
@@ -23,7 +23,7 @@ godot --path . --rendering-method forward_plus -- --sdfgi
 
 `--sdfgi` adds lower-resolution, three-cascade SDFGI to the two outdoor scenes and reduces their SSIL strength. SDFGI follows the camera in open areas. VoxelGI would use a separate baked volume for each area. The interior uses a smaller, fixed lighting solution. MSAA and SMAA are alternate paths so that each launch runs one AA pass.
 
-The cathedral has daylight through the drum, clerestory and apse, along with beeswax and oil-lamp light. An offline projected lightmap supplies soft window and candle bounce and contact shading on static flagstones and lower stone. Full quality captures local colors once per room instance for rough reflective materials. Performance relies on the lightmap for stone bounce. The reflection atlas is limited to four 128-pixel probe slots. The map is a compact texture evaluated by the masonry shader. Godot LightmapGI baking is a separate workflow. Daylight and flame account for the visible light sources.
+Inside the cathedral, low ambient fill keeps the aisles dark. Two daylight shafts from recessed drum windows cross the nave and terminate in light patches on the floor. Depth clipping keeps the beams behind architecture and the player in the Compatibility renderer. Candlelight and reduced baked bounce make the lower masonry and flagstones readable. Full quality captures local colors once per room instance for rough reflective materials. Performance relies on the lightmap for stone bounce. The reflection atlas is limited to four 128-pixel probe slots. The map is a compact texture evaluated by the masonry shader. Godot LightmapGI baking is a separate workflow. Daylight and flame account for the visible light sources.
 
 The reusable `world/mountains/high_mountain_lighting.tscn` scene enables volumetric mist only on Forward+. Its cooler depth haze remains available on Compatibility. It is ready for a high-mountain level and adds no route to the current game.
 
