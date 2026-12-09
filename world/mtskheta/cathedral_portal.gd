@@ -181,7 +181,7 @@ func _refresh_reflections() -> void:
 
 
 func _leave() -> void:
-	# Face away from the south door after returning to the courtyard.
+	# Face out through the porch after returning to the western threshold.
 	var direction := outside_return.global_position - entrance.global_position
 	var yaw := atan2(-direction.x, -direction.z)
 	_player.call("place_at", outside_return.global_position, yaw)

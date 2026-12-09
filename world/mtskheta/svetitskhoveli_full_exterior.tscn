@@ -83,7 +83,8 @@ shape = SubResource("EastWestBoundary")
 [node name="Complex" parent="." instance=ExtResource("1_complex")]
 
 [node name="InteriorPortal" type="Node3D" parent="."]
-position = Vector3(7.1, 0, 11.59)
+position = Vector3(28.98, 0, 0.571)
+rotation_degrees = Vector3(0, 87.48, 0)
 script = ExtResource("2_portal")
 
 [node name="Entrance" type="Area3D" parent="InteriorPortal"]

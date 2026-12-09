@@ -126,7 +126,15 @@ func _run() -> void:
 	var trees := exterior.get_node("CourtyardPlanting/TreeTrunks") as StaticBody3D
 	var tree_hit := _ray(world, Vector3(38, 1, 23), Vector3(40, 1, 23))
 	_check(trees.get_child_count() == 20 and tree_hit.get("collider") == trees, "Tree trunks provide simple physical obstacles.")
-	_check(_ray(world, Vector3(7.1, 1, 16.8), Vector3(7.1, 1, 12.25)).is_empty(), "Planting leaves the south doorway approach clear.")
+	var portal := exterior.get_node("InteriorPortal") as Node3D
+	_check(portal.position.distance_to(Vector3(28.98, 0, 0.57)) < 0.15, "The portal is centered on the rear door of the western porch.")
+	var entrance := portal.get_node("Entrance") as Node3D
+	_check(_ray(world, Vector3(38, 1.10, 0.97), entrance.global_position).is_empty(), "The western threshold is reachable from the porch mouth.")
+	var approach := PackedVector2Array([Vector2(54, 16.1), Vector2(47.5, 10.6), Vector2(41, 3.9), Vector2(36.2, 0.89)])
+	for index in range(1, approach.size()):
+		var a := approach[index - 1]
+		var b := approach[index]
+		_check(_ray(world, Vector3(a.x, 1, a.y), Vector3(b.x, 1, b.y)).is_empty(), "The worn approach to the western porch is clear.")
 	for batch in exterior.get_node("CourtyardPlanting").get_children():
 		var mesh_batch := batch as MultiMeshInstance3D
 		if mesh_batch != null and str(mesh_batch.name).begins_with("Meadow_"):

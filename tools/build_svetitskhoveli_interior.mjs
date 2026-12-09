@@ -1,6 +1,9 @@
 // Original static interior; no runtime generation. Node.js standard library only.
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
+
+const WEST_DOOR_Z = 23.65;
+
 function build(){
  const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","sand","wax","flame"], votiveLights=[];
  const fmt=v=>Math.abs(v)<.000001?"0":Number(v.toFixed(5)).toString(), sub=(a,b)=>a.map((v,i)=>v-b[i]), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
@@ -148,11 +151,24 @@ function build(){
   }
  }
  box("stone",0,8.5,24.12,24.8,17,.65,"WestWall");box("stone",0,8.5,-25.12,24.8,17,.65,"EastWall");
- panel("dark",0,.02,23.77,3.6,5.4,"x",[0,0,-1]);arch("trim",0,23.58,3.6,1.8,.38,.45,"x",16);
- for(const s of [-1,1]){
-  box("trim",s*2,1.8,23.57,.39,3.6,.45);box("dark",s*.88,1.66,23.64,1.57,3.15,.08);
-  for(const y of [.6,1.75,2.88])box("gold",s*.88,y,23.57,1.43,.09,.06);box("gold",s*.22,1.55,23.52,.09,.16,.12);
+ // Match the arch and paired timber leaves at the back of the western porch.
+ const doorRadius = 1.68, doorSpring = 2.35;
+ panel("dark", 0, .025, WEST_DOOR_Z + .075, 2 * doorRadius,
+  doorSpring + doorRadius - .025, "x", [0, 0, -1]);
+ arch("trim", 0, WEST_DOOR_Z, doorSpring, doorRadius, .26, .33, "x", 16);
+ for (const side of [-1, 1]) {
+  box("trim", side * (doorRadius + .13), doorSpring / 2, WEST_DOOR_Z, .26, doorSpring, .33);
+  for (const y of [.52, 1.87]) box("dark", side * .85, y, WEST_DOOR_Z - .052, 1.43, .077, .07);
+  box("gold", side * .18, 1.38, WEST_DOOR_Z - .088, .065, .135, .065);
  }
+ const plankTop = x => doorSpring + Math.sqrt(doorRadius ** 2 - x ** 2);
+ for (let i = 0; i < 12; i++) {
+  const width = 2 * doorRadius / 12;
+  const left = i * width - doorRadius + .011, right = left + width - .022;
+  face("dark", [[left, .036, WEST_DOOR_Z], [right, .036, WEST_DOOR_Z],
+   [right, plankTop(right), WEST_DOOR_Z], [left, plankTop(left), WEST_DOOR_Z]], null, [0, 0, -1]);
+ }
+ box("trim", 0, .022, WEST_DOOR_Z - .16, 3.40, .044, .47);
  // Four dome piers plus two western nave piers, capitals and carved ribs.
  for(const z of [-8,4,14])for(const s of [-1,1]){
   const x=s*6,id=(s<0?"N":"S")+"_"+(z+8);
@@ -381,7 +397,7 @@ function build(){
  box("gold",0,8.7,23.55,.23,2.3,.13);
  box("gold",0,9.05,23.55,1.42,.23,.13);
  for(let i=0;i<12;i++){const a=(i+.5)*PI/12;collision.push({name:"Apse_"+i,pos:[ar*Math.cos(a),4,az-ar*Math.sin(a)],size:[.48,8,1.60],yaw:a})}
- // The courtyard's south doorway has a square timber leaf inside a stone arch.
+ // The south side door has square timber leaves inside a stone arch.
  const southDoorZ = -6.1;
  panel("trim",11.62,.02,southDoorZ,1.80,2.94,"z",[-1,0,0]);
  arch("trim",11.56,southDoorZ,2.06,.90,.19,.24,"z",12);
@@ -525,11 +541,10 @@ interior = true
 box_projection = true
 
 [node name="Arrival" type="Marker3D" parent="."]
-position = Vector3(8.35, 0.08, -6.1)
-rotation_degrees = Vector3(0, 90, 0)
+position = Vector3(0, 0.08, 19.65)
 
 [node name="Exit" type="Area3D" parent="."]
-position = Vector3(11.11, 1.1, -6.1)
+position = Vector3(0, 1.1, ${WEST_DOOR_Z - .59})
 collision_layer = 4
 collision_mask = 0
 monitoring = false
