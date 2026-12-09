@@ -426,7 +426,7 @@ func _check_player_input() -> void:
 	_check(equipment.call("get_equipped_item", &"garment") == _items[4], "The player begins with the warrior mail coat for inspection.")
 	_check(equipment.call("get_equipped_item", &"head") == _items[5], "The player begins with the matching coif instead of an overlapping hat.")
 	for scenario in [
-		[&"left_hand", KEY_5, KEY_3, [_items[0], _items[1]]],
+		[&"left_hand", KEY_LEFT, KEY_3, [_items[0], _items[1]]],
 		[&"garment", KEY_6, KEY_4, [_items[4], _items[2], _items[3]]],
 		[&"head", KEY_8, KEY_1, [_items[5], TRAVELLER_HAT]],
 	]:
@@ -455,7 +455,7 @@ func _check_player_input() -> void:
 		kept[slot] = equipment.call("get_equipped_visual", slot)
 	camera.call("release_mouse")
 	_check(not bool(camera.call("is_control_active")), "Releasing the cursor closes the player control gate.")
-	for key in [KEY_5, KEY_6, KEY_8, KEY_3, KEY_4, KEY_1]:
+	for key in [KEY_LEFT, KEY_6, KEY_8, KEY_3, KEY_4, KEY_1]:
 		await _tap_key(key)
 	for slot in kept:
 		_check(equipment.call("get_equipped_visual", slot) == kept[slot], "Released-cursor input cannot cycle or remove %s." % slot)
@@ -463,7 +463,7 @@ func _check_player_input() -> void:
 	await _physics_ticks(2)
 	for slot in kept:
 		_check(equipment.call("get_equipped_visual", slot) == kept[slot], "Recapturing controls does not replay blocked %s input." % slot)
-	await _tap_key(KEY_5)
+	await _tap_key(KEY_LEFT)
 	_check(equipment.call("get_equipped_item", &"left_hand") == _items[0], "Shield cycling resumes after controls are recaptured.")
 	_check(equipment.call("get_equipped_item", &"garment") == _items[2], "Shield cycling leaves the selected garment unchanged.")
 	await _tap_key(KEY_6)

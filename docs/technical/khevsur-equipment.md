@@ -35,7 +35,7 @@ The warrior coat has a split knee-length mail silhouette and simple belt details
 
 In the main courtyard, click to capture control:
 
-- **5** switches between the riveted and dark shields.
+- **Left Arrow** switches between the riveted and dark shields.
 - **6** cycles the men's tunic, women's dress, and warrior mail coat for asset inspection.
 - **8** switches between the mail coif and the traveller's hat.
 - **1 / 3 / 4** remove or restore headgear / shield / garment, preserving the selected style.

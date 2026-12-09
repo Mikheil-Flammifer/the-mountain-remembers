@@ -151,8 +151,8 @@ func _check_parts_panel() -> void:
 	_check(panel.visible and bool(_camera.call("is_control_active")), "F7 opens the read-only parts panel without blocking movement.")
 	_check((_details.get("weapon_name") as Label).text == "Curved sword", "The parts panel names the initially equipped curved sword.")
 	_check(_part_row_texts().has("• Spine"), "The curved sword includes its unsharpened spine label.")
-	await _tap_key(KEY_7)
-	_check((_details.get("weapon_name") as Label).text == "Straight sword", "The open panel updates when key 7 selects another sword.")
+	await _tap_key(KEY_RIGHT)
+	_check((_details.get("weapon_name") as Label).text == "Straight sword", "The open panel updates when Right Arrow selects another sword.")
 	_check(not _part_row_texts().has("• Spine"), "The straight double-edged sword does not claim a spine.")
 	await _tap_key(KEY_F8)
 	_check(_manager.get("current_locale") == "ka", "Physical F8 switches to Georgian.")
@@ -180,9 +180,9 @@ func _check_live_dialogue() -> void:
 	var buttons_before := choices_box.get_children()
 	_check(buttons_before.size() == 3, "The seeded discovery exposes the authored conditional choice.")
 	var sword_before: Resource = _equipment.call("get_equipped_item", &"right_hand")
-	await _tap_key(KEY_7)
+	await _tap_key(KEY_RIGHT)
 	await _tap_key(KEY_F7)
-	_check(_equipment.call("get_equipped_item", &"right_hand") == sword_before, "Dialogue blocks key 7 equipment changes.")
+	_check(_equipment.call("get_equipped_item", &"right_hand") == sword_before, "Dialogue blocks Right Arrow equipment changes.")
 	_check(not (_details.get("panel") as PanelContainer).visible, "The parts panel stays hidden while dialogue is open.")
 	await _tap_key(KEY_F8)
 	_check(_manager.get("current_locale") == "ka", "F8 remains available during a story modal.")
@@ -279,7 +279,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("PASS: localization (catalogues, placeholders, bundled Georgian glyphs, real F8/F7/7 input, live dialogue/journal translation, unchanged story IDs, isolated preference reload).")
+		print("PASS: localization (catalogues, placeholders, bundled Georgian glyphs, real F8/F7/Right Arrow input, live dialogue/journal translation, unchanged story IDs, isolated preference reload).")
 		quit(0)
 	else:
 		for failure in _failures:

@@ -25,6 +25,8 @@ func _run() -> void:
 	_settings.set("settings_path", _dir.path_join("game.cfg"))
 	var defaults: Dictionary = _settings.call("get_defaults")
 	_check(defaults["bindings"].size() == 18, "All gameplay actions have default keys")
+	_check(defaults["bindings"]["cycle_shield"] == KEY_LEFT and defaults["bindings"]["cycle_sword"] == KEY_RIGHT, "Arrow keys select shield and sword")
+	_check_equipment_binding_upgrade(defaults)
 	_check(_settings.call("load_preferences") == ERR_FILE_NOT_FOUND, "Missing preferences use defaults")
 	_check(defaults["max_fps"] == 60 and defaults["graphics_profile"] == "performance",
 		"New preferences default to Performance and 60 FPS")
@@ -82,14 +84,18 @@ func _run() -> void:
 	_check(is_equal_approx(wrapf(_camera.rotation.y - yaw_before, -PI, PI), 20.0 * float(_camera.get("mouse_sensitivity")) * 2.0), "Actual mouse orbit uses inversion and sensitivity")
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_A
+	key.keycode = KEY_A
 	key.pressed = true
 	Input.parse_input_event(key)
+	Input.flush_buffered_events()
 	await process_frame
 	_check(Input.is_action_pressed("move_forward") and not Input.is_action_pressed("move_left"), "Real key triggers only rebound movement")
 	key = InputEventKey.new()
 	key.physical_keycode = KEY_A
+	key.keycode = KEY_A
 	key.pressed = false
 	Input.parse_input_event(key)
+	Input.flush_buffered_events()
 	await process_frame
 	_check(_settings.call("load_preferences") == OK, "Saved preferences reload")
 	var reloaded: Dictionary = _settings.call("get_preferences")
@@ -115,6 +121,46 @@ func _run() -> void:
 		for failure in _failures:
 			push_error("FAIL: " + failure)
 		quit(1)
+
+
+func _check_equipment_binding_upgrade(defaults: Dictionary) -> void:
+	var config := ConfigFile.new()
+	for action in defaults["bindings"]:
+		config.set_value("keyboard", action, defaults["bindings"][action])
+	config.set_value("keyboard", "cycle_shield", KEY_5)
+	config.set_value("keyboard", "cycle_sword", KEY_7)
+	var path := _dir.path_join("game.cfg")
+	_check(config.save(path) == OK, "Write earlier default bindings")
+	_check(_settings.call("load_preferences") == OK, "Read earlier preferences")
+	var bindings: Dictionary = _settings.call("get_preferences")["bindings"]
+	_check(bindings["cycle_shield"] == KEY_LEFT and bindings["cycle_sword"] == KEY_RIGHT, "Earlier default bindings upgrade to arrow keys")
+	var saved := ConfigFile.new()
+	saved.load(path)
+	_check(saved.get_value("keyboard", "cycle_shield") == KEY_5, "Loading preferences does not write the file")
+
+	config.set_value("keyboard", "cycle_shield", KEY_K)
+	config.set_value("keyboard", "cycle_sword", KEY_L)
+	config.save(path)
+	_settings.call("load_preferences")
+	bindings = _settings.call("get_preferences")["bindings"]
+	_check(bindings["cycle_shield"] == KEY_K and bindings["cycle_sword"] == KEY_L, "Customized equipment bindings survive the upgrade")
+
+	config.set_value("keyboard", "cycle_shield", KEY_5)
+	config.set_value("keyboard", "cycle_sword", KEY_7)
+	config.set_value("keyboard", "move_forward", KEY_LEFT)
+	config.save(path)
+	_settings.call("load_preferences")
+	bindings = _settings.call("get_preferences")["bindings"]
+	_check(bindings["move_forward"] == KEY_LEFT and bindings["cycle_shield"] == KEY_5 and bindings["cycle_sword"] == KEY_RIGHT, "Migration preserves an occupied arrow key")
+
+	var rebound := defaults.duplicate(true)
+	rebound["bindings"]["cycle_shield"] = KEY_5
+	rebound["bindings"]["cycle_sword"] = KEY_7
+	_check(_settings.call("apply_and_save", rebound) == OK, "Save deliberate numeric equipment bindings")
+	_settings.call("load_preferences")
+	bindings = _settings.call("get_preferences")["bindings"]
+	_check(bindings["cycle_shield"] == KEY_5 and bindings["cycle_sword"] == KEY_7, "Current custom bindings remain stable after restart")
+	DirAccess.remove_absolute(path)
 
 
 func _tap(code: Key) -> void:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4hgr0tpy4xfp"
-path="res://.godot/imported/slot_well.svg-acb4bf797d0cbe0c46913598d657453c.ctex"
+uid="uid://bwfi1cso71107"
+path="res://.godot/imported/vitals_paper.webp-d319d0d946561beec05690942e7959a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/equipment/slot_well.svg"
-dest_files=["res://.godot/imported/slot_well.svg-acb4bf797d0cbe0c46913598d657453c.ctex"]
+source_file="res://assets/ui/vitals_paper.webp"
+dest_files=["res://.godot/imported/vitals_paper.webp-d319d0d946561beec05690942e7959a0.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

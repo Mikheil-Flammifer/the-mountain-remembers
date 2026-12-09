@@ -46,7 +46,8 @@ Xizane starts with 100 health and 100 stamina. The upper-left red and olive enam
 | R | Return to the starting position and reset the camera |
 | F3 | Show or hide the camera follow rectangle, focus dot and prototype controls |
 | 1 / 2 / 3 / 4 while exploring | Toggle headgear / sword / shield / garment |
-| 5 / 6 / 7 while exploring | Switch shield / garment / sword design |
+| Left Arrow / Right Arrow while exploring | Switch shield / sword design |
+| 6 while exploring | Switch garment design |
 | 8 while exploring | Switch between the mail coif and traveller's hat |
 | F7 while exploring | Show or hide the equipped weapon's part names |
 | F8, or the language button | Switch English / ქართული, including an open story panel |
@@ -127,7 +128,7 @@ These are Khevsurian-inspired adaptations based on the author's reference photog
 | Curved sword | მოხრილი ხმალი | 476 |
 | Straight sword | სწორი მახვილი | 446 |
 
-Both are rigid right-hand attachments with real blade/guard/grip/pommel geometry, one opaque material, and a **1000 × 1000** texture. Their editable source keeps component ranges while the game renders one joined mesh. **7** switches swords and **2** removes/restores the chosen one. **F7** shows verified part labels for the equipped weapon; the double-edged straight sword does not list an unsharpened spine. This read-only overlay does not pause movement. Story panels temporarily hide it.
+Both are rigid right-hand attachments with real blade/guard/grip/pommel geometry, one opaque material, and a **1000 × 1000** texture. Their editable source keeps component ranges while the game renders one joined mesh. **Right Arrow** switches swords and **2** removes/restores the chosen one. **F7** shows verified part labels for the equipped weapon; the double-edged straight sword does not list an unsharpened spine. This read-only overlay does not pause movement. Story panels temporarily hide it.
 
 **F8** or the **English / ქართული** button switches the current interface, equipment names, dialogue, objectives, and journal. The language preference lives separately from journal progress. English is the first-launch default, and Georgian glyphs come from a bundled font. Item and discovery IDs stay the same in both languages. The wording is a first Georgian translation for author review. Other languages can be added as catalog columns without rewriting the game systems.
 
@@ -150,7 +151,7 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 5. Press Escape while moving, then click to resume. Test switching away from the game and returning.
 6. Press R, and separately walk off the open edge behind the starting area to test recovery.
 7. Press F3. Tap A/D, then hold them: the view should hold during small movements and begin following as the dot crosses an edge. Try a jump and the ramp, then orbit/zoom near the doorway and corners. Resize the game window and check that the overlay still follows the dot correctly.
-8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the mail coat, face opening, and larger shields. Use 1–4 to remove and restore each item, including while moving. Use 5/6/7/8 to try both shields, all three garments, both swords, and both headpieces; check shoulder and skirt deformation, shield clearance, and the long dress hem during running and jumping.
+8. Watch the limbs while walking, running, jumping, and pushing into a wall. Orbit around the character to inspect the mail coat, face opening, and larger shields. Use 1–4 to remove and restore each item, including while moving. Use Left Arrow, 6, Right Arrow, and 8 to try both shields, all three garments, both swords, and both headpieces; check shoulder and skirt deformation, shield clearance, and the long dress hem during running and jumping.
 9. Approach the wayfarer, open with E, and close the greeting with Escape. No discovery should be awarded until you hear his account. Reopen and choose a reply. Movement, equipment keys, and camera orbit should stay blocked while reading.
 10. Inspect the bench note, check J, then stop and restart the game. Both discoveries and the completed objective should remain. Try Reset journal, cancel once, then confirm if you want to test the note-first order.
 11. Report dialogue readability, interaction reach, movement/animation feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.

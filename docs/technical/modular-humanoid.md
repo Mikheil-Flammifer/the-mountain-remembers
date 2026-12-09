@@ -14,7 +14,8 @@ Run the main scene, click to capture control, and use the existing movement cont
 | 2 | Remove or restore the sword |
 | 3 | Remove or restore the shield |
 | 4 | Remove or restore the garment |
-| 5 / 6 / 7 | Switch shield / garment / sword design |
+| Left Arrow / Right Arrow | Switch shield / sword design |
+| 6 | Switch garment design |
 | 8 | Switch mail coif / traveller's hat |
 | F7 | Show the equipped weapon's part names |
 | F8 | Switch English / Georgian |

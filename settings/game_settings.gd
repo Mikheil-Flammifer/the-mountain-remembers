@@ -3,6 +3,7 @@ extends Node
 ## InputMap remains the single source of gameplay input.
 
 const Menu = preload("res://ui/settings_menu.gd")
+const KEYBOARD_VERSION := 2
 const ACTION_LABELS := {
 	"move_forward": "Move forward",
 	"move_backward": "Move backward",
@@ -134,6 +135,14 @@ func load_preferences() -> Error:
 				loaded[field] = config.get_value("game", field, _defaults[field])
 		for action: String in ACTION_LABELS:
 			loaded["bindings"][action] = config.get_value("keyboard", action, _defaults["bindings"][action])
+		# Upgrade the former equipment defaults in existing preference files.
+		# Preserve customized bindings and keys already owned by another action.
+		if int(config.get_value("game", "keyboard_version", 1)) < KEYBOARD_VERSION:
+			var previous_bindings := {"cycle_shield": KEY_5, "cycle_sword": KEY_7}
+			for action in previous_bindings:
+				var replacement: int = _defaults["bindings"][action]
+				if loaded["bindings"][action] == previous_bindings[action] and not loaded["bindings"].values().has(replacement):
+					loaded["bindings"][action] = replacement
 		# A pre-guard save may already use Q for a different action. Preserve
 		# its valid bindings and choose an unused key for the newly added guard.
 		if not config.has_section_key("keyboard", "guard_shield"):
@@ -164,6 +173,7 @@ func apply_and_save(draft: Dictionary) -> Error:
 			config.set_value("game", field, clean[field])
 	for action: String in ACTION_LABELS:
 		config.set_value("keyboard", action, clean["bindings"][action])
+	config.set_value("game", "keyboard_version", KEYBOARD_VERSION)
 	result = config.save(settings_path)
 	if result != OK:
 		return result

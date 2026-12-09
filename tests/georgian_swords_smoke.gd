@@ -39,7 +39,7 @@ func _run() -> void:
 	await _ticks(2)
 	print("Sword measurements: %s" % str(_metrics))
 	if _failures.is_empty():
-		print("PASS: Georgian swords (two assets, geometry, 1000px textures, right-hand attachments, sampled pose clearance, shared resources, anatomy IDs, independent actors, key 7 and key 2 restore).")
+		print("PASS: Georgian swords (two assets, geometry, 1000px textures, right-hand attachments, sampled pose clearance, shared resources, anatomy IDs, independent actors, Right Arrow and key 2 restore).")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -188,17 +188,17 @@ func _sample_poses(mesh: MeshInstance3D, socket: BoneAttachment3D, item: Equipme
 func _check_player_input() -> void:
 	_equipment.call("equip", CURVED)
 	_camera.call("capture_mouse")
-	await _tap_key(KEY_7,8)
-	_check(_equipment.call("get_equipped_item", &"right_hand") == STRAIGHT, "Holding key 7 selects the straight sword exactly once.")
+	await _tap_key(KEY_RIGHT,8)
+	_check(_equipment.call("get_equipped_item", &"right_hand") == STRAIGHT, "Holding Right Arrow selects the straight sword exactly once.")
 	await _tap_key(KEY_2)
 	_check(_equipment.call("get_equipped_item", &"right_hand") == null, "Key 2 removes the selected sword.")
 	await _tap_key(KEY_2)
 	_check(_equipment.call("get_equipped_item", &"right_hand") == STRAIGHT, "Key 2 restores the last selected sword.")
-	await _tap_key(KEY_7)
-	_check(_equipment.call("get_equipped_item", &"right_hand") == CURVED, "Key 7 wraps to the curved sword.")
+	await _tap_key(KEY_RIGHT)
+	_check(_equipment.call("get_equipped_item", &"right_hand") == CURVED, "Right Arrow wraps to the curved sword.")
 	var kept := _equipment.call("get_equipped_visual", &"right_hand") as Node3D
 	_camera.call("release_mouse")
-	await _tap_key(KEY_7)
+	await _tap_key(KEY_RIGHT)
 	await _tap_key(KEY_2)
 	_check(_equipment.call("get_equipped_visual", &"right_hand") == kept, "Released controls block sword cycling and toggling.")
 	_camera.call("capture_mouse")
