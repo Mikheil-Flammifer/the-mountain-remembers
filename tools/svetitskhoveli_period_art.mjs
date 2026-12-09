@@ -1,78 +1,121 @@
-// Paintings and furnishings for the late-17th-century interior.
-// Tile positions match period_frescoes.webp, read left to right from the top.
+// The 4 × 4 atlas retains distinct paintings from the first interior pass
+// and adds the documented north-wall scenes. Only decoration is tiled.
 export const Fresco = Object.freeze({
- mariam: 0, alexander: 1, mirian: 2, zodiac: 3, apocalypse: 4, pillar: 5,
- canopy: 6, prophets: 7, border: 8,
+ mariam: 0, alexander: 1, zodiac: 2, psalmsEnding: 3,
+ canopy: 4, prophets: 5, ornament: 6, annunciation: 7,
+ council: 8, abraham: 9, trinity: 10, teachers: 11,
+ healing: 12, constantine: 13, blessing: 14, dome: 15,
 });
 
 export function frescoUV(slot, u, v) {
  const inset = .014;
  return [
-  (slot % 3 + inset + (1 - 2 * inset) * u) / 3,
-  1 - (Math.floor(slot / 3) + 1 - inset - (1 - 2 * inset) * v) / 3,
+  (slot % 4 + inset + (1 - 2 * inset) * u) / 4,
+  1 - (Math.floor(slot / 4) + 1 - inset - (1 - 2 * inset) * v) / 4,
  ];
+}
+
+// The ornament cell contains only nonfigurative pigment and patterns.
+const ornamentBands = {vine: [.025, .294], stars: [.355, .626], plaster: [.690, .971]};
+export function ornamentUV(motif, u, v) {
+ const [low, high] = ornamentBands[motif];
+ return frescoUV(Fresco.ornament, u, low + (high - low) * v);
 }
 
 const QUAD = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const TAU = Math.PI * 2;
 
-export function periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision}) {
- const painting = (slot, point, normal, bottom = 0, top = 1) =>
-  face("fresco", QUAD.map(([u, v]) => point(u, v)),
-   QUAD.map(([u, v]) => frescoUV(slot, u, bottom + (top - bottom) * v)), normal);
- const wallPanel = (slot, x, z, width, bottom, height, nx, nz, low = 0, high = 1) =>
-  painting(slot, (u, v) => [x + nz * width * (u - .5), bottom + v * height,
-   z - nx * width * (u - .5)], [nx, 0, nz], low, high);
+export function periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision, recordFresco}) {
+ const painting = (texture, point, normal) =>
+  face("fresco", QUAD.map(([u, v]) => point(u, v)), QUAD.map(([u, v]) => texture(u, v)), normal);
+ const wallPanel = (texture, x, z, width, bottom, height, nx, nz) =>
+  painting(texture, (u, v) => [x + nz * width * (u - .5), bottom + v * height,
+   z - nx * width * (u - .5)], [nx, 0, nz]);
+ const trim = (motif, ...surface) => wallPanel((u, v) => ornamentUV(motif, u, v), ...surface);
+ const figure = (subject, location, ...surface) => {
+  const slot = recordFresco(subject, location);
+  wallPanel((u, v) => frescoUV(slot, u, v), ...surface);
+ };
 
- // Continuous painted plaster from the dado to the spring of each aisle.
- // The south door interrupts the paintings between the two sets of bays.
+ // Ground-level north bays show distinct subjects belonging to the documented
+ // group near the large arch. The south Psalms program occupies only one bay.
  const lowerWalls = [
-  [-1, -23.6, [Fresco.prophets, Fresco.mirian, Fresco.pillar, Fresco.prophets, Fresco.apocalypse,
-   Fresco.prophets, Fresco.prophets, Fresco.mirian, Fresco.pillar]],
-  [1, -23.6, [Fresco.apocalypse, Fresco.zodiac, Fresco.prophets]],
-  [1, -4.72, [Fresco.pillar, Fresco.prophets, Fresco.mirian, Fresco.prophets, Fresco.prophets]],
+  [-1, [
+   [-23.6, -17.7], [-17.7, -11.8], [-11.8, -5.9], [-5.9, 0],
+   [5.9, 9.8, "constantine"], [9.8, 13.9, "teachers"], [13.9, 18.5, "trinity"],
+   [18.5, 23.6, "healing"],
+  ]],
+  [1, [
+   [-23.6, -18.34, "psalmsEnding"], [-18.34, -12.63, "zodiac"], [-12.63, -7.35],
+   [-4.72, .90], [.90, 6.53], [6.53, 12.17], [12.17, 17.79], [17.79, 23.6],
+  ]],
  ];
- for (const [side, start, slots] of lowerWalls) {
-  const end = side < 0 || start > -5 ? 23.48 : -7.35;
-  const bay = (end - start) / slots.length;
-  for (let i = 0; i < slots.length; i++) {
-   const center = start + (i + .5) * bay;
-   wallPanel(slots[i], side * 11.786, center, bay - .055, 1.53, 4.76, -side, 0);
-   wallPanel(Fresco.border, side * 11.784, center, bay - .029, .70, .83, -side, 0, .12, .59);
-   wallPanel(Fresco.border, side * 11.784, center, bay - .028, 6.29, .65, -side, 0, .67, .95);
+ for (const [side, bays] of lowerWalls) for (const [left, right, subject] of bays) {
+  const center = (left + right) / 2, width = right - left;
+  const x = side * 11.786, normal = -side;
+  trim("vine", x, center, width - .043, .70, .83, normal, 0);
+  trim("vine", x, center, width - .043, 6.29, .65, normal, 0);
+  if (subject) {
+   const height = side < 0 ? 3.67 : 4.76;
+   figure(subject, side < 0 ? "North wall, west arm" : "South wall by the sanctuary",
+    x, center, width - .055, 1.53, height, normal, 0);
+   if (side < 0) trim("stars", x, center, width - .055, 5.20, 1.09, normal, 0);
+  } else {
+   trim("plaster", x, center, width - .055, 1.53, 3.84, normal, 0);
+   trim("stars", x, center, width - .055, 5.37, .92, normal, 0);
   }
  }
+
+ // Keep the north-arch group together in a bay where the paintings can
+ // be seen from the floor. The upper register sits below the aisle vault.
+ const northWall = -11.786, archBay = 2.95;
+ trim("vine", northWall, archBay, 5.86, .70, .83, 1, 0);
+ trim("vine", northWall, archBay, 5.86, 6.29, .65, 1, 0);
+ figure("council", "North arch group, central register", northWall, archBay, 3.70, 1.53, 2.54, 1, 0);
+ trim("plaster", northWall, .55, 1.06, 1.53, 2.54, 1, 0);
+ trim("plaster", northWall, 5.35, 1.06, 1.53, 2.54, 1, 0);
+ figure("abraham", "North arch group, above the Council", northWall, 1.48, 2.87, 4.11, 2.18, 1, 0);
+ figure("annunciation", "North arch group, upper register", northWall, 4.42, 2.87, 4.11, 2.18, 1, 0);
+
+ // Nonfigurative paint continues along the window bays of the upper nave.
+ const clerestory = [[4.20, 8.31], [9.68, 13.45], [13.50, 16.32], [17.68, 21.46],
+  [21.52, 23.60], [-17.78, -13.70], [-12.30, -8.43]];
  for (const side of [-1, 1]) {
-  for (const [left, right, slot] of [[4.2, 8.31, Fresco.prophets], [9.68, 13.45, Fresco.apocalypse],
-   [13.5, 16.32, Fresco.prophets], [17.68, 21.46, Fresco.prophets], [21.52, 23.6, Fresco.pillar],
-   [-17.78, -13.7, Fresco.prophets], [-12.30, -8.43, Fresco.pillar]]) {
-   wallPanel(slot, side * 6.146, (left + right) / 2, right - left, 10.01, 3.53, -side, 0);
-   wallPanel(Fresco.border, side * 6.144, (left + right) / 2, right - left, 9.27, .74, -side, 0, .67, .96);
+  for (const [left, right] of clerestory) {
+   const width = right - left, center = (left + right) / 2;
+   trim("plaster", side * 6.146, center, width, 10.01, 2.85, -side, 0);
+   trim("stars", side * 6.146, center, width, 12.86, .89, -side, 0);
+   trim("vine", side * 6.144, center, width, 9.27, .74, -side, 0);
   }
-  wallPanel(Fresco.prophets, side * 3.89, 23.76, 3.44, .75, 5.15, 0, -1);
-  wallPanel(Fresco.border, side * 3.89, 23.755, 3.44, 5.9, .83, 0, -1, .67, .95);
-  wallPanel(Fresco.prophets, side * 8.65, 23.76, 5.66, 1.15, 5.85, 0, -1);
-  wallPanel(Fresco.border, side * 9.15, -24.77, 4.68, 1.05, 5.62, 0, 1);
+  trim("plaster", side * 3.89, 23.76, 3.44, .75, 5.15, 0, -1);
+  trim("vine", side * 3.89, 23.755, 3.44, 5.9, .83, 0, -1);
+  trim("plaster", side * 8.65, 23.76, 5.66, 1.15, 5.85, 0, -1);
+  trim("plaster", side * 9.15, -24.77, 4.68, 1.05, 5.62, 0, 1);
  }
- wallPanel(Fresco.apocalypse, 0, 23.74, 5.3, 9.98, 5.6, 0, -1);
+ trim("stars", 0, 23.74, 5.3, 9.98, 5.6, 0, -1);
 
- // Donor paintings on two faces of the southwest dome pier.
- wallPanel(Fresco.mariam, 6, 4.843, 1.55, 1.23, 3.28, 0, 1);
- wallPanel(Fresco.alexander, 5.157, 4, 1.55, 1.23, 3.28, -1, 0);
+ // Mariam is on the east face and Alexander on the north face of the
+ // southwestern pier. The unnamed young ruler belongs to the opposite pier.
+ figure("mariam", "Southwest pier, east face", 6, 3.157, 1.55, 1.23, 3.28, 0, -1);
+ figure("alexander", "Southwest pier, north face", 5.157, 4, 1.55, 1.23, 3.28, -1, 0);
+ figure("blessing", "Northwest crossing pier", -6, 4.843, 1.42, 1.23, 3.28, 0, 1);
  for (const x of [-6, 6]) for (const z of [-8, 4, 14]) {
-  if (x !== 6 || z !== 4) wallPanel(Fresco.prophets, x, z + .843, 1.42, 1.23, 3.28, 0, 1);
-  wallPanel(Fresco.border, x, z + .845, 1.42, 4.51, .48, 0, 1, .68, .96);
-  wallPanel(Fresco.pillar, x, z + .843, 1.41, 4.99, 3.38, 0, 1);
+  if (x !== -6 || z !== 4) trim("plaster", x, z + .843, 1.38, 1.49, 2.78, 0, 1);
+  trim("vine", x, z + .845, 1.42, 4.51, .48, 0, 1);
+  trim("stars", x, z + .843, 1.38, 4.99, 1.23, 0, 1);
  }
 
- // The open upper tier remains visible from below, with the gilded blue ceiling
- // set inside the existing Pillar canopy.
- painting(Fresco.canopy, (u, v) => [4.65 + (u - .5) * 2.72, 5.443, 8.4 + (v - .5) * 2.72], [0, -1, 0]);
- for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-  for (const offset of [-1.19, 1.19]) {
-   wallPanel(Fresco.prophets, 4.65 + nx * 1.369 + nz * offset, 8.4 + nz * 1.369 - nx * offset,
-    .31, 3.04, 1.21, nx, nz, .08, .93);
-  }
+ // One canopy Pantocrator. Distribute the three different figures from the
+ // former triptych over three uprights, using each crop only once.
+ const canopy = recordFresco("canopy", "Ceiling of the Life-Giving Pillar");
+ painting((u, v) => frescoUV(canopy, u, v),
+  (u, v) => [4.65 + (u - .5) * 2.72, 5.443, 8.4 + (v - .5) * 2.72], [0, -1, 0]);
+ const prophets = recordFresco("prophets", "Three distinct figures on the Pillar canopy");
+ const figures = [[0, 1, -1.19], [-1, 0, -1.19], [0, -1, 1.19]];
+ for (const [index, [nx, nz, offset]] of figures.entries()) {
+  const start = [0.011, .337, .662][index], end = [.325, .65, .990][index];
+  wallPanel((u, v) => frescoUV(prophets, start + (end - start) * u, .02 + .96 * v),
+   4.65 + nx * 1.369 + nz * offset, 8.4 + nz * 1.369 - nx * offset, .31, 3.04, 1.21, nx, nz);
  }
 
  for (const side of [-1, 1]) {
@@ -97,7 +140,7 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
   }
   for (const [z, radius] of [[12.15, 2.10], [16.55, 2.3], [20.94, 2.09]]) {
    arch("trim", side * 8.24, z, 3.19, radius, .17, .29, "z", 12);
-   wallPanel(Fresco.border, side * 7.942, z, radius * 1.95, 5.40, .20, -side, 0, .7, .97);
+   trim("vine", side * 7.942, z, radius * 1.95, 5.40, .20, -side, 0);
   }
   // A short second tier is set back into the west end of each vaulted aisle.
   const upperX = side * 9.66, upperZ = 21.33;
@@ -130,7 +173,7 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
  arch("trim", chapelX - 1.17, chapelZ, 1.99, .67, .18, .27, "z", 14);
  panel("dark", chapelX - .014, .18, chapelZ, 1.26, 2.45, "z", [-1, 0, 0]);
  box("trim", chapelX, 2.86, chapelZ, 2.91, .30, 2.91);
- wallPanel(Fresco.border, chapelX - 1.47, chapelZ, 2.75, 2.737, .20, -1, 0, .68, .97);
+ trim("vine", chapelX - 1.47, chapelZ, 2.75, 2.737, .20, -1, 0);
  profile("trim", chapelX, chapelZ, [[1.16, 3.0], [1.12, 3.23], [.85, 3.53], [.55, 3.77],
   [.20, 3.95], [.16, 4.03]], 12);
  box("gold", chapelX, 4.20, chapelZ, .09, .46, .09);
@@ -139,13 +182,15 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
  cylinder("dark", chapelX - .81, 2.22, chapelZ, .013, .013, .94, 6);
  flame(chapelX - .81, 1.74, chapelZ, .087, .003, .29);
 
- // Narrow carved icon stands and gilded tempera at the heads of the aisles.
- for (const [x, z, tile, name] of [[-8.10, -8.14, Fresco.pillar, "NorthIconStand"],
-  [9.35, 2.78, Fresco.canopy, "SouthIconStand"]]) {
+ // Narrow carved stands with gilded crosses at the heads of the aisles.
+ for (const [x, z, motif, name] of [[-8.10, -8.14, "vine", "NorthIconStand"],
+  [9.35, 2.78, "stars", "SouthIconStand"]]) {
   box("trim", x, .20, z, .79, .40, .52, name);
   box("dark", x, .62, z - .08, .14, .53, .16);
   box("dark", x, 1.33, z, .83, 1.17, .18);
-  wallPanel(tile, x, z + .095, .64, .87, .87, 0, 1);
+  trim(motif, x, z + .095, .64, .87, .87, 0, 1);
+  box("gold", x, 1.31, z + .109, .047, .57, .023);
+  box("gold", x, 1.41, z + .109, .36, .047, .023);
   for (const side of [-1, 1]) {
    box("gold", x + side * .382, 1.32, z + .10, .031, 1.01, .029);
    box("gold", x, 1.32 + side * .487, z + .10, .76, .039, .029);

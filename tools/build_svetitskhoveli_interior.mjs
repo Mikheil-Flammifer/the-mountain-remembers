@@ -1,12 +1,19 @@
 // Original static interior; no runtime generation. Node.js standard library only.
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
-import { carveDrum, drumSun, Fresco, frescoUV, periodDecor } from "./svetitskhoveli_period_art.mjs";
+import { carveDrum, drumSun, Fresco, frescoUV, ornamentUV, periodDecor } from "./svetitskhoveli_period_art.mjs";
 
 const WEST_DOOR_Z = 23.65;
 
 function build(){
  const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
+ const frescoPlacements = {};
+ function recordFresco(subject, place) {
+  if (!Object.hasOwn(Fresco, subject) || subject === "ornament") throw Error("Unknown figure: " + subject);
+  if (Object.hasOwn(frescoPlacements, subject)) throw Error("Repeated fresco artwork: " + subject);
+  frescoPlacements[subject] = place;
+  return Fresco[subject];
+ }
  const fmt=v=>Math.abs(v)<.000001?"0":Number(v.toFixed(5)).toString(), sub=(a,b)=>a.map((v,i)=>v-b[i]), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
  const meshKeys = [...categories, "beam"];
  for(const k of meshKeys)meshes[k]={v:[],uv:[],n:[],f:[],vm:new Map(),um:new Map(),nm:new Map(),tri:0};
@@ -117,14 +124,13 @@ function build(){
   // Leave a small reveal behind the carved archivolts.
   const plasterRadius = radius + .057;
   const point = (angle, z) => [cx + plasterRadius * Math.cos(angle), spring + plasterRadius * Math.sin(angle), z];
-  const motifs = [Fresco.border, Fresco.prophets, Fresco.pillar, Fresco.border];
+  const motifs = ["vine", "stars", "stars", "vine"];
   for (let bay = 0; bay < bays; bay++) for (let i = 0; i < segments; i++) {
    const a = i * PI / segments, b = (i + 1) * PI / segments, mid = (a + b) * .5;
    const near = z0 + (z1 - z0) * bay / bays, far = z0 + (z1 - z0) * (bay + 1) / bays;
    const u = i % sidesPerStripe / sidesPerStripe, next = u + 1 / sidesPerStripe;
    const stripe = Math.floor(i / sidesPerStripe);
-   const slot = stripe === 2 && bay % 2 === 0 ? Fresco.apocalypse : motifs[stripe];
-   const tex = [[0, u], [0, next], [1, next], [1, u]].map(([x, y]) => frescoUV(slot, x, y));
+   const tex = [[0, u], [0, next], [1, next], [1, u]].map(([x, y]) => ornamentUV(motifs[stripe], x, y));
    face("fresco", [point(a, near), point(b, near), point(b, far), point(a, far)],
     tex, [-Math.cos(mid), -Math.sin(mid), 0]);
   }
@@ -229,12 +235,13 @@ function build(){
  }
  // Painted pendentives, stone drum with twelve recessed openings, and the dome.
  const N=48,CZ=-2,ring=(r,y,t)=>[r*Math.cos(t),y,CZ+r*Math.sin(t)];
+ const domeFresco = recordFresco("dome", "Main dome, conjectural Christ in Glory");
  for(let i=0;i<N;i++){
   const a=i*2*PI/N,b=(i+1)*2*PI/N,m=(a+b)/2,sq=t=>6/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t)));
   const u = (i % 6) / 6, next = u + 1 / 6;
-  const transitionSlot = Math.floor(i / 6) % 2 === 0 ? Fresco.prophets : Fresco.border;
+  const transitionMotif = Math.floor(i / 6) % 2 === 0 ? "stars" : "plaster";
   face("fresco", [ring(sq(a),17.9,a),ring(sq(b),17.9,b),ring(5.8,20,b),ring(5.8,20,a)],
-   [[u,0], [next,0], [next,1], [u,1]].map(([x,y])=>frescoUV(transitionSlot,x,y)), [-Math.cos(m),-.5,-Math.sin(m)]);
+   [[u,0], [next,0], [next,1], [u,1]].map(([x,y])=>ornamentUV(transitionMotif,x,y)), [-Math.cos(m),-.5,-Math.sin(m)]);
   face("trim",[ring(5.77,19.9,a),ring(5.77,19.9,b),ring(5.77,20.22,b),ring(5.77,20.22,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
   face("gold",[ring(5.74,25.71,a),ring(5.74,25.71,b),ring(5.74,25.83,b),ring(5.74,25.83,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
   for (let j = 0; j < 10; j++) {
@@ -244,7 +251,7 @@ function build(){
    const points = [p(a,t0), p(b,t0)];
    if (j === 9) points.push([0, 32.2, CZ]);
    else points.push(p(b,t1), p(a,t1));
-   face("fresco", points, points.map(([x,,z]) => frescoUV(Fresco.canopy, .5 + x / 11.6, .5 + (z-CZ) / 11.6)), normal);
+   face("fresco", points, points.map(([x,,z]) => frescoUV(domeFresco, .5 + x / 11.6, .5 + (z-CZ) / 11.6)), normal);
   }
  }
  carveDrum(face);
@@ -470,7 +477,7 @@ function build(){
  for (const side of [-1,1]) for (const z of [-18,-10,-2,6,14,21]) {
   paintedBand(11.819*side,6.11,z,z===21?4.6:7.75,.58,-side,0);
  }
- periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision});
+ periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision, recordFresco});
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.
  for (let i = 0; i < 3; i++) {
   const angle = i * PI / 3;
@@ -478,8 +485,9 @@ function build(){
   face("beam", [point(-.51, -12.20), point(.51, -12.20), point(1.29, 12.20), point(-1.29, 12.20)],
    [[0, 0], [1, 0], [1, 1], [0, 1]]);
  }
- const out={},report={scope:"Late-17th-century Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length,drum_daylight_shafts:drumSun.length};
+ const out={},report={scope:"Late-17th-century Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length,drum_daylight_shafts:drumSun.length, figurative_registers:frescoPlacements};
  for(const k of meshKeys){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
+ if (Object.keys(frescoPlacements).length !== Object.keys(Fresco).length - 1) throw Error("Unmapped fresco artwork");
  report.total_triangles=Object.values(report.triangles).reduce((a,b)=>a+b,0);return {out,collision,report,categories,votiveLights}
 }
 function makeScene(b,dir){

@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btayapqewa0rr"
-path="res://.godot/imported/period_frescoes.webp-9eabcbde4fec333769f18d40c7ea8da8.ctex"
+path.s3tc="res://.godot/imported/period_frescoes.webp-9eabcbde4fec333769f18d40c7ea8da8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/environments/svetitskhoveli_interior/period_frescoes.webp"
-dest_files=["res://.godot/imported/period_frescoes.webp-9eabcbde4fec333769f18d40c7ea8da8.ctex"]
+dest_files=["res://.godot/imported/period_frescoes.webp-9eabcbde4fec333769f18d40c7ea8da8.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
