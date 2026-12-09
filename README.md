@@ -59,6 +59,10 @@ Controls are based on physical key positions. Leaving the game window releases c
 
 The normal F5 launch uses Compatibility and the Kartli cloud panorama. **F1 → Display → Graphics → Performance** uses 80% 3D render scale. New preferences default to a 60 FPS cap. **Full quality** uses native resolution and 2× 3D MSAA in Compatibility. Run `godot --path . --rendering-method forward_plus` for the optional SMAA and SSIL path. See the [lighting guide](docs/technical/lighting.md) for the alternate AA setting, outdoor GI, and mountain fog.
 
+## Jvari Monastery exterior
+
+Open `world/mtskheta/jvari_exterior.tscn` and press **F6**. Walk up the hillside through the stone gate to the main church and northern chapel. Follow the left-hand path from the forecourt to the overlook above the Mtkvari and Aragvi. **R** returns Xizane to the approach. See [the Jvari scene guide](docs/technical/jvari.md).
+
 ## Svetitskhoveli exterior and interior
 
 From the compound gate, follow the worn courtyard path to the **arched porch on the cathedral’s west façade**. The Cathedral entrance marker is above the timber door at the back of the porch. Face it from within reach until **E · Enter Svetitskhoveli** appears; press your current Interact key. Explore the nave, side aisles, apse frescoes and low carved-stone templon. Brass votive trays hold natural beeswax tapers in sand. Visit the painted Life-Giving Pillar shrine on the south side of the nave. The [historical notes and in-game views](docs/technical/svetitskhoveli-full-complex.md) cover the corrected western entrance, courtyard and late-17th-century setting. Return to the inside of the same doorway and press E when **Leave Svetitskhoveli** appears. R still returns to the original spawn and restores outdoor lighting. The interior is original, period-inspired game art rather than a scan. See [interior architecture and doorway](docs/technical/svetitskhoveli-interior.md).

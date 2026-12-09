@@ -50,8 +50,59 @@ func _run() -> void:
 				_check(material.albedo_texture.resource_path == "res://assets/environments/jvari/living_fresco.webp", "%s should use the Living Fresco atlas" % names[i])
 				_check(material.albedo_texture.get_width() == 2048 and material.albedo_texture.get_height() == 2048, "%s atlas size changed" % names[i])
 	_check(landmark.get_node("Collision").get_child_count() == 3, "Expected three collision proxies")
-	_check(load("res://world/mtskheta/jvari_exterior.tscn") is PackedScene, "Preview scene failed to load")
 	landmark.queue_free()
+	await process_frame
+	await _check_exterior()
 	if not _failed:
 		print("Jvari smoke checks passed")
 	quit(1 if _failed else 0)
+
+
+func _check_exterior() -> void:
+	var scene := load("res://world/mtskheta/jvari_exterior.tscn") as PackedScene
+	_check(scene != null, "Jvari exterior failed to load")
+	if scene == null:
+		return
+	var exterior := scene.instantiate()
+	root.add_child(exterior)
+	current_scene = exterior
+	var player := exterior.get_node("Xizane") as CharacterBody3D
+	var camera_rig := player.get_node("CameraRig")
+	var camera := camera_rig.get_node("Pitch/SpringArm3D/Camera3D") as Camera3D
+	_check(camera.far > 450.0, "The exterior camera should cover the far valley")
+	camera_rig.call("capture_mouse")
+	await _physics_ticks(50)
+	var base := player.global_position
+	_check(player.is_on_floor() and base.y < -3.0, "Xizane should start grounded at the foot of the approach")
+
+	var space := player.get_world_3d().direct_space_state
+	var gate := Vector3(3.2, 0.8, 21.0)
+	_check(space.intersect_ray(PhysicsRayQueryParameters3D.create(gate + Vector3.BACK * 3,
+		gate + Vector3.FORWARD * 3, 1)).is_empty(), "The gate's open passage should have no blocking shape")
+	var pier := gate + Vector3.RIGHT * 2.47
+	_check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(pier + Vector3.BACK * 3,
+		pier + Vector3.FORWARD * 3, 1)).is_empty(), "The gate piers should block traversal")
+
+	Input.action_press(&"move_forward")
+	await _physics_ticks(527)
+	Input.action_release(&"move_forward")
+	await _physics_ticks(15)
+	var court := player.global_position
+	_check(court.z < 19.0 and court.z > 11.0 and court.y > base.y + 3.0 and player.is_on_floor(),
+		"Xizane should walk continuously uphill through the arch into the forecourt, got %s" % court)
+
+	var overlook := Vector3(-20.0, 0.0, 4.0)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(overlook + Vector3.UP * 5,
+		overlook + Vector3.DOWN * 4, 1))
+	_check(not hit.is_empty(), "The overlook should have a walkable floor")
+	player.position.y = -26.0
+	await _physics_ticks(50)
+	_check(player.is_on_floor() and player.global_position.distance_to(base) < 0.2,
+		"Falling off the hill should recover to the approach")
+	exterior.queue_free()
+
+
+func _physics_ticks(count: int) -> void:
+	for i in range(count):
+		await physics_frame
+	await process_frame
