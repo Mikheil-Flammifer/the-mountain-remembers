@@ -1,7 +1,7 @@
 // Original static interior; no runtime generation. Node.js standard library only.
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
-import { carveDrum, drumSun, Fresco, frescoUV, ornamentUV, periodDecor } from "./svetitskhoveli_period_art.mjs";
+import { carveDrum, drumSun, Fresco, frescoUV, periodDecor } from "./svetitskhoveli_period_art.mjs";
 
 const WEST_DOOR_Z = 23.65;
 
@@ -119,20 +119,15 @@ function build(){
    face(k,[p,s,u,q],null,axis==="x"?[0,0,-1]:[-1,0,0]);face(k,[p2,q2,u2,s2],null,axis==="x"?[0,0,1]:[1,0,0]);face(k,[p,q,q2,p2],null,axis==="x"?[-Math.cos(m),-Math.sin(m),0]:[0,-Math.sin(m),-Math.cos(m)]);face(k,[s,s2,u2,u],null,axis==="x"?[Math.cos(m),Math.sin(m),0]:[0,Math.sin(m),Math.cos(m)])}
  }
  function vault(cx, z0, z1, spring, radius, segments = 24) {
-  const bays = Math.ceil((z1 - z0) / 5.1);
-  const stripes = 4, sidesPerStripe = segments / stripes;
   // Leave a small reveal behind the carved archivolts.
-  const plasterRadius = radius + .057;
-  const point = (angle, z) => [cx + plasterRadius * Math.cos(angle), spring + plasterRadius * Math.sin(angle), z];
-  const motifs = ["vine", "stars", "stars", "vine"];
-  for (let bay = 0; bay < bays; bay++) for (let i = 0; i < segments; i++) {
+  const stoneRadius = radius + .057;
+  const point = (angle, z) => [cx + stoneRadius * Math.cos(angle), spring + stoneRadius * Math.sin(angle), z];
+  const uv = (angle, z) => [stoneRadius * angle / 2.7, z / 2.7];
+  for (let i = 0; i < segments; i++) {
    const a = i * PI / segments, b = (i + 1) * PI / segments, mid = (a + b) * .5;
-   const near = z0 + (z1 - z0) * bay / bays, far = z0 + (z1 - z0) * (bay + 1) / bays;
-   const u = i % sidesPerStripe / sidesPerStripe, next = u + 1 / sidesPerStripe;
-   const stripe = Math.floor(i / sidesPerStripe);
-   const tex = [[0, u], [0, next], [1, next], [1, u]].map(([x, y]) => ornamentUV(motifs[stripe], x, y));
-   face("fresco", [point(a, near), point(b, near), point(b, far), point(a, far)],
-    tex, [-Math.cos(mid), -Math.sin(mid), 0]);
+   const corners = [[a, z0], [b, z0], [b, z1], [a, z1]];
+   face("stone", corners.map(([angle, z]) => point(angle, z)),
+    corners.map(([angle, z]) => uv(angle, z)), [-Math.cos(mid), -Math.sin(mid), 0]);
   }
  }
  function panel(k,cx,y,cz,w,h,axis,normal){
@@ -160,7 +155,8 @@ function build(){
  for(const side of [-1,1]){
   box("stone",side*12.15,6.3,-.5,.65,12.6,49,side<0?"NorthWall":"SouthWall");
   box("trim",side*11.75,.32,-.5,.2,.64,48.5);box("trim",side*11.73,6.85,-.5,.25,.25,48.5);
-  box("stone",side*6.45,11.2,14,.55,5.4,20);box("stone",side*6.45,11.2,-13,.55,5.4,10);
+  // Overlap the aisle vaults at the outer face of the clerestory.
+  box("stone",side*6.45,11.05,14,.55,5.7,20);box("stone",side*6.45,11.05,-13,.55,5.7,10);
   box("trim",side*6.13,12.1,14,.18,.22,20);box("trim",side*6.13,12.1,-13,.18,.22,10);
   vault(side*9.2,-24,-8,7.15,2.72,16);vault(side*9.2,4,23.6,7.15,2.72,16);
   for(const z of [-18,-11,-2,7,16,21]){
@@ -209,7 +205,7 @@ function build(){
  }
  for(const s of [-1,1]){
   for(let i=0;i<20;i++){const a=i*PI/20,b=(i+1)*PI/20,P=(x,t)=>[x,12+6*Math.sin(t),-2+6*Math.cos(t)];face("stone",[P(s*6,a),P(s*11.83,a),P(s*11.83,b),P(s*6,b)],null,[0,-Math.sin((a+b)/2),-Math.cos((a+b)/2)])}
-  box("stone",s*11.97,14.45,-2,.55,6.5,12.1);arch("trim",s*11.66,-2,12,6,.22,.2,"z",16);panel("window",s*11.65,12.45,-2,1.5,3.4,"z",[-s,0,0]);
+  box("stone",s*11.97,14.65,-2,.55,6.9,12.1);arch("trim",s*11.66,-2,12,6,.22,.2,"z",16);panel("window",s*11.65,12.45,-2,1.5,3.4,"z",[-s,0,0]);
   for (const z of [-8,4]) {
    box("stone",s*9.2,12.5,z,5.6,5.1,.45);
    // Fill the shoulders between each aisle vault and the crossing wall above it.
@@ -233,15 +229,14 @@ function build(){
     point(v, 18.04), point(u, 18.04)], null, normal);
   }
  }
- // Painted pendentives, stone drum with twelve recessed openings, and the dome.
+ // Limestone pendentives and drum with twelve recessed openings below the painted dome.
  const N=48,CZ=-2,ring=(r,y,t)=>[r*Math.cos(t),y,CZ+r*Math.sin(t)];
  const domeFresco = recordFresco("dome", "Main dome, conjectural Christ in Glory");
  for(let i=0;i<N;i++){
   const a=i*2*PI/N,b=(i+1)*2*PI/N,m=(a+b)/2,sq=t=>6/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t)));
-  const u = (i % 6) / 6, next = u + 1 / 6;
-  const transitionMotif = Math.floor(i / 6) % 2 === 0 ? "stars" : "plaster";
-  face("fresco", [ring(sq(a),17.9,a),ring(sq(b),17.9,b),ring(5.8,20,b),ring(5.8,20,a)],
-   [[u,0], [next,0], [next,1], [u,1]].map(([x,y])=>ornamentUV(transitionMotif,x,y)), [-Math.cos(m),-.5,-Math.sin(m)]);
+  const u = a * 5.8 / 2.7, next = b * 5.8 / 2.7, rise = (20 - 17.9) / 2.7;
+  face("stone", [ring(sq(a),17.9,a),ring(sq(b),17.9,b),ring(5.8,20,b),ring(5.8,20,a)],
+   [[u, 0], [next, 0], [next, rise], [u, rise]], [-Math.cos(m),-.5,-Math.sin(m)]);
   face("trim",[ring(5.77,19.9,a),ring(5.77,19.9,b),ring(5.77,20.22,b),ring(5.77,20.22,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
   face("gold",[ring(5.74,25.71,a),ring(5.74,25.71,b),ring(5.74,25.83,b),ring(5.74,25.83,a)],null,[-Math.cos(m),0,-Math.sin(m)]);
   for (let j = 0; j < 10; j++) {
@@ -464,18 +459,12 @@ function build(){
  }
  box("trim",shrineX,5.56,shrineZ,2.96,.21,2.96);
  box("stone",shrineX,5.72,shrineZ,3.05,.12,3.05);
- // Faded mineral-pigment friezes follow the canopy cornice and the spring
- // course of the two aisles. All use the existing painted border in tile 37.
- function paintedBand(cx,y,cz,length,height,nx,nz) {
-  const quad = [[0,0],[1,0],[1,1],[0,1]];
-  face("paint",quad.map(([u,v])=>[cx+nz*length*(u-.5),y+v*height,cz-nx*length*(u-.5)]),
-   quad.map(([u,v])=>iconUV(37,u,v)),[nx,0,nz]);
- }
+ // Keep the painted border on the canopy's cornice.
  for (const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-  paintedBand(shrineX+1.484*nx,5.46,shrineZ+1.484*nz,2.94,.20,nx,nz);
- }
- for (const side of [-1,1]) for (const z of [-18,-10,-2,6,14,21]) {
-  paintedBand(11.819*side,6.11,z,z===21?4.6:7.75,.58,-side,0);
+  const cx = shrineX + 1.484 * nx, cz = shrineZ + 1.484 * nz;
+  const quad = [[0,0],[1,0],[1,1],[0,1]];
+  face("paint", quad.map(([u,v]) => [cx + nz * 2.94 * (u-.5), 5.46 + v * .20, cz - nx * 2.94 * (u-.5)]),
+   quad.map(([u,v]) => iconUV(37,u,v)), [nx,0,nz]);
  }
  periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision, recordFresco});
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.

@@ -1,18 +1,18 @@
 {
   "scope": "Late-17th-century Living Fresco interior",
   "triangles": {
-    "stone": 4288,
+    "stone": 4648,
     "trim": 10082,
     "floor": 1442,
     "dark": 4492,
     "gold": 3592,
-    "paint": 834,
+    "paint": 810,
     "window": 318,
     "mural": 1344,
     "sand": 72,
     "wax": 2920,
     "flame": 1050,
-    "fresco": 2242,
+    "fresco": 950,
     "drumglazing": 120,
     "beam": 6
   },
@@ -36,5 +36,5 @@
     "canopy": "Ceiling of the Life-Giving Pillar",
     "prophets": "Three distinct figures on the Pillar canopy"
   },
-  "total_triangles": 32802
+  "total_triangles": 31846
 }

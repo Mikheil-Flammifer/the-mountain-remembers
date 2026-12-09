@@ -72,7 +72,7 @@ func _run() -> void:
 		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
 		var atlas := (fresco.material_override as StandardMaterial3D).albedo_texture
 		_check(atlas != null and atlas.resource_path.ends_with("period_frescoes.webp"),
-			"Walls and vaults use the shared period fresco atlas")
+			"Period paintings use the shared fresco atlas")
 		if atlas != null:
 			_check(atlas.get_size() == Vector2(2048, 2048), "The atlas has room for sixteen 512-pixel artwork tiles")
 		for part in room.get_node("Architecture").get_children():
