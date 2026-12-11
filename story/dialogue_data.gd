@@ -1,7 +1,7 @@
 extends Resource
 ## Authored conversation graph. Runtime progress never mutates this resource.
 
-const MAX_ID_LENGTH: int = 128
+const StableId = preload("res://core/stable_id.gd")
 
 @export var dialogue_id: StringName
 @export var entry: StringName = &"start"
@@ -19,7 +19,7 @@ func validate() -> PackedStringArray:
 		errors.append("Dialogue entry is missing.")
 	if not repeat_entry.is_empty() and not nodes.has(String(repeat_entry)):
 		errors.append("Dialogue repeat entry is missing.")
-	if (not repeat_entry.is_empty() or not repeat_discovery.is_empty()) and not _valid_discovery_id(String(repeat_discovery)):
+	if (not repeat_entry.is_empty() or not repeat_discovery.is_empty()) and not StableId.is_valid(String(repeat_discovery)):
 		errors.append("Dialogue repeat discovery must be a valid ID.")
 	for node_id in nodes:
 		if not node_id is String or not nodes[node_id] is Dictionary:
@@ -49,23 +49,13 @@ func validate() -> PackedStringArray:
 				if not target is String or (not target.is_empty() and not nodes.has(target)):
 					errors.append("Dialogue choice link is invalid.")
 				var requirement = choice.get("requires", "")
-				if not requirement is String or (not requirement.is_empty() and not _valid_discovery_id(requirement)):
+				if not requirement is String or (not requirement.is_empty() and not StableId.is_valid(requirement)):
 					errors.append("Dialogue choice requirement must be a valid ID or empty.")
 		var discoveries = node.get("discoveries", PackedStringArray())
 		if not discoveries is Array and not discoveries is PackedStringArray:
 			errors.append("Node discoveries must be an array of IDs.")
 		else:
 			for discovery in discoveries:
-				if not discovery is String or not _valid_discovery_id(discovery):
+				if not discovery is String or not StableId.is_valid(discovery):
 					errors.append("Invalid discovery ID.")
 	return errors
-
-
-func _valid_discovery_id(id: String) -> bool:
-	# Match StoryProgress's persisted-ID contract before accepting authored data.
-	if id.is_empty() or id.length() > MAX_ID_LENGTH or id.strip_edges() != id:
-		return false
-	for index in id.length():
-		if id.unicode_at(index) < 32:
-			return false
-	return true

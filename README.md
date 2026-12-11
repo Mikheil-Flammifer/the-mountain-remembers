@@ -165,8 +165,11 @@ The HUD updates its FPS readout every half second. This is a quick diagnostic, n
 
 ## Code layout
 
+Core scripts depend only on Godot types and built-ins. Callers preload them where needed. Gameplay rules and runtime state belong to their feature modules.
+
 | Path | Responsibility |
 |---|---|
+| `core/` | Game-independent utilities for exponential damping and persistent ID validation |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |

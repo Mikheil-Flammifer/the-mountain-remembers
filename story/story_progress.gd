@@ -4,10 +4,10 @@ extends Node
 signal progress_changed()
 signal persistence_changed()
 
+const StableId = preload("res://core/stable_id.gd")
 const SAVE_VERSION: int = 1
 const MAX_SAVE_BYTES: int = 65536
 const MAX_DISCOVERIES: int = 128
-const MAX_ID_LENGTH: int = 128
 
 @export var save_path: String = "user://story_progress_v1.json"
 @export var load_on_ready: bool = true
@@ -30,7 +30,7 @@ func has_discovery(id: StringName) -> bool:
 
 func record_discovery(id: StringName) -> bool:
 	var key := String(id)
-	if not _valid_id(key) or _discoveries.has(key):
+	if not StableId.is_valid(key) or _discoveries.has(key):
 		return false
 	if _discoveries.size() >= MAX_DISCOVERIES:
 		_set_status("Journal is full; this discovery could not be recorded.")
@@ -128,7 +128,7 @@ func _read_snapshot(path: String) -> Dictionary:
 		return {"ok": false, "reason": "the existing discovery list is invalid"}
 	var discoveries := PackedStringArray()
 	for entry: Variant in entries:
-		if not entry is String or not _valid_id(entry):
+		if not entry is String or not StableId.is_valid(entry):
 			return {"ok": false, "reason": "the existing file contains an invalid discovery ID"}
 		if not discoveries.has(entry):
 			discoveries.append(entry)
@@ -174,15 +174,6 @@ func _write_snapshot(discoveries: PackedStringArray, archive_previous: bool) -> 
 	if rename_error != OK:
 		DirAccess.remove_absolute(temporary_path)
 		return _write_failed("the previous journal could not be replaced", rename_error)
-	return true
-
-
-func _valid_id(id: String) -> bool:
-	if id.is_empty() or id.length() > MAX_ID_LENGTH or id.strip_edges() != id:
-		return false
-	for index in id.length():
-		if id.unicode_at(index) < 32:
-			return false
 	return true
 
 

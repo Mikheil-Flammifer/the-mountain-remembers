@@ -4,6 +4,8 @@ extends Node3D
 
 signal control_state_changed(active: bool)
 
+const Damping = preload("res://core/damping.gd")
+
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
 @export_range(-85.0, -10.0) var minimum_pitch_degrees: float = -65.0
 @export_range(0.0, 75.0) var maximum_pitch_degrees: float = 35.0
@@ -111,7 +113,7 @@ func _physics_process(delta: float) -> void:
 	var depth_axis := camera_transform.basis.z.normalized()
 	var depth_error := (focus - global_position).dot(depth_axis)
 	correction += depth_axis * (depth_error - clampf(depth_error, -depth_slack, depth_slack))
-	var candidate := global_position + correction * (1.0 - exp(-follow_response * delta))
+	var candidate := global_position + correction * Damping.weight(follow_response, delta)
 	global_position = _safe_anchor(focus, candidate)
 
 

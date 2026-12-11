@@ -2,6 +2,7 @@ extends Node3D
 ## Shared visual foundation. Movement/input and equipment ownership stay outside this scene.
 ## Source geometry is built offline by tools/build_humanoid.gd, never at runtime.
 
+const Damping = preload("res://core/damping.gd")
 const RIG_ID: StringName = &"mountain_humanoid_v1"
 const REGION_NODES: Dictionary[StringName, StringName] = {
 	&"head": &"Head", &"torso": &"Torso", &"upper_arms": &"UpperArms",
@@ -44,7 +45,7 @@ func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity
 	current_horizontal_speed = maxf(horizontal_speed, 0.0)
 	is_grounded = grounded
 	vertical_speed = vertical_velocity
-	var blend_weight := 1.0 - exp(-blend_response * maxf(delta, 0.0))
+	var blend_weight := Damping.weight(blend_response, maxf(delta, 0.0))
 	locomotion_blend = lerpf(locomotion_blend, current_horizontal_speed, blend_weight)
 	if current_horizontal_speed < 0.025 and locomotion_blend < 0.025:
 		locomotion_blend = 0.0

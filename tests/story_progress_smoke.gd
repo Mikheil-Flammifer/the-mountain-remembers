@@ -65,7 +65,8 @@ func _test_missing_and_roundtrip() -> void:
 
 func _test_unknown_and_order() -> void:
 	var path := _test_root.path_join("forward_content.json")
-	_write_text(path, JSON.stringify({"version": 1, "discoveries": ["future_chapter_clue", "folded_note"]}))
+	var legacy_id := "ა".repeat(128)
+	_write_text(path, JSON.stringify({"version": 1, "discoveries": ["future_chapter_clue", "folded_note", legacy_id]}))
 	var progress = _new_progress(path)
 	var loaded: bool = progress.load_progress()
 	var recorded: bool = progress.record_discovery(&"witness_lead")
@@ -73,6 +74,7 @@ func _test_unknown_and_order() -> void:
 	var reloaded = _new_progress(path)
 	var reload_ok: bool = reloaded.load_progress()
 	_check(reload_ok and reloaded.has_discovery(&"future_chapter_clue"), "Saving must preserve unknown valid discovery IDs.")
+	_check(reload_ok and reloaded.has_discovery(StringName(legacy_id)), "Saving must preserve a Unicode ID at the character limit.")
 	var reverse = _new_progress(_test_root.path_join("reverse.json"))
 	var reverse_note: bool = reverse.record_discovery(&"folded_note")
 	var reverse_witness: bool = reverse.record_discovery(&"witness_lead")

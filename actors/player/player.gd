@@ -6,6 +6,7 @@ const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const PlayerStats = preload("res://actors/components/player_stats.gd")
+const Damping = preload("res://core/damping.gd")
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
 	&"toggle_sword": &"right_hand",
@@ -102,7 +103,7 @@ func _physics_process(delta: float) -> void:
 		if not facing.is_zero_approx():
 			var local_direction := global_basis.inverse() * facing
 			var target_yaw := atan2(-local_direction.x, -local_direction.z)
-			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
+			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, Damping.weight(turn_speed, delta))
 
 
 func _update_horizontal_velocity(direction: Vector3, controls_active: bool, grounded: bool, sprinting: bool, delta: float) -> void:
