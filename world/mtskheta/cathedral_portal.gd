@@ -97,7 +97,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_interacted(target: Interactable) -> void:
-	if _busy or not is_instance_valid(_rig) or _rig.call("is_modal_blocked"):
+	if _busy or not is_instance_valid(_rig):
 		return
 	if target == entrance and not is_inside_cathedral():
 		_transition(true)
@@ -106,8 +106,9 @@ func _on_interacted(target: Interactable) -> void:
 
 
 func _transition(entering: bool) -> void:
+	if not _rig.call("try_block_controls", self):
+		return
 	_busy = true
-	_rig.call("set_modal_blocked", true)
 	_fade.show()
 	if DisplayServer.get_name() != "headless":
 		var fade_in := create_tween()
@@ -132,7 +133,8 @@ func _finish_transition(entering: bool) -> void:
 		await fade_out.finished
 	_fade.hide()
 	_busy = false
-	_rig.call("set_modal_blocked", false)
+	if is_instance_valid(_rig):
+		_rig.call("release_control_block", self)
 
 
 func _on_preload_range_entered(body: Node3D) -> void:

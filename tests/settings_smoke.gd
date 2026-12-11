@@ -105,6 +105,7 @@ func _run() -> void:
 	await _tap(KEY_F1)
 	_check(not _settings.call("is_menu_open") and story.call("get_mode") == &"journal", "Settings cannot replace journal")
 	story.call("close_modal")
+	await _check_control_claims()
 	_check(_settings.call("apply_and_save", defaults) == OK, "Restore default settings")
 	_check(InputLabels.key_label(&"move_forward") == "W" and InputLabels.key_label(&"move_left") == "A", "Defaults restore controls")
 	_check(not AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "Defaults restore audio")
@@ -115,12 +116,39 @@ func _run() -> void:
 		DirAccess.remove_absolute(_dir.path_join(filename))
 	DirAccess.remove_absolute(_dir)
 	if _failures.is_empty():
-		print("PASS: settings (modal gate, staged/canceled bindings, swaps, persistence, camera orbit, audio buses, defaults).")
+		print("PASS: settings (modal ownership and capture, staged/canceled bindings, swaps, persistence, camera orbit, audio buses, defaults).")
 		quit(0)
 	else:
 		for failure in _failures:
 			push_error("FAIL: " + failure)
 		quit(1)
+
+
+func _check_control_claims() -> void:
+	await physics_frame
+	await physics_frame
+	var first := Node.new()
+	var second := Node.new()
+	_scene.add_child(first)
+	_scene.add_child(second)
+	Input.action_press(&"guard_shield")
+	_check(_camera.call("try_block_controls", first), "A free gate grants control to the first owner")
+	_check(_camera.call("is_modal_blocked") and not _camera.call("is_control_active"), "A claim suspends gameplay")
+	_check(not Input.is_action_pressed(&"guard_shield"), "Opening clears a held shield input")
+	_check(not _camera.call("try_block_controls", second), "A second owner cannot claim the gate")
+	_check(not _camera.call("release_control_block", second) and _camera.call("is_modal_blocked"), "Only the current owner can release the claim")
+	Input.action_press(&"guard_shield")
+	_check(_camera.call("release_control_block", first), "The current owner can release the claim")
+	_check(not Input.is_action_pressed(&"guard_shield"), "Closing clears a held shield input")
+	_check(not _camera.call("is_control_active"), "Control capture waits for a physics step")
+	_check(_camera.call("try_block_controls", second), "Another owner can reopen in the same frame")
+	first.free()
+	_check(_camera.call("is_modal_blocked"), "A former owner's exit cannot release the active claim")
+	second.free()
+	_check(not _camera.call("is_modal_blocked") and not _camera.call("is_control_active"), "The active owner's exit releases the gate and defers recapture")
+	await physics_frame
+	await physics_frame
+	_check(_camera.call("is_control_active"), "Reopening while capture is pending preserves eventual recapture")
 
 
 func _check_equipment_binding_upgrade(defaults: Dictionary) -> void:

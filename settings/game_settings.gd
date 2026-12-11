@@ -277,13 +277,10 @@ func open_menu() -> bool:
 	if scene == null:
 		return false
 	var camera := scene.get_node_or_null("Xizane/CameraRig")
-	# Never stack settings over a story panel (the camera's existing modal
-	# gate has one owner). It also works in the standalone Jvari scene.
-	if camera == null or not camera.has_method("is_modal_blocked") or camera.call("is_modal_blocked"):
+	if camera == null or not camera.has_method("try_block_controls") or not camera.call("try_block_controls", self):
 		return false
 	_camera = camera
 	_menu_open = true
-	_camera.call("set_modal_blocked", true)
 	_menu.open(self, get_preferences(), get_defaults())
 	menu_changed.emit(true)
 	return true
@@ -295,7 +292,7 @@ func close_menu() -> void:
 	_menu.close()
 	_menu_open = false
 	if is_instance_valid(_camera):
-		_camera.call("set_modal_blocked", false)
+		_camera.call("release_control_block", self)
 	_camera = null
 	menu_changed.emit(false)
 

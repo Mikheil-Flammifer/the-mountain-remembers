@@ -84,8 +84,8 @@ func start_dialogue(data: Resource) -> bool:
 	if not errors.is_empty():
 		push_warning("Cannot open dialogue: " + "; ".join(errors))
 		return false
-	_dialogue = definition
-	_begin_modal(&"dialogue")
+	if not _begin_modal(&"dialogue", definition):
+		return false
 	var entry := definition.entry
 	if not definition.repeat_entry.is_empty() and progress.has_discovery(definition.repeat_discovery):
 		entry = definition.repeat_entry
@@ -109,9 +109,8 @@ func choose_dialogue(index: int) -> bool:
 
 
 func open_journal() -> bool:
-	if not _mode.is_empty() or camera_rig.is_modal_blocked():
+	if not _mode.is_empty() or not _begin_modal(&"journal"):
 		return false
-	_begin_modal(&"journal")
 	_refresh_journal()
 	return true
 
@@ -124,7 +123,7 @@ func close_modal() -> void:
 	_dialogue = null
 	_current_node_id = &""
 	_choices.clear()
-	camera_rig.set_modal_blocked(false)
+	camera_rig.release_control_block(self)
 	interaction.refresh_target()
 	mode_changed.emit(_mode)
 
@@ -141,11 +140,14 @@ func get_available_choices() -> Array[Dictionary]:
 	return _choices.duplicate(true)
 
 
-func _begin_modal(mode: StringName) -> void:
+func _begin_modal(mode: StringName, dialogue: DialogueData = null) -> bool:
+	if not camera_rig.try_block_controls(self):
+		return false
 	_mode = mode
-	camera_rig.set_modal_blocked(true)
+	_dialogue = dialogue
 	ui.show_prompt("")
 	mode_changed.emit(_mode)
+	return true
 
 
 func _enter_node(node_id: StringName) -> void:

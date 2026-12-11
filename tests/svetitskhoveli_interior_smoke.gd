@@ -60,6 +60,7 @@ func _run() -> void:
 	_check(_actor.is_on_floor() and _actor.global_position.distance_to(approach) < 0.65, "Xizane can walk through the western porch to the door")
 	_interaction.call("refresh_target")
 	_check(_interaction.call("get_current_target") == entrance, "Western door is selected at actual reach and sightline")
+	_interaction.connect(&"interacted", _check_entry_control_lock, CONNECT_ONE_SHOT)
 	await _tap(KEY_E)
 	await _ticks(65)
 	_check(_portal.call("is_inside_cathedral"), "Physical E loads the cathedral interior")
@@ -170,6 +171,13 @@ func _run() -> void:
 		for failure in _failures:
 			push_error("FAIL: " + failure)
 		quit(1)
+
+
+func _check_entry_control_lock(_target: Node3D) -> void:
+	# The portal has accepted the request. Its deferred scene change is still pending.
+	_check(_rig.call("is_modal_blocked"), "Doorway transit blocks gameplay before loading the interior")
+	_check(not root.get_node("GameSettings").call("open_menu"), "Settings cannot open during doorway transit")
+	_check(not _scene.get_node("StorySession").call("open_journal"), "Journal cannot open during doorway transit")
 
 
 func _tap(code: Key) -> void:

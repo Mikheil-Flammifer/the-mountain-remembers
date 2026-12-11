@@ -5,6 +5,7 @@ extends Node3D
 signal control_state_changed(active: bool)
 
 const Damping = preload("res://core/damping.gd")
+const ExclusiveGate = preload("res://core/exclusive_gate.gd")
 
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
 @export_range(-85.0, -10.0) var minimum_pitch_degrees: float = -65.0
@@ -30,7 +31,7 @@ var _settings: Node
 var _controls_enabled: bool = false
 var _window_focused: bool = true
 var _headless: bool = false
-var _modal_blocked: bool = false
+var _modal_gate := ExclusiveGate.new()
 var _resume_after_modal: bool = false
 var _resume_capture_frame: int = -1
 var _initial_yaw: float
@@ -44,6 +45,7 @@ var _visibility_query := PhysicsRayQueryParameters3D.new()
 
 
 func _ready() -> void:
+	_modal_gate.released.connect(_on_modal_gate_released)
 	_headless = DisplayServer.get_name() == "headless"
 	_settings = get_node_or_null("/root/GameSettings")
 	_follow_target = get_parent() as Node3D
@@ -161,7 +163,7 @@ func _safe_anchor(focus: Vector3, candidate: Vector3) -> Vector3:
 
 
 func _input(event: InputEvent) -> void:
-	if _modal_blocked:
+	if is_modal_blocked():
 		return
 	# Escape remains available even if another Control handles keyboard events.
 	if event.is_action_pressed("release_mouse"):
@@ -170,7 +172,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _modal_blocked:
+	if is_modal_blocked():
 		return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT and not is_control_active():
@@ -198,7 +200,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func capture_mouse() -> void:
-	if not _window_focused or _modal_blocked or _resume_capture_frame >= 0:
+	if not _window_focused or is_modal_blocked() or _resume_capture_frame >= 0:
 		return
 	_controls_enabled = true
 	# Headless callers may drive synthetic input without a window or mouse.
@@ -216,32 +218,37 @@ func release_mouse() -> void:
 
 
 func is_control_active() -> bool:
-	return not _modal_blocked and _controls_enabled and _window_focused and (
+	return not is_modal_blocked() and _controls_enabled and _window_focused and (
 		_headless or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	)
 
 
 func is_modal_blocked() -> bool:
-	return _modal_blocked
+	return _modal_gate.is_held()
 
 
-func set_modal_blocked(blocked: bool) -> void:
-	if blocked == _modal_blocked:
-		return
-	if blocked:
-		_resume_after_modal = is_control_active() or _resume_capture_frame >= 0
-		_modal_blocked = true
-		_release_gameplay_actions()
-		release_mouse()
+func try_block_controls(requester: Node) -> bool:
+	var resume := is_control_active() or _resume_capture_frame >= 0
+	if not _modal_gate.try_acquire(requester):
+		return false
+	_resume_after_modal = resume
+	_release_gameplay_actions()
+	release_mouse()
+	return true
+
+
+func release_control_block(requester: Node) -> bool:
+	return _modal_gate.release(requester)
+
+
+func _on_modal_gate_released() -> void:
+	_release_gameplay_actions()
+	var resume := _resume_after_modal
+	_resume_after_modal = false
+	if resume and _window_focused:
+		_resume_capture_frame = Engine.get_physics_frames() + 1
 	else:
-		_modal_blocked = false
-		_release_gameplay_actions()
-		var resume := _resume_after_modal
-		_resume_after_modal = false
-		if resume and _window_focused:
-			_resume_capture_frame = Engine.get_physics_frames() + 1
-		else:
-			control_state_changed.emit(false)
+		control_state_changed.emit(false)
 
 
 func movement_direction(input_vector: Vector2) -> Vector3:
@@ -272,7 +279,7 @@ func _on_focus_exited() -> void:
 func _release_gameplay_actions() -> void:
 	# Prevent held controls from sticking when the application regains focus.
 	# Input polling is independent of GUI event handling, including choice keys.
-	for action in [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"reset_player", &"toggle_hat", &"toggle_sword", &"toggle_shield", &"toggle_tunic", &"cycle_shield", &"cycle_garment", &"cycle_sword", &"cycle_head", &"interact", &"open_journal"]:
+	for action in [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"guard_shield", &"reset_player", &"toggle_hat", &"toggle_sword", &"toggle_shield", &"toggle_tunic", &"cycle_shield", &"cycle_garment", &"cycle_sword", &"cycle_head", &"interact", &"open_journal"]:
 		Input.action_release(action)
 
 
@@ -282,5 +289,8 @@ func _on_focus_entered() -> void:
 
 
 func _exit_tree() -> void:
+	_resume_after_modal = false
+	_resume_capture_frame = -1
+	_modal_gate.reset()
 	if not _headless:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
