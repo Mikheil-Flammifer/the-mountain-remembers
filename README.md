@@ -161,7 +161,7 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 11. Report dialogue readability, interaction reach, movement/animation feel, camera behavior, and the displayed FPS, including whether you were running inside the editor or an exported build.
 12. Go through the north gate, walk around Svetitskhoveli, and orbit near the walls and projections. Check for visible ground gaps, collision that feels too far from the stone, and distracting distance changes. Try F9 and switch language with F8. Record FPS at the gate, close to a wall, and looking back from the far courtyard, with shadows and window size unchanged.
 
-The HUD updates its FPS readout every half second. This is a quick diagnostic, not a benchmark of the finished game. No Windows/MX330 performance claim is made from headless checks.
+The HUD updates its FPS readout every half second. **F3** also shows frame and physics timing, viewport CPU and GPU render timing, engine and video memory, and visible draw calls. Unavailable counters show **—**. See [how to interpret the diagnostics](docs/technical/lighting.md#live-performance-diagnostics).
 
 ## Code layout
 
@@ -172,6 +172,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `core/` | Game-independent utilities for exponential damping, persistent ID validation, and exclusive scene claims |
 | `infrastructure/save_service.gd` | Versioned journal format, disk I/O, backups, and save protection |
 | `infrastructure/scene_loader.gd` | Shared background scene requests and completion handling |
+| `infrastructure/performance_monitor.gd` | On-demand engine and viewport performance readings |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |

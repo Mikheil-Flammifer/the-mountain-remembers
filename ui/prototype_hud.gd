@@ -7,8 +7,10 @@ const InputLabels = preload("res://settings/input_labels.gd")
 const PlayerHUD = preload("res://ui/player_hud.gd")
 const PlayerStats = preload("res://actors/components/player_stats.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
+const PerformanceMonitor = preload("res://infrastructure/performance_monitor.gd")
 
 @onready var fps_label: Label = %FpsLabel
+@onready var performance_details: Label = %PerformanceDetails
 @onready var mouse_status: Label = %MouseStatus
 @onready var camera_overlay: CameraOverlay = %CameraDeadZoneOverlay
 @onready var equipment_status: Label = %EquipmentStatus
@@ -52,14 +54,24 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(_camera_controller) and _camera_controller.is_modal_blocked():
 		return
 	if event.is_action_pressed("toggle_camera_debug") and not event.is_echo():
-		camera_overlay.visible = not camera_overlay.visible
-		$Screen/BottomMargin.visible = camera_overlay.visible
+		_set_debug_visible(not camera_overlay.visible)
 		get_viewport().set_input_as_handled()
+
+
+func _set_debug_visible(show_debug: bool) -> void:
+	camera_overlay.visible = show_debug
+	$Screen/BottomMargin.visible = show_debug
+	performance_details.visible = show_debug
+	PerformanceMonitor.set_render_timing(get_viewport(), show_debug)
+	if show_debug:
+		_refresh_performance_details()
 
 
 func _refresh_status() -> void:
 	var current_fps := Engine.get_frames_per_second()
 	fps_label.text = tr("%d FPS") % current_fps if current_fps > 0 else tr("-- FPS")
+	if performance_details.visible:
+		_refresh_performance_details()
 	if is_instance_valid(_camera_controller) and _camera_controller.is_modal_blocked():
 		var settings := get_node_or_null("/root/GameSettings")
 		mouse_status.text = tr("Settings open  |  Apply or cancel to return") if settings != null and settings.call("is_menu_open") else tr("Story panel open  |  Close the panel to return to exploration")
@@ -67,6 +79,25 @@ func _refresh_status() -> void:
 		mouse_status.text = tr("Mouse captured  |  Esc releases cursor  |  %s returns to the start") % InputLabels.key_label(&"reset_player")
 	else:
 		mouse_status.text = tr("Click the game view to control Xizane  |  Movement pauses while the cursor is free")
+
+
+func _refresh_performance_details() -> void:
+	var readings := PerformanceMonitor.sample(get_viewport())
+	var lines := PackedStringArray([
+		tr("Frame %s  ·  Physics %s") % [_format_ms(readings.frame_ms), _format_ms(readings.physics_ms)],
+		tr("CPU render %s  ·  GPU %s") % [_format_ms(readings.render_cpu_ms), _format_ms(readings.render_gpu_ms)],
+		tr("Engine mem %s  ·  Video mem %s") % [_format_memory(readings.engine_memory_bytes), _format_memory(readings.video_memory_bytes)],
+		tr("Visible draws %s") % ("—" if readings.visible_draw_calls == null else str(int(readings.visible_draw_calls))),
+	])
+	performance_details.text = "\n".join(lines)
+
+
+func _format_ms(value: Variant) -> String:
+	return "—" if value == null else tr("%.1f ms") % value
+
+
+func _format_memory(bytes: Variant) -> String:
+	return "—" if bytes == null else tr("%.1f MiB") % (bytes / 1048576.0)
 
 
 func _cycle_language() -> void:
@@ -81,7 +112,7 @@ func _notification(what: int) -> void:
 
 
 func _capture_static_sources(node: Node) -> void:
-	if (node is Label or node is Button) and not node in [fps_label, mouse_status, equipment_status]:
+	if (node is Label or node is Button) and not node in [fps_label, performance_details, mouse_status, equipment_status]:
 		node.set_meta("translation_source", str(node.get("text")))
 	for child in node.get_children():
 		_capture_static_sources(child)
@@ -124,3 +155,8 @@ func _refresh_binding_hints() -> void:
 
 func _on_settings_menu_changed(_open: bool) -> void:
 	_refresh_status()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(performance_details) and performance_details.visible:
+		PerformanceMonitor.set_render_timing(get_viewport(), false)

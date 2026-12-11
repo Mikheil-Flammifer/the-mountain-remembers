@@ -47,6 +47,7 @@ func _run() -> void:
 	_check_catalogues()
 	await _create_scene()
 	_check_font_coverage()
+	await _check_performance_panel()
 	await _check_parts_panel()
 	await _check_live_dialogue()
 	await _check_live_journal()
@@ -143,6 +144,24 @@ func _font_has_char(font: Font, codepoint: int) -> bool:
 		if _font_has_char(fallback,codepoint):
 			return true
 	return false
+
+
+func _check_performance_panel() -> void:
+	var hud := _scene.get_node("PrototypeHUD")
+	var panel := hud.get_node("%PerformanceDetails") as Label
+	var camera_zone := hud.get_node("%CameraDeadZoneOverlay") as Control
+	_check(not panel.visible and not camera_zone.visible, "Performance details and the camera zone are hidden at startup.")
+	await _tap_key(KEY_F3)
+	_check(panel.visible and camera_zone.visible and panel.text.begins_with("Frame "), "F3 opens live performance details and the camera zone together.")
+	if DisplayServer.get_name() == "headless":
+		_check(panel.text.contains("CPU render —  ·  GPU —") and panel.text.contains("Visible draws —"),
+			"Unavailable render times and draw counts appear as dashes in headless mode.")
+	await _tap_key(KEY_F8)
+	_check(panel.text.begins_with("კადრი ") and panel.text.contains("ვიდეომეხსიერება"), "The open performance panel translates in place.")
+	_check(root.get_visible_rect().encloses(panel.get_global_rect()), "The Georgian performance details fit the gameplay viewport.")
+	await _tap_key(KEY_F3)
+	_check(not panel.visible and not camera_zone.visible, "A second F3 hides performance details and the camera zone.")
+	await _tap_key(KEY_F8)
 
 
 func _check_parts_panel() -> void:
@@ -279,7 +298,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("PASS: localization (catalogues, placeholders, bundled Georgian glyphs, real F8/F7/Right Arrow input, live dialogue/journal translation, unchanged story IDs, isolated preference reload).")
+		print("PASS: localization (catalogues, Georgian glyphs, performance panel, equipment controls, live dialogue and journal, unchanged story IDs, isolated preference reload).")
 		quit(0)
 	else:
 		for failure in _failures:

@@ -31,6 +31,12 @@ Rebuild the sky and interior lightmap with `python tools/build_kartli_lighting_t
 
 Godot 4.7.2 rendered the courtyard and cathedral in Compatibility and software Vulkan. The SDFGI, alternate MSAA mode, and mountain fog were also checked through the Forward+ configuration. Target-PC performance remains a local measurement.
 
+## Live performance diagnostics
+
+Press **F3** to expand the FPS panel. Its additional counters refresh every half second. Frame and physics time come from separate engine monitors. CPU render and GPU time describe the active viewport. The draw count is for its visible render pass.
+
+Engine memory reports Godot's tracked allocations in debug builds. Video memory reports the renderer's tracked allocations. A dash marks an unavailable or not-yet-sampled counter. Render timing collection runs while the panel is open. Use the benchmark below to compare sustained frame times across the same viewpoints.
+
 ## Cathedral benchmark
 
 Run this from an imported project to measure the eastern gate, courtyard, south wall and nave in a 1280 × 720 window. The benchmark disables the FPS cap, asks the driver to disable VSync, then prints median and 95th-percentile frame times and draw counts. Add `--quality` after `--` to measure Full quality. A sustained 60 FPS requires frames near or below 16.7 ms.

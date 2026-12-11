@@ -247,6 +247,12 @@ Shield,Shield,ფარი
 Sword,Sword,ხმალი
 Reserved,Reserved,დარეზერვებული
 F3 · Debug,F3 · Debug,F3 · გამართვა
+Frame %s  ·  Physics %s,Frame %s  ·  Physics %s,კადრი %s  ·  ფიზიკა %s
+CPU render %s  ·  GPU %s,CPU render %s  ·  GPU %s,CPU რენდერი %s  ·  GPU %s
+Engine mem %s  ·  Video mem %s,Engine mem %s  ·  Video mem %s,ძრავის მეხსიერება %s  ·  ვიდეომეხსიერება %s
+Visible draws %s,Visible draws %s,ხილული ხატვის გამოძახებები %s
+%.1f ms,%.1f ms,%.1f მწმ
+%.1f MiB,%.1f MiB,%.1f MiB
 Hold shield guard,Hold shield guard,ფარის აწევა
 %s Guard,%s Guard,%s დაცვა
 Riveted shield,Riveted shield,მოქლონებიანი ფარი

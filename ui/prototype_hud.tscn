@@ -140,6 +140,15 @@ theme_override_font_sizes/font_size = 13
 text = "English / ქართული  ·  F8"
 tooltip_text = "Switch language [F8]"
 
+[node name="PerformanceDetails" type="Label" parent="Screen/TopMargin/TopRow/StatsPanel/StatsColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.83, 0.86, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
 [node name="BottomMargin" type="MarginContainer" parent="Screen"]
 visible = false
 layout_mode = 1
