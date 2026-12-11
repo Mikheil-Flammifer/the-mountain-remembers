@@ -66,7 +66,13 @@ func _run() -> void:
 	draft["zoom_speed"] = 1.5
 	draft["master_volume"] = 0.5
 	draft["music_volume"] = 0.0
+	draft["sfx_volume"] = 0.25
+	draft["ambience_volume"] = 0.75
 	draft["graphics_profile"] = "quality"
+	var original_bus_count := AudioServer.bus_count
+	var ambience_bus := AudioServer.get_bus_index(&"Ambience")
+	if ambience_bus >= 0:
+		AudioServer.remove_bus(ambience_bus)
 	menu.call("_apply")
 	_check(not _settings.call("is_menu_open"), "Apply closes settings")
 	_check(is_equal_approx(root.scaling_3d_scale, 1.0), "Full quality restores native 3D scale")
@@ -75,6 +81,12 @@ func _run() -> void:
 	_check(is_equal_approx(float(_settings.call("camera_zoom_scale")), 1.5), "Zoom speed applied")
 	_check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master")), linear_to_db(0.5)), "Master bus volume applied")
 	_check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "Zero music volume mutes bus")
+	_check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX")), linear_to_db(0.25)), "Effects volume is independent of music")
+	ambience_bus = AudioServer.get_bus_index(&"Ambience")
+	_check(ambience_bus >= 0 and AudioServer.bus_count == original_bus_count, "Applying audio preferences restores a missing bus")
+	if ambience_bus >= 0:
+		_check(AudioServer.get_bus_send(ambience_bus) == &"Master", "The restored ambience bus sends to Master")
+		_check(is_equal_approx(AudioServer.get_bus_volume_db(ambience_bus), linear_to_db(0.75)), "The restored bus receives the saved ambience level")
 	await physics_frame
 	await physics_frame
 	var yaw_before := _camera.rotation.y
@@ -100,6 +112,7 @@ func _run() -> void:
 	_check(_settings.call("load_preferences") == OK, "Saved preferences reload")
 	var reloaded: Dictionary = _settings.call("get_preferences")
 	_check(reloaded == draft, "Saved camera, audio and bindings round-trip")
+	_check(AudioServer.bus_count == original_bus_count, "Reloading settings does not duplicate audio buses")
 	var story := _scene.get_node("StorySession")
 	_check(story.call("open_journal"), "Story journal still opens")
 	await _tap(KEY_F1)

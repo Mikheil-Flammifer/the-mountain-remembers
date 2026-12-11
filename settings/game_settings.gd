@@ -3,6 +3,7 @@ extends Node
 ## InputMap remains the single source of gameplay input.
 
 const Menu = preload("res://ui/settings_menu.gd")
+const AudioService = preload("res://infrastructure/audio_service.gd")
 const KEYBOARD_VERSION := 2
 const ACTION_LABELS := {
 	"move_forward": "Move forward",
@@ -25,7 +26,7 @@ const ACTION_LABELS := {
 	"guard_shield": "Hold shield guard",
 }
 const RESERVED_KEYS := [KEY_ESCAPE, KEY_F1, KEY_F3, KEY_F7, KEY_F8, KEY_F9]
-const VOLUME_BUSES := {"master_volume": "Master", "music_volume": "Music", "sfx_volume": "SFX", "ambience_volume": "Ambience"}
+const VOLUME_FIELDS := ["master_volume", "music_volume", "sfx_volume", "ambience_volume"]
 
 signal bindings_changed
 signal menu_changed(open: bool)
@@ -196,7 +197,7 @@ func _sanitize(values: Dictionary) -> Dictionary:
 		clean["graphics_profile"] = profile
 	for field in ["camera_speed", "zoom_speed"]:
 		clean[field] = _finite_number(values.get(field, 1.0), 1.0, 0.25, 3.0)
-	for field in VOLUME_BUSES:
+	for field in VOLUME_FIELDS:
 		clean[field] = _finite_number(values.get(field, 1.0), 1.0, 0.0, 1.0)
 	var raw: Variant = values.get("bindings", {})
 	if raw is Dictionary:
@@ -224,17 +225,7 @@ func _finite_number(value: Variant, fallback: float, minimum: float, maximum: fl
 func _apply_runtime() -> void:
 	apply_graphics_profile(preferences["graphics_profile"])
 	_apply_bindings()
-	for field in VOLUME_BUSES:
-		var bus_name: String = VOLUME_BUSES[field]
-		var bus := AudioServer.get_bus_index(bus_name)
-		if bus < 0:
-			AudioServer.add_bus()
-			bus = AudioServer.bus_count - 1
-			AudioServer.set_bus_name(bus, bus_name)
-			AudioServer.set_bus_send(bus, "Master")
-		var volume := float(preferences[field])
-		AudioServer.set_bus_mute(bus, volume <= 0.0)
-		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(0.0001, volume)))
+	AudioService.apply_mix(preferences.master_volume, preferences.music_volume, preferences.sfx_volume, preferences.ambience_volume)
 	if DisplayServer.get_name() != "headless":
 		Engine.max_fps = int(preferences["max_fps"])
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if preferences["vsync"] else DisplayServer.VSYNC_DISABLED)

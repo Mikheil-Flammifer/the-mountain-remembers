@@ -6,14 +6,14 @@ Press F1 in the main game or standalone Jvari/Svetitskhoveli exterior preview. F
 
 - Display: windowed, VSync on, unlimited FPS (30/60/120 also available).
 - Camera: normal X and Y, 100% orbit and wheel zoom speed (25–300%).
-- Audio: 100% master, music, sound effects and ambience. Zero mutes the corresponding bus. Music, SFX and Ambience route through Master; assign future audio players to these buses. No new sound content is introduced.
+- Audio defaults to 100% for Master, Music, Sound Effects and Ambience. Zero mutes the corresponding bus. Music, SFX and Ambience route through Master in the default layout.
 - Keyboard: physical-key bindings for all 17 gameplay actions (movement, run, jump, interact, journal, reset, equipment toggle and style cycle). Click a binding and press a single physical key. An occupied key is swapped with the selected action's former key. Non-key InputMap events are preserved. F1, Escape, F3, F7, F8 and F9 are reserved for settings, cursor/back, debug, weapon parts, language and attribution. Dialogue options remain on physical 1–3 and take precedence over remapped gameplay keys during a choice.
 
 The dark stone-and-muted-gold overlay reuses the existing English/Georgian font and translation catalog. It uses the camera's modal control gate, not a global tree pause: walking, jump, equipment, orbit, zoom and story modal opening are blocked; gravity and idle animation continue. Closing restores the previous capture state after the existing one-step delay, unless the window lost focus. Click the game to resume after focus loss.
 
 ## Persistence
 
-The GameSettings autoload captures project InputMap defaults, validates loaded values, and applies settings to the actual window, camera, AudioServer and InputMap. The preferences file is `user://game_settings.cfg`; language remains in `user://settings.cfg` and discoveries in `user://story_progress_v1.json`. Opening or canceling does not write. Apply & save writes validated preferences then applies them. Invalid or conflicting saved key layouts fall back to all default keys; unreadable files are not overwritten. Reset to defaults is staged until applied. Headless startup deliberately uses project defaults so other smoke checks are not affected by a user's preferences.
+The GameSettings autoload captures project InputMap defaults, validates loaded values, and applies settings to the window, camera and InputMap. It delegates mixer levels to `infrastructure/audio_service.gd`, which recreates missing buses and sends their output to Master. Existing buses retain their routes. The preferences file is `user://game_settings.cfg`; language remains in `user://settings.cfg` and discoveries in `user://story_progress_v1.json`. Opening or canceling does not write. Apply & save writes validated preferences then applies them. Invalid or conflicting saved key layouts fall back to all default keys; unreadable files are not overwritten. Reset to defaults is staged until applied. Headless startup deliberately uses project defaults so other smoke checks are not affected by a user's preferences.
 
 ## Local verification
 
