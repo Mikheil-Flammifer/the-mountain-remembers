@@ -2,6 +2,7 @@ extends SceneTree
 ## Isolated save checks: never reads or writes the player's real journal.
 
 const PROGRESS = preload("res://story/story_progress.gd")
+const SaveService = preload("res://infrastructure/save_service.gd")
 
 var _failures: Array[String] = []
 var _instances: Array[Node] = []
@@ -19,6 +20,7 @@ func _run() -> void:
 	_test_missing_and_roundtrip()
 	_test_unknown_and_order()
 	_test_protected_files()
+	_test_service_rejects_invalid_snapshot()
 	_test_write_failure_and_retry()
 	_test_backup_failure()
 	for instance in _instances:
@@ -125,6 +127,17 @@ func _test_protected_files() -> void:
 			var clean = _new_progress(path)
 			var clean_loaded: bool = clean.load_progress()
 			_check(clean_loaded and clean.get_discoveries().is_empty(), "A new %s journal must load as empty." % label)
+
+
+func _test_service_rejects_invalid_snapshot() -> void:
+	var path := _test_root.path_join("service_invalid_snapshot.json")
+	var valid := SaveService.save_journal(path, PackedStringArray(["folded_note"]))
+	_check(valid.ok, "The save service must accept a valid journal snapshot.")
+	var previous := _read_text(path)
+	var invalid := SaveService.save_journal(path, PackedStringArray(["invalid\nclue"]))
+	_check(not invalid.ok and invalid.get("error") == ERR_INVALID_DATA, "The save service must reject invalid IDs before writing.")
+	_check(_read_text(path) == previous and not FileAccess.file_exists(path + ".bak"),
+		"Rejecting an invalid snapshot must leave the save and backups untouched.")
 
 
 func _test_write_failure_and_retry() -> void:

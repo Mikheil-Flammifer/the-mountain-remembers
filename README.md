@@ -170,6 +170,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | Path | Responsibility |
 |---|---|
 | `core/` | Game-independent utilities for exponential damping, persistent ID validation, and exclusive scene claims |
+| `infrastructure/save_service.gd` | Versioned journal format, disk I/O, backups, and save protection |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |
@@ -185,7 +186,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `story/dialogues/` | Shared, authored conversation resources |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
-| `story/story_progress.gd` | Versioned journal save/load and failure handling |
+| `story/story_progress.gd` | Session discoveries, autosave timing, and journal status |
 | `story/journal_catalog.tres` | Journal wording and discovery-based objectives |
 | `ui/story_ui.tscn` | Interaction prompt, objective, dialogue, journal, and reset confirmation |
 | `items/definitions/` | Shared headgear, sword, shield, and garment data |

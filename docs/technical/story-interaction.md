@@ -20,7 +20,8 @@ The courtyard is still a test course. Historical Mtskheta, architecture, costume
 | `InteractionComponent` | Local overlap cache, target selection, and fresh validation when E is pressed |
 | `DialogueData` | Immutable conversation graph: entry, repeat entry, text, choices, links, requirements, discoveries |
 | `StorySession` | Active conversation/node, choice filtering, modal state, input routing, objective/UI updates |
-| `StoryProgress` | Per-session discovery IDs and versioned disk persistence |
+| `StoryProgress` | Per-session discovery IDs, autosave timing, and journal status |
+| `SaveService` | Journal format, validation, disk I/O, and backups |
 | `JournalCatalog` | Authored entry text and objectives derived from known discoveries |
 | `StoryUI` | Prompt, objective, dialogue, journal, buttons, and reset confirmation |
 
