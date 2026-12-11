@@ -24,6 +24,8 @@ Architectural reference is Erik Thunø's [Svetitskhoveli Cathedral entry in the 
 
 ## Runtime design
 
+The portal uses `SceneLoader.request_scene()` on approach and at the doorway. The loader shares pending requests for the same path and the portal retains the result for revisits. If a load fails, the fade clears and controls return outdoors. The next interaction can retry.
+
 The room uses thirteen merged architectural meshes and 56 simple box collision proxies. Eight localized omni lights and two spots serve the window and candle pools. The two compact beam meshes share a depth-tested transparency shader for the Compatibility renderer. The floor and lower masonry retain a reduced baked bounce, and Full quality adds one static room reflection capture. The candles use one shared flame shader. The room starts loading in the background within 18 m of the western doorway and is instanced beyond the exterior camera’s far range on entry. Exiting frees the instance and retains the loaded scene for revisits. The camera gets a local Environment override and the outdoor sun is temporarily hidden during the visit.
 
 Rebuild the generated geometry, scene and report with `node tools/build_svetitskhoveli_interior.mjs`. Run `python tools/refine_svetitskhoveli_surfaces.py` with Pillow and NumPy to recreate the three tiled surface textures. The Christ fresco ships as `apse_fresco.webp`. The apse registers, original shrine paintings and templon use `sanctuary_icons.webp`, assembled with `tools/build_svetitskhoveli_icon_atlas.py`. The newer architectural and canopy paintings share the 2048 × 2048 `period_frescoes.webp` atlas. The builder records each figurative register once in `interior_report.json`. The geometry source for the galleries, shrine art and furnishings is `tools/svetitskhoveli_period_art.mjs`.
@@ -32,6 +34,7 @@ Godot 4.7.2 Compatibility was used to review rendered views of the nave, dome wi
 
 ```powershell
 godot_console --headless --path . --editor --import
+godot_console --headless --path . --script res://tests/scene_loader_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_interior_smoke.gd
 godot_console --headless --path . --script res://tests/story_smoke.gd
 ```

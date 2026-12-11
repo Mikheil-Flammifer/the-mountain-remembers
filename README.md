@@ -171,6 +171,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 |---|---|
 | `core/` | Game-independent utilities for exponential damping, persistent ID validation, and exclusive scene claims |
 | `infrastructure/save_service.gd` | Versioned journal format, disk I/O, backups, and save protection |
+| `infrastructure/scene_loader.gd` | Shared background scene requests and completion handling |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |

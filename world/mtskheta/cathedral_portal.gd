@@ -5,6 +5,7 @@ extends Node3D
 const Interactable = preload("res://interaction/interactable.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
 const RegionLighting = preload("res://world/lighting/region_lighting.gd")
+const SceneLoading = preload("res://infrastructure/scene_loader.gd")
 const InteriorEnvironment = preload("res://assets/environments/svetitskhoveli_interior/interior_environment.tres")
 const INTERIOR_PATH := "res://assets/environments/svetitskhoveli_interior/interior.tscn"
 const INTERIOR_OFFSET := Vector3(1024, 0, 1024)
@@ -12,6 +13,7 @@ const INTERIOR_OFFSET := Vector3(1024, 0, 1024)
 @onready var entrance: Interactable = $Entrance
 @onready var outside_return: Marker3D = $OutsideReturn
 @onready var entrance_sign: Label3D = $EntranceSign
+@onready var _scene_loader: SceneLoading = get_node("/root/SceneLoader") as SceneLoading
 
 var _scene: Node
 var _player: CharacterBody3D
@@ -22,7 +24,7 @@ var _sun: DirectionalLight3D
 var _old_environment: Environment
 var _old_sun_visible := true
 var _interior: Node3D
-var _interior_asset: PackedScene
+var _interior_request: SceneLoading.SceneRequest
 var _settings: Node
 var _busy := false
 var _has_story := false
@@ -123,6 +125,8 @@ func _finish_transition(entering: bool) -> void:
 		await _enter()
 	else:
 		_leave()
+	if not is_inside_tree():
+		return
 	# Give the spring arm and new collision objects a physics tick before
 	# exposing the new view or restoring movement.
 	await get_tree().physics_frame
@@ -143,25 +147,19 @@ func _on_preload_range_entered(body: Node3D) -> void:
 
 
 func _request_interior() -> void:
-	if _interior_asset == null and ResourceLoader.load_threaded_get_status(INTERIOR_PATH) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-		ResourceLoader.load_threaded_request(INTERIOR_PATH, "PackedScene")
+	if _interior_request == null or _interior_request.has_failed():
+		_interior_request = _scene_loader.request_scene(INTERIOR_PATH)
 
 
 func _enter() -> void:
-	if _interior_asset == null:
-		_request_interior()
-		var status := ResourceLoader.load_threaded_get_status(INTERIOR_PATH)
-		while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			await get_tree().process_frame
-			status = ResourceLoader.load_threaded_get_status(INTERIOR_PATH)
-		if status == ResourceLoader.THREAD_LOAD_LOADED:
-			_interior_asset = ResourceLoader.load_threaded_get(INTERIOR_PATH) as PackedScene
-		else:
-			_interior_asset = load(INTERIOR_PATH) as PackedScene
-	if _interior_asset == null:
+	_request_interior()
+	var interior_asset := await _interior_request.wait_for_scene()
+	if not is_inside_tree():
+		return
+	if interior_asset == null:
 		push_error("Svetitskhoveli interior could not be loaded.")
 		return
-	_interior = _interior_asset.instantiate() as Node3D
+	_interior = interior_asset.instantiate() as Node3D
 	_refresh_reflections()
 	_interior.position = INTERIOR_OFFSET
 	_scene.add_child(_interior)
