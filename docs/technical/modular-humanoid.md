@@ -56,6 +56,10 @@ Set `damage` in health points, `weight_kg` in kilograms, `reach_m` in meters fro
 
 `EnemyDefinition` extends `CharacterDefinition` with movement speed, detection and attack ranges, and attack cooldown for an enemy controller to read. Encounter placement and behavior belong to the enemy scene and controller.
 
+## Authoring a humanoid enemy
+
+Use `actors/enemy/humanoid_enemy.tscn` and assign a resource using `data/enemy_definition.gd` with base health, movement speed, and starting equipment. The actor composes the shared humanoid rig, movement, health, equipment, and a passive body hurtbox. A controller calls `step(delta, direction)` each physics tick. Animation follows actual travel, and depleted health stops horizontal movement. Detection, targeting, and attack decisions belong to the controller.
+
 ## Reusing health
 
 Add a `HealthComponent` child to an actor or object scene and set its `max_health` in the Inspector. It starts at full health. Pass accepted damage to `apply_damage(amount)` and restoration to `heal(amount)`. Connect `depleted` to the owning scene's response, such as a door breaking or an animal playing a death animation. The component also emits `changed` when its health or capacity changes.
