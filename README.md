@@ -201,6 +201,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `interaction/interactable.gd` | Reusable NPC/object interaction target |
 | `actors/npc/stationary_humanoid.tscn` | Reusable stationary NPC with a shared rig, equipment, and optional interaction |
 | `actors/npc/wayfarer.tscn` | Wayfarer's outfit, label, and conversation on the stationary NPC scene |
+| `actors/enemy/humanoid_enemy.tscn` | Humanoid enemy assembled from reusable movement, health, equipment, and hurtbox components |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
@@ -238,6 +239,7 @@ From the repository root:
 godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/hitbox_smoke.gd
+godot_console --headless --path . --script res://tests/enemy_entity_smoke.gd
 godot_console --headless --path . --script res://tests/region_lighting_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
