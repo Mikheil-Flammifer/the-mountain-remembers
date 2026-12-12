@@ -177,6 +177,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `infrastructure/audio_service.gd` | Runtime levels, muting, and fallback routing for the global audio buses |
 | `infrastructure/event_bus.gd` | Scene-scoped notification of gameplay control locks |
 | `data/shield_definition.gd` | Shared shield definition with an authored guard stamina cost |
+| `data/weapon_definition.gd` | Shared weapon definition with authored damage, weight, reach, and attack stamina cost |
 | `data/characters/xizane.tres` | Xizane's base vitals, level gains, and stamina tuning |
 | `data/quests/mtskheta_discoveries.tres` | Mtskheta journal objectives and their discovery requirements |
 | `data/regions/` | Outdoor sky, ambient light, tonemapping, and fog for Mtskheta, Jvari, and the high mountains |

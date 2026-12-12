@@ -5,11 +5,13 @@ extends SceneTree
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
+const WeaponDefinition = preload("res://data/weapon_definition.gd")
 const PLAYER := preload("res://actors/player/player.tscn")
 const VISUAL := preload("res://actors/humanoid/humanoid_visual.tscn")
 const TERMS := preload("res://localization/weapon_terms.gd")
 const CURVED := preload("res://items/definitions/georgian_curved_sword.tres")
 const STRAIGHT := preload("res://items/definitions/georgian_straight_sword.tres")
+const TRAVELLER := preload("res://items/definitions/traveller_sword.tres")
 
 var _failures: Array[String] = []
 var _fixture: Node3D
@@ -31,6 +33,11 @@ func _run() -> void:
 	await _ticks(18)
 	_check(_player.is_on_floor(), "The sword fixture reaches the flat floor.")
 	_check(CURVED != STRAIGHT and CURVED.visual_scene != STRAIGHT.visual_scene, "The two swords are distinct definitions and scenes.")
+	_check_definition(CURVED, &"georgian_curved_sword")
+	_check_definition(STRAIGHT, &"georgian_straight_sword")
+	_check_definition(TRAVELLER, &"traveller_sword")
+	var starting_sword := _equipment.call("get_equipped_item", &"right_hand") as WeaponDefinition
+	_check(starting_sword != null and starting_sword == CURVED, "The player starts with the authored curved WeaponDefinition.")
 	for item: EquipmentItem in [CURVED, STRAIGHT]:
 		await _check_item(item)
 	await _check_player_input()
@@ -39,7 +46,7 @@ func _run() -> void:
 	await _ticks(2)
 	print("Sword measurements: %s" % str(_metrics))
 	if _failures.is_empty():
-		print("PASS: Georgian swords (two assets, geometry, 1000px textures, right-hand attachments, sampled pose clearance, shared resources, anatomy IDs, independent actors, Right Arrow and key 2 restore).")
+		print("PASS: Georgian swords (authored weapon stats, two assets, geometry, 1000px textures, right-hand attachments, sampled pose clearance, shared resources, anatomy IDs, independent actors, Right Arrow and key 2 restore).")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -74,6 +81,16 @@ func _create_fixture() -> void:
 	_visual = _player.get_node("VisualRoot") as Node3D
 	_equipment = _player.get_node("EquipmentComponent")
 	_camera = _player.get_node("CameraRig")
+
+
+func _check_definition(item: EquipmentItem, id: StringName) -> void:
+	var weapon := item as WeaponDefinition
+	_check(weapon != null, "%s authors a WeaponDefinition Resource." % id)
+	if weapon == null:
+		return
+	_check(weapon.item_id == id and weapon.slot == &"right_hand", "%s retains its item ID and equipment slot." % id)
+	for value: float in [weapon.damage, weapon.weight_kg, weapon.reach_m, weapon.stamina_cost]:
+		_check(is_finite(value) and value >= 0.0, "%s has a finite nonnegative tuning value." % id)
 
 
 func _check_item(item: EquipmentItem) -> void:
@@ -189,13 +206,15 @@ func _check_player_input() -> void:
 	_equipment.call("equip", CURVED)
 	_camera.call("capture_mouse")
 	await _tap_key(KEY_RIGHT,8)
-	_check(_equipment.call("get_equipped_item", &"right_hand") == STRAIGHT, "Holding Right Arrow selects the straight sword exactly once.")
+	var selected := _equipment.call("get_equipped_item", &"right_hand") as WeaponDefinition
+	_check(selected != null and selected == STRAIGHT, "Holding Right Arrow selects the straight WeaponDefinition exactly once.")
 	await _tap_key(KEY_2)
 	_check(_equipment.call("get_equipped_item", &"right_hand") == null, "Key 2 removes the selected sword.")
 	await _tap_key(KEY_2)
 	_check(_equipment.call("get_equipped_item", &"right_hand") == STRAIGHT, "Key 2 restores the last selected sword.")
 	await _tap_key(KEY_RIGHT)
-	_check(_equipment.call("get_equipped_item", &"right_hand") == CURVED, "Right Arrow wraps to the curved sword.")
+	selected = _equipment.call("get_equipped_item", &"right_hand") as WeaponDefinition
+	_check(selected != null and selected == CURVED, "Right Arrow wraps to the curved WeaponDefinition.")
 	var kept := _equipment.call("get_equipped_visual", &"right_hand") as Node3D
 	_camera.call("release_mouse")
 	await _tap_key(KEY_RIGHT)

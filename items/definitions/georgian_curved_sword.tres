@@ -1,6 +1,6 @@
 [gd_resource type="Resource" load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://items/equipment_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://data/weapon_definition.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://actors/humanoid/equipment/georgian_curved_sword.tscn" id="2_visual"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/equipment/georgian_curved_sword.webp" id="3_icon"]
@@ -14,3 +14,7 @@ visual_scene = ExtResource("2_visual")
 hud_icon = ExtResource("3_icon")
 covered_regions = PackedStringArray()
 part_ids = PackedStringArray("blade", "grip", "guard", "pommel", "fuller", "spine", "edge", "point")
+damage = 22.0
+weight_kg = 1.0
+reach_m = 0.70
+stamina_cost = 16.0
