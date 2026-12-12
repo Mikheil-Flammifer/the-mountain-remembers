@@ -36,7 +36,8 @@ The prototype demonstrates attachment and equipment changes. A confirmed hit on 
 | `items/equipment_item.gd` and `items/definitions/` | Equipment definitions that add slot, visual scene, body coverage, and anatomy IDs |
 | `data/characters/xizane.tres` | Xizane's base attributes and starting equipment |
 | `components/health_component.gd` | Per-instance health, damage, healing, and depletion |
-| `actors/components/player_stats.gd` | Xizane's attribute progression, stamina, shield guard, and health component |
+| `components/stamina_component.gd` | Per-instance stamina capacity, spending, and delayed recovery |
+| `actors/components/player_stats.gd` | Xizane's attribute progression, guard and sprint rules, and vital components |
 | `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
 | `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
 | `actors/humanoid/humanoid_visual.gd` | Animation parameters, garment compatibility, and body visibility |
@@ -59,6 +60,12 @@ Set `damage` in health points, `weight_kg` in kilograms, `reach_m` in meters fro
 Add a `HealthComponent` child to an actor or object scene and set its `max_health` in the Inspector. It starts at full health. Pass accepted damage to `apply_damage(amount)` and restoration to `heal(amount)`. Connect `depleted` to the owning scene's response, such as a door breaking or an animal playing a death animation. The component also emits `changed` when its health or capacity changes.
 
 Xizane's `PlayerStats` creates a health component and sets its capacity from `CharacterDefinition` and the current health level. The player handles shield impacts before passing damage to health. A capacity change preserves missing points and keeps a depleted component at zero until healed.
+
+## Reusing stamina
+
+Add a `StaminaComponent` child to a scene and set its capacity, regeneration rate, and regeneration delay in the Inspector. Call `spend(amount)` to attempt an action and `recover(delta)` on ticks when recovery is allowed. An accepted spend starts the delay. The owner decides when an action is allowed and when recovery runs.
+
+Xizane's `PlayerStats` reads the stamina tuning from `CharacterDefinition` and applies player-specific rules for jump cost, sprint exhaustion, and shield impacts. The HUD reads current and maximum stamina through `PlayerStats`.
 
 ## Rigid attachments and a deforming garment
 
