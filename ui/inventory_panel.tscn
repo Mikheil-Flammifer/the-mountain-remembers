@@ -263,7 +263,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.032, 0.029, 0.023, 0.92)
+color = Color(0.032, 0.029, 0.023, 1)
 
 [node name="Panel" type="PanelContainer" parent="Screen"]
 layout_mode = 1

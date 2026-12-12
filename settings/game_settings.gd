@@ -240,12 +240,17 @@ func _apply_runtime() -> void:
 func apply_graphics_profile(profile: String) -> void:
 	performance_graphics = profile == "performance"
 	var viewport := get_tree().root
-	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var rendering_method := RenderingServer.get_current_rendering_method()
+	var forward_plus := rendering_method == "forward_plus"
 	var smaa := forward_plus and "--msaa" not in OS.get_cmdline_user_args()
 	var use_msaa := not smaa and (forward_plus or not performance_graphics)
 	viewport.scaling_3d_scale = 0.80 if performance_graphics else 1.0
 	viewport.msaa_3d = Viewport.MSAA_2X if use_msaa else Viewport.MSAA_DISABLED
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if smaa else Viewport.SCREEN_SPACE_AA_DISABLED
+	if rendering_method == "gl_compatibility":
+		var atlas_size := int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size"))
+		var atlas_16_bits := bool(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/16_bits"))
+		RenderingServer.directional_shadow_atlas_set_size(mini(atlas_size, 2048) if performance_graphics else atlas_size, atlas_16_bits)
 	var shadows := RenderingServer.SHADOW_QUALITY_SOFT_LOW if performance_graphics else RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM
 	RenderingServer.directional_soft_shadow_filter_set_quality(shadows)
 	graphics_profile_changed.emit()

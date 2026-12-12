@@ -38,6 +38,7 @@ var _items: Array[ItemDefinition] = []
 var _selected: ItemDefinition
 var _category: StringName = &"all"
 var _category_buttons: Dictionary[StringName, Button] = {}
+var _suspended_viewport: Viewport
 
 
 func _ready() -> void:
@@ -97,6 +98,11 @@ func is_open() -> bool:
 func open_inventory() -> bool:
 	if is_open() or not is_instance_valid(_player) or not _player.camera_rig.try_block_controls(self):
 		return false
+	var viewport := get_viewport()
+	if not viewport.disable_3d:
+		# The opaque inventory covers the world. Let the viewport draw only the UI.
+		_suspended_viewport = viewport
+		viewport.disable_3d = true
 	_screen.show()
 	_refresh_items()
 	if _items.is_empty():
@@ -113,8 +119,19 @@ func close_inventory() -> void:
 	if focused != null and _screen.is_ancestor_of(focused):
 		focused.release_focus()
 	_screen.hide()
+	_resume_world_rendering()
 	if is_instance_valid(_player):
 		_player.camera_rig.release_control_block(self)
+
+
+func _exit_tree() -> void:
+	_resume_world_rendering()
+
+
+func _resume_world_rendering() -> void:
+	if is_instance_valid(_suspended_viewport):
+		_suspended_viewport.disable_3d = false
+	_suspended_viewport = null
 
 
 func _notification(what: int) -> void:

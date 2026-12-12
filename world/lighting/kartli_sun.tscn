@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/lighting/kartli_sun.gd" id="1_sun"]
+
 [node name="Sun" type="DirectionalLight3D"]
 rotation_degrees = Vector3(-52, -32, 0)
 light_color = Color(1, 0.953, 0.863, 1)
@@ -14,3 +16,4 @@ directional_shadow_split_1 = 0.24
 directional_shadow_blend_splits = true
 directional_shadow_fade_start = 0.77
 directional_shadow_max_distance = 79.0
+script = ExtResource("1_sun")

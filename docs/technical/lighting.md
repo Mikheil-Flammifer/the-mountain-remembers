@@ -1,6 +1,6 @@
 # Lighting and renderer options
 
-Mtskheta and Jvari use the same directional sun orientation. The courtyard, the standalone church preview, and Jvari use two blended shadow splits, a depth bias of 0.05, and blur of 2. Performance uses Soft Low directional filtering. Full quality uses Soft Medium. The cathedral's closed shadow caster still casts onto the courtyard while the photographed facade uses its baked shading, direct sun, and ambient fill.
+Mtskheta and Jvari use the same directional sun orientation. Full quality uses two blended shadow splits and Soft Medium filtering. In Compatibility, Performance caps the directional shadow map at 2048 pixels and uses a single shadow pass up to 40 m in the Mtskheta courtyard and cathedral exterior. The inventory draws its opaque menu without rendering the 3D world behind it.
 
 The Kartli sky uses a seamless 2048 × 1024 painted cloud panorama. The sky shader draws the disk and halo at the direction of the scene's sun. AgX shoulder rolloff helps retain detail in the warm limestone. The lowland scenes use light ochre depth haze in the distance and clear air near the player. Jvari's haze is slightly lighter and drier.
 

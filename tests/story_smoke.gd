@@ -78,6 +78,7 @@ func _run() -> void:
 	await _test_note_then_witness()
 	await _test_pickup_interaction()
 	await _destroy_scene()
+	_check(not root.disable_3d, "Removing the scene with inventory open restores viewport rendering.")
 	await _create_scene()
 	_check(_scene.get_node_or_null("EquipmentStand/StraightSwordPickup") == null,
 		"The collected courtyard pickup stays gone after a restart.")
@@ -476,6 +477,7 @@ func _test_inventory_panel() -> void:
 	var equipment := _player.get_node("EquipmentComponent")
 	await _tap_key(KEY_I)
 	_check(panel.is_open() and _camera.is_modal_blocked(), "Physical I opens the inventory and locks gameplay.")
+	_check(root.disable_3d, "An opaque inventory suspends 3D rendering behind the menu.")
 	await _tap_key(KEY_J)
 	_check(panel.is_open() and _session.get_mode().is_empty(), "Inventory and journal cannot overlap.")
 	var items := panel.get_node("%Items") as ItemList
@@ -537,6 +539,13 @@ func _test_inventory_panel() -> void:
 	await _tap_key(KEY_ESCAPE)
 	await _ticks(6)
 	_check(not panel.is_open() and _camera.is_control_active(), "Escape closes inventory and restores prior controls.")
+	_check(not root.disable_3d, "Closing inventory restores world rendering.")
+	root.disable_3d = true
+	_check(panel.open_inventory(), "Inventory can open on a viewport with 3D rendering already disabled.")
+	panel.close_inventory()
+	_check(root.disable_3d, "Closing inventory preserves a viewport that was already 2D-only.")
+	root.disable_3d = false
+	_check(panel.open_inventory(), "Inventory can remain open during scene teardown.")
 
 
 func _inventory_row(items: ItemList, item_id: StringName) -> int:

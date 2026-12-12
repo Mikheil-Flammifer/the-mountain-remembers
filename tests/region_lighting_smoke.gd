@@ -9,6 +9,7 @@ const MOUNTAIN = preload("res://world/mountains/high_mountain_lighting.tscn")
 const MTSKHETA_REGION = preload("res://data/regions/mtskheta_courtyard.tres")
 const JVARI_REGION = preload("res://data/regions/jvari.tres")
 const MOUNTAIN_REGION = preload("res://data/regions/high_mountains.tres")
+const KARTLI_SUN = preload("res://world/lighting/kartli_sun.tscn")
 const KARTLI_SUN_COLOR := Color(1.0, 0.953, 0.863)
 
 var _failures: Array[String] = []
@@ -27,11 +28,30 @@ func _run() -> void:
 	_check_scene(CATHEDRAL, MTSKHETA_REGION, KARTLI_SUN_COLOR, 0.76, 79.0)
 	_check_scene(JVARI, JVARI_REGION, Color(1.0, 0.95, 0.83), 0.78, 60.0)
 	_check_scene(MOUNTAIN, MOUNTAIN_REGION, KARTLI_SUN_COLOR, 0.76, 105.0)
+	_check_sun_render_profiles()
 	for failure in _failures:
 		push_error("FAIL: " + failure)
 	if _failures.is_empty():
 		print("PASS: region lighting (%s, four authored scene bindings, regional palettes, shared resource isolation)." % RenderingServer.get_current_rendering_method())
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _check_sun_render_profiles() -> void:
+	var settings := root.get_node("GameSettings")
+	var previous_profile: String = settings.get_preferences()["graphics_profile"]
+	var sun := KARTLI_SUN.instantiate() as DirectionalLight3D
+	root.add_child(sun)
+	settings.apply_graphics_profile("performance")
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		_check(sun.shadow_enabled and sun.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL
+			and is_equal_approx(sun.directional_shadow_max_distance, 40.0),
+			"Compatibility Performance keeps one short-range sun shadow pass.")
+	settings.apply_graphics_profile("quality")
+	_check(sun.shadow_enabled and sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		and is_equal_approx(sun.directional_shadow_max_distance, 79.0),
+		"Full quality restores the authored shadows after switching graphics profiles.")
+	settings.apply_graphics_profile(previous_profile)
+	sun.free()
 
 
 func _check_profile(region: RegionDefinition, ambient_color: Color, ambient_energy: float, fog_color: Color,
