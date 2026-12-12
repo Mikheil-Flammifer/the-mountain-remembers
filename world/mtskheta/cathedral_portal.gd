@@ -25,6 +25,7 @@ var _old_environment: Environment
 var _old_sun_visible := true
 var _interior: Node3D
 var _interior_request: SceneLoading.SceneRequest
+var _player_near_door := false
 var _settings: Node
 var _busy := false
 var _has_story := false
@@ -36,6 +37,7 @@ var _preview_source := ""
 func _ready() -> void:
 	entrance_sign.text = tr("Cathedral entrance")
 	$PreloadRange.body_entered.connect(_on_preload_range_entered)
+	$PreloadRange.body_exited.connect(_on_preload_range_exited)
 	_resolve.call_deferred()
 
 
@@ -137,18 +139,33 @@ func _finish_transition(entering: bool) -> void:
 		await fade_out.finished
 	_fade.hide()
 	_busy = false
+	_release_unused_request()
 	if is_instance_valid(_rig):
 		_rig.call("release_control_block", self)
 
 
 func _on_preload_range_entered(body: Node3D) -> void:
 	if body == _player:
+		_player_near_door = true
 		_request_interior()
+
+
+func _on_preload_range_exited(body: Node3D) -> void:
+	if body == _player:
+		_player_near_door = false
+		_release_unused_request()
 
 
 func _request_interior() -> void:
 	if _interior_request == null or _interior_request.has_failed():
 		_interior_request = _scene_loader.request_scene(INTERIOR_PATH)
+
+
+func _release_unused_request() -> void:
+	if _interior_request == null or _player_near_door or _busy or is_inside_cathedral():
+		return
+	_scene_loader.keep_scene_warm(_interior_request)
+	_interior_request = null
 
 
 func _enter() -> void:
@@ -198,6 +215,7 @@ func _remove_interior() -> void:
 	entrance_sign.show()
 	_interior.queue_free()
 	_interior = null
+	_release_unused_request()
 
 
 func _on_returned_to_spawn() -> void:

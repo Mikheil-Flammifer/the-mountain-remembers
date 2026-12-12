@@ -21,10 +21,11 @@ func _run() -> void:
 	await _test_shared_load()
 	await _test_failed_load_and_retry()
 	await _test_abandoned_request()
+	await _test_recent_scene_expiry()
 	for failure in _failures:
 		push_error("FAIL: " + failure)
 	if _failures.is_empty():
-		print("PASS: scene loader (shared requests, paused loading, cached scene, failure and retry, abandoned request cleanup).")
+		print("PASS: scene loader (shared requests, cached scenes, failure and retry, abandoned requests, warm-cache expiry).")
 	quit(0 if _failures.is_empty() else 1)
 
 
@@ -69,6 +70,31 @@ func _test_abandoned_request() -> void:
 	_check(not _loader.is_processing(), "A load with no remaining caller should finish and leave the service idle.")
 	_check(ResourceLoader.load_threaded_get_status(ABANDONED_SCENE) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE,
 		"Completing an abandoned request should drain the engine's pending load.")
+
+
+func _test_recent_scene_expiry() -> void:
+	var cache := _loader.get_node("ResourceCache") as Timer
+	cache.wait_time = 0.35
+	var request := _loader.request_scene(SHARED_SCENE)
+	var scene := await request.wait_for_scene()
+	if scene == null:
+		_check(false, "The scene to retain should load.")
+		return
+	var scene_ref: WeakRef = weakref(scene)
+	_loader.keep_scene_warm(request)
+	request = null
+	scene = null
+	await process_frame
+	_check(scene_ref.get_ref() != null, "The cache should keep a released resource alive for a quick revisit.")
+	var reused := await _loader.request_scene(SHARED_SCENE).wait_for_scene()
+	_check(reused != null and reused == scene_ref.get_ref(), "Revisiting should reuse the same resource.")
+	reused = null
+	paused = true
+	await cache.timeout
+	paused = false
+	await process_frame
+	_check(scene_ref.get_ref() == null and not ResourceLoader.has_cached(SHARED_SCENE),
+		"An unused resource should be released once the retention window expires.")
 
 
 func _check(condition: bool, message: String) -> void:

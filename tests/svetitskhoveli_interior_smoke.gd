@@ -158,10 +158,18 @@ func _run() -> void:
 		await _tap(KEY_E)
 		await _ticks(18)
 		_check(_portal.call("is_inside_cathedral"), "Door can be reused")
+		var cache := root.get_node("SceneLoader/ResourceCache") as Timer
+		cache.wait_time = 0.15
 		await _tap(KEY_R)
 		await _ticks(18)
 		_check(not _portal.call("is_inside_cathedral") and _actor.global_position.distance_to(spawn) < 0.3, "R restores original spawn and unloads room")
 		_check(camera.environment == old_env and sun.visible == old_sun, "Reset restores outdoor lighting")
+		_check(not ResourceLoader.has_cached(INTERIOR_PATH), "The unused interior expires after the player returns to spawn")
+		_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
+		await _ticks(18)
+		await _tap(KEY_E)
+		await _ticks(65)
+		_check(_portal.call("is_inside_cathedral"), "The cathedral can load again after its cached scene expires")
 	_check(not FileAccess.file_exists(_dir.path_join("journal.json")), "Door traversal writes no story discoveries")
 	current_scene = null
 	_scene.queue_free()

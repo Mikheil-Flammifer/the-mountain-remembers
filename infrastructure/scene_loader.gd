@@ -1,5 +1,7 @@
 extends Node
-## Shares in-flight scene loads. Callers retain the requests they want to reuse.
+## Shares in-flight scene loads and briefly keeps recently released scenes warm.
+
+const ResourceCache = preload("res://infrastructure/resource_cache.gd")
 
 
 class SceneRequest extends RefCounted:
@@ -23,12 +25,16 @@ class SceneRequest extends RefCounted:
 		completed.emit(scene)
 
 
+@onready var _resource_cache := ResourceCache.new()
+
 var _pending: Dictionary[String, SceneRequest] = {}
 
 
 func _ready() -> void:
 	# Finish requests even if a loading screen pauses the current scene.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_resource_cache.name = "ResourceCache"
+	add_child(_resource_cache)
 	set_process(not _pending.is_empty())
 
 
@@ -49,6 +55,12 @@ func request_scene(path: String) -> SceneRequest:
 	else:
 		request._complete(null)
 	return request
+
+
+## Keeps a completed scene available for a nearby return after its owner releases it.
+func keep_scene_warm(request: SceneRequest) -> void:
+	if request._scene != null:
+		_resource_cache.retain(request._scene)
 
 
 func _process(_delta: float) -> void:

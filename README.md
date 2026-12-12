@@ -172,6 +172,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `core/` | Game-independent utilities for exponential damping, persistent ID validation, and exclusive scene claims |
 | `infrastructure/save_service.gd` | Versioned journal format, disk I/O, backups, and save protection |
 | `infrastructure/scene_loader.gd` | Shared background scene requests and completion handling |
+| `infrastructure/resource_cache.gd` | Bounded retention for recently released resources |
 | `infrastructure/performance_monitor.gd` | On-demand engine and viewport performance readings |
 | `infrastructure/audio_service.gd` | Runtime levels, muting, and fallback routing for the global audio buses |
 | `infrastructure/event_bus.gd` | Scene-scoped notification of gameplay control locks |
