@@ -28,6 +28,10 @@ F7 იარაღის ნაწილები"
 Headgear off,Headgear off,თავსაბურავი მოხსნილია
 Khevsurian mail coat,Khevsurian mail coat,ხევსურული ჯაჭვის პერანგი
 Khevsurian mail coif,Khevsurian mail coif,ხევსურული ჩაჩქანი
+Mail coat,Mail coat,ჯაჭვის პერანგი
+Mail coif,Mail coif,ჩაჩქანი
+Men's tunic,Men's tunic,მამაკაცის პერანგი
+Women's dress,Women's dress,სადიაცო
 THE MOUNTAIN REMEMBERS,THE MOUNTAIN REMEMBERS,მთას ახსოვს
 The Mountain Remembers,The Mountain Remembers,მთას ახსოვს
 Courtyard prototype  /  Khevsurian equipment study,Courtyard prototype  /  Khevsurian equipment study,ეზოს პროტოტიპი  /  ხევსურული აღჭურვილობის ნიმუშები
@@ -270,9 +274,25 @@ Visible draws %s,Visible draws %s,ხილული ხატვის გა�
 %.1f MiB,%.1f MiB,%.1f MiB
 Hold shield guard,Hold shield guard,ფარის აწევა
 Light sword attack,Light sword attack,ხმლის მსუბუქი დარტყმა
+Shield drill,Shield drill,ფარით ვარჯიში
+Start shield drill,Start shield drill,ფარით ვარჯიშის დაწყება
+Hold %s to guard,Hold %s to guard,ფარის ასაწევად დააჭირე და გეჭიროს %s
+Blocked,Blocked,დარტყმა მოიგერიე
+Hit,Hit,დარტყმა მიიღე
+Missed,Missed,დარტყმა აცდა
+Rest before practicing,Rest before practicing,ვარჯიშამდე დაისვენე
 Open / close inventory,Open / close inventory,ინვენტარის გახსნა / დახურვა
 Inventory,Inventory,ინვენტარი
 Inventory is empty.,Inventory is empty.,ინვენტარი ცარიელია.
+All,All,ყველა
+Weapons,Weapons,იარაღი
+Shields,Shields,ფარები
+Garments,Garments,სამოსი
+Helmets & hats,Helmets & hats,ჩაფხუტები და ქუდები
+Trousers,Trousers,შარვლები
+Items,Items,ნივთები
+No equipment in this category.,No equipment in this category.,ამ კატეგორიაში აღჭურვილობა არ არის.
+No items carried.,No items carried.,ნივთები არ გაქვს.
 Equip,Equip,აღჭურვა
 Equipped,Equipped,აღჭურვილია
 Close,Close,დახურვა

@@ -1,97 +1,245 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://ui/inventory_panel.gd" id="1_inventory"]
 
-[sub_resource type="StyleBoxFlat" id="PanelStyle"]
-content_margin_left = 26.0
-content_margin_top = 22.0
-content_margin_right = 26.0
-content_margin_bottom = 22.0
-bg_color = Color(0.055, 0.075, 0.075, 0.98)
+[sub_resource type="StyleBoxFlat" id="FrameStyle"]
+content_margin_left = 24.0
+content_margin_top = 19.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+bg_color = Color(0.113, 0.111, 0.096, 0.99)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.52, 0.44, 0.29, 1)
+border_color = Color(0.45, 0.36, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+shadow_color = Color(0, 0, 0, 0.58)
+shadow_size = 19
+shadow_offset = Vector2(0, 7)
+
+[sub_resource type="StyleBoxFlat" id="RailStyle"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.084, 0.087, 0.077, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.222, 0.176, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
-shadow_color = Color(0, 0, 0, 0.38)
-shadow_size = 12
 
-[sub_resource type="StyleBoxFlat" id="ListStyle"]
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.041, 0.057, 0.057, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
+[sub_resource type="StyleBoxFlat" id="GridStyle"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.089, 0.092, 0.081, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.222, 0.176, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
-[sub_resource type="StyleBoxFlat" id="SelectedStyle"]
-bg_color = Color(0.22, 0.25, 0.21, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
+[sub_resource type="StyleBoxFlat" id="InspectionStyle"]
+content_margin_left = 18.0
+content_margin_top = 15.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(0.104, 0.106, 0.092, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.25, 0.19, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="ItemSelected"]
+bg_color = Color(0.171, 0.155, 0.114, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.49, 0.30, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="ButtonNormal"]
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-bg_color = Color(0.12, 0.16, 0.15, 1)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.125, 0.125, 0.103, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.31, 0.28, 0.22, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
 [sub_resource type="StyleBoxFlat" id="ButtonHover"]
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-bg_color = Color(0.22, 0.25, 0.21, 1)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.19, 0.168, 0.119, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.49, 0.40, 0.27, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
+[sub_resource type="StyleBoxFlat" id="CategorySelected"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.21, 0.179, 0.122, 1)
+border_width_left = 3
+border_color = Color(0.83, 0.65, 0.39, 1)
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+
 [sub_resource type="StyleBoxFlat" id="FocusStyle"]
-bg_color = Color(0, 0, 0, 0)
+draw_center = false
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.78, 0.63, 0.38, 1)
+border_color = Color(0.93, 0.77, 0.48, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="GridFocusStyle"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.51, 0.43, 0.31, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="ActionNormal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.79, 0.63, 0.39, 1)
+border_width_top = 1
+border_color = Color(0.93, 0.76, 0.49, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
+[sub_resource type="StyleBoxFlat" id="ActionHover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.88, 0.73, 0.48, 1)
+border_width_top = 1
+border_color = Color(0.97, 0.82, 0.55, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="StyleBoxFlat" id="ActionStatus"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.15, 0.105, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.38, 0.24, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[sub_resource type="Gradient" id="PortraitGradient"]
+offsets = PackedFloat32Array(0, 0.62, 1)
+colors = PackedColorArray(0.42, 0.33, 0.20, 0.34, 0.26, 0.22, 0.15, 0.20, 0.13, 0.11, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="PortraitWash"]
+gradient = SubResource("PortraitGradient")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.49)
+fill_to = Vector2(0.99, 0.49)
+
+[sub_resource type="StyleBoxFlat" id="PortraitFrame"]
+bg_color = Color(0.117, 0.106, 0.084, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.27, 0.20, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
 [sub_resource type="Theme" id="InventoryTheme"]
-default_font_size = 18
-Label/colors/font_color = Color(0.91, 0.89, 0.81, 1)
-Button/colors/font_color = Color(0.92, 0.9, 0.82, 1)
-Button/colors/font_disabled_color = Color(0.49, 0.56, 0.54, 1)
-Button/colors/font_hover_color = Color(1, 0.96, 0.85, 1)
-Button/colors/font_pressed_color = Color(1, 0.96, 0.85, 1)
+default_font_size = 17
+Label/colors/font_color = Color(0.93, 0.90, 0.83, 1)
+Button/colors/font_color = Color(0.88, 0.85, 0.76, 1)
+Button/colors/font_disabled_color = Color(0.55, 0.53, 0.47, 1)
+Button/colors/font_focus_color = Color(1, 0.95, 0.82, 1)
+Button/colors/font_hover_color = Color(1, 0.95, 0.82, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.94, 0.79, 1)
+Button/colors/font_pressed_color = Color(1, 0.94, 0.79, 1)
 Button/styles/normal = SubResource("ButtonNormal")
 Button/styles/disabled = SubResource("ButtonNormal")
 Button/styles/hover = SubResource("ButtonHover")
-Button/styles/pressed = SubResource("ButtonHover")
+Button/styles/hover_pressed = SubResource("CategorySelected")
+Button/styles/pressed = SubResource("CategorySelected")
 Button/styles/focus = SubResource("FocusStyle")
-ItemList/colors/font_color = Color(0.91, 0.89, 0.81, 1)
-ItemList/colors/font_selected_color = Color(1, 0.96, 0.85, 1)
+ItemList/colors/font_color = Color(0.85, 0.83, 0.77, 1)
+ItemList/colors/font_selected_color = Color(1, 0.95, 0.83, 1)
 ItemList/constants/h_separation = 12
-ItemList/constants/v_separation = 10
-ItemList/styles/panel = SubResource("ListStyle")
-ItemList/styles/focus = SubResource("FocusStyle")
-ItemList/styles/selected = SubResource("SelectedStyle")
-ItemList/styles/selected_focus = SubResource("SelectedStyle")
+ItemList/constants/icon_margin = 8
+ItemList/constants/line_separation = 3
+ItemList/constants/v_separation = 14
+ItemList/font_sizes/font_size = 15
+ItemList/styles/panel = SubResource("GridStyle")
+ItemList/styles/focus = SubResource("GridFocusStyle")
+ItemList/styles/selected = SubResource("ItemSelected")
+ItemList/styles/selected_focus = SubResource("ItemSelected")
 
 [node name="InventoryPanel" type="CanvasLayer"]
 layer = 11
@@ -115,98 +263,186 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.015, 0.025, 0.025, 0.72)
+color = Color(0.032, 0.029, 0.023, 0.92)
 
 [node name="Panel" type="PanelContainer" parent="Screen"]
 layout_mode = 1
-anchor_left = 0.18
-anchor_top = 0.14
-anchor_right = 0.82
-anchor_bottom = 0.86
+anchor_left = 0.044
+anchor_top = 0.066
+anchor_right = 0.956
+anchor_bottom = 0.934
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("PanelStyle")
+theme_override_styles/panel = SubResource("FrameStyle")
 
 [node name="Column" type="VBoxContainer" parent="Screen/Panel"]
 layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Header" type="HBoxContainer" parent="Screen/Panel/Column"]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Screen/Panel/Column"]
+[node name="TitleMark" type="ColorRect" parent="Screen/Panel/Column/Header"]
+custom_minimum_size = Vector2(3, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.78, 0.62, 0.37, 1)
+
+[node name="Title" type="Label" parent="Screen/Panel/Column/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.89, 0.75, 0.49, 1)
-theme_override_font_sizes/font_size = 27
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.97, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 38
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Screen/Panel/Column/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(114, 39)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/pressed = SubResource("ButtonHover")
+
+[node name="HeaderRule" type="ColorRect" parent="Screen/Panel/Column"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.40, 0.33, 0.23, 1)
 
 [node name="Content" type="HBoxContainer" parent="Screen/Panel/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/separation = 16
 
-[node name="Items" type="ItemList" parent="Screen/Panel/Column/Content"]
+[node name="CategoryRail" type="ScrollContainer" parent="Screen/Panel/Column/Content"]
+custom_minimum_size = Vector2(156, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("RailStyle")
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Categories" type="VBoxContainer" parent="Screen/Panel/Column/Content/CategoryRail"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.2
-fixed_icon_size = Vector2i(32, 32)
+theme_override_constants/separation = 6
 
-[node name="EmptyLabel" type="Label" parent="Screen/Panel/Column/Content"]
+[node name="Browser" type="VBoxContainer" parent="Screen/Panel/Column/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.8
+
+[node name="Items" type="ItemList" parent="Screen/Panel/Column/Content/Browser"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+max_columns = 3
+same_column_width = true
+fixed_column_width = 176
+max_text_lines = 2
+icon_mode = 0
+fixed_icon_size = Vector2i(108, 108)
+
+[node name="EmptyLabel" type="Label" parent="Screen/Panel/Column/Content/Browser"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.73, 0.78, 0.74, 1)
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.72, 0.70, 0.63, 1)
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Details" type="ScrollContainer" parent="Screen/Panel/Column/Content"]
+[node name="Inspector" type="PanelContainer" parent="Screen/Panel/Column/Content"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(262, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-horizontal_scroll_mode = 0
+theme_override_styles/panel = SubResource("InspectionStyle")
 
-[node name="DetailsColumn" type="VBoxContainer" parent="Screen/Panel/Column/Content/Details"]
+[node name="Layout" type="VBoxContainer" parent="Screen/Panel/Column/Content/Inspector"]
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="ItemIcon" type="TextureRect" parent="Screen/Panel/Column/Content/Details/DetailsColumn"]
+[node name="Details" type="ScrollContainer" parent="Screen/Panel/Column/Content/Inspector/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(116, 116)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DetailsColumn" type="VBoxContainer" parent="Screen/Panel/Column/Content/Inspector/Layout/Details"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 11
+
+[node name="ItemIcon" type="TextureRect" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 208)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ItemName" type="Label" parent="Screen/Panel/Column/Content/Details/DetailsColumn"]
+[node name="PortraitFrame" type="Panel" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn/ItemIcon"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PortraitFrame")
+
+[node name="PortraitLight" type="TextureRect" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn/ItemIcon"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("PortraitWash")
+expand_mode = 1
+
+[node name="ItemName" type="Label" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.97, 0.92, 0.81, 1)
+theme_override_font_sizes/font_size = 25
 autowrap_mode = 3
 
-[node name="EquippedLabel" type="Label" parent="Screen/Panel/Column/Content/Details/DetailsColumn"]
-unique_name_in_owner = true
+[node name="ItemRule" type="ColorRect" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.73, 0.81, 0.68, 1)
-theme_override_font_sizes/font_size = 15
+mouse_filter = 2
+color = Color(0.32, 0.285, 0.205, 1)
 
-[node name="ItemDescription" type="Label" parent="Screen/Panel/Column/Content/Details/DetailsColumn"]
+[node name="ItemDescription" type="Label" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.73, 0.78, 0.74, 1)
+theme_override_colors/font_color = Color(0.84, 0.81, 0.73, 1)
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="Footer" type="HBoxContainer" parent="Screen/Panel/Column"]
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 2
-
-[node name="EquipButton" type="Button" parent="Screen/Panel/Column/Footer"]
+[node name="EquipButton" type="Button" parent="Screen/Panel/Column/Content/Inspector/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 42)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-
-[node name="CloseButton" type="Button" parent="Screen/Panel/Column/Footer"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 42)
-layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.12, 0.076, 1)
+theme_override_colors/font_disabled_color = Color(0.83, 0.87, 0.74, 1)
+theme_override_colors/font_focus_color = Color(0.16, 0.12, 0.076, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.12, 0.076, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.16, 0.12, 0.076, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.12, 0.076, 1)
+theme_override_styles/normal = SubResource("ActionNormal")
+theme_override_styles/disabled = SubResource("ActionStatus")
+theme_override_styles/hover = SubResource("ActionHover")
+theme_override_styles/hover_pressed = SubResource("ActionHover")
+theme_override_styles/pressed = SubResource("ActionHover")

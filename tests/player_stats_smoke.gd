@@ -131,6 +131,7 @@ func _run() -> void:
 	_check(view.get_equipped_icon(&"right_hand") != null and view.get_equipped_icon(&"right_hand").resource_path.ends_with("georgian_straight_sword.webp"), "Straight sword uses distinct icon")
 	equipment.call("cycle_slot", &"left_hand", player.get("shield_variants"))
 	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_dark.webp"), "Dark shield uses distinct icon")
+	_check_directional_shield(player, stats)
 	_check_shield_costs(player, equipment, stats)
 	_check_character_tuning(fixture)
 	_check_standalone_health(fixture)
@@ -252,6 +253,36 @@ func _check_character_tuning(fixture: Node) -> void:
 	malformed.regen_delay = NAN
 	legacy.definition = malformed
 	_check(legacy.max_health() == 100.0 and legacy.max_stamina() == 100.0 and legacy.health == 77.0 and legacy.stamina == 85.0, "Invalid authored tuning falls back while preserving missing vitals")
+
+
+func _check_directional_shield(player: CharacterBody3D, stats: Stats) -> void:
+	var visual := player.get_node("VisualRoot") as Node3D
+	var old_yaw := visual.rotation.y
+	visual.rotation.y = PI * 0.5
+	var forward := -visual.global_basis.z.normalized()
+	var origin := player.global_position
+	var old_health := stats.health
+	var old_stamina := stats.stamina
+	stats.set_guarding(true)
+	for degrees: float in [-59.0, 59.0]:
+		var source := origin + forward.rotated(Vector3.UP, deg_to_rad(degrees)) + Vector3.UP
+		_check(bool(player.call("receive_attack_from", 2.0, source)), "Directional guard covers both sides within 60 degrees of the visible facing")
+	var blocked_stamina := old_stamina - 2.0 * Stats.BLOCK_HIT_COST
+	_check(stats.stamina == blocked_stamina and stats.health == old_health, "Directional blocks use the standard guard and damage rules")
+	var outside_guard: Array[Vector3] = [
+		origin + forward.rotated(Vector3.UP, deg_to_rad(61.0)),
+		origin - forward,
+		origin + Vector3.UP,
+		origin + forward + Vector3(0.0, INF, 0.0),
+	]
+	for source in outside_guard:
+		_check(not bool(player.call("receive_attack_from", 2.0, source)), "Side, rear and indeterminate directions cannot spend guard stamina")
+	_check(stats.stamina == blocked_stamina and stats.health == old_health - 2.0 * outside_guard.size(),
+		"Directional hits outside guard reduce only health")
+	stats.set_guarding(false)
+	stats.stamina = old_stamina
+	stats.health = old_health
+	visual.rotation.y = old_yaw
 
 
 func _check_shield_costs(player: CharacterBody3D, equipment: Node, stats: Stats) -> void:

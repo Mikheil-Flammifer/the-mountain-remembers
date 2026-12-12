@@ -31,6 +31,7 @@ def arguments():
     parser.add_argument("--swords", action="store_true", help="Render the two swords with English/Georgian names")
     parser.add_argument("--warrior", action="store_true", help="Render the complete warrior outfit with both shield sizes")
     parser.add_argument("--hud-icons", action="store_true", help="Render transparent WebP portraits for the equipment HUD")
+    parser.add_argument("--inventory-icons", action="store_true", help="Render transparent WebP portraits of garments and headgear")
     return parser.parse_args(tail)
 
 
@@ -313,7 +314,7 @@ def warrior_gallery(options, poses, scene, camera):
     print("VALIDATION_GALLERY " + str(path), flush=True)
 
 
-def hud_icons(options, poses, scene, camera):
+def item_icons(options, poses, scene, camera, views, circular_frame):
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = "WEBP"
     scene.render.image_settings.color_mode = "RGBA"
@@ -321,15 +322,14 @@ def hud_icons(options, poses, scene, camera):
     scene.view_settings.view_transform = "AgX"
     bpy.data.objects["InspectionFloor"].hide_render = True
     by_label = {pose["label"]: pose for pose in poses}
-    for name, angle, roll in [
-        ("khevsur_shield_riveted", (1.2, 5.0, 0.75), 0.08),
-        ("khevsur_shield_dark", (1.1, 5.0, 0.55), 0.08),
-        ("georgian_curved_sword", (0.48, 5.0, 0.15), -2.28),
-        ("georgian_straight_sword", (0.55, 5.0, 0.1), -2.28),
-    ]:
+    for name, angle, roll in views:
         collection = bpy.data.collections.new(name)
         scene.collection.children.link(collection)
-        for source in by_label[name]["meshes"]:
+        meshes = by_label[name]["meshes"]
+        # The older matte vertex palette needs less exposure than the textured equipment.
+        vertex_palette = all(source["material"]["vertex_color"] and not source["material"]["texture"] for source in meshes)
+        scene.view_settings.exposure = -1.35 if vertex_palette else 0.0
+        for source in meshes:
             create_mesh(source, Vector((0, 0, 0)), collection)
 
         rotation = Vector(angle).to_track_quat("Z", "Y") @ Quaternion((0, 0, 1), roll)
@@ -340,9 +340,12 @@ def hud_icons(options, poses, scene, camera):
         target = rotation @ center
         camera.location = target + rotation @ Vector((0, 0, 5))
         camera.rotation_euler = rotation.to_euler()
-        # Fit to a circle so the blade and boss stay within the HUD well.
-        radius = max((point.xy - center.xy).length for point in points)
-        camera.data.ortho_scale = radius * 2.1
+        if circular_frame:
+            # Fit the blade and boss inside the HUD's circular well.
+            radius = max((point.xy - center.xy).length for point in points)
+            camera.data.ortho_scale = radius * 2.1
+        else:
+            camera.data.ortho_scale = max(high.x - low.x, high.y - low.y) * 1.13
 
         for light, offset, energy, size, color in [
             ("Key", (1.55, 2.2, 2.6), 310, 2.6, (1.0, 0.9, 0.76)),
@@ -372,7 +375,22 @@ def main():
     options.output.mkdir(parents=True, exist_ok=True)
     scene, camera = setup_scene(options)
     if options.hud_icons:
-        hud_icons(options, poses, scene, camera)
+        item_icons(options, poses, scene, camera, [
+            ("khevsur_shield_riveted", (1.2, 5.0, 0.75), 0.08),
+            ("khevsur_shield_dark", (1.1, 5.0, 0.55), 0.08),
+            ("georgian_curved_sword", (0.48, 5.0, 0.15), -2.28),
+            ("georgian_straight_sword", (0.55, 5.0, 0.1), -2.28),
+        ], circular_frame=True)
+        return
+    if options.inventory_icons:
+        item_icons(options, poses, scene, camera, [
+            ("khevsur_warrior_mail", (1.5, 5.0, 0.55), 0.0),
+            ("khevsur_mail_coif", (2.0, 5.0, 0.70), 0.0),
+            ("khevsur_male_tunic", (1.2, 5.0, 0.65), 0.0),
+            ("khevsur_female_dress", (1.0, 5.0, 0.45), 0.0),
+            ("traveller_hat", (1.8, 5.0, 2.4), 0.0),
+            ("traveller_tunic", (1.4, 5.0, 0.60), 0.0),
+        ], circular_frame=False)
         return
     if options.gallery:
         gallery(options, poses, scene, camera)

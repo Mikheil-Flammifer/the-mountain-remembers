@@ -3,6 +3,8 @@ extends Resource
 
 @export var item_id: StringName
 @export var display_name: String
+## Optional compact, translatable caption for the inventory grid.
+@export var inventory_label: String
 @export_multiline var description: String
 @export var hud_icon: Texture2D
 ## Extra authoring data keyed by a stable name.

@@ -1,33 +1,69 @@
 extends CanvasLayer
-## Select and equip items owned by the player while the camera controls are blocked.
+## Browse carried items and equip supported gear while the camera controls are blocked.
 
 const Player = preload("res://actors/player/player.gd")
+const ItemDefinition = preload("res://data/item_definition.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
+const WeaponDefinition = preload("res://data/weapon_definition.gd")
+const ShieldDefinition = preload("res://data/shield_definition.gd")
+const ArmorDefinition = preload("res://data/armor_definition.gd")
+const CATEGORY_LABELS: Dictionary[StringName, String] = {
+	&"all": "All",
+	&"weapons": "Weapons",
+	&"shields": "Shields",
+	&"garments": "Garments",
+	&"headgear": "Helmets & hats",
+	&"trousers": "Trousers",
+	&"items": "Items",
+}
 
 @export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"
 
 @onready var _screen: Control = $Screen
 @onready var _title: Label = %Title
+@onready var _categories: VBoxContainer = %Categories
 @onready var _list: ItemList = %Items
 @onready var _empty: Label = %EmptyLabel
+@onready var _inspector: PanelContainer = %Inspector
 @onready var _details: ScrollContainer = %Details
 @onready var _item_name: Label = %ItemName
 @onready var _description: Label = %ItemDescription
 @onready var _icon: TextureRect = %ItemIcon
-@onready var _equipped_label: Label = %EquippedLabel
 @onready var _equip_button: Button = %EquipButton
 @onready var _close_button: Button = %CloseButton
 
 var _player: Player
-var _items: Array[EquipmentItem] = []
-var _selected: EquipmentItem
+var _items: Array[ItemDefinition] = []
+var _selected: ItemDefinition
+var _category: StringName = &"all"
+var _category_buttons: Dictionary[StringName, Button] = {}
 
 
 func _ready() -> void:
+	_build_categories()
 	_list.item_selected.connect(_select_item)
 	_equip_button.pressed.connect(_equip_selected)
 	_close_button.pressed.connect(close_inventory)
 	_resolve_player.call_deferred()
+
+
+func _build_categories() -> void:
+	var group := ButtonGroup.new()
+	for id in CATEGORY_LABELS:
+		var button := Button.new()
+		button.name = String(id).capitalize().replace(" ", "") + "Category"
+		button.text = tr(CATEGORY_LABELS[id])
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size.y = 36.0
+		button.focus_mode = Control.FOCUS_ALL
+		button.toggle_mode = true
+		button.button_group = group
+		button.set_pressed_no_signal(id == _category)
+		button.pressed.connect(select_category.bind(id))
+		_categories.add_child(button)
+		_category_buttons[id] = button
 
 
 func _resolve_player() -> void:
@@ -63,7 +99,9 @@ func open_inventory() -> bool:
 		return false
 	_screen.show()
 	_refresh_items()
-	if not _items.is_empty():
+	if _items.is_empty():
+		_category_buttons[_category].grab_focus()
+	else:
 		_list.grab_focus()
 	return true
 
@@ -84,34 +122,74 @@ func _notification(what: int) -> void:
 		_refresh_items()
 
 
+func select_category(id: StringName) -> bool:
+	if not CATEGORY_LABELS.has(id):
+		return false
+	if _category == id:
+		return true
+	_category = id
+	_selected = null
+	if is_node_ready():
+		_details.scroll_vertical = 0
+		_list.get_v_scroll_bar().value = 0.0
+	_refresh_items()
+	return true
+
+
+func get_category() -> StringName:
+	return _category
+
+
 func _refresh_items() -> void:
 	if not is_open() or not is_instance_valid(_player):
 		return
 	_title.text = tr("Inventory")
-	_empty.text = tr("Inventory is empty.")
-	_equip_button.text = tr("Equip")
+	_empty.text = tr("No items carried.") if _category in [&"all", &"items"] else tr("No equipment in this category.")
 	_close_button.text = tr("Close")
-	_items = _player.inventory.get_items()
+	for id in _category_buttons:
+		var button := _category_buttons[id]
+		button.text = tr(CATEGORY_LABELS[id])
+		button.set_pressed_no_signal(id == _category)
+	var focused := get_viewport().gui_get_focus_owner()
+	var selected_id: StringName = _selected.item_id if _selected != null else &""
+	var selected_index := 0
+	_items.clear()
 	_list.clear()
-	for item in _items:
-		_list.add_item(tr(item.display_name), item.hud_icon)
+	for item in _player.inventory.get_carried_items():
+		if _category != &"all" and _item_category(item) != _category:
+			continue
+		var index := _items.size()
+		_items.append(item)
+		var item_name := tr(item.display_name)
+		var caption := item_name if item.inventory_label.is_empty() else tr(item.inventory_label)
+		_list.add_item(caption, item.hud_icon)
+		_list.set_item_metadata(index, item.item_id)
+		_list.set_item_tooltip(index, item_name)
+		if item.item_id == selected_id:
+			selected_index = index
 	var has_items := not _items.is_empty()
 	_list.visible = has_items
 	_empty.visible = not has_items
+	_inspector.visible = has_items
 	_details.visible = has_items
-	_equip_button.visible = has_items
 	if has_items:
-		var index := maxi(_items.find(_selected), 0)
-		_list.select(index)
+		_list.select(selected_index)
 		_list.ensure_current_is_visible()
-		_select_item(index)
+		_select_item(selected_index)
 	else:
 		_selected = null
-		_close_button.grab_focus()
+		_equip_button.hide()
+		_item_name.text = ""
+		_description.text = ""
+		_icon.texture = null
+		if focused == _list or (focused != null and _inspector.is_ancestor_of(focused)):
+			_category_buttons[_category].grab_focus()
 
 
 func _select_item(index: int) -> void:
-	if _selected != _items[index]:
+	if index < 0 or index >= _items.size():
+		return
+	if _selected == null or _selected.item_id != _items[index].item_id:
 		_details.scroll_vertical = 0
 	_selected = _items[index]
 	_item_name.text = tr(_selected.display_name)
@@ -119,16 +197,50 @@ func _select_item(index: int) -> void:
 	_description.text = tr(_selected.description) if _description.visible else ""
 	_icon.texture = _selected.hud_icon
 	_icon.visible = _icon.texture != null
-	var equipped_item := _player.equipment.get_equipped_item(_selected.slot)
+	var gear := _get_equippable(_selected)
+	var equipped_item: EquipmentItem = _player.equipment.get_equipped_item(gear.slot) if gear != null else null
 	var equipped := equipped_item != null and equipped_item.item_id == _selected.item_id
-	_equipped_label.visible = equipped
-	_equipped_label.text = tr("Equipped")
 	var equip_had_focus := _equip_button.has_focus()
+	_equip_button.text = tr("Equipped") if equipped else tr("Equip")
+	_equip_button.visible = gear != null
 	_equip_button.disabled = equipped
-	if equipped and equip_had_focus:
+	if equip_had_focus and (equipped or gear == null):
 		_list.grab_focus()
 
 
 func _equip_selected() -> void:
-	if is_open() and is_instance_valid(_player) and _player.inventory.get_items().has(_selected):
-		_player.equipment.equip(_selected)
+	var gear := _get_equippable(_selected)
+	if is_open() and is_instance_valid(_player) and gear != null and _player.inventory.get_items().has(gear):
+		_player.equipment.equip(gear)
+
+
+func _get_equippable(item: ItemDefinition) -> EquipmentItem:
+	var gear := item as EquipmentItem
+	if gear == null or not EquipmentComponent.SLOTS.has(gear.slot) or gear.visual_scene == null \
+		or not gear.visual_scene.can_instantiate():
+		return null
+	return gear
+
+
+func _item_category(item: ItemDefinition) -> StringName:
+	var gear := item as EquipmentItem
+	if gear == null:
+		return &"items"
+	match gear.slot:
+		&"right_hand":
+			return &"weapons"
+		&"left_hand":
+			return &"shields"
+		&"head":
+			return &"headgear"
+		&"trousers", &"pants", &"legs", &"legwear", &"lower_body", &"lower_legs":
+			return &"trousers"
+		&"garment", &"torso", &"body", &"armor", &"armour", &"foot", &"feet", &"footwear", &"boots", &"shoes":
+			return &"garments"
+	if gear is WeaponDefinition:
+		return &"weapons"
+	if gear is ShieldDefinition:
+		return &"shields"
+	if gear is ArmorDefinition:
+		return &"garments"
+	return &"items"

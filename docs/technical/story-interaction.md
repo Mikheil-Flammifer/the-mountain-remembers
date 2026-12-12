@@ -52,7 +52,7 @@ Place `items/world_pickups/equipment_pickup.tscn` in a scene that routes the pla
 
 Give an authored pickup a unique `pickup_id` to remember its collection across restarts. The shared item ID identifies the gear in inventory, while the pickup ID identifies that particular world placement. Pickups with an empty ID stay session-local. The main scene resolves equipment from the player's authored lists and its placed pickup definitions.
 
-Press **I** to open inventory. It lists the starting and collected equipment, and selecting a row shows the item's description and equip action. The inventory takes the same gameplay control lock as the journal.
+Press **I** to browse starting and collected equipment by category. Select a card to inspect its portrait, description, and equip action when supported. Ordinary `ItemDefinition` resources appear under **Items**. The inventory takes the same gameplay control lock as the journal.
 
 ## Authoring another conversation
 

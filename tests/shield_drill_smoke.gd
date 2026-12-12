@@ -1,0 +1,152 @@
+extends SceneTree
+## Exercise the authored F5 drill through the normal player input and control gate.
+
+const Main = preload("res://scenes/main/main.tscn")
+const Player = preload("res://actors/player/player.gd")
+const ShieldDefinition = preload("res://data/shield_definition.gd")
+const APPROACH := Vector3(-9.75, 0.03, 5.45)
+
+var _scene: Node3D
+var _player: Player
+var _drill: Node3D
+var _readout: Label3D
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var directory := "user://shield_drill_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	_check(DirAccess.make_dir_recursive_absolute(directory) == OK, "The test save directory is writable.")
+	_scene = Main.instantiate()
+	_scene.get_node("StoryProgress").save_path = directory.path_join("journal.json")
+	root.add_child(_scene)
+	current_scene = _scene
+	_player = _scene.get_node("Xizane")
+	_drill = _scene.get_node("ShieldDrill")
+	_readout = _drill.get_node("ShieldDrillReadout")
+	_player.camera_rig.capture_mouse()
+	_player.place_at(APPROACH, 0.0)
+	await _ticks(15)
+	var target := _player.interaction.get_current_target()
+	_check(target == _drill.get_node("InteractionTarget"), "The courtyard drill can be selected at normal interaction range.")
+	var shield := _player.equipment.get_equipped_item(&"left_hand") as ShieldDefinition
+	_check(shield != null, "Xizane has a shield to test on a new run.")
+	var expected_cost := shield.guard_stamina_cost if shield != null else 20.0
+	var full_health := _player.stats.health
+	var full_stamina := _player.stats.stamina
+	_key(KEY_Q, true)
+	await _ticks(60)
+	_check(_drill.cue == &"ready" and _player.stats.stamina == full_stamina and _player.stats.health == full_health,
+		"The partner waits for E, and holding a raised shield on its own costs nothing.")
+	await _start_swing()
+	_check(_readout.text.contains("Q") and _player.stats.stamina == full_stamina,
+		"The wind-up displays the guard key before the strike spends stamina.")
+	_check(await _wait_for_cue(&"blocked"), "Facing the partner with Q held blocks the practice strike.")
+	_check(_player.stats.health == full_health and is_equal_approx(_player.stats.stamina, full_stamina - expected_cost),
+		"One block preserves health and charges the equipped shield's stamina cost once.")
+	var localization := root.get_node("Localization")
+	var previous_locale: String = localization.current_locale
+	localization.set_language("ka", false)
+	await _ticks(2)
+	_check(_readout.text == "დარტყმა მოიგერიე", "The visible drill result updates when the language changes.")
+	localization.set_language(previous_locale, false)
+	_key(KEY_Q, false)
+	_check(await _wait_for_cue(&"ready"), "The partner returns to idle after one swing.")
+
+	await _start_swing()
+	_check(await _wait_for_cue(&"hit"), "A practice strike lands when the shield is lowered.")
+	var damaged_health := _player.stats.health
+	_check(damaged_health > 0.0 and damaged_health < full_health, "An unguarded practice strike reduces health.")
+	_check(await _wait_for_cue(&"ready"), "The partner waits for a new interaction after an unblocked strike.")
+	await _ticks(20)
+	_check(_player.stats.health == damaged_health, "One interaction cannot land a second strike.")
+
+	await _start_swing()
+	_player.place_at(APPROACH + Vector3(0.0, 0.0, 2.0), 0.0)
+	_check(await _wait_for_cue(&"missed"), "The committed swing misses when Xizane steps out of range.")
+	_check(_player.stats.health == damaged_health, "A miss leaves health intact.")
+	_player.place_at(APPROACH, 0.0)
+	_check(await _wait_for_cue(&"ready"), "The practice prompt returns after a miss.")
+
+	await _start_swing()
+	var barrier := _place_barrier()
+	_check(await _wait_for_cue(&"missed"), "A wall introduced during the wind-up blocks the impact.")
+	_check(_player.stats.health == damaged_health, "An obstructed impact leaves health intact.")
+	barrier.queue_free()
+	_check(await _wait_for_cue(&"ready"), "The partner recovers after an obstructed strike.")
+
+	await _start_swing()
+	_key(KEY_J, true)
+	await _ticks(2)
+	_key(KEY_J, false)
+	await _ticks(70)
+	_check(_scene.get_node("StorySession").get_mode() == &"journal", "J opens the normal journal during a drill.")
+	_check(_drill.cue == &"ready" and _player.stats.health == damaged_health,
+		"Opening a modal cancels the pending strike without dealing damage.")
+	_scene.get_node("StorySession").close_modal()
+	await _ticks(6)
+	_player.stats.health = 2.0
+	await _start_swing()
+	_check(await _wait_for_cue(&"hit") and _player.stats.health == 1.0, "Practice damage stops at 1 HP.")
+
+	_scene.queue_free()
+	await process_frame
+	for file in DirAccess.get_files_at(directory):
+		DirAccess.remove_absolute(directory.path_join(file))
+	DirAccess.remove_absolute(directory)
+	for message in _failures:
+		push_error(message)
+	if _failures.is_empty():
+		print("PASS: shield drill (E/Q input, one stamina charge, unguarded damage, range, obstacles, and modal cancellation).")
+	quit(0 if _failures.is_empty() else 1)
+
+
+func _start_swing() -> void:
+	_player.interaction.refresh_target()
+	_key(KEY_E, true)
+	await _ticks(2)
+	_key(KEY_E, false)
+	_check(_drill.cue == &"windup", "E begins one visible wind-up.")
+
+
+func _wait_for_cue(expected: StringName) -> bool:
+	for _tick in range(110):
+		if _drill.cue == expected:
+			return true
+		await _ticks(1)
+	return false
+
+
+func _place_barrier() -> StaticBody3D:
+	var barrier := StaticBody3D.new()
+	barrier.position = Vector3(APPROACH.x, 1.0, 4.89)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.4, 2.0, 0.08)
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	barrier.add_child(collider)
+	_scene.add_child(barrier)
+	return barrier
+
+
+func _key(code: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _ticks(count: int) -> void:
+	for _tick in range(count):
+		await physics_frame
+		await process_frame
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)
