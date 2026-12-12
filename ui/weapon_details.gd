@@ -4,6 +4,11 @@ extends CanvasLayer
 
 const Terms = preload("res://localization/weapon_terms.gd")
 const CameraController = preload("res://actors/player/third_person_camera.gd")
+const Player = preload("res://actors/player/player.gd")
+const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
+const EquipmentItem = preload("res://items/equipment_item.gd")
+
+@export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = $Panel/Rows/Heading
@@ -11,7 +16,7 @@ const CameraController = preload("res://actors/player/third_person_camera.gd")
 @onready var part_rows: VBoxContainer = $Panel/Rows/Parts
 @onready var hint: Label = $Panel/Rows/Hint
 
-var _equipment: Node
+var _equipment: EquipmentComponent
 var _camera: CameraController
 var _requested_visible := false
 
@@ -22,13 +27,15 @@ func _ready() -> void:
 
 
 func _resolve_actor() -> void:
-	var scene := get_tree().current_scene
-	if scene == null:
+	if player_path.is_empty():
 		return
-	_equipment = scene.get_node_or_null("Xizane/EquipmentComponent")
-	_camera = scene.get_node_or_null("Xizane/CameraRig") as CameraController
+	var player := get_node_or_null(player_path) as Player
+	if player == null:
+		return
+	_equipment = player.equipment
+	_camera = player.camera_rig
 	if _equipment != null:
-		_equipment.connect("equipment_changed", _refresh)
+		_equipment.equipment_changed.connect(_refresh)
 	if _camera != null:
 		_camera.events.modal_controls_changed.connect(_update_panel_visibility)
 	_refresh()
@@ -60,14 +67,13 @@ func _refresh() -> void:
 	for child in part_rows.get_children():
 		part_rows.remove_child(child)
 		child.queue_free()
-	var item: Resource = null
+	var item: EquipmentItem
 	if is_instance_valid(_equipment):
-		item = _equipment.call("get_equipped_item", &"right_hand")
-	weapon_name.text = tr("No weapon equipped") if item == null else tr(item.get("display_name"))
+		item = _equipment.get_equipped_item(&"right_hand")
+	weapon_name.text = tr("No weapon equipped") if item == null else tr(item.display_name)
 	if item == null:
 		return
-	var ids: PackedStringArray = item.get("part_ids")
-	for part_id in ids:
+	for part_id in item.part_ids:
 		if not Terms.PART_LABELS.has(part_id):
 			continue
 		var label := Label.new()

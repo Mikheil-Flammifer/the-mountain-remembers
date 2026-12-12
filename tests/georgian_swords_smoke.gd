@@ -8,10 +8,12 @@ const EquipmentComponent = preload("res://actors/components/equipment_component.
 const WeaponDefinition = preload("res://data/weapon_definition.gd")
 const PLAYER := preload("res://actors/player/player.tscn")
 const VISUAL := preload("res://actors/humanoid/humanoid_visual.tscn")
+const PICKUP := preload("res://items/world_pickups/equipment_pickup.tscn")
 const TERMS := preload("res://localization/weapon_terms.gd")
 const CURVED := preload("res://items/definitions/georgian_curved_sword.tres")
 const STRAIGHT := preload("res://items/definitions/georgian_straight_sword.tres")
 const TRAVELLER := preload("res://items/definitions/traveller_sword.tres")
+const MAIL_COAT := preload("res://items/definitions/khevsur_warrior_mail.tres")
 
 var _failures: Array[String] = []
 var _fixture: Node3D
@@ -41,12 +43,13 @@ func _run() -> void:
 	for item: EquipmentItem in [CURVED, STRAIGHT]:
 		await _check_item(item)
 	await _check_player_input()
+	await _check_equipment_pickup()
 	_camera.call("release_mouse")
 	_fixture.queue_free()
 	await _ticks(2)
 	print("Sword measurements: %s" % str(_metrics))
 	if _failures.is_empty():
-		print("PASS: Georgian swords (authored weapon stats, two assets, geometry, 1000px textures, right-hand attachments, sampled pose clearance, shared resources, anatomy IDs, independent actors, Right Arrow and key 2 restore).")
+		print("PASS: Georgian swords (authored weapon stats, geometry, equipment attachments, sampled pose clearance, input, and world pickup transfer).")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -223,6 +226,40 @@ func _check_player_input() -> void:
 	_camera.call("capture_mouse")
 	await _ticks(2)
 	_check(_equipment.call("get_equipped_item", &"right_hand") == CURVED, "Recapture does not replay blocked sword input.")
+
+
+func _check_equipment_pickup() -> void:
+	var pickup := PICKUP.instantiate()
+	pickup.definition = STRAIGHT
+	_fixture.add_child(pickup)
+	var anchor := pickup.get_node("VisualAnchor")
+	_check(pickup.can_collect() and anchor.get_child_count() == 1
+		and anchor.get_child(0).scene_file_path == STRAIGHT.visual_scene.resource_path,
+		"A rigid pickup displays the model from its shared equipment definition.")
+	_check(not pickup.is_processing() and not pickup.is_physics_processing(), "A set-down pickup uses no tick.")
+	var reject := func(_item: EquipmentItem) -> bool: return false
+	_check(not pickup.try_collect(reject) and pickup.can_collect(), "An unsuccessful transfer leaves the pickup available.")
+	var equip := Callable(_equipment, "equip")
+	var accept := func(item: EquipmentItem) -> bool:
+		_check(item == STRAIGHT, "The receiver gets the unchanged equipment definition.")
+		_check(not pickup.try_collect(equip), "A reentrant collection is rejected.")
+		return equip.call(item)
+	_check(pickup.try_collect(accept) and _equipment.call("get_equipped_item", &"right_hand") == STRAIGHT,
+		"The normal equipment component can accept a pickup.")
+	_check(not pickup.try_collect(equip), "A collected pickup rejects another transfer before deletion.")
+	await process_frame
+	_check(not is_instance_valid(pickup), "The world entity is freed after a successful transfer.")
+
+	var garment := PICKUP.instantiate()
+	garment.definition = MAIL_COAT
+	_fixture.add_child(garment)
+	_check(not garment.can_collect(), "A skinned garment needs a separate world model.")
+	garment.queue_free()
+	var dressed_pickup := PICKUP.instantiate()
+	dressed_pickup.definition = MAIL_COAT
+	dressed_pickup.world_visual = CURVED.visual_scene
+	_fixture.add_child(dressed_pickup)
+	_check(dressed_pickup.can_collect(), "A garment with a standalone world model is eligible for transfer.")
 
 
 func _has_extra_simulation(node: Node) -> bool:

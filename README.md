@@ -188,7 +188,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `components/stamina_component.gd` | Instance stamina capacity, spending, and delayed recovery |
 | `components/character_movement_component.gd` | Collision-aware ground movement, air steering, and timed jumps |
 | `components/hitbox_component.gd` and `components/hurtbox_component.gd` | Explicit impact windows and per-receiver damage routing |
-| `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
+| `actors/player/player.tscn` | Player entity with a reusable humanoid rig, movement, vitals, equipment, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |
 | `tools/optimize_svetitskhoveli.py` / `tools/build_svetitskhoveli.gd` | Offline source crop, LOD/texture preparation, and native asset conversion |
@@ -202,6 +202,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `actors/npc/stationary_humanoid.tscn` | Reusable stationary NPC with a shared rig, equipment, and optional interaction |
 | `actors/npc/wayfarer.tscn` | Wayfarer's outfit, label, and conversation on the stationary NPC scene |
 | `actors/enemy/humanoid_enemy.tscn` | Humanoid enemy assembled from reusable movement, health, equipment, and hurtbox components |
+| `items/world_pickups/equipment_pickup.tscn` | Placeable equipment with a shared definition and a single-use transfer |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |

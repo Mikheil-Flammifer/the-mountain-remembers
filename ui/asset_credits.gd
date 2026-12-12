@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Read-only source attribution shipped with the game, with no modal or frame work.
 
 const CameraController = preload("res://actors/player/third_person_camera.gd")
+const Player = preload("res://actors/player/player.gd")
 const SOURCE_URL := "https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c"
 const LICENSE_URL := "https://creativecommons.org/licenses/by/4.0/"
 const CREATOR := "bumbeishvili"
@@ -9,6 +10,7 @@ const JVARI_CREATOR := "Mikhail Volkov"
 const JVARI_SOURCE_URL := "https://sketchfab.com/3d-models/jvari-monastery-georgia-unesco-world-heritage-6d0b08cb79d14b0a96fd152e5e272b9d"
 
 @export var jvari_preview := false
+@export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = $Panel/Rows/Heading
@@ -31,10 +33,12 @@ func _ready() -> void:
 
 
 func _resolve_actor() -> void:
-	var scene := get_tree().current_scene
-	if scene == null:
+	if player_path.is_empty():
 		return
-	_camera = scene.get_node_or_null("Xizane/CameraRig") as CameraController
+	var player := get_node_or_null(player_path) as Player
+	if player == null:
+		return
+	_camera = player.camera_rig
 	if _camera != null:
 		_camera.events.modal_controls_changed.connect(_update_panel_visibility)
 	_refresh()

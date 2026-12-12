@@ -56,6 +56,12 @@ Set `damage` in health points, `weight_kg` in kilograms, `reach_m` in meters fro
 
 `EnemyDefinition` extends `CharacterDefinition` with movement speed, detection and attack ranges, and attack cooldown for an enemy controller to read. Encounter placement and behavior belong to the enemy scene and controller.
 
+## Placing equipment
+
+Instance `items/world_pickups/equipment_pickup.tscn` and assign an equipment Resource. Position or rotate `VisualAnchor` for its pose in the world. Rigid items use the equipped model by default. Use `world_visual` for a standalone model, which is required for garments that need the rig when worn.
+
+A controller calls `try_collect` with a callback that accepts the item or returns `false`. A successful transfer removes the world entity. The controller owns interaction, inventory, and persistence.
+
 ## Authoring a humanoid enemy
 
 Use `actors/enemy/humanoid_enemy.tscn` and assign a resource using `data/enemy_definition.gd` with base health, movement speed, and starting equipment. The actor composes the shared humanoid rig, movement, health, equipment, and a passive body hurtbox. A controller calls `step(delta, direction)` each physics tick. Animation follows actual travel, and depleted health stops horizontal movement. Detection, targeting, and attack decisions belong to the controller.

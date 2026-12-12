@@ -26,9 +26,11 @@ func _run() -> void:
 	root.add_child(fixture)
 	current_scene = fixture
 	var player := PLAYER.instantiate() as CharacterBody3D
+	player.name = &"TestPlayer"
 	fixture.add_child(player)
 	player.set_physics_process(false)
 	var hud := HUD.instantiate()
+	hud.player_path = ^"../TestPlayer"
 	fixture.add_child(hud)
 	await process_frame
 	await process_frame
@@ -40,6 +42,10 @@ func _run() -> void:
 		"PlayerStats composes a reusable StaminaComponent")
 	var view := hud.get_node("Screen/PlayerHUD") as PlayerHUD
 	var equipment := player.get_node("EquipmentComponent") as EquipmentComponent
+	_check(view.get_equipped_id(&"right_hand") == &"georgian_curved_sword",
+		"The HUD binds equipment through its configured player path.")
+	_check(hud.get("_camera_controller") == player.get_node("CameraRig"),
+		"The configured player also supplies the camera controller.")
 	_check(stats.definition == XIZANE_DEFINITION, "Player scene assigns the authored character definition")
 	_check(equipment.definition == XIZANE_DEFINITION, "Xizane's outfit and vitals use the same character definition")
 	var starter := equipment.get_starting_items()

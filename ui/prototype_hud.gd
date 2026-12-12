@@ -4,10 +4,12 @@ extends CanvasLayer
 const CameraController = preload("res://actors/player/third_person_camera.gd")
 const CameraOverlay = preload("res://ui/camera_dead_zone_overlay.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
+const Player = preload("res://actors/player/player.gd")
 const PlayerHUD = preload("res://ui/player_hud.gd")
-const PlayerStats = preload("res://actors/components/player_stats.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const PerformanceMonitor = preload("res://infrastructure/performance_monitor.gd")
+
+@export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"
 
 @onready var fps_label: Label = %FpsLabel
 @onready var performance_details: Label = %PerformanceDetails
@@ -16,7 +18,7 @@ const PerformanceMonitor = preload("res://infrastructure/performance_monitor.gd"
 @onready var equipment_status: Label = %EquipmentStatus
 @onready var player_hud: PlayerHUD = %PlayerHUD
 
-var _equipment_component: Node
+var _equipment_component: EquipmentComponent
 var _camera_controller: CameraController
 
 
@@ -32,22 +34,21 @@ func _ready() -> void:
 
 
 func _resolve_actor() -> void:
-	var scene := get_tree().current_scene
-	if scene != null:
-		_camera_controller = scene.get_node_or_null("Xizane/CameraRig") as CameraController
+	var player: Player
+	if not player_path.is_empty():
+		player = get_node_or_null(player_path) as Player
+	if player != null:
+		_camera_controller = player.camera_rig
 		camera_overlay.set_camera_controller(_camera_controller)
-		_equipment_component = scene.get_node_or_null("Xizane/EquipmentComponent")
-		player_hud.set_actor(scene.get_node_or_null("Xizane/PlayerStats") as PlayerStats, _equipment_component as EquipmentComponent)
+		_equipment_component = player.equipment
+		player_hud.set_actor(player.stats, _equipment_component)
 	if is_instance_valid(_equipment_component):
-		_equipment_component.connect("equipment_changed", _refresh_equipment)
-		_refresh_equipment()
-	else:
-		equipment_status.text = tr("Equipment unavailable")
+		_equipment_component.equipment_changed.connect(_refresh_equipment)
+	_refresh_equipment()
 
 
 func _refresh_equipment() -> void:
-	if is_instance_valid(_equipment_component):
-		equipment_status.text = str(_equipment_component.call("get_summary"))
+	equipment_status.text = _equipment_component.get_summary() if is_instance_valid(_equipment_component) else tr("Equipment unavailable")
 
 
 func _input(event: InputEvent) -> void:

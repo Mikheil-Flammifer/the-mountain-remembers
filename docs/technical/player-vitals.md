@@ -11,6 +11,10 @@ godot --headless --path . --script res://tools/export_equipment_preview.gd
 blender --background --threads 2 --python tools/render_equipment_preview.py -- --input .godot/equipment_preview/poses.json --output assets/ui/equipment --hud-icons --samples 128 --resolution 224
 ```
 
+## Player entity binding
+
+The HUD, weapon details, and asset credits read the camera, vitals, and equipment through the player entity. Their **Player Path** setting defaults to a sibling named `Xizane`. Set it to the player instance when placing an overlay in another scene hierarchy.
+
 ## Provisional balance
 
 Edit `data/characters/xizane.tres` to tune Xizane's health, stamina, strength multiplier, level gains, and stamina costs and recovery. The player scene assigns this `CharacterDefinition` to its `PlayerStats` node. Current health, stamina, and levels belong to each actor, so characters can share a definition and progress independently.
