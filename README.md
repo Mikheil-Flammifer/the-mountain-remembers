@@ -199,7 +199,8 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `actors/components/equipment_component.gd` | Per-actor loadout and event-driven visual swaps |
 | `actors/components/interaction_component.gd` | Cached nearby targets, selection, range/facing/line-of-sight checks |
 | `interaction/interactable.gd` | Reusable NPC/object interaction target |
-| `actors/npc/wayfarer.tscn` | Stationary NPC using the same humanoid and equipment components |
+| `actors/npc/stationary_humanoid.tscn` | Reusable stationary NPC with a shared rig, equipment, and optional interaction |
+| `actors/npc/wayfarer.tscn` | Wayfarer's outfit, label, and conversation on the stationary NPC scene |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |

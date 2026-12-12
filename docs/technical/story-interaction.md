@@ -28,6 +28,10 @@ The courtyard is still a test course. Historical Mtskheta, architecture, costume
 
 There are no new global autoloads. Main-scene instances own their runtime state. The wayfarer reuses the player's humanoid and equipment component with hat and tunic, but has no weapons. Item, rig, and material definitions remain shared; animation and loadout state are independent.
 
+## Authoring a stationary NPC
+
+Create an inherited scene from `actors/npc/stationary_humanoid.tscn`. Set the starting equipment on `EquipmentComponent`. Show `NameLabel` when the NPC needs a visible name, and set `player_path` to the observer for proximity-based idle animation. To make the NPC talk, assign a unique interaction ID, prompt, and dialogue resource to `InteractionTarget`, then enable the target. `wayfarer.tscn` is the courtyard example.
+
 ## Selection and controls
 
 The player's single detection area caches targets through enter/exit signals. Selection checks that local list at 10 Hz; it does not search the full scene every frame. A target must be within 2.7 m of the player's torso, inside an 80-degree half-angle from camera yaw, on screen, and visible along a world-layer ray. The player must be grounded with active controls. A small selection preference reduces switching between nearly equal targets.
