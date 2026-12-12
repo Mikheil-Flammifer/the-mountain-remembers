@@ -24,7 +24,8 @@ func _run() -> void:
 	_check(DirAccess.make_dir_recursive_absolute(_dir) == OK, "Isolated settings directory")
 	_settings.set("settings_path", _dir.path_join("game.cfg"))
 	var defaults: Dictionary = _settings.call("get_defaults")
-	_check(defaults["bindings"].size() == 18, "All gameplay actions have default keys")
+	_check(defaults["bindings"].size() == 19 and defaults["bindings"]["light_attack"] == KEY_F,
+		"All gameplay actions have default keys, including the sword attack")
 	_check(defaults["bindings"]["cycle_shield"] == KEY_LEFT and defaults["bindings"]["cycle_sword"] == KEY_RIGHT, "Arrow keys select shield and sword")
 	_check_equipment_binding_upgrade(defaults)
 	_check(_settings.call("load_preferences") == ERR_FILE_NOT_FOUND, "Missing preferences use defaults")
@@ -204,6 +205,14 @@ func _check_equipment_binding_upgrade(defaults: Dictionary) -> void:
 	_settings.call("load_preferences")
 	bindings = _settings.call("get_preferences")["bindings"]
 	_check(bindings["move_forward"] == KEY_LEFT and bindings["cycle_shield"] == KEY_5 and bindings["cycle_sword"] == KEY_RIGHT, "Migration preserves an occupied arrow key")
+
+	config.erase_section_key("keyboard", "light_attack")
+	config.set_value("keyboard", "move_forward", KEY_F)
+	config.save(path)
+	_settings.call("load_preferences")
+	bindings = _settings.call("get_preferences")["bindings"]
+	_check(bindings["move_forward"] == KEY_F and bindings["light_attack"] != KEY_F,
+		"An older custom F binding stays assigned when the sword attack is added.")
 
 	var rebound := defaults.duplicate(true)
 	rebound["bindings"]["cycle_shield"] = KEY_5

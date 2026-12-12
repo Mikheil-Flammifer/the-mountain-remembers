@@ -27,6 +27,9 @@ var _guard_blend: float = 0.0
 var _guard_arm: int = -1
 var _guard_forearm: int = -1
 var _guard_hand: int = -1
+var _sword_arm: int = -1
+var _sword_forearm: int = -1
+var _sword_hand: int = -1
 
 @onready var skeleton: Skeleton3D = $Skeleton3D
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -38,6 +41,9 @@ func _ready() -> void:
 	_guard_arm = skeleton.find_bone(&"left_upper_arm")
 	_guard_forearm = skeleton.find_bone(&"left_forearm")
 	_guard_hand = skeleton.find_bone(&"left_hand")
+	_sword_arm = skeleton.find_bone(&"right_upper_arm")
+	_sword_forearm = skeleton.find_bone(&"right_forearm")
+	_sword_hand = skeleton.find_bone(&"right_hand")
 	reset_motion()
 
 
@@ -84,6 +90,18 @@ func _apply_guard_pose() -> void:
 	var facing := Quaternion(Vector3.UP, -PI * 0.5)
 	var local_hand := parent_rotation.inverse() * facing
 	skeleton.set_bone_pose_rotation(_guard_hand, skeleton.get_bone_pose_rotation(_guard_hand).slerp(local_hand.normalized(), _guard_blend))
+
+
+## Overlay a right-arm swing after the locomotion tracks have advanced.
+func apply_sword_attack_pose(pose: Vector2) -> void:
+	if pose.y <= 0.0 or mini(_sword_arm, mini(_sword_forearm, _sword_hand)) < 0:
+		return
+	var upper := Quaternion.from_euler(Vector3(0.10, -0.20, 0.88).lerp(Vector3(1.03, 0.28, -0.67), pose.x))
+	var lower := Quaternion.from_euler(Vector3(0.55, 0.0, -0.10).lerp(Vector3(0.12, 0.0, -0.15), pose.x))
+	var hand := Quaternion.from_euler(Vector3(0.12, 0.0, 0.05).lerp(Vector3(0.18, 0.0, -0.20), pose.x))
+	skeleton.set_bone_pose_rotation(_sword_arm, skeleton.get_bone_pose_rotation(_sword_arm).slerp(upper, pose.y))
+	skeleton.set_bone_pose_rotation(_sword_forearm, skeleton.get_bone_pose_rotation(_sword_forearm).slerp(lower, pose.y))
+	skeleton.set_bone_pose_rotation(_sword_hand, skeleton.get_bone_pose_rotation(_sword_hand).slerp(hand, pose.y))
 
 
 func reset_motion() -> void:

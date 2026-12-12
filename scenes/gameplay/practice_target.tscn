@@ -1,0 +1,99 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scenes/gameplay/practice_target.gd" id="1_target"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="3_hurtbox"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.29, 0.17, 0.095, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+albedo_color = Color(0.68, 0.42, 0.22, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Center"]
+albedo_color = Color(0.34, 0.16, 0.11, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Post"]
+material = SubResource("Wood")
+size = Vector3(0.19, 1.47, 0.24)
+
+[sub_resource type="CylinderMesh" id="Board"]
+material = SubResource("Wood")
+top_radius = 0.39
+bottom_radius = 0.39
+height = 0.12
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="PaintedDisc"]
+material = SubResource("Paint")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.02
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="PaintedCenter"]
+material = SubResource("Center")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.02
+radial_segments = 16
+
+[sub_resource type="BoxShape3D" id="PostCollider"]
+size = Vector3(0.26, 1.47, 0.34)
+
+[sub_resource type="SphereShape3D" id="ImpactShape"]
+radius = 0.31
+
+[node name="PracticeTarget" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_target")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 60.0
+
+[node name="Post" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.735, 0)
+mesh = SubResource("Post")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.735, 0)
+shape = SubResource("PostCollider")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.08, 0.16)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("Board")
+
+[node name="PaintedDisc" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.08, 0.229)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("PaintedDisc")
+
+[node name="PaintedCenter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.08, 0.246)
+rotation = Vector3(1.5707963, 0, 0)
+mesh = SubResource("PaintedCenter")
+
+[node name="BodyHurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+position = Vector3(0, 1.08, 0.16)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BodyHurtbox"]
+shape = SubResource("ImpactShape")
+
+[node name="HealthReadout" type="Label3D" parent="."]
+position = Vector3(0, 1.66, 0.16)
+text = "60 / 60"
+billboard = 1
+pixel_size = 0.0045
+font_size = 32
+outline_size = 7

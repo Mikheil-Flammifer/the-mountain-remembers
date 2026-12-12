@@ -32,8 +32,8 @@ func begin_window(source: Node, damage: float) -> bool:
 	return true
 
 
-## Returns the hits accepted by receivers during this sample.
-func sample_hits() -> int:
+## Returns accepted hits. An optional predicate can reject a hurtbox and recipient.
+func sample_hits(allow_hit: Callable = Callable()) -> int:
 	if _sampling or not _can_sample():
 		return 0
 	_sampling = true
@@ -51,7 +51,19 @@ func sample_hits() -> int:
 		if target == null or target == _source:
 			continue
 		var target_id := target.get_instance_id()
-		if _hit_recipients.has(target_id) or not hurtbox.receive_damage(_damage):
+		if _hit_recipients.has(target_id):
+			continue
+		if not allow_hit.is_null():
+			if not allow_hit.is_valid():
+				break
+			var allowed: Variant = allow_hit.callv([hurtbox, target])
+			if not (allowed is bool and allowed):
+				continue
+			if generation != _window_generation or not _can_sample():
+				break
+			if not is_instance_valid(target) or not is_instance_valid(hurtbox) or hurtbox.get_recipient() != target:
+				continue
+		if not hurtbox.receive_damage(_damage):
 			continue
 		hits += 1
 		# A handler may end this window or start a new one while accepting damage.

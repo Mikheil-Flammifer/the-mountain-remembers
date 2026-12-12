@@ -83,7 +83,6 @@ func max_stamina() -> float:
 
 
 func strength_multiplier() -> float:
-	# Available to a future combat system; no attacks are implemented here.
 	return _tuning.base_strength_multiplier + (strength_level - 1) * _tuning.strength_per_level
 
 

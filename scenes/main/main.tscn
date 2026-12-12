@@ -16,6 +16,7 @@
 [ext_resource type="Environment" path="res://data/regions/mtskheta_courtyard.tres" id="12_outdoor"]
 [ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
 [ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/practice_target.tscn" id="sword_practice_target"]
 
 [sub_resource type="BoxMesh" id="UnitBox"]
 size = Vector3(1, 1, 1)
@@ -394,6 +395,9 @@ rotation = Vector3(1.5707963, 0, 0)
 
 [node name="InteractionTarget" parent="EquipmentStand/StraightSwordPickup" index="1"]
 position = Vector3(0, 0.18, 0)
+
+[node name="PracticeTarget" parent="." instance=ExtResource("sword_practice_target")]
+position = Vector3(-2, 0, 4.25)
 
 [node name="Xizane" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0.1, 8)

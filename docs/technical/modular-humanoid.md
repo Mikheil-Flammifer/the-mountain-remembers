@@ -26,7 +26,7 @@ Equipment keys operate while player control is captured. The HUD reports the cur
 
 Walk, run, jump, turn, climb the ramp, and push against a wall. The movement cycle follows actual horizontal travel after collision handling, so pushing into a wall should blend toward idle. Orbit the camera to inspect the front and sides, then remove the garment to compare the underlying body regions. The three garment variants are the men's tunic, women's dress, and mail coat; headgear remains independently selectable.
 
-The prototype demonstrates attachment and equipment changes. A confirmed hit on a raised shield can spend stamina. Sword tuning is available in the Inspector for the future attack system.
+The prototype demonstrates attachment and equipment changes. A confirmed hit on a raised shield can spend stamina. The light attack reads its sword tuning from the equipped definition.
 
 ## Composition and ownership
 

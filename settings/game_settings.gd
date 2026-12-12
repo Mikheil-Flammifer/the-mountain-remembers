@@ -24,6 +24,7 @@ const ACTION_LABELS := {
 	"cycle_sword": "Cycle sword style",
 	"cycle_head": "Cycle headgear style",
 	"guard_shield": "Hold shield guard",
+	"light_attack": "Light sword attack",
 }
 const RESERVED_KEYS := [KEY_ESCAPE, KEY_F1, KEY_F3, KEY_F7, KEY_F8, KEY_F9]
 const VOLUME_FIELDS := ["master_volume", "music_volume", "sfx_volume", "ambience_volume"]
@@ -144,17 +145,18 @@ func load_preferences() -> Error:
 				var replacement: int = _defaults["bindings"][action]
 				if loaded["bindings"][action] == previous_bindings[action] and not loaded["bindings"].values().has(replacement):
 					loaded["bindings"][action] = replacement
-		# A pre-guard save may already use Q for a different action. Preserve
-		# its valid bindings and choose an unused key for the newly added guard.
-		if not config.has_section_key("keyboard", "guard_shield"):
-			var occupied: Array = []
-			for action: String in ACTION_LABELS:
-				if action != "guard_shield":
-					occupied.append(loaded["bindings"][action])
-			if occupied.has(loaded["bindings"]["guard_shield"]):
+		# Preserve bindings in older saves when introducing an action whose
+		# default key is already in use.
+		var bindings: Dictionary = loaded["bindings"]
+		for action: String in ["guard_shield", "light_attack"]:
+			if config.has_section_key("keyboard", action):
+				continue
+			var occupied := bindings.values()
+			occupied.erase(bindings[action])
+			if occupied.has(bindings[action]):
 				for key in range(KEY_A, KEY_Z + 1):
 					if not occupied.has(key):
-						loaded["bindings"]["guard_shield"] = key
+						bindings[action] = key
 						break
 	elif result != ERR_FILE_NOT_FOUND:
 		push_warning("Game preferences could not be read; using defaults. The file will not be overwritten.")

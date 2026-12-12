@@ -34,6 +34,7 @@ Xizane starts with 100 health and 100 stamina. The upper-left red and olive enam
 | W / A / S / D | Move relative to the camera |
 | Hold Shift | Run (uses stamina) |
 | Hold Q | Raise equipped shield; stamina is spent only on a confirmed impact |
+| F | Perform a light sword attack with an equipped sword |
 | Space | Jump (hold for more height, uses stamina) |
 | Move mouse | Orbit the camera |
 | Mouse wheel | Zoom in or out |
@@ -85,6 +86,10 @@ The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbe
 ## Equipment pickup
 
 Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane equips the sword. Reloading the courtyard restores the display pickup.
+
+## Sword practice
+
+From the starting position, walk forward and left to the wooden target. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.
 
 ## First story interaction
 
@@ -208,6 +213,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `actors/enemy/humanoid_enemy.tscn` | Humanoid enemy assembled from reusable movement, health, equipment, and hurtbox components |
 | `items/world_pickups/equipment_pickup.tscn` | Placeable equipment with a shared definition and a single-use transfer |
 | `interaction/equipment_pickup_target.gd` | Equipment pickups that use the existing Interact action |
+| `gameplay/sword_attack.gd` | Light sword attack timing, stamina cost, reach, and hit confirmation |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
@@ -245,6 +251,7 @@ From the repository root:
 godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/hitbox_smoke.gd
+godot_console --headless --path . --script res://tests/sword_attack_smoke.gd
 godot_console --headless --path . --script res://tests/enemy_entity_smoke.gd
 godot_console --headless --path . --script res://tests/region_lighting_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
