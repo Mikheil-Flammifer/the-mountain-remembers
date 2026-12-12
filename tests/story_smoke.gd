@@ -3,6 +3,7 @@ extends SceneTree
 ## The save path is replaced before _ready; the player's journal is never used.
 
 const MAIN = preload("res://scenes/main/main.tscn")
+const STATIONARY_HUMANOID = preload("res://actors/npc/stationary_humanoid.tscn")
 const DialogueData = preload("res://story/dialogue_data.gd")
 const DialogueDefinition = preload("res://data/dialogue_definition.gd")
 const DialogueNode = preload("res://data/dialogue_node.gd")
@@ -48,6 +49,7 @@ func _run() -> void:
 	_test_objective_rules()
 	await _create_scene()
 	_check(_ui.objective_label.text == OBJECTIVE_START, "A fresh game must show the authored starting objective.")
+	_test_stationary_entity()
 	_test_legacy_dialogue()
 	await _test_target_revalidation()
 	await _test_witness_then_note()
@@ -111,6 +113,29 @@ func _test_dialogue_validation() -> void:
 		malformed.repeat_discovery = &""
 	malformed.repeat_entry = &"start"
 	_check(not malformed.validate().is_empty(), "A configured repeat entry must name the discovery that unlocks it.")
+
+
+func _test_stationary_entity() -> void:
+	var wayfarer := _scene.get_node("StoryCorner/Wayfarer") as StaticBody3D
+	var target := wayfarer.get_node("InteractionTarget")
+	var equipment := wayfarer.get_node("EquipmentComponent")
+	var hat: Resource = equipment.get_equipped_item(&"head")
+	var tunic: Resource = equipment.get_equipped_item(&"garment")
+	_check(target.enabled and target.dialogue == WAYFARER and target.interaction_id == &"wayfarer",
+		"The Wayfarer entity keeps its authored interaction.")
+	_check(hat != null and hat.item_id == &"traveller_hat" and tunic != null and tunic.item_id == &"traveller_tunic",
+		"The Wayfarer entity keeps its authored outfit.")
+	var generic := STATIONARY_HUMANOID.instantiate() as StaticBody3D
+	generic.position = Vector3(200.0, 0.0, 200.0)
+	_scene.add_child(generic)
+	var generic_target := generic.get_node("InteractionTarget")
+	var generic_equipment := generic.get_node("EquipmentComponent")
+	_check(not generic_target.is_available() and generic_target.dialogue == null and generic_equipment.get_starting_items().is_empty(),
+		"A standalone stationary NPC starts without story content or a configured outfit.")
+	_check(not generic.is_physics_processing(), "An NPC without an observer runs no idle tick.")
+	_check(generic.get_node("VisualRoot/Skeleton3D") != wayfarer.get_node("VisualRoot/Skeleton3D"),
+		"Stationary NPC instances own separate rigs.")
+	generic.queue_free()
 
 
 func _test_legacy_dialogue() -> void:

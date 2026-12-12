@@ -1,10 +1,10 @@
 extends StaticBody3D
-## A stationary story actor reusing the player's visual and equipment contracts.
+## A stationary humanoid with optional nearby idle animation.
 
 const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
 const NEARBY_REFRESH: float = 0.5
 
-@export_node_path("Node3D") var player_path: NodePath = ^"../../Xizane"
+@export_node_path("Node3D") var player_path: NodePath
 @export_range(4.0, 30.0, 1.0) var animation_distance: float = 18.0
 
 @onready var _visual: HumanoidVisual = $VisualRoot
@@ -15,6 +15,9 @@ var _refresh_elapsed: float = NEARBY_REFRESH
 
 
 func _ready() -> void:
+	if player_path.is_empty():
+		set_physics_process(false)
+		return
 	# A deferred, fixed-path lookup also works when the player is a later sibling
 	# in the scene. There is no per-frame find_child or scene-tree scan.
 	_resolve_player.call_deferred()
