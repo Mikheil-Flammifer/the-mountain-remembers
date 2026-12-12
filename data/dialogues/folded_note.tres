@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/dialogue_definition.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://data/dialogue_node.gd" id="2_node"]
+
+[sub_resource type="Resource" id="Node_inspect"]
+script = ExtResource("2_node")
+speaker = "Folded scrap"
+text = "A folded scrap rests beneath a stone. A rough line climbs from a river toward the mountains. There is no name or signature."
+discoveries = PackedStringArray("folded_note")
+next = "thought"
+
+[sub_resource type="Resource" id="Node_thought"]
+script = ExtResource("2_node")
+speaker = "Xizane"
+text = "It might mean nothing. I will remember it."
+next = ""
+
+[resource]
+script = ExtResource("1_dialogue")
+dialogue_id = &"courtyard_folded_note"
+entry = &"inspect"
+is_draft = true
+dialogue_nodes = Dictionary[String, ExtResource("2_node")]({
+"inspect": SubResource("Node_inspect"),
+"thought": SubResource("Node_thought")
+})

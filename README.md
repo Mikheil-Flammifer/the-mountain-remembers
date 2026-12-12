@@ -193,7 +193,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `interaction/interactable.gd` | Reusable NPC/object interaction target |
 | `actors/npc/wayfarer.tscn` | Stationary NPC using the same humanoid and equipment components |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
-| `story/dialogues/` | Shared, authored conversation resources |
+| `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
 | `story/story_progress.gd` | Session discoveries, autosave timing, and journal status |
 | `story/journal_catalog.tres` | Journal wording and the assigned quest definition |

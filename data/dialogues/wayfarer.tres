@@ -1,0 +1,101 @@
+[gd_resource type="Resource" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://data/dialogue_definition.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://data/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" path="res://data/dialogue_choice.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="Choice_ask_about_sister"]
+script = ExtResource("3_choice")
+text = "My sister. Her name is Samdzivari."
+next = "account"
+
+[sub_resource type="Resource" id="Choice_show_sketch"]
+script = ExtResource("3_choice")
+text = "I found this sketch on the bench."
+next = "sketch"
+requires = "folded_note"
+
+[sub_resource type="Resource" id="Choice_come_back_later"]
+script = ExtResource("3_choice")
+text = "I will come back later."
+next = ""
+
+[sub_resource type="Resource" id="Node_start"]
+script = ExtResource("2_node")
+speaker = "Wayfarer"
+text = "Looking for someone?"
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_ask_about_sister"), SubResource("Choice_show_sketch"), SubResource("Choice_come_back_later")])
+
+[sub_resource type="Resource" id="Choice_ask_for_more"]
+script = ExtResource("3_choice")
+text = "Is there anything else I can look at?"
+next = "bench"
+
+[sub_resource type="Resource" id="Choice_thank_wayfarer"]
+script = ExtResource("3_choice")
+text = "Thank you. I will keep looking."
+next = ""
+
+[sub_resource type="Resource" id="Node_account"]
+script = ExtResource("2_node")
+speaker = "Wayfarer"
+text = "Samdzivari? Yes. I saw her here in Mtskheta."
+discoveries = PackedStringArray("witness_lead")
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_ask_for_more"), SubResource("Choice_thank_wayfarer")])
+
+[sub_resource type="Resource" id="Node_bench"]
+script = ExtResource("2_node")
+speaker = "Wayfarer"
+text = "There is a folded scrap beneath a stone on that bench. Someone drew a road on it. Whether it belonged to her, I do not know."
+next = "resolve"
+
+[sub_resource type="Resource" id="Node_resolve"]
+script = ExtResource("2_node")
+speaker = "Xizane"
+text = "Then I will look for myself."
+next = ""
+
+[sub_resource type="Resource" id="Node_sketch"]
+script = ExtResource("2_node")
+speaker = "Wayfarer"
+text = "I saw Samdzivari here in Mtskheta. Whether that sketch belonged to her, I do not know."
+discoveries = PackedStringArray("witness_lead")
+next = "resolve"
+
+[sub_resource type="Resource" id="Choice_ask_about_bench"]
+script = ExtResource("3_choice")
+text = "Where was the folded scrap?"
+next = "bench"
+
+[sub_resource type="Resource" id="Choice_ask_about_sketch"]
+script = ExtResource("3_choice")
+text = "Can you tell me about this sketch?"
+next = "sketch"
+requires = "folded_note"
+
+[sub_resource type="Resource" id="Choice_leave_wayfarer"]
+script = ExtResource("3_choice")
+text = "I will leave you to your journey."
+next = ""
+
+[sub_resource type="Resource" id="Node_return"]
+script = ExtResource("2_node")
+speaker = "Wayfarer"
+text = "Yes, I remember Samdzivari. I saw her here in Mtskheta."
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_ask_about_bench"), SubResource("Choice_ask_about_sketch"), SubResource("Choice_leave_wayfarer")])
+
+[resource]
+script = ExtResource("1_dialogue")
+dialogue_id = &"courtyard_wayfarer"
+entry = &"start"
+repeat_entry = &"return"
+repeat_discovery = &"witness_lead"
+is_draft = true
+dialogue_nodes = Dictionary[String, ExtResource("2_node")]({
+"start": SubResource("Node_start"),
+"account": SubResource("Node_account"),
+"bench": SubResource("Node_bench"),
+"resolve": SubResource("Node_resolve"),
+"sketch": SubResource("Node_sketch"),
+"return": SubResource("Node_return")
+})

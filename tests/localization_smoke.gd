@@ -5,7 +5,7 @@ extends SceneTree
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const MANAGER := preload("res://localization/manager.gd")
-const WAYFARER := preload("res://story/dialogues/wayfarer.tres")
+const WAYFARER := preload("res://data/dialogues/wayfarer.tres")
 const TERMS := preload("res://localization/weapon_terms.gd")
 const CATALOGUES := ["res://localization/messages.csv", "res://localization/weapon_parts.csv"]
 

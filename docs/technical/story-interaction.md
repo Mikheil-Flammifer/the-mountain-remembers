@@ -18,7 +18,7 @@ The courtyard is still a test course. Historical Mtskheta, architecture, costume
 |---|---|
 | `Interactable` | Area target with ID, prompt, dialogue resource, focus point, and optional owning collision body |
 | `InteractionComponent` | Local overlap cache, target selection, and fresh validation when E is pressed |
-| `DialogueData` | Immutable conversation graph: entry, repeat entry, text, choices, links, requirements, discoveries |
+| `DialogueDefinition` | Shared conversation graph with typed nodes, choices, links, and discoveries |
 | `StorySession` | Active conversation/node, choice filtering, modal state, input routing, objective/UI updates |
 | `StoryProgress` | Per-session discovery IDs, autosave timing, and journal status |
 | `SaveService` | Journal format, validation, disk I/O, and backups |
@@ -44,9 +44,9 @@ The camera publishes the gate state through its scene-scoped `EventBus`. The wea
 
 ## Authoring another conversation
 
-Create a `.tres` using `story/dialogue_data.gd` and assign it to an `Interactable`. The graph uses string node IDs and dictionaries. Each node supplies `speaker` and `text`, then either a `next` link or up to three `choices`. An empty link closes the conversation. A choice has `text`, `next`, and an optional `requires` discovery ID. A node may list `discoveries` to award when its text is shown.
+Use a `.tres` with `data/dialogue_definition.gd` and assign it to an `Interactable`. Open the existing examples under `data/dialogues/` to see their `dialogue_nodes` in the Godot Inspector. Each string key identifies a `DialogueNode`. Set `speaker` and `text`, then supply either a `next` node ID or up to three `DialogueChoice` resources. Each choice has `text`, `next`, and an optional `requires` discovery ID. An empty link closes the conversation. The node's `discoveries` list awards those IDs when its text is shown.
 
-Use `repeat_discovery` and `repeat_entry` to select a return greeting after a discovery has been earned. The coordinator validates links and data types before opening, and copies runtime choice lists so resource data never changes. Include an unconditional reply when using conditional choices. Progress is awarded only on its authored node: canceling the opening greeting does not award the wayfarer's account.
+Use `repeat_discovery` and `repeat_entry` to select a return greeting after a discovery has been earned. Include an unconditional reply when using conditional choices. Dialogue is validated before opening, and each session owns its active node and filtered choices. Add new English speaker names, lines, and choices to `localization/messages.csv` with their Georgian translations.
 
 Add journal wording to `story/journal_catalog.tres`. Unknown saved discovery IDs survive load/save even if this build has no matching journal text.
 

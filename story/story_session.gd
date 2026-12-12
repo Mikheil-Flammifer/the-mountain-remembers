@@ -2,7 +2,7 @@ extends Node
 ## Coordinates authored dialogue, local discoveries, UI, and the control gate.
 ## Scene components communicate here instead of owning each other's state.
 
-const DialogueData = preload("res://story/dialogue_data.gd")
+const DialogueDefinition = preload("res://data/dialogue_definition.gd")
 const StoryProgress = preload("res://story/story_progress.gd")
 const StoryUI = preload("res://ui/story_ui.gd")
 const CameraRig = preload("res://actors/player/third_person_camera.gd")
@@ -19,7 +19,8 @@ signal mode_changed(mode: StringName)
 @onready var interaction: InteractionComponent = $"../Xizane/InteractionComponent"
 
 var _mode: StringName = &""
-var _dialogue: DialogueData
+var _dialogue: DialogueDefinition
+var _dialogue_nodes: Dictionary = {}
 var _current_node_id: StringName
 var _choices: Array[Dictionary] = []
 
@@ -77,18 +78,19 @@ func _input(event: InputEvent) -> void:
 
 
 func start_dialogue(data: Resource) -> bool:
-	if not _mode.is_empty() or camera_rig.is_modal_blocked() or not data is DialogueData:
+	if not _mode.is_empty() or camera_rig.is_modal_blocked() or not data is DialogueDefinition:
 		return false
-	var definition := data as DialogueData
-	var errors := definition.validate()
+	var definition := data as DialogueDefinition
+	var graph := definition.get_nodes()
+	var errors := definition.validate_nodes(graph)
 	if not errors.is_empty():
 		push_warning("Cannot open dialogue: " + "; ".join(errors))
-		return false
-	if not _begin_modal(&"dialogue", definition):
 		return false
 	var entry := definition.entry
 	if not definition.repeat_entry.is_empty() and progress.has_discovery(definition.repeat_discovery):
 		entry = definition.repeat_entry
+	if not _begin_modal(&"dialogue", definition, graph):
+		return false
 	_enter_node(entry)
 	return true
 
@@ -96,7 +98,7 @@ func start_dialogue(data: Resource) -> bool:
 func advance_dialogue() -> bool:
 	if _mode != &"dialogue" or not _choices.is_empty():
 		return false
-	var node: Dictionary = _dialogue.nodes[String(_current_node_id)]
+	var node: Dictionary = _dialogue_nodes[String(_current_node_id)]
 	_follow_link(StringName(node.get("next", "")))
 	return true
 
@@ -121,6 +123,7 @@ func close_modal() -> void:
 	ui.close_modal()
 	_mode = &""
 	_dialogue = null
+	_dialogue_nodes.clear()
 	_current_node_id = &""
 	_choices.clear()
 	camera_rig.release_control_block(self)
@@ -140,11 +143,12 @@ func get_available_choices() -> Array[Dictionary]:
 	return _choices.duplicate(true)
 
 
-func _begin_modal(mode: StringName, dialogue: DialogueData = null) -> bool:
+func _begin_modal(mode: StringName, dialogue: DialogueDefinition = null, graph: Dictionary = {}) -> bool:
 	if not camera_rig.try_block_controls(self):
 		return false
 	_mode = mode
 	_dialogue = dialogue
+	_dialogue_nodes = graph
 	ui.show_prompt("")
 	mode_changed.emit(_mode)
 	return true
@@ -152,7 +156,7 @@ func _begin_modal(mode: StringName, dialogue: DialogueData = null) -> bool:
 
 func _enter_node(node_id: StringName) -> void:
 	_current_node_id = node_id
-	var node: Dictionary = _dialogue.nodes[String(node_id)]
+	var node: Dictionary = _dialogue_nodes[String(node_id)]
 	_choices.clear()
 	var labels: Array[String] = []
 	for choice: Dictionary in node.get("choices", []):
