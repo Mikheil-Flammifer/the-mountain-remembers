@@ -1,11 +1,10 @@
 extends Resource
-## Authored journal text and the small courtyard lead's objective wording.
+## Journal entries and the quest that supplies the current objective.
+
+const QuestDefinition = preload("res://data/quest_definition.gd")
 
 @export var entries: Dictionary = {}
-@export var objective_start: String
-@export var objective_after_witness: String
-@export var objective_after_note: String
-@export var objective_complete: String
+@export var quest: QuestDefinition
 
 
 func get_entries(discoveries: PackedStringArray) -> Array[Dictionary]:
@@ -19,12 +18,4 @@ func get_entries(discoveries: PackedStringArray) -> Array[Dictionary]:
 
 
 func get_objective(discoveries: PackedStringArray) -> String:
-	var heard_account := discoveries.has("witness_lead")
-	var found_note := discoveries.has("folded_note")
-	if heard_account and found_note:
-		return objective_complete
-	if heard_account:
-		return objective_after_witness
-	if found_note:
-		return objective_after_note
-	return objective_start
+	return quest.get_objective(discoveries) if quest != null else ""

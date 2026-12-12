@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://data/quest_definition.gd" id="1_quest"]
+[ext_resource type="Script" path="res://data/quest_objective.gd" id="2_objective"]
+
+[sub_resource type="Resource" id="Resource_complete"]
+script = ExtResource("2_objective")
+objective_text = "The Mtskheta sighting and route sketch are recorded in your journal."
+required_discoveries = PackedStringArray("witness_lead", "folded_note")
+
+[sub_resource type="Resource" id="Resource_after_witness"]
+script = ExtResource("2_objective")
+objective_text = "Inspect the folded scrap on the nearby bench."
+required_discoveries = PackedStringArray("witness_lead")
+
+[sub_resource type="Resource" id="Resource_after_note"]
+script = ExtResource("2_objective")
+objective_text = "Ask the wayfarer about the unsigned sketch."
+required_discoveries = PackedStringArray("folded_note")
+
+[resource]
+script = ExtResource("1_quest")
+fallback_objective = "Ask the wayfarer about Samdzivari."
+objective_rules = Array[ExtResource("2_objective")]([SubResource("Resource_complete"), SubResource("Resource_after_witness"), SubResource("Resource_after_note")])

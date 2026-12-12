@@ -5,9 +5,16 @@ extends SceneTree
 const MAIN = preload("res://scenes/main/main.tscn")
 const DialogueData = preload("res://story/dialogue_data.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
+const QuestDefinition = preload("res://data/quest_definition.gd")
+const QuestObjective = preload("res://data/quest_objective.gd")
+const JournalCatalog = preload("res://story/journal_catalog.gd")
 const WAYFARER = preload("res://story/dialogues/wayfarer.tres")
 const FOLDED_NOTE = preload("res://story/dialogues/folded_note.tres")
 const CATALOG = preload("res://story/journal_catalog.tres")
+const OBJECTIVE_START := "Ask the wayfarer about Samdzivari."
+const OBJECTIVE_AFTER_WITNESS := "Inspect the folded scrap on the nearby bench."
+const OBJECTIVE_AFTER_NOTE := "Ask the wayfarer about the unsigned sketch."
+const OBJECTIVE_COMPLETE := "The Mtskheta sighting and route sketch are recorded in your journal."
 const NPC_APPROACH := Vector3(-4.8, 0.03, 5.1)
 const NOTE_APPROACH := Vector3(-6.65, 0.03, 5.65)
 
@@ -36,7 +43,9 @@ func _run() -> void:
 	var created := DirAccess.make_dir_recursive_absolute(_test_root)
 	_check(created == OK, "The isolated test directory must be writable.")
 	_test_dialogue_validation()
+	_test_objective_rules()
 	await _create_scene()
+	_check(_ui.objective_label.text == OBJECTIVE_START, "A fresh game must show the authored starting objective.")
 	await _test_target_revalidation()
 	await _test_witness_then_note()
 	await _test_journal_and_modal_input()
@@ -46,6 +55,7 @@ func _run() -> void:
 	await _destroy_scene()
 	await _create_scene()
 	_check(_progress.has_discovery(&"witness_lead") and _progress.has_discovery(&"folded_note"), "Restart must reload both journal discoveries.")
+	_check(_ui.objective_label.text == OBJECTIVE_COMPLETE, "Loaded discovery IDs must restore the completed objective.")
 	var equipment := _player.get_node("EquipmentComponent")
 	var restored_shield := equipment.get_equipped_item(&"left_hand") as ShieldDefinition
 	_check(restored_shield != null and restored_shield.item_id == &"khevsur_shield_dark",
@@ -61,7 +71,7 @@ func _run() -> void:
 	_remove_test_tree(_test_root)
 	_check(not DirAccess.dir_exists_absolute(_test_root), "The integration test must remove only its own save directory.")
 	if _failures.is_empty():
-		print("PASS: story integration smoke (graph validation, real NPC/note interaction, range/LOS revalidation, E/J/Escape/numeric input, choices/repeats, both discovery orders, modal controls/focus, journal reload and confirmed reset).")
+		print("PASS: story integration smoke (graph validation, authored objective rules, real NPC/note interaction, range/LOS revalidation, E/J/Escape/numeric input, choices/repeats, both discovery orders, modal controls/focus, journal reload and confirmed reset).")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -90,6 +100,34 @@ func _test_dialogue_validation() -> void:
 		malformed.repeat_discovery = &""
 	malformed.repeat_entry = &"start"
 	_check(not malformed.validate().is_empty(), "A configured repeat entry must name the discovery that unlocks it.")
+
+
+func _test_objective_rules() -> void:
+	_check(CATALOG.get_objective(PackedStringArray()) == OBJECTIVE_START, "No discoveries use the starting objective.")
+	_check(CATALOG.get_objective(PackedStringArray(["witness_lead"])) == OBJECTIVE_AFTER_WITNESS, "Witness only points to the note.")
+	_check(CATALOG.get_objective(PackedStringArray(["folded_note"])) == OBJECTIVE_AFTER_NOTE, "Note only points to the witness.")
+	_check(CATALOG.get_objective(PackedStringArray(["witness_lead", "folded_note"])) == OBJECTIVE_COMPLETE, "Both discoveries use the completed objective.")
+	_check(CATALOG.get_objective(PackedStringArray(["folded_note", "future_discovery", "witness_lead"])) == OBJECTIVE_COMPLETE,
+		"Discoveries can arrive in either order alongside unrelated IDs.")
+	_check(CATALOG.get_objective(PackedStringArray(["future_discovery"])) == OBJECTIVE_START,
+		"An unrelated saved discovery leaves the current starting objective in place.")
+	var alternate := JournalCatalog.new()
+	var alternate_discoveries := PackedStringArray(["fixture_marker", "fixture_confirmation"])
+	_check(alternate.get_objective(alternate_discoveries).is_empty(), "A catalog without a quest has a blank objective.")
+	var broad := QuestObjective.new()
+	broad.objective_text = "Inspect the fixture marker."
+	broad.required_discoveries = PackedStringArray(["fixture_marker"])
+	var narrow := QuestObjective.new()
+	narrow.objective_text = "Record the confirmed fixture."
+	narrow.required_discoveries = alternate_discoveries.duplicate()
+	var quest := QuestDefinition.new()
+	quest.fallback_objective = "Find the fixture marker."
+	quest.objective_rules = [narrow, broad]
+	alternate.quest = quest
+	_check(alternate.get_objective(PackedStringArray()) == quest.fallback_objective, "Another quest supplies its own fallback.")
+	_check(alternate.get_objective(alternate_discoveries) == narrow.objective_text, "An authored rule can use new discovery IDs.")
+	quest.objective_rules = [broad, narrow]
+	_check(alternate.get_objective(alternate_discoveries) == broad.objective_text, "Reordering the data selects the first matching rule.")
 
 
 func _create_scene() -> void:
@@ -171,6 +209,7 @@ func _test_witness_then_note() -> void:
 	_check(not invalid_choice, "An invalid choice index must not advance dialogue.")
 	await _tap_key(KEY_1)
 	_check(_session.get_current_node_id() == &"account" and _progress.has_discovery(&"witness_lead"), "Numeric choice 1 must display and record the witness account.")
+	_check(_ui.objective_label.text == OBJECTIVE_AFTER_WITNESS, "The witness account must update the objective to the note.")
 	_check(_ui.dialogue_text.text.contains("Samdzivari") and _ui.dialogue_text.text.contains("Mtskheta"), "The presented account must name Samdzivari and the confirmed Mtskheta sighting.")
 	var ignored_advance: bool = _session.advance_dialogue()
 	_check(not ignored_advance, "Continue must not skip a required choice.")
@@ -193,7 +232,7 @@ func _test_witness_then_note() -> void:
 	await _tap_key(KEY_E)
 	await _tap_key(KEY_E)
 	_check(_progress.get_discoveries().size() == 2, "Witness-first exploration must retain both clues.")
-	_check(_ui.objective_label.text == CATALOG.objective_complete, "The objective must reflect both discoveries.")
+	_check(_ui.objective_label.text == OBJECTIVE_COMPLETE, "The objective must reflect both discoveries.")
 
 
 func _test_journal_and_modal_input() -> void:
@@ -281,7 +320,7 @@ func _test_reset_confirmation() -> void:
 	var reset_snapshot: Variant = JSON.parse_string(FileAccess.get_file_as_string(_progress.save_path))
 	_check(not saved_loadout.is_empty() and reset_snapshot is Dictionary and reset_snapshot.get("loadout") == saved_loadout,
 		"Reset Journal must preserve the saved equipment loadout.")
-	_check(_ui.objective_label.text == CATALOG.objective_start, "New Journal must restore the starting objective.")
+	_check(_ui.objective_label.text == OBJECTIVE_START, "New Journal must restore the starting objective.")
 	var archived := false
 	for filename in DirAccess.get_files_at(_test_root):
 		if filename.begins_with("journal.json.before-reset-"):
@@ -298,7 +337,7 @@ func _test_note_then_witness() -> void:
 	await _approach(NOTE_APPROACH)
 	await _tap_key(KEY_E)
 	_check(_progress.has_discovery(&"folded_note") and not _progress.has_discovery(&"witness_lead"), "The note must work before talking to the wayfarer.")
-	_check(_ui.objective_label.text == CATALOG.objective_after_note, "Note-first exploration must point back to the wayfarer.")
+	_check(_ui.objective_label.text == OBJECTIVE_AFTER_NOTE, "Note-first exploration must point back to the wayfarer.")
 	_session.close_modal()
 	await _approach(NPC_APPROACH)
 	await _tap_key(KEY_E)
@@ -308,7 +347,7 @@ func _test_note_then_witness() -> void:
 	_check(_ui.dialogue_text.text.contains("Samdzivari") and _ui.dialogue_text.text.contains("Mtskheta"), "The note-first branch must retain the confirmed sighting.")
 	await _tap_key(KEY_E)
 	await _tap_key(KEY_E)
-	_check(_progress.get_discoveries().size() == 2 and _ui.objective_label.text == CATALOG.objective_complete, "Note-first exploration must reach the same completed journal.")
+	_check(_progress.get_discoveries().size() == 2 and _ui.objective_label.text == OBJECTIVE_COMPLETE, "Note-first exploration must reach the same completed journal.")
 	var opened: bool = _session.start_dialogue(WAYFARER)
 	_check(opened and _session.get_current_node_id() == &"return", "The dialogue API must also select the repeat entry.")
 	var nested: bool = _session.open_journal()

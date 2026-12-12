@@ -1,6 +1,7 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://story/journal_catalog.gd" id="1_catalog"]
+[ext_resource type="Resource" path="res://data/quests/mtskheta_discoveries.tres" id="2_quest"]
 
 [resource]
 script = ExtResource("1_catalog")
@@ -14,7 +15,4 @@ entries = {
 "body": "A folded scrap on the bench shows a rough line climbing from a river toward the mountains. There is no name or signature, and nothing yet connects its owner to Samdzivari."
 }
 }
-objective_start = "Ask the wayfarer about Samdzivari."
-objective_after_witness = "Inspect the folded scrap on the nearby bench."
-objective_after_note = "Ask the wayfarer about the unsigned sketch."
-objective_complete = "The Mtskheta sighting and route sketch are recorded in your journal."
+quest = ExtResource("2_quest")

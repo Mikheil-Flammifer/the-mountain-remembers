@@ -188,6 +188,8 @@ func _check_parts_panel() -> void:
 func _check_live_dialogue() -> void:
 	# Seed a real discovery so language changes can be checked against saved bytes.
 	_check(bool(_progress.call("record_discovery", &"folded_note")), "The isolated journal records its fixture discovery.")
+	var objective := _ui.get("objective_label") as Label
+	_check(objective.text == "Ask the wayfarer about the unsigned sketch.", "The authored note objective reaches the English UI.")
 	var before_ids: PackedStringArray = _progress.call("get_discoveries")
 	var before_bytes := FileAccess.get_file_as_bytes(_test_root + "/story.json")
 	_progress.connect("progress_changed", func() -> void: _progress_changes += 1)
@@ -205,6 +207,7 @@ func _check_live_dialogue() -> void:
 	_check(not (_details.get("panel") as PanelContainer).visible, "The parts panel stays hidden while dialogue is open.")
 	await _tap_key(KEY_F8)
 	_check(_manager.get("current_locale") == "ka", "F8 remains available during a story modal.")
+	_check(objective.text == "მგზავრს ხელმოუწერელ ჩანახატზე ჰკითხე.", "The authored note objective translates in place.")
 	_check((_ui.get("dialogue_text") as Label).text == String(TranslationServer.translate("Looking for someone?")), "The current dialogue text translates in place.")
 	_check((_ui.get("speaker_label") as Label).text == String(TranslationServer.translate("Wayfarer")), "The current speaker label translates.")
 	_check(_session.call("get_current_node_id") == node_before and _session.call("get_available_choices") == choices_before, "Language switching preserves dialogue position and available choices.")
