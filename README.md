@@ -188,7 +188,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `components/stamina_component.gd` | Instance stamina capacity, spending, and delayed recovery |
 | `components/character_movement_component.gd` | Collision-aware ground movement, air steering, and timed jumps |
 | `components/hitbox_component.gd` and `components/hurtbox_component.gd` | Explicit impact windows and per-receiver damage routing |
-| `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
+| `actors/player/player.tscn` | Player entity with a reusable humanoid rig, movement, vitals, equipment, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |
 | `tools/optimize_svetitskhoveli.py` / `tools/build_svetitskhoveli.gd` | Offline source crop, LOD/texture preparation, and native asset conversion |
