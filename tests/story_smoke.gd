@@ -4,6 +4,7 @@ extends SceneTree
 
 const MAIN = preload("res://scenes/main/main.tscn")
 const DialogueData = preload("res://story/dialogue_data.gd")
+const ShieldDefinition = preload("res://data/shield_definition.gd")
 const WAYFARER = preload("res://story/dialogues/wayfarer.tres")
 const FOLDED_NOTE = preload("res://story/dialogues/folded_note.tres")
 const CATALOG = preload("res://story/journal_catalog.tres")
@@ -39,12 +40,16 @@ func _run() -> void:
 	await _test_target_revalidation()
 	await _test_witness_then_note()
 	await _test_journal_and_modal_input()
+	await _tap_key(KEY_LEFT)
 	await _tap_key(KEY_RIGHT)
 	await _tap_key(KEY_2)
 	await _destroy_scene()
 	await _create_scene()
 	_check(_progress.has_discovery(&"witness_lead") and _progress.has_discovery(&"folded_note"), "Restart must reload both journal discoveries.")
 	var equipment := _player.get_node("EquipmentComponent")
+	var restored_shield := equipment.get_equipped_item(&"left_hand") as ShieldDefinition
+	_check(restored_shield != null and restored_shield.item_id == &"khevsur_shield_dark",
+		"The saved shield ID must restore the matching typed Resource.")
 	_check(equipment.get_equipped_item(&"right_hand") == null, "Restart must restore an unequipped sword slot.")
 	await _tap_key(KEY_2)
 	var restored_sword: Resource = equipment.get_equipped_item(&"right_hand")

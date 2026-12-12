@@ -1,6 +1,6 @@
 [gd_resource type="Resource" load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://items/equipment_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://data/shield_definition.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://actors/humanoid/equipment/khevsur_shield_riveted.tscn" id="2_visual"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/equipment/khevsur_shield_riveted.webp" id="3_icon"]
@@ -13,3 +13,4 @@ slot = &"left_hand"
 visual_scene = ExtResource("2_visual")
 hud_icon = ExtResource("3_icon")
 covered_regions = PackedStringArray()
+guard_stamina_cost = 20.0

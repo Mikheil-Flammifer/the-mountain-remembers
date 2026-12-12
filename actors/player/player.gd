@@ -5,6 +5,7 @@ const CameraController = preload("res://actors/player/third_person_camera.gd")
 const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const ShieldDefinition = preload("res://data/shield_definition.gd")
 const PlayerStats = preload("res://actors/components/player_stats.gd")
 const Damping = preload("res://core/damping.gd")
 const EQUIPMENT_ACTIONS := {
@@ -170,14 +171,26 @@ func _reset_movement() -> void:
 
 ## Future combat/hitbox code calls this once per actual impact. Only a hit
 ## confirmed to contact the raised shield can block damage and spend stamina.
-func receive_hit(damage: float, shield_contact: bool = false, guard_cost: float = PlayerStats.BLOCK_HIT_COST) -> bool:
+## Pass a numeric guard cost to override the equipped shield's authored cost.
+func receive_hit(damage: float, shield_contact: bool = false, guard_cost: Variant = null) -> bool:
 	if not is_finite(damage) or damage <= 0.0 or stats.health <= 0.0:
 		return false
-	if shield_contact and camera_rig.is_control_active() and equipment.get_equipped_item(&"left_hand") != null:
-		if stats.try_block_hit(guard_cost):
+	if shield_contact and camera_rig.is_control_active():
+		var shield := equipment.get_equipped_item(&"left_hand")
+		if shield != null and stats.try_block_hit(_guard_stamina_cost(shield, guard_cost)):
 			return true
 	stats.apply_damage(damage)
 	return false
+
+
+func _guard_stamina_cost(shield: EquipmentItem, guard_cost: Variant) -> float:
+	if guard_cost != null:
+		return float(guard_cost) if guard_cost is float or guard_cost is int else 0.0
+	if shield is ShieldDefinition:
+		var authored_cost: float = shield.guard_stamina_cost
+		if is_finite(authored_cost) and authored_cost > 0.0:
+			return authored_cost
+	return PlayerStats.BLOCK_HIT_COST
 
 
 func reset_to_spawn() -> void:

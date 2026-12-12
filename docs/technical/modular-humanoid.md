@@ -42,6 +42,8 @@ The visual and equipment components do not read player input. A future NPC can u
 
 The actor owns the mutable loadout. Shared item, mesh, material, skin, and animation resources are treated as immutable. Changing one actor's outfit must not change another actor's outfit.
 
+A new sword can use an `EquipmentItem` Resource in `items/definitions/`. Give it a unique `item_id`, set `slot` to `right_hand`, assign its model scene and HUD icon, and add it to `sword_variants` on the player scene. `part_ids` supplies the optional bilingual F7 labels. Use a `ShieldDefinition` for a shield and set its `guard_stamina_cost` in that Resource.
+
 ## Rigid attachments and a deforming garment
 
 The hat or mail coif uses the head socket, with one headpiece equipped at a time. The sword and shield use hand sockets. These are ordinary BoneAttachment3D nodes that copy bone transforms; they do not override the skeleton's pose. [1] The coif has no second skeleton and leaves the existing face visible.

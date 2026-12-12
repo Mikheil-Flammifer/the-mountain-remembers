@@ -176,6 +176,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `infrastructure/performance_monitor.gd` | On-demand engine and viewport performance readings |
 | `infrastructure/audio_service.gd` | Runtime levels, muting, and fallback routing for the global audio buses |
 | `infrastructure/event_bus.gd` | Scene-scoped notification of gameplay control locks |
+| `data/shield_definition.gd` | Shared shield definition with an authored guard stamina cost |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://items/equipment_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://data/shield_definition.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://actors/humanoid/equipment/shield.tscn" id="2_visual"]
 
 [resource]
@@ -10,3 +10,4 @@ display_name = "Round shield"
 slot = &"left_hand"
 visual_scene = ExtResource("2_visual")
 covered_regions = PackedStringArray()
+guard_stamina_cost = 20.0

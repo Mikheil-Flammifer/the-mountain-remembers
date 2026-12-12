@@ -2,6 +2,8 @@ extends SceneTree
 ## Component and actual HUD/equipment integration check; no writes to saves.
 const Stats = preload("res://actors/components/player_stats.gd")
 const PlayerHUD = preload("res://ui/player_hud.gd")
+const EquipmentItem = preload("res://items/equipment_item.gd")
+const ShieldDefinition = preload("res://data/shield_definition.gd")
 const PLAYER = preload("res://actors/player/player.tscn")
 const HUD = preload("res://ui/prototype_hud.tscn")
 
@@ -100,12 +102,50 @@ func _run() -> void:
 	_check(view.get_equipped_icon(&"right_hand") != null and view.get_equipped_icon(&"right_hand").resource_path.ends_with("georgian_straight_sword.webp"), "Straight sword uses distinct icon")
 	equipment.call("cycle_slot", &"left_hand", player.get("shield_variants"))
 	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_dark.webp"), "Dark shield uses distinct icon")
+	_check_shield_costs(player, equipment, stats)
 	await process_frame
 	fixture.queue_free()
 	current_scene = null
 	await process_frame
 	print("Player stats smoke failures: ", _failures)
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_shield_costs(player: CharacterBody3D, equipment: Node, stats: Stats) -> void:
+	var original := equipment.call("get_equipped_item", &"left_hand") as ShieldDefinition
+	_check(original != null and original.guard_stamina_cost == Stats.BLOCK_HIT_COST, "The shipped dark shield keeps its standard guard cost")
+	if original == null:
+		return
+	var tuned := original.duplicate() as ShieldDefinition
+	tuned.guard_stamina_cost = 7.0
+	_check(original.guard_stamina_cost == Stats.BLOCK_HIT_COST, "Tuning a duplicate preserves the shared shield definition")
+	_check(equipment.call("equip", tuned), "Equip the separately tuned shield")
+	stats.set_guarding(true)
+	var expected_stamina := stats.stamina - tuned.guard_stamina_cost
+	var expected_health := stats.health
+	_check(bool(player.call("receive_hit", 5.0, true)), "A hit blocks using the equipped definition when the cost is omitted")
+	_check(stats.stamina == expected_stamina and stats.health == expected_health, "A blocked hit spends the definition's cost")
+	expected_stamina -= 11.0
+	_check(bool(player.call("receive_hit", 5.0, true, 11)), "An explicit impact cost overrides the definition")
+	_check(stats.stamina == expected_stamina and stats.health == expected_health, "The override spends its supplied amount")
+	for invalid_cost: float in [0.0, NAN]:
+		expected_health -= 5.0
+		_check(not bool(player.call("receive_hit", 5.0, true, invalid_cost)), "An invalid explicit cost disables that block")
+		_check(stats.stamina == expected_stamina and stats.health == expected_health, "An invalid override passes damage through without spending stamina")
+	var malformed := original.duplicate() as ShieldDefinition
+	malformed.guard_stamina_cost = NAN
+	_check(equipment.call("equip", malformed), "Equip a shield with invalid authored cost")
+	expected_stamina -= Stats.BLOCK_HIT_COST
+	_check(bool(player.call("receive_hit", 5.0, true)), "An omitted cost can block despite malformed shield data")
+	_check(stats.stamina == expected_stamina and stats.health == expected_health, "Malformed shield data falls back to the standard cost")
+	var legacy := EquipmentItem.new()
+	legacy.item_id = &"legacy_shield_fixture"
+	legacy.slot = original.slot
+	legacy.visual_scene = original.visual_scene
+	_check(equipment.call("equip", legacy), "A legacy shield without typed data still equips")
+	expected_stamina -= Stats.BLOCK_HIT_COST
+	_check(bool(player.call("receive_hit", 5.0, true)), "A legacy item can still block an impact")
+	_check(stats.stamina == expected_stamina and stats.health == expected_health, "A legacy item falls back to the standard cost")
 
 
 func _on_depleted() -> void:
