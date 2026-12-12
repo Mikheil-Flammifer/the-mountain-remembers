@@ -4,6 +4,8 @@ extends SceneTree
 ## CPU geometry/skin checks do not establish GPU rendering or frame rate.
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const ArmorDefinition = preload("res://data/armor_definition.gd")
+const ShieldDefinition = preload("res://data/shield_definition.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const VISUAL_SCENE := preload("res://actors/humanoid/humanoid_visual.tscn")
 const PLAYER_SCENE := preload("res://actors/player/player.tscn")
@@ -50,6 +52,7 @@ func _run() -> void:
 	if _items.size() != ITEM_PATHS.size():
 		_finish()
 		return
+	_check_equipment_definitions()
 	_first = _make_actor("FirstActor")
 	_second = _make_actor("SecondActor")
 	_second.position = Vector3(3.0, 0.0, 1.0)
@@ -70,6 +73,19 @@ func _run() -> void:
 	_second.queue_free()
 	await process_frame
 	_finish()
+
+
+func _check_equipment_definitions() -> void:
+	for item in _items:
+		_check(not item.description.is_empty(), "%s has a shared item description." % item.item_id)
+	for index in [0, 1]:
+		var shield := _items[index] as ShieldDefinition
+		_check(shield != null and shield.weight_kg > 0.0 and shield.defence > 0.0 and shield.stability > 0.0,
+			"%s loads authored shield tuning." % _items[index].item_id)
+	for index in [4, 5]:
+		var armor := _items[index] as ArmorDefinition
+		_check(armor != null and armor.weight_kg > 0.0 and armor.protection > 0.0 and not armor.materials.is_empty(),
+			"%s loads authored armor tuning and materials." % _items[index].item_id)
 
 
 func _make_actor(actor_name: String) -> Node3D:

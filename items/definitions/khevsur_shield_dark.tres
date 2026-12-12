@@ -9,8 +9,12 @@
 script = ExtResource("1_item")
 item_id = &"khevsur_shield_dark"
 display_name = "Khevsurian dark shield"
+description = "A dark round shield with four curved metal plates."
 slot = &"left_hand"
 visual_scene = ExtResource("2_visual")
 hud_icon = ExtResource("3_icon")
 covered_regions = PackedStringArray()
 guard_stamina_cost = 20.0
+defence = 0.57
+weight_kg = 1.65
+stability = 0.64

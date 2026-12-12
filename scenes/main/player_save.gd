@@ -27,7 +27,7 @@ func _restore_loadout() -> void:
 	var loadout := _progress.get_saved_loadout()
 	if loadout.is_empty():
 		return
-	var available := _player.equipment.starting_items + _player.head_variants + _player.sword_variants \
+	var available := _player.equipment.get_starting_items() + _player.head_variants + _player.sword_variants \
 		+ _player.shield_variants + _player.garment_variants
 	_restoring = true
 	_player.equipment.restore_loadout(loadout, available)

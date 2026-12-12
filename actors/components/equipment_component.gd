@@ -4,9 +4,11 @@ extends Node
 signal equipment_changed
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const CharacterDefinition = preload("res://data/character_definition.gd")
 const SLOTS: Array[StringName] = [&"head", &"right_hand", &"left_hand", &"garment"]
 
 @export_node_path("Node3D") var visual_root_path: NodePath = ^"../VisualRoot"
+@export var definition: CharacterDefinition
 @export var starting_items: Array[EquipmentItem] = []
 
 var _visual_root: Node3D
@@ -20,9 +22,14 @@ func _ready() -> void:
 	if _visual_root == null or not _visual_root.has_method("get_equipment_socket"):
 		push_error("EquipmentComponent needs a humanoid visual with equipment sockets.")
 		return
-	for item in starting_items:
+	for item in get_starting_items():
 		if item != null and SLOTS.has(item.slot):
 			equip(item)
+
+
+func get_starting_items() -> Array[EquipmentItem]:
+	var items := definition.starting_equipment if definition != null else starting_items
+	return items.duplicate()
 
 
 func equip(item: EquipmentItem) -> bool:

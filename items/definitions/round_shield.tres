@@ -7,7 +7,11 @@
 script = ExtResource("1_item")
 item_id = &"round_shield"
 display_name = "Round shield"
+description = "A plain round shield with a brown face and a raised metal centre."
 slot = &"left_hand"
 visual_scene = ExtResource("2_visual")
 covered_regions = PackedStringArray()
 guard_stamina_cost = 20.0
+defence = 0.48
+weight_kg = 1.85
+stability = 0.53

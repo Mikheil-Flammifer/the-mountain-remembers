@@ -7,6 +7,7 @@
 script = ExtResource("1_item")
 item_id = &"traveller_hat"
 display_name = "Traveller's hat"
+description = "A low brown hat with a narrow brim and a leather band."
 slot = &"head"
 visual_scene = ExtResource("2_visual")
 covered_regions = PackedStringArray()
