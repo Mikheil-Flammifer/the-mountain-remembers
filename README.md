@@ -178,6 +178,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `infrastructure/event_bus.gd` | Scene-scoped notification of gameplay control locks |
 | `data/shield_definition.gd` | Shared shield definition with an authored guard stamina cost |
 | `data/characters/xizane.tres` | Xizane's base vitals, level gains, and stamina tuning |
+| `data/quests/mtskheta_discoveries.tres` | Mtskheta journal objectives and their discovery requirements |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |
@@ -194,7 +195,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `story/dialogues/` | Shared, authored conversation resources |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
 | `story/story_progress.gd` | Session discoveries, autosave timing, and journal status |
-| `story/journal_catalog.tres` | Journal wording and discovery-based objectives |
+| `story/journal_catalog.tres` | Journal wording and the assigned quest definition |
 | `ui/story_ui.tscn` | Interaction prompt, objective, dialogue, journal, and reset confirmation |
 | `items/definitions/` | Shared headgear, sword, shield, and garment data |
 | `tools/build_humanoid.gd` | Offline source recipe for the prototype character assets |

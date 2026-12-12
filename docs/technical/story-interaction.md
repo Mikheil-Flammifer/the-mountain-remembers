@@ -22,7 +22,8 @@ The courtyard is still a test course. Historical Mtskheta, architecture, costume
 | `StorySession` | Active conversation/node, choice filtering, modal state, input routing, objective/UI updates |
 | `StoryProgress` | Per-session discovery IDs, autosave timing, and journal status |
 | `SaveService` | Journal format, validation, disk I/O, and backups |
-| `JournalCatalog` | Authored entry text and objectives derived from known discoveries |
+| `JournalCatalog` | Authored journal entries and the assigned quest definition |
+| `QuestDefinition` | Ordered objective rules and a fallback message |
 | `StoryUI` | Prompt, objective, dialogue, journal, buttons, and reset confirmation |
 
 There are no new global autoloads. Main-scene instances own their runtime state. The wayfarer reuses the player's humanoid and equipment component with hat and tunic, but has no weapons. Item, rig, and material definitions remain shared; animation and loadout state are independent.
@@ -47,7 +48,13 @@ Create a `.tres` using `story/dialogue_data.gd` and assign it to an `Interactabl
 
 Use `repeat_discovery` and `repeat_entry` to select a return greeting after a discovery has been earned. The coordinator validates links and data types before opening, and copies runtime choice lists so resource data never changes. Include an unconditional reply when using conditional choices. Progress is awarded only on its authored node: canceling the opening greeting does not award the wayfarer's account.
 
-Add journal wording to `journal_catalog.tres`. The current objective logic intentionally handles only this two-discovery demonstration; it is not a general quest framework. Unknown saved discovery IDs survive load/save even if this build has no matching journal text.
+Add journal wording to `story/journal_catalog.tres`. Unknown saved discovery IDs survive load/save even if this build has no matching journal text.
+
+## Authoring journal objectives
+
+Edit `data/quests/mtskheta_discoveries.tres` in the Godot Inspector to change the courtyard objectives. Each `QuestObjective` lists the discovery IDs required to show its text. The first rule whose requirements are all met supplies the objective. Put rules with more specific requirements first when multiple rules can match. The definition's fallback supplies the starting text.
+
+Use the same discovery IDs that dialogue awards and add the exact English objective text to `localization/messages.csv` with its Georgian translation. `StoryProgress` owns the player's discoveries and `StoryUI` translates the selected text when displaying it.
 
 ## Persistence
 
