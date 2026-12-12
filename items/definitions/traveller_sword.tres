@@ -1,6 +1,6 @@
 [gd_resource type="Resource" load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://items/equipment_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://data/weapon_definition.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://actors/humanoid/equipment/sword.tscn" id="2_visual"]
 
 [resource]
@@ -10,3 +10,7 @@ display_name = "Traveller's sword"
 slot = &"right_hand"
 visual_scene = ExtResource("2_visual")
 covered_regions = PackedStringArray()
+damage = 18.0
+weight_kg = 0.9
+reach_m = 0.60
+stamina_cost = 14.0

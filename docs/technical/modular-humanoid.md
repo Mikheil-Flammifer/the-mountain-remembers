@@ -26,7 +26,7 @@ Equipment keys operate while player control is captured. The HUD reports the cur
 
 Walk, run, jump, turn, climb the ramp, and push against a wall. The movement cycle follows actual horizontal travel after collision handling, so pushing into a wall should blend toward idle. Orbit the camera to inspect the front and sides, then remove the garment to compare the underlying body regions. The three garment variants are the men's tunic, women's dress, and mail coat; headgear remains independently selectable.
 
-The sword and shield currently demonstrate attachment and equipment changes. Attack, block, damage, inventory, and loot behavior have not been added.
+The prototype demonstrates attachment and equipment changes. A confirmed hit on a raised shield can spend stamina. Sword tuning is available in the Inspector for the future attack system.
 
 ## Composition and ownership
 
@@ -42,7 +42,9 @@ The visual and equipment components do not read player input. A future NPC can u
 
 The actor owns the mutable loadout. Shared item, mesh, material, skin, and animation resources are treated as immutable. Changing one actor's outfit must not change another actor's outfit.
 
-A new sword can use an `EquipmentItem` Resource in `items/definitions/`. Give it a unique `item_id`, set `slot` to `right_hand`, assign its model scene and HUD icon, and add it to `sword_variants` on the player scene. `part_ids` supplies the optional bilingual F7 labels. Use a `ShieldDefinition` for a shield and set its `guard_stamina_cost` in that Resource.
+To author another sword, duplicate a `WeaponDefinition` Resource in `items/definitions/`. Give it a unique `item_id`, set `slot` to `right_hand`, assign its model scene and HUD icon, and add it to `sword_variants` on the player scene. `part_ids` supplies the optional bilingual F7 labels.
+
+Set `damage` in health points, `weight_kg` in kilograms, `reach_m` in meters from the grip, and `stamina_cost` in stamina points per attack. The existing sword definitions use provisional gameplay values. Use a `ShieldDefinition` for a shield and set its `guard_stamina_cost` in that Resource.
 
 ## Rigid attachments and a deforming garment
 
