@@ -1,6 +1,7 @@
-[gd_resource type="Environment" load_steps=2 format=3]
+[gd_resource type="Environment" load_steps=3 format=3]
 
 [ext_resource type="Sky" path="res://world/lighting/kartli_sky.tres" id="1"]
+[ext_resource type="Script" path="res://data/region_definition.gd" id="2_region"]
 
 [resource]
 background_mode = 2
@@ -28,3 +29,5 @@ volumetric_fog_length = 118.0
 volumetric_fog_anisotropy = 0.33
 volumetric_fog_sky_affect = 0.12
 volumetric_fog_ambient_inject = 0.22
+script = ExtResource("2_region")
+enable_forward_plus_volumetric_fog = true

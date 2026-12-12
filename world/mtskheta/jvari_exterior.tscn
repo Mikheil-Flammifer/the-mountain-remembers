@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="4_credits"]
 [ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
 [ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
-[ext_resource type="Environment" path="res://world/mtskheta/jvari_environment.tres" id="lighting_environment"]
+[ext_resource type="Environment" path="res://data/regions/jvari.tres" id="lighting_environment"]
 [ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari_grounds.scn" id="5_grounds"]
 
 [node name="JvariExterior" type="Node3D"]

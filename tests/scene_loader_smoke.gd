@@ -56,7 +56,7 @@ func _test_failed_load_and_retry() -> void:
 	var retried := await _loader.request_scene(path).wait_for_scene()
 	_check(retried != null, "A new request should load a scene made available after a failure.")
 	DirAccess.remove_absolute(path)
-	var wrong_type := await _loader.request_scene("res://world/mtskheta/courtyard_environment.tres").wait_for_scene()
+	var wrong_type := await _loader.request_scene("res://data/regions/mtskheta_courtyard.tres").wait_for_scene()
 	_check(wrong_type == null, "The loader should reject resources whose type is not PackedScene.")
 
 

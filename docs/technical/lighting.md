@@ -27,6 +27,12 @@ Inside the cathedral, low ambient fill keeps the aisles dark. Two daylight shaft
 
 The reusable `world/mountains/high_mountain_lighting.tscn` scene enables volumetric mist only on Forward+. Its cooler depth haze remains available on Compatibility. It is ready for a high-mountain level and adds no route to the current game.
 
+## Authoring a region environment
+
+Open a resource under `data/regions/` in the Inspector to edit its sky, ambient light, tonemapping, or depth haze. Each `RegionDefinition` extends Godot's `Environment` directly, so it can be assigned to the `Environment` field of a `WorldEnvironment` node and previewed in the editor. The main courtyard and the standalone Svetitskhoveli preview share the Mtskheta resource. Jvari and the high-mountain lighting scene each use their own.
+
+Duplicate an existing definition to tune another outdoor area. With `region_lighting.gd` attached to the `WorldEnvironment` node, enable `enable_forward_plus_volumetric_fog` to use the authored volumetric mist on Forward+. Compatibility uses the definition's depth haze. Each scene's `Sun` node controls direct light and shadows.
+
 Rebuild the sky and interior lightmap with `python tools/build_kartli_lighting_textures.py` using Pillow and NumPy. Run `node tools/build_svetitskhoveli_interior.mjs` after changes to the cathedral's lighting nodes.
 
 Godot 4.7.2 rendered the courtyard and cathedral in Compatibility and software Vulkan. The SDFGI, alternate MSAA mode, and mountain fog were also checked through the Forward+ configuration. Target-PC performance remains a local measurement.

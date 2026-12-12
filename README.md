@@ -179,6 +179,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `data/shield_definition.gd` | Shared shield definition with an authored guard stamina cost |
 | `data/characters/xizane.tres` | Xizane's base vitals, level gains, and stamina tuning |
 | `data/quests/mtskheta_discoveries.tres` | Mtskheta journal objectives and their discovery requirements |
+| `data/regions/` | Outdoor sky, ambient light, tonemapping, and fog for Mtskheta, Jvari, and the high mountains |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |
@@ -227,6 +228,7 @@ From the repository root:
 ```powershell
 godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
+godot_console --headless --path . --script res://tests/region_lighting_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_full_smoke.gd
