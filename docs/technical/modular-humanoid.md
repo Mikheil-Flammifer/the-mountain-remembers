@@ -35,6 +35,8 @@ The prototype demonstrates attachment and equipment changes. A confirmed hit on 
 | `data/item_definition.gd` | Shared item ID, English name and description keys, optional HUD icon, and extra properties |
 | `items/equipment_item.gd` and `items/definitions/` | Equipment definitions that add slot, visual scene, body coverage, and anatomy IDs |
 | `data/characters/xizane.tres` | Xizane's base attributes and starting equipment |
+| `components/health_component.gd` | Per-instance health, damage, healing, and depletion |
+| `actors/components/player_stats.gd` | Xizane's attribute progression, stamina, shield guard, and health component |
 | `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
 | `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
 | `actors/humanoid/humanoid_visual.gd` | Animation parameters, garment compatibility, and body visibility |
@@ -51,6 +53,12 @@ To author another sword, duplicate a `WeaponDefinition` Resource in `items/defin
 Set `damage` in health points, `weight_kg` in kilograms, `reach_m` in meters from the grip, and `stamina_cost` in stamina points per attack. A `ShieldDefinition` also provides `defence` and `stability` fractions with an authored `guard_stamina_cost`. An `ArmorDefinition` provides a `protection` fraction, weight in kilograms, and material IDs. The new ratings and weights are provisional gameplay values for future combat tuning. The current guard uses the shield's stamina cost on a confirmed block.
 
 `EnemyDefinition` extends `CharacterDefinition` with movement speed, detection and attack ranges, and attack cooldown for an enemy controller to read. Encounter placement and behavior belong to the enemy scene and controller.
+
+## Reusing health
+
+Add a `HealthComponent` child to an actor or object scene and set its `max_health` in the Inspector. It starts at full health. Pass accepted damage to `apply_damage(amount)` and restoration to `heal(amount)`. Connect `depleted` to the owning scene's response, such as a door breaking or an animal playing a death animation. The component also emits `changed` when its health or capacity changes.
+
+Xizane's `PlayerStats` creates a health component and sets its capacity from `CharacterDefinition` and the current health level. The player handles shield impacts before passing damage to health. A capacity change preserves missing points and keeps a depleted component at zero until healed.
 
 ## Rigid attachments and a deforming garment
 

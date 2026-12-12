@@ -7,6 +7,7 @@ signal health_depleted
 signal shield_impact(blocked: bool)
 
 const CharacterDefinition = preload("res://data/character_definition.gd")
+const Health = preload("res://components/health_component.gd")
 const BLOCK_HIT_COST := 20.0
 
 static var _default_tuning := CharacterDefinition.new()
@@ -17,31 +18,44 @@ static var _default_tuning := CharacterDefinition.new()
 		var tuning := value if value != null and value.has_valid_tuning() else _default_tuning
 		if _tuning == tuning:
 			return
-		var missing_health := maxf(max_health() - health, 0.0)
 		var missing_stamina := maxf(max_stamina() - stamina, 0.0)
-		var was_alive := health > 0.0
 		_tuning = tuning
-		health = maxf(max_health() - missing_health, 0.0) if was_alive else 0.0
 		stamina = maxf(max_stamina() - missing_stamina, 0.0)
 		if stamina <= 0.0:
 			_exhausted = true
-		changed.emit()
-		if was_alive and health <= 0.0:
-			health_depleted.emit()
+		_refresh_health_limit()
 
-var health_level: int = 1
+var health_level: int = 1:
+	set(value):
+		if value == health_level:
+			return
+		health_level = value
+		_refresh_health_limit()
 var strength_level: int = 1
 var endurance_level: int = 1
-var health: float = _default_tuning.base_health
+var health: float:
+	get:
+		return _health_component.current_health
+	set(value):
+		_health_component.current_health = value
 var stamina: float = _default_tuning.base_stamina
 var guarding: bool = false
+var _health_component := Health.new()
 var _tuning: CharacterDefinition = _default_tuning
 var _regen_delay_left: float = 0.0
 var _exhausted: bool = false
 
 
+func _init() -> void:
+	_health_component.name = &"HealthComponent"
+	_health_component.max_health = _tuning.base_health
+	add_child(_health_component)
+	_health_component.changed.connect(func() -> void: changed.emit())
+	_health_component.depleted.connect(func() -> void: health_depleted.emit())
+
+
 func max_health() -> float:
-	return _tuning.base_health + (health_level - 1) * _tuning.health_per_level
+	return _health_component.max_health
 
 
 func max_stamina() -> float:
@@ -54,19 +68,11 @@ func strength_multiplier() -> float:
 
 
 func apply_damage(amount: float) -> void:
-	if not is_finite(amount) or amount <= 0.0 or health <= 0.0:
-		return
-	health = maxf(0.0, health - amount)
-	changed.emit()
-	if health <= 0.0:
-		health_depleted.emit()
+	_health_component.apply_damage(amount)
 
 
 func heal(amount: float) -> void:
-	if not is_finite(amount) or amount <= 0.0 or health >= max_health():
-		return
-	health = minf(max_health(), health + amount)
-	changed.emit()
+	_health_component.heal(amount)
 
 
 func can_sprint() -> bool:
@@ -132,8 +138,7 @@ func upgrade_stat(stat: StringName) -> bool:
 	match stat:
 		&"health":
 			health_level += 1
-			if health > 0.0:
-				health = minf(max_health(), health + _tuning.health_per_level)
+			return true
 		&"strength":
 			strength_level += 1
 		&"endurance":
@@ -143,6 +148,14 @@ func upgrade_stat(stat: StringName) -> bool:
 			return false
 	changed.emit()
 	return true
+
+
+func _refresh_health_limit() -> void:
+	var maximum := _tuning.base_health + (health_level - 1) * _tuning.health_per_level
+	if maximum == max_health():
+		changed.emit()
+	else:
+		_health_component.max_health = maximum
 
 
 func _set_stamina(value: float) -> void:

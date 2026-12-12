@@ -7,6 +7,7 @@ const EquipmentItem = preload("res://items/equipment_item.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
 const CharacterDefinition = preload("res://data/character_definition.gd")
 const EnemyDefinition = preload("res://data/enemy_definition.gd")
+const Health = preload("res://components/health_component.gd")
 const XIZANE_DEFINITION = preload("res://data/characters/xizane.tres")
 const PLAYER = preload("res://actors/player/player.tscn")
 const HUD = preload("res://ui/prototype_hud.tscn")
@@ -31,6 +32,8 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var stats := player.get_node("PlayerStats") as Stats
+	var player_health := stats.get_node_or_null("HealthComponent") as Health
+	_check(player_health != null and player_health.current_health == stats.health, "PlayerStats composes a reusable HealthComponent")
 	var view := hud.get_node("Screen/PlayerHUD") as PlayerHUD
 	var equipment := player.get_node("EquipmentComponent") as EquipmentComponent
 	_check(stats.definition == XIZANE_DEFINITION, "Player scene assigns the authored character definition")
@@ -116,12 +119,41 @@ func _run() -> void:
 	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_dark.webp"), "Dark shield uses distinct icon")
 	_check_shield_costs(player, equipment, stats)
 	_check_character_tuning(fixture)
+	_check_standalone_health(fixture)
 	await process_frame
 	fixture.queue_free()
 	current_scene = null
 	await process_frame
 	print("Player stats smoke failures: ", _failures)
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_standalone_health(fixture: Node) -> void:
+	var door := Node3D.new()
+	var health := Health.new()
+	health.max_health = 40.0
+	door.add_child(health)
+	fixture.add_child(door)
+	var other := Health.new()
+	fixture.add_child(other)
+	var depletion_events := [0]
+	health.depleted.connect(func() -> void: depletion_events[0] += 1)
+	_check(health.current_health == 40.0, "A non-character scene starts at its own authored capacity")
+	health.apply_damage(INF)
+	health.apply_damage(-5.0)
+	health.heal(NAN)
+	_check(health.current_health == 40.0, "Health ignores invalid amounts")
+	health.apply_damage(12.0)
+	health.max_health = 50.0
+	_check(health.current_health == 38.0, "Capacity changes preserve missing health points")
+	health.apply_damage(50.0)
+	health.apply_damage(1.0)
+	health.max_health = 60.0
+	_check(health.current_health == 0.0 and depletion_events[0] == 1, "Depletion signals once and changing capacity does not revive")
+	health.heal(999.0)
+	_check(health.current_health == 60.0 and other.current_health == other.max_health, "Healing clamps to capacity and health is independent per instance")
+	health.max_health = 0.0
+	_check(health.max_health == 60.0, "Health rejects invalid capacity")
 
 
 func _check_character_tuning(fixture: Node) -> void:
