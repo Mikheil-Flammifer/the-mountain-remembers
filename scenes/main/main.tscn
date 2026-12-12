@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_full_exterior.tscn" id="8_cathedral"]
 [ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="9_credits"]
 [ext_resource type="Script" path="res://scenes/main/player_save.gd" id="10_player_save"]
+[ext_resource type="PackedScene" path="res://items/world_pickups/equipment_pickup.tscn" id="11_pickup"]
+[ext_resource type="Resource" path="res://items/definitions/georgian_straight_sword.tres" id="13_straight_sword"]
 
 [ext_resource type="Environment" path="res://data/regions/mtskheta_courtyard.tres" id="12_outdoor"]
 [ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
@@ -81,6 +83,9 @@ size = Vector3(1.3, 0.7, 4)
 
 [sub_resource type="BoxShape3D" id="Shape15"]
 size = Vector3(0.25, 1.8, 4)
+
+[sub_resource type="BoxShape3D" id="EquipmentStandShape"]
+size = Vector3(0.72, 0.92, 1.18)
 
 [node name="MovementCourse" type="Node3D"]
 
@@ -366,6 +371,30 @@ text = "SVETITSKHOVELI\nNORTH GATE"
 position = Vector3(22.1, 0, -116.9)
 rotation_degrees = Vector3(0, -90, 0)
 
+[node name="EquipmentStand" type="StaticBody3D" parent="."]
+position = Vector3(2, 0.46, 4.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="EquipmentStand"]
+scale = Vector3(0.72, 0.92, 1.18)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="EquipmentStand"]
+shape = SubResource("EquipmentStandShape")
+
+[node name="StraightSwordPickup" parent="EquipmentStand" instance=ExtResource("11_pickup")]
+position = Vector3(0, 0.48, 0)
+definition = ExtResource("13_straight_sword")
+
+[node name="VisualAnchor" parent="EquipmentStand/StraightSwordPickup" index="0"]
+position = Vector3(0, 0, 0.3375)
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="InteractionTarget" parent="EquipmentStand/StraightSwordPickup" index="1"]
+position = Vector3(0, 0.18, 0)
+
 [node name="Xizane" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0.1, 8)
 
@@ -387,3 +416,5 @@ script = ExtResource("6_story_session")
 
 [node name="PlayerSave" type="Node" parent="."]
 script = ExtResource("10_player_save")
+
+[editable path="EquipmentStand/StraightSwordPickup"]

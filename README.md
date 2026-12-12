@@ -82,6 +82,10 @@ The cathedral keeps its existing historical-cleanup geometry, LODs and collision
 
 The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, adapted under **CC BY 4.0**. See [third-party notices](THIRD_PARTY_NOTICES.md), [the current style/enclosure notes](docs/technical/svetitskhoveli-living-fresco.md) and [Living Fresco art guide](docs/art/living-fresco.md). The offline preview uses a reprojected source crop plus the existing repair and actual enclosure mesh; it is not a rendered runtime LOD or a performance benchmark. Godot import, local traversal and hardware FPS still need testing.
 
+## Equipment pickup
+
+Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane equips the sword. Reloading the courtyard restores the display pickup.
+
 ## First story interaction
 
 Walk diagonally forward-left from the starting position toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.

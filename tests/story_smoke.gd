@@ -4,7 +4,6 @@ extends SceneTree
 
 const MAIN = preload("res://scenes/main/main.tscn")
 const STATIONARY_HUMANOID = preload("res://actors/npc/stationary_humanoid.tscn")
-const EQUIPMENT_PICKUP = preload("res://items/world_pickups/equipment_pickup.tscn")
 const CURVED_SWORD = preload("res://items/definitions/georgian_curved_sword.tres")
 const STRAIGHT_SWORD = preload("res://items/definitions/georgian_straight_sword.tres")
 const DialogueData = preload("res://story/dialogue_data.gd")
@@ -422,10 +421,14 @@ func _test_note_then_witness() -> void:
 func _test_pickup_interaction() -> void:
 	var equipment := _player.get_node("EquipmentComponent")
 	_check(equipment.equip(CURVED_SWORD), "The pickup fixture starts with a different sword.")
-	var pickup := EQUIPMENT_PICKUP.instantiate()
-	pickup.definition = STRAIGHT_SWORD
-	pickup.position = Vector3(2.0, 0.1, 4.25)
-	_scene.add_child(pickup)
+	var pickup := _scene.get_node_or_null("EquipmentStand/StraightSwordPickup")
+	_check(pickup != null, "The main scene contains the straight sword pickup.")
+	if pickup == null:
+		return
+	var anchor := pickup.get_node("VisualAnchor")
+	_check(pickup.can_collect() and anchor.get_child_count() == 1
+		and anchor.get_child(0).scene_file_path == STRAIGHT_SWORD.visual_scene.resource_path,
+		"The placed pickup displays the straight sword model and is eligible for collection.")
 	await _approach(Vector3(2.0, 0.03, 8.0))
 	await _tap_key(KEY_E)
 	_check(is_instance_valid(pickup) and equipment.get_equipped_item(&"right_hand") == CURVED_SWORD,
