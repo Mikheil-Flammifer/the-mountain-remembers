@@ -13,6 +13,8 @@ blender --background --threads 2 --python tools/render_equipment_preview.py -- -
 
 ## Provisional balance
 
+Edit `data/characters/xizane.tres` to tune Xizane's health, stamina, strength multiplier, level gains, and stamina costs and recovery. The player scene assigns this `CharacterDefinition` to its `PlayerStats` node. Current health, stamina, and levels belong to each actor, so characters can share a definition and progress independently.
+
 | Attribute | Level 1 | Effect per level |
 | --- | --- | --- |
 | Health | 100 HP | +15 maximum HP |

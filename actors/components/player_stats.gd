@@ -6,39 +6,51 @@ signal changed
 signal health_depleted
 signal shield_impact(blocked: bool)
 
-const BASE_HEALTH := 100.0
-const BASE_STAMINA := 100.0
-const HEALTH_PER_LEVEL := 15.0
-const STAMINA_PER_LEVEL := 10.0
-const STRENGTH_PER_LEVEL := 0.10
-const SPRINT_DRAIN_PER_SECOND := 18.0
-const JUMP_COST := 15.0
+const CharacterDefinition = preload("res://data/character_definition.gd")
 const BLOCK_HIT_COST := 20.0
-const REGEN_PER_SECOND := 24.0
-const REGEN_DELAY := 0.85
-const SPRINT_RECOVERY_THRESHOLD := 25.0
+
+static var _default_tuning := CharacterDefinition.new()
+
+@export var definition: CharacterDefinition:
+	set(value):
+		definition = value
+		var tuning := value if value != null and value.has_valid_tuning() else _default_tuning
+		if _tuning == tuning:
+			return
+		var missing_health := maxf(max_health() - health, 0.0)
+		var missing_stamina := maxf(max_stamina() - stamina, 0.0)
+		var was_alive := health > 0.0
+		_tuning = tuning
+		health = maxf(max_health() - missing_health, 0.0) if was_alive else 0.0
+		stamina = maxf(max_stamina() - missing_stamina, 0.0)
+		if stamina <= 0.0:
+			_exhausted = true
+		changed.emit()
+		if was_alive and health <= 0.0:
+			health_depleted.emit()
 
 var health_level: int = 1
 var strength_level: int = 1
 var endurance_level: int = 1
-var health: float = BASE_HEALTH
-var stamina: float = BASE_STAMINA
+var health: float = _default_tuning.base_health
+var stamina: float = _default_tuning.base_stamina
 var guarding: bool = false
+var _tuning: CharacterDefinition = _default_tuning
 var _regen_delay_left: float = 0.0
 var _exhausted: bool = false
 
 
 func max_health() -> float:
-	return BASE_HEALTH + (health_level - 1) * HEALTH_PER_LEVEL
+	return _tuning.base_health + (health_level - 1) * _tuning.health_per_level
 
 
 func max_stamina() -> float:
-	return BASE_STAMINA + (endurance_level - 1) * STAMINA_PER_LEVEL
+	return _tuning.base_stamina + (endurance_level - 1) * _tuning.stamina_per_level
 
 
 func strength_multiplier() -> float:
 	# Available to a future combat system; no attacks are implemented here.
-	return 1.0 + (strength_level - 1) * STRENGTH_PER_LEVEL
+	return _tuning.base_strength_multiplier + (strength_level - 1) * _tuning.strength_per_level
 
 
 func apply_damage(amount: float) -> void:
@@ -65,7 +77,7 @@ func spend_stamina(amount: float) -> bool:
 	# Reusable for later actions. An unaffordable action does not spend points.
 	if not is_finite(amount) or amount <= 0.0 or amount > stamina:
 		return false
-	_regen_delay_left = REGEN_DELAY
+	_regen_delay_left = _tuning.regen_delay
 	_set_stamina(stamina - amount)
 	if stamina <= 0.0:
 		_exhausted = true
@@ -74,7 +86,7 @@ func spend_stamina(amount: float) -> bool:
 
 func try_jump() -> bool:
 	# The controller calls this only when a jump can take off.
-	return spend_stamina(JUMP_COST)
+	return spend_stamina(_tuning.jump_cost)
 
 
 func set_guarding(active: bool) -> void:
@@ -101,16 +113,16 @@ func update_stamina(delta: float, sprinting: bool, sprint_requested: bool) -> vo
 	if delta <= 0.0:
 		return
 	if sprinting and can_sprint():
-		spend_stamina(minf(stamina, SPRINT_DRAIN_PER_SECOND * delta))
+		spend_stamina(minf(stamina, _tuning.sprint_drain_per_second * delta))
 		return
 	# Consume exactly the waiting portion of a tick, then restore steadily.
 	var waiting := minf(delta, _regen_delay_left)
 	_regen_delay_left -= waiting
 	var restore_time := delta - waiting
 	if restore_time > 0.0:
-		_set_stamina(stamina + REGEN_PER_SECOND * restore_time)
+		_set_stamina(stamina + _tuning.regen_per_second * restore_time)
 	# Release the sprint request after exhaustion to prevent repeated bursts.
-	if _exhausted and not sprint_requested and stamina >= SPRINT_RECOVERY_THRESHOLD:
+	if _exhausted and not sprint_requested and stamina >= minf(_tuning.sprint_recovery_threshold, max_stamina()):
 		_exhausted = false
 
 
@@ -121,12 +133,12 @@ func upgrade_stat(stat: StringName) -> bool:
 		&"health":
 			health_level += 1
 			if health > 0.0:
-				health = minf(max_health(), health + HEALTH_PER_LEVEL)
+				health = minf(max_health(), health + _tuning.health_per_level)
 		&"strength":
 			strength_level += 1
 		&"endurance":
 			endurance_level += 1
-			stamina = minf(max_stamina(), stamina + STAMINA_PER_LEVEL)
+			stamina = minf(max_stamina(), stamina + _tuning.stamina_per_level)
 		_:
 			return false
 	changed.emit()

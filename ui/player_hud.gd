@@ -105,7 +105,7 @@ func _draw_vitals() -> void:
 
 func _draw_vital(row: Rect2, label: String, current: float, maximum: float, shown: float, color: Color) -> void:
 	var baseline := row.position + Vector2(0, 12)
-	var value := "%d / %d" % [ceili(current), roundi(maximum)]
+	var value := "%d / %d" % [ceili(current), ceili(maximum)]
 	var value_width := get_theme_default_font().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	_text(baseline, label, 13, TEXT, row.size.x - value_width - 10)
 	_text(baseline + Vector2(row.size.x - value_width, 0), value, 12, MUTED)

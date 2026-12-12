@@ -4,6 +4,8 @@ const Stats = preload("res://actors/components/player_stats.gd")
 const PlayerHUD = preload("res://ui/player_hud.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
+const CharacterDefinition = preload("res://data/character_definition.gd")
+const XIZANE_DEFINITION = preload("res://data/characters/xizane.tres")
 const PLAYER = preload("res://actors/player/player.tscn")
 const HUD = preload("res://ui/prototype_hud.tscn")
 
@@ -29,6 +31,7 @@ func _run() -> void:
 	var stats := player.get_node("PlayerStats") as Stats
 	var view := hud.get_node("Screen/PlayerHUD") as PlayerHUD
 	var equipment := player.get_node("EquipmentComponent")
+	_check(stats.definition == XIZANE_DEFINITION, "Player scene assigns the authored character definition")
 	_check(stats.health == 100.0 and stats.stamina == 100.0, "Full initial vitals")
 	_check(stats.health_level == 1 and stats.strength_level == 1 and stats.endurance_level == 1, "Independent level-one attributes")
 	stats.health_depleted.connect(_on_depleted)
@@ -66,7 +69,7 @@ func _run() -> void:
 	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_riveted.webp"), "HUD uses riveted shield art")
 	_check(view.get_equipped_icon(&"right_hand") != null and view.get_equipped_icon(&"right_hand").resource_path.ends_with("georgian_curved_sword.webp"), "HUD uses curved sword art")
 	var previous_stamina := stats.stamina
-	_check(stats.try_jump() and is_equal_approx(stats.stamina, previous_stamina - Stats.JUMP_COST), "Accepted jump spends exactly its cost")
+	_check(stats.try_jump() and is_equal_approx(stats.stamina, previous_stamina - 15.0), "Accepted jump spends exactly its shipped cost")
 	stats.update_stamina(10.0, false, false)
 	_check(stats.stamina == stats.max_stamina(), "Stamina restores to maximum")
 	var camera := player.get_node("CameraRig")
@@ -103,12 +106,67 @@ func _run() -> void:
 	equipment.call("cycle_slot", &"left_hand", player.get("shield_variants"))
 	_check(view.get_equipped_icon(&"left_hand") != null and view.get_equipped_icon(&"left_hand").resource_path.ends_with("khevsur_shield_dark.webp"), "Dark shield uses distinct icon")
 	_check_shield_costs(player, equipment, stats)
+	_check_character_tuning(fixture)
 	await process_frame
 	fixture.queue_free()
 	current_scene = null
 	await process_frame
 	print("Player stats smoke failures: ", _failures)
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_character_tuning(fixture: Node) -> void:
+	var profile := CharacterDefinition.new()
+	profile.base_health = 140.0
+	profile.base_stamina = 20.0
+	profile.base_strength_multiplier = 1.25
+	profile.health_per_level = 8.0
+	profile.stamina_per_level = 6.0
+	profile.strength_per_level = 0.25
+	profile.sprint_drain_per_second = 9.0
+	profile.jump_cost = 4.0
+	profile.regen_per_second = 8.0
+	profile.regen_delay = 0.5
+	profile.sprint_recovery_threshold = 40.0
+	var first := Stats.new()
+	first.definition = profile
+	_check(first.health == 140.0 and first.stamina == 20.0 and first.strength_multiplier() == 1.25, "Detached stats start full from assigned data")
+	first.apply_damage(10.0)
+	_check(first.try_jump() and first.stamina == 16.0, "Jump uses the assigned cost")
+	fixture.add_child(first)
+	_check(first.health == 130.0 and first.stamina == 16.0, "Entering the tree preserves detached vitals")
+	var second := Stats.new()
+	second.definition = profile
+	fixture.add_child(second)
+	_check(first.upgrade_stat(&"health") and first.max_health() == 148.0 and first.health == 138.0, "Health gain uses the profile and preserves missing points")
+	_check(first.upgrade_stat(&"strength") and first.strength_multiplier() == 1.5, "Strength gain uses the profile")
+	first.update_stamina(0.5, true, true)
+	_check(first.stamina == 11.5, "Sprint uses the profile's drain rate")
+	first.update_stamina(0.25, false, false)
+	_check(first.stamina == 11.5, "Regeneration waits for the authored delay")
+	first.update_stamina(0.5, false, false)
+	_check(first.stamina == 13.5, "Stamina restores at the authored rate after the delay")
+	_check(first.upgrade_stat(&"endurance") and first.max_stamina() == 26.0 and first.stamina == 19.5, "Endurance gain uses the profile and preserves missing points")
+	first.update_stamina(10.0, true, true)
+	first.update_stamina(3.0, false, false)
+	_check(first.stamina == 20.0 and not first.can_sprint(), "Exhaustion waits for the effective recovery threshold")
+	first.update_stamina(1.0, false, true)
+	_check(first.stamina == 26.0 and not first.can_sprint(), "A held sprint request still prevents restarting")
+	first.update_stamina(0.1, false, false)
+	_check(first.can_sprint(), "Exhaustion can recover at full stamina when the authored threshold is higher")
+	_check(second.health == 140.0 and second.stamina == 20.0 and second.health_level == 1 and second.endurance_level == 1, "Actors sharing a profile keep separate vitals and levels")
+	var legacy := Stats.new()
+	_check(legacy.health == 100.0 and legacy.stamina == 100.0, "Detached stats without a definition use shipped defaults")
+	legacy.apply_damage(23.0)
+	_check(legacy.try_jump() and legacy.stamina == 85.0, "Detached stats can spend default stamina")
+	fixture.add_child(legacy)
+	_check(legacy.health == 77.0 and legacy.stamina == 85.0, "A legacy component keeps its existing state on tree entry")
+	legacy.definition = profile
+	_check(legacy.health == 117.0 and legacy.stamina == 5.0, "Assigning new tuning preserves missing health and stamina")
+	var malformed := profile.duplicate() as CharacterDefinition
+	malformed.regen_delay = NAN
+	legacy.definition = malformed
+	_check(legacy.max_health() == 100.0 and legacy.max_stamina() == 100.0 and legacy.health == 77.0 and legacy.stamina == 85.0, "Invalid authored tuning falls back while preserving missing vitals")
 
 
 func _check_shield_costs(player: CharacterBody3D, equipment: Node, stats: Stats) -> void:
