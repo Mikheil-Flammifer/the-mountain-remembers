@@ -86,7 +86,11 @@ The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbe
 
 ## Equipment pickup
 
-Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. Press **I** to see starting and collected gear and equip a different item. The placed sword stays collected after a successful save and restart.
+Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. The placed sword stays collected after a successful save and restart.
+
+## Inventory
+
+Press **I** to see Xizane's starting and collected gear. Browse **Weapons**, **Shields**, **Garments**, **Helmets & hats**, or **Trousers**. **Items** lists carried objects outside the equipment categories. Select a card to inspect the item and equip it when available. Use **Tab** and the arrow keys to browse with the keyboard, and **I** or **Escape** to close.
 
 ## Sword practice
 

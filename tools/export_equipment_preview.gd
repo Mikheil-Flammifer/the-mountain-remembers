@@ -4,7 +4,12 @@ extends SceneTree
 ## Output is ignored .godot/equipment_preview/poses.json; no player saves are used.
 
 const Equipment = preload("res://actors/components/equipment_component.gd")
+const EquipmentItem = preload("res://items/equipment_item.gd")
 const OUTPUT := "res://.godot/equipment_preview/poses.json"
+const PORTRAIT_ITEMS := [
+	"khevsur_warrior_mail", "khevsur_mail_coif", "khevsur_male_tunic",
+	"khevsur_female_dress", "traveller_hat", "traveller_tunic",
+]
 var _visual: Node3D
 var _equipment: Node
 var _poses: Array[Dictionary] = []
@@ -77,6 +82,9 @@ func _run() -> void:
 				meshes.append(_surface(mesh, surface))
 		_poses.append({"label": sword, "origin": [0.0, 0.0, 0.0], "meshes": meshes})
 		instance.queue_free()
+	if not (await _export_inventory_portraits()):
+		quit(1)
+		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT.get_base_dir()))
 	var output := FileAccess.open(OUTPUT, FileAccess.WRITE)
 	if output == null:
@@ -105,6 +113,29 @@ func _pose(label: String, speed: float, grounded: bool, vertical_speed: float, t
 			if mesh.mesh.surface_get_primitive_type(surface) == Mesh.PRIMITIVE_TRIANGLES:
 				meshes.append(_surface(mesh, surface))
 	_poses.append({"label": label, "origin": [0.0, 0.0, 0.0], "meshes": meshes})
+
+
+func _export_inventory_portraits() -> bool:
+	_visual.call("reset_motion")
+	for item_id: String in PORTRAIT_ITEMS:
+		var definition := load("res://items/definitions/%s.tres" % item_id) as EquipmentItem
+		if definition == null or not _equipment.call("equip", definition):
+			push_error("Cannot equip inventory portrait item: " + item_id)
+			return false
+		# Sample the idle rig and export only the equipped item's geometry.
+		_visual.call("set_motion_state", 0.0, true, 0.0, 1.0 / 60.0)
+		await process_frame
+		var visual := _equipment.call("get_equipped_visual", definition.slot) as Node3D
+		var meshes: Array[Dictionary] = []
+		for mesh in _meshes(visual):
+			for surface in range(mesh.mesh.get_surface_count()):
+				if mesh.mesh.surface_get_primitive_type(surface) == Mesh.PRIMITIVE_TRIANGLES:
+					meshes.append(_surface(mesh, surface))
+		if meshes.is_empty():
+			push_error("No inventory portrait geometry for: " + item_id)
+			return false
+		_poses.append({"label": item_id, "origin": [0.0, 0.0, 0.0], "meshes": meshes})
+	return true
 
 
 func _surface(mesh: MeshInstance3D, surface: int) -> Dictionary:

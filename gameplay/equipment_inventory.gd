@@ -4,15 +4,16 @@ extends Node
 signal changed
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const ItemDefinition = preload("res://data/item_definition.gd")
 const StableId = preload("res://core/stable_id.gd")
 const SaveService = preload("res://infrastructure/save_service.gd")
 
-var _definitions: Dictionary[String, EquipmentItem] = {}
+var _definitions: Dictionary[String, ItemDefinition] = {}
 var _item_ids := PackedStringArray()
 var _pickup_ids := PackedStringArray()
 
 
-func register_item(item: EquipmentItem) -> void:
+func register_item(item: ItemDefinition) -> void:
 	if item == null:
 		return
 	var item_id := String(item.item_id)
@@ -22,8 +23,17 @@ func register_item(item: EquipmentItem) -> void:
 
 func get_items() -> Array[EquipmentItem]:
 	var items: Array[EquipmentItem] = []
+	for carried in get_carried_items():
+		var gear := carried as EquipmentItem
+		if gear != null:
+			items.append(gear)
+	return items
+
+
+func get_carried_items() -> Array[ItemDefinition]:
+	var items: Array[ItemDefinition] = []
 	for item_id in _item_ids:
-		var item: EquipmentItem = _definitions.get(item_id)
+		var item: ItemDefinition = _definitions.get(item_id)
 		if item != null:
 			items.append(item)
 	return items
@@ -69,7 +79,7 @@ func has_collected(pickup_id: StringName) -> bool:
 	return _pickup_ids.has(String(pickup_id))
 
 
-func can_collect(item: EquipmentItem, pickup_id: StringName) -> bool:
+func can_collect(item: ItemDefinition, pickup_id: StringName) -> bool:
 	if item == null:
 		return false
 	var item_id := String(item.item_id)
@@ -83,7 +93,7 @@ func can_collect(item: EquipmentItem, pickup_id: StringName) -> bool:
 	)
 
 
-func collect(item: EquipmentItem, pickup_id: StringName) -> bool:
+func collect(item: ItemDefinition, pickup_id: StringName) -> bool:
 	if not can_collect(item, pickup_id):
 		return false
 	register_item(item)

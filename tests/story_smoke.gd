@@ -3,6 +3,8 @@ extends SceneTree
 ## The save path is replaced before _ready; the player's journal is never used.
 
 const MAIN = preload("res://scenes/main/main.tscn")
+const ItemDefinition = preload("res://data/item_definition.gd")
+const EquipmentItem = preload("res://items/equipment_item.gd")
 const STATIONARY_HUMANOID = preload("res://actors/npc/stationary_humanoid.tscn")
 const CURVED_SWORD = preload("res://items/definitions/georgian_curved_sword.tres")
 const STRAIGHT_SWORD = preload("res://items/definitions/georgian_straight_sword.tres")
@@ -81,6 +83,8 @@ func _run() -> void:
 		"The collected courtyard pickup stays gone after a restart.")
 	var inventory := _player.get_node("EquipmentInventory")
 	_check(inventory.get_items().has(STRAIGHT_SWORD), "The inventory restores collected gear after a restart.")
+	_check(inventory.get_item_ids().has("test_carried_object"),
+		"The save preserves an ordinary item ID even when that definition is unavailable on reload.")
 	_check(_player.get_node("EquipmentComponent").get_equipped_item(&"right_hand") == CURVED_SWORD,
 		"The saved equipped choice is restored independently of ownership.")
 	await _destroy_scene()
@@ -475,8 +479,44 @@ func _test_inventory_panel() -> void:
 	await _tap_key(KEY_J)
 	_check(panel.is_open() and _session.get_mode().is_empty(), "Inventory and journal cannot overlap.")
 	var items := panel.get_node("%Items") as ItemList
-	var row: int = inventory.get_items().find(CURVED_SWORD)
-	_check(row >= 0 and items.item_count == inventory.get_items().size(), "Inventory lists the owned gear.")
+	panel.select_category(&"all")
+	_check(items.item_count == inventory.get_carried_items().size(), "All lists the carried equipment and items.")
+	var starters := {
+		&"shields": &"khevsur_shield_riveted",
+		&"garments": &"khevsur_warrior_mail",
+		&"headgear": &"khevsur_mail_coif",
+	}
+	for category: StringName in starters:
+		panel.select_category(category)
+		_check(items.item_count == 1 and _inventory_row(items, starters[category]) == 0,
+			"The %s filter separates its starting equipment." % category)
+		if items.item_count == 1:
+			_check(items.get_item_icon(0) != null and not items.get_item_tooltip(0).is_empty(),
+				"The %s starter has a rendered portrait and a full-name tooltip." % category)
+	panel.select_category(&"trousers")
+	_check(items.item_count == 0 and panel.get_node("%EmptyLabel").is_visible_in_tree(),
+		"Trousers has an empty state when no trousers are carried.")
+	panel.select_category(&"items")
+	_check(items.item_count == 0 and panel.get_node("%EmptyLabel").is_visible_in_tree(),
+		"Items excludes equipment.")
+	var carried_object := ItemDefinition.new()
+	carried_object.item_id = &"test_carried_object"
+	carried_object.display_name = "Test carried object"
+	_check(inventory.collect(carried_object, &""), "The inventory accepts ordinary items.")
+	_check(_inventory_row(items, carried_object.item_id) == 0 and not panel.get_node("%EquipButton").is_visible_in_tree(),
+		"An ordinary carried item appears under Items without an equip action.")
+	var trousers := EquipmentItem.new()
+	trousers.item_id = &"test_trousers"
+	trousers.display_name = "Test trousers"
+	trousers.slot = &"legs"
+	_check(inventory.collect(trousers, &""), "The inventory accepts a trousers definition.")
+	panel.select_category(&"trousers")
+	_check(_inventory_row(items, trousers.item_id) == 0 and not panel.get_node("%EquipButton").is_visible_in_tree(),
+		"Trousers are separate from garments and unequippable items present no equip action.")
+	panel.select_category(&"weapons")
+	var row := _inventory_row(items, CURVED_SWORD.item_id)
+	_check(panel.get_category() == &"weapons" and row >= 0 and items.item_count == 2
+		and _inventory_row(items, STRAIGHT_SWORD.item_id) >= 0, "Weapons lists the two owned swords.")
 	if row >= 0 and row < items.item_count:
 		items.select(row)
 		items.item_selected.emit(row)
@@ -493,9 +533,17 @@ func _test_inventory_panel() -> void:
 		equip.pressed.emit()
 		_check(equipment.get_equipped_item(&"right_hand") == CURVED_SWORD,
 			"The inventory equips the selected owned item.")
+		_check(equip.disabled and equip.text == tr("Equipped"), "The action shows the selected item's equipped status.")
 	await _tap_key(KEY_ESCAPE)
 	await _ticks(6)
 	_check(not panel.is_open() and _camera.is_control_active(), "Escape closes inventory and restores prior controls.")
+
+
+func _inventory_row(items: ItemList, item_id: StringName) -> int:
+	for row in items.item_count:
+		if items.get_item_metadata(row) == item_id:
+			return row
+	return -1
 
 
 func _is_target(id: StringName) -> bool:

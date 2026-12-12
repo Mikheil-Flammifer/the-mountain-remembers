@@ -9,6 +9,7 @@
 script = ExtResource("1_item")
 item_id = &"khevsur_shield_dark"
 display_name = "Khevsurian dark shield"
+inventory_label = "Dark shield"
 description = "A dark round shield with four curved metal plates."
 slot = &"left_hand"
 visual_scene = ExtResource("2_visual")
