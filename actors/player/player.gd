@@ -6,9 +6,15 @@ const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
+const WeaponDefinition = preload("res://data/weapon_definition.gd")
 const PlayerStats = preload("res://actors/components/player_stats.gd")
 const CharacterMovement = preload("res://components/character_movement_component.gd")
 const Hurtbox = preload("res://components/hurtbox_component.gd")
+const InteractionComponent = preload("res://actors/components/interaction_component.gd")
+const Interactable = preload("res://interaction/interactable.gd")
+const EquipmentPickupTarget = preload("res://interaction/equipment_pickup_target.gd")
+const SwordAttack = preload("res://gameplay/sword_attack.gd")
+const EquipmentInventory = preload("res://gameplay/equipment_inventory.gd")
 const Damping = preload("res://core/damping.gd")
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
@@ -32,6 +38,9 @@ const EQUIPMENT_ACTIONS := {
 @onready var stats: PlayerStats = $PlayerStats
 @onready var movement: CharacterMovement = $CharacterMovementComponent
 @onready var body_hurtbox: Hurtbox = $BodyHurtbox
+@onready var interaction: InteractionComponent = $InteractionComponent
+@onready var sword_attack: SwordAttack = $SwordAttack
+@onready var inventory: EquipmentInventory = $EquipmentInventory
 
 signal returned_to_spawn
 
@@ -43,6 +52,18 @@ func _ready() -> void:
 	_spawn_transform = global_transform
 	_initial_visual_yaw = visual_root.rotation.y
 	body_hurtbox.set_damage_handler(_receive_body_damage)
+	for item in get_equipment_definitions():
+		inventory.register_item(item)
+	inventory.restore(PackedStringArray(), PackedStringArray(), equipment.get_starting_items())
+	if not interaction.interacted.is_connected(_on_interacted):
+		interaction.interacted.connect(_on_interacted)
+	camera_rig.control_state_changed.connect(_on_attack_controls_changed)
+	equipment.equipment_changed.connect(_on_attack_equipment_changed)
+	stats.health_depleted.connect(sword_attack.cancel)
+
+
+func get_equipment_definitions() -> Array[EquipmentItem]:
+	return equipment.get_starting_items() + head_variants + sword_variants + shield_variants + garment_variants
 
 
 func _physics_process(delta: float) -> void:
@@ -67,38 +88,78 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed(&"cycle_head"):
 			equipment.cycle_slot(&"head", head_variants)
 
-	var guarding := controls_active and Input.is_action_pressed(&"guard_shield") and equipment.get_equipped_item(&"left_hand") != null
+	var guard_requested := controls_active and Input.is_action_pressed(&"guard_shield") and equipment.get_equipped_item(&"left_hand") != null
+	var started_attack := controls_active and not guard_requested and movement.is_grounded() \
+		and Input.is_action_just_pressed(&"light_attack") and _start_sword_attack()
+	var attacking := sword_attack.is_attacking()
+	var movement_enabled := controls_active and not attacking
+	var guarding := guard_requested and not attacking
 	stats.set_guarding(guarding)
 	var input_vector := Vector2.ZERO
-	if controls_active:
+	if movement_enabled:
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := camera_rig.movement_direction(input_vector)
 	var sprint_requested := not input_vector.is_zero_approx() and Input.is_action_pressed("sprint")
 	var sprinting := movement.is_grounded() and sprint_requested and not guarding and stats.can_sprint()
 	var speed := sprint_speed if sprinting else walk_speed
-	var jump_pressed := controls_active and Input.is_action_just_pressed(&"jump")
-	var jump_held := controls_active and Input.is_action_pressed(&"jump")
-	var jumped := movement.step(delta, direction, speed, controls_active, jump_pressed, jump_held, stats.try_jump)
+	var jump_pressed := movement_enabled and Input.is_action_just_pressed(&"jump")
+	var jump_held := movement_enabled and Input.is_action_pressed(&"jump")
+	var jumped := movement.step(delta, direction, speed, movement_enabled, jump_pressed, jump_held, stats.try_jump)
+	if attacking and not started_attack:
+		if controls_active and movement.is_grounded():
+			sword_attack.advance(delta)
+		else:
+			sword_attack.cancel()
 
 	# Animation follows travel after collision, including sliding along walls.
 	var real_motion := get_real_velocity()
 	real_motion.y = 0.0
 	var travel_speed := real_motion.length()
-	if not jumped:
+	if not jumped and not started_attack:
 		stats.update_stamina(delta, sprinting and travel_speed > 0.1, sprint_requested)
 	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, guarding)
-	if controls_active:
+	if sword_attack.is_attacking():
+		visual_root.apply_sword_attack_pose(sword_attack.get_pose())
+	elif movement_enabled:
 		var facing := real_motion if travel_speed > 0.15 else direction
 		if not facing.is_zero_approx():
-			var local_direction := global_basis.inverse() * facing
-			var target_yaw := atan2(-local_direction.x, -local_direction.z)
-			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, Damping.weight(turn_speed, delta))
+			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, _facing_yaw(facing), Damping.weight(turn_speed, delta))
+
+
+func _start_sword_attack() -> bool:
+	var weapon := equipment.get_equipped_item(&"right_hand") as WeaponDefinition
+	var forward := camera_rig.movement_direction(Vector2(0.0, -1.0))
+	if not sword_attack.try_start(self, weapon, stats, forward):
+		return false
+	if sword_attack.is_attacking():
+		visual_root.rotation.y = _facing_yaw(forward)
+	return true
+
+
+func _facing_yaw(direction: Vector3) -> float:
+	var local_direction := global_basis.inverse() * direction
+	return atan2(-local_direction.x, -local_direction.z)
+
+
+func _on_attack_controls_changed(active: bool) -> void:
+	if not active:
+		sword_attack.cancel()
+
+
+func _on_attack_equipment_changed() -> void:
+	sword_attack.cancel_if_weapon_changed(equipment.get_equipped_item(&"right_hand") as WeaponDefinition)
 
 
 func _reset_movement() -> void:
 	stats.set_guarding(false)
+	sword_attack.cancel()
 	movement.reset_motion()
 	visual_root.reset_motion()
+
+
+func _on_interacted(target: Interactable) -> void:
+	if target is EquipmentPickupTarget and target.try_equip(equipment, inventory):
+		interaction.refresh_target()
 
 
 func _receive_body_damage(damage: float) -> bool:

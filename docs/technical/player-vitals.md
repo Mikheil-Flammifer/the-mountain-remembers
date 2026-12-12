@@ -22,13 +22,14 @@ Edit `data/characters/xizane.tres` to tune Xizane's health, stamina, strength mu
 | Attribute | Level 1 | Effect per level |
 | --- | --- | --- |
 | Health | 100 HP | +15 maximum HP |
-| Strength | 1.0 future damage multiplier | +0.10 multiplier |
+| Strength | 1.0 sword damage multiplier | +0.10 multiplier |
 | Endurance | 100 stamina | +10 maximum stamina |
 
 | Action | Stamina cost |
 | --- | --- |
 | Ground sprint with actual movement | 18 per second |
 | Successful jump | 15 |
+| Light sword attack | Set by the equipped weapon definition |
 | Confirmed hit on a raised equipped shield | 20 on the current shields, set by each definition |
 | Raising/holding shield without impact | 0 |
 | Walking, standing, pushing into a wall | 0 |
@@ -45,7 +46,7 @@ PlayerStats is actor-local. A later progression service can authorize upgrade_st
 
 Add a `HurtboxComponent` area with a collision shape to a damageable scene. Assign its `HealthComponent` or bind a custom damage handler. Hurtboxes on the same recipient share one hit per window. Use the `recipient` field to identify the owner when hurtboxes are nested. The physics layer named **Hurtboxes** is separate from movement and interaction.
 
-An attack controller can open a `HitboxComponent` window with a source and damage, call `sample_hits()` on active physics ticks, and close it with `end_window()`. Sampling uses the latest physics overlaps, skips the source, and applies at most one accepted impact per recipient per window. Xizane's capsule-shaped body hurtbox routes ordinary damage through `receive_hit`. Shield contact classification and attack activation belong to future combat controllers.
+The light sword attack uses the equipped `WeaponDefinition` for reach, damage, and stamina cost. A valid swing spends stamina once. Its impact window follows a short wind-up and hits each eligible target at most once. Xizane's capsule-shaped body hurtbox routes ordinary damage through `receive_hit`. Shield contact classification belongs to a separate combat decision.
 
 ## Validation
 
@@ -54,9 +55,10 @@ Import the project, then:
 ```powershell
 godot --headless --path . --script res://tests/player_stats_smoke.gd
 godot --headless --path . --script res://tests/hitbox_smoke.gd
+godot --headless --path . --script res://tests/sword_attack_smoke.gd
 godot --headless --path . --script res://tests/movement_smoke.gd
 godot --headless --path . --script res://tests/settings_smoke.gd
 godot --headless --path . --script res://tests/localization_smoke.gd
 ```
 
-Hold Shift while moving until stamina reaches zero, release Shift and recover, then run again. Press Space while grounded; hold Q with a shield equipped, including during recovery. Toggle shield/sword with 3/2 and cycle them with Left Arrow / Right Arrow; confirm the individual icons, actual design names, guard ring, and live remapped hints. Toggle language using F8; inspect the arm pose, shield placement, HUD and objective separation at 1280 x 720 and fullscreen, including cathedral entry/exit. The smoke test injects confirmed and unconfirmed hits to verify costs without introducing a combat target into the story. Review the HUD in Godot at different resolutions and in both languages.
+Hold Shift while moving until stamina reaches zero, release Shift and recover, then run again. Press Space while grounded and hold Q with a shield equipped, including during recovery. Toggle shield and sword with 3 and 2, and cycle them with Left Arrow and Right Arrow. Confirm the icons, design names, guard ring, and remapped hints. Use F on the courtyard's wooden target to verify sword damage and stamina use. Toggle language using F8 and check the HUD at 1280 × 720 and fullscreen, including cathedral entry and exit.

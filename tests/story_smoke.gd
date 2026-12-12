@@ -4,6 +4,8 @@ extends SceneTree
 
 const MAIN = preload("res://scenes/main/main.tscn")
 const STATIONARY_HUMANOID = preload("res://actors/npc/stationary_humanoid.tscn")
+const CURVED_SWORD = preload("res://items/definitions/georgian_curved_sword.tres")
+const STRAIGHT_SWORD = preload("res://items/definitions/georgian_straight_sword.tres")
 const DialogueData = preload("res://story/dialogue_data.gd")
 const DialogueDefinition = preload("res://data/dialogue_definition.gd")
 const DialogueNode = preload("res://data/dialogue_node.gd")
@@ -72,11 +74,20 @@ func _run() -> void:
 		"Equipping the saved slot must restore the previously selected design.")
 	await _test_reset_confirmation()
 	await _test_note_then_witness()
+	await _test_pickup_interaction()
+	await _destroy_scene()
+	await _create_scene()
+	_check(_scene.get_node_or_null("EquipmentStand/StraightSwordPickup") == null,
+		"The collected courtyard pickup stays gone after a restart.")
+	var inventory := _player.get_node("EquipmentInventory")
+	_check(inventory.get_items().has(STRAIGHT_SWORD), "The inventory restores collected gear after a restart.")
+	_check(_player.get_node("EquipmentComponent").get_equipped_item(&"right_hand") == CURVED_SWORD,
+		"The saved equipped choice is restored independently of ownership.")
 	await _destroy_scene()
 	_remove_test_tree(_test_root)
 	_check(not DirAccess.dir_exists_absolute(_test_root), "The integration test must remove only its own save directory.")
 	if _failures.is_empty():
-		print("PASS: story integration smoke (graph validation, authored objective rules, real NPC/note interaction, range/LOS revalidation, E/J/Escape/numeric input, choices/repeats, both discovery orders, modal controls/focus, journal reload and confirmed reset).")
+		print("PASS: story integration smoke (dialogue, interaction revalidation, journal and equipment inventory controls, pickup and loadout restore, confirmed reset).")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -413,6 +424,78 @@ func _test_note_then_witness() -> void:
 	var nested: bool = _session.open_journal()
 	_check(not nested and _session.get_mode() == &"dialogue", "Opening a second modal must not replace an active conversation.")
 	_session.close_modal()
+
+
+func _test_pickup_interaction() -> void:
+	var equipment := _player.get_node("EquipmentComponent")
+	_check(equipment.equip(CURVED_SWORD), "The pickup fixture starts with a different sword.")
+	var pickup := _scene.get_node_or_null("EquipmentStand/StraightSwordPickup")
+	_check(pickup != null, "The main scene contains the straight sword pickup.")
+	if pickup == null:
+		return
+	var anchor := pickup.get_node("VisualAnchor")
+	_check(pickup.can_collect() and anchor.get_child_count() == 1
+		and anchor.get_child(0).scene_file_path == STRAIGHT_SWORD.visual_scene.resource_path,
+		"The placed pickup displays the straight sword model and is eligible for collection.")
+	await _approach(Vector3(2.0, 0.03, 8.0))
+	await _tap_key(KEY_E)
+	_check(is_instance_valid(pickup) and equipment.get_equipped_item(&"right_hand") == CURVED_SWORD,
+		"Interact cannot collect a pickup outside reach.")
+
+	await _approach(Vector3(2.0, 0.03, 5.8))
+	_check(_ui.prompt_label.text.contains("Pick up equipment"), "A nearby pickup uses the shared Interact prompt.")
+	await _tap_key(KEY_J)
+	await _tap_key(KEY_E)
+	_check(_session.get_mode() == &"journal" and is_instance_valid(pickup),
+		"An open journal blocks direct collection.")
+	await _tap_key(KEY_J)
+	await _ticks(8)
+	var discoveries: PackedStringArray = _progress.get_discoveries()
+	await _tap_key(KEY_E)
+	_check(not is_instance_valid(pickup) and equipment.get_equipped_item(&"right_hand") == STRAIGHT_SWORD,
+		"Interact equips the shared definition and consumes the pickup.")
+	_check(_interaction.get_current_target() == null and _ui.prompt_label.text.is_empty(),
+		"Collecting the pickup clears its prompt.")
+	_check(_session.get_mode().is_empty() and _progress.get_discoveries() == discoveries,
+		"Equipment collection leaves the story session and discoveries alone.")
+	_check(_progress.get_saved_inventory_ids().has("georgian_straight_sword")
+		and _progress.get_saved_pickup_ids().has("courtyard_straight_sword"),
+		"The collection records the owned sword and the placed pickup ID together.")
+	await _test_inventory_panel()
+	if is_instance_valid(pickup):
+		pickup.queue_free()
+
+
+func _test_inventory_panel() -> void:
+	var panel := _scene.get_node("InventoryPanel")
+	var inventory := _player.get_node("EquipmentInventory")
+	var equipment := _player.get_node("EquipmentComponent")
+	await _tap_key(KEY_I)
+	_check(panel.is_open() and _camera.is_modal_blocked(), "Physical I opens the inventory and locks gameplay.")
+	await _tap_key(KEY_J)
+	_check(panel.is_open() and _session.get_mode().is_empty(), "Inventory and journal cannot overlap.")
+	var items := panel.get_node("%Items") as ItemList
+	var row: int = inventory.get_items().find(CURVED_SWORD)
+	_check(row >= 0 and items.item_count == inventory.get_items().size(), "Inventory lists the owned gear.")
+	if row >= 0 and row < items.item_count:
+		items.select(row)
+		items.item_selected.emit(row)
+		var equip := panel.get_node("%EquipButton") as Button
+		var localization := root.get_node("Localization")
+		var previous_locale: String = localization.current_locale
+		localization.set_language("ka", false)
+		await _ticks(2)
+		var title := panel.get_node("%Title") as Label
+		_check(title.text == "ინვენტარი" and equip.text == "აღჭურვა" and items.is_selected(row),
+			"An open inventory updates to Georgian without losing selection.")
+		localization.set_language(previous_locale, false)
+		await _ticks(2)
+		equip.pressed.emit()
+		_check(equipment.get_equipped_item(&"right_hand") == CURVED_SWORD,
+			"The inventory equips the selected owned item.")
+	await _tap_key(KEY_ESCAPE)
+	await _ticks(6)
+	_check(not panel.is_open() and _camera.is_control_active(), "Escape closes inventory and restores prior controls.")
 
 
 func _is_target(id: StringName) -> bool:

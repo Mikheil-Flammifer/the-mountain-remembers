@@ -13,6 +13,8 @@ const SaveService = preload("res://infrastructure/save_service.gd")
 
 var _discoveries: PackedStringArray = PackedStringArray()
 var _saved_loadout: Dictionary = {}
+var _saved_inventory_ids := PackedStringArray()
+var _saved_pickup_ids := PackedStringArray()
 var _saved_checkpoint := ""
 var _save_blocked: bool = false
 var _status_text: String = "No saved journal yet."
@@ -53,10 +55,31 @@ func get_saved_loadout() -> Dictionary:
 
 
 func record_loadout(loadout: Dictionary) -> void:
-	if loadout == _saved_loadout:
-		return
+	record_player_state(loadout, _saved_inventory_ids, _saved_pickup_ids)
+
+
+func get_saved_inventory_ids() -> PackedStringArray:
+	return _saved_inventory_ids.duplicate()
+
+
+func get_saved_pickup_ids() -> PackedStringArray:
+	return _saved_pickup_ids.duplicate()
+
+
+## Updates the live snapshot together. A write failure leaves it available for retry.
+func record_player_state(loadout: Dictionary, inventory_ids: PackedStringArray, collected_pickups: PackedStringArray) -> bool:
+	var player_state := SaveService.normalize_player_state(loadout, inventory_ids, collected_pickups)
+	if not player_state.ok:
+		return false
+	var items: PackedStringArray = player_state.inventory_ids
+	var pickups: PackedStringArray = player_state.collected_pickups
+	if loadout == _saved_loadout and items == _saved_inventory_ids and pickups == _saved_pickup_ids:
+		return false
 	_saved_loadout = loadout.duplicate(true)
+	_saved_inventory_ids = items
+	_saved_pickup_ids = pickups
 	save_progress()
+	return true
 
 
 func get_saved_checkpoint() -> StringName:
@@ -78,6 +101,8 @@ func load_progress() -> bool:
 		return false
 	_discoveries = snapshot.discoveries
 	_saved_loadout = snapshot.loadout
+	_saved_inventory_ids = snapshot.inventory_ids
+	_saved_pickup_ids = snapshot.collected_pickups
 	_saved_checkpoint = snapshot.checkpoint_id
 	_save_blocked = false
 	progress_changed.emit()
@@ -89,7 +114,7 @@ func load_progress() -> bool:
 func save_progress() -> bool:
 	if _save_blocked:
 		return false
-	var result := SaveService.save_journal(save_path, _discoveries, _saved_loadout, _saved_checkpoint)
+	var result := SaveService.save_journal(save_path, _discoveries, _saved_loadout, _saved_checkpoint, _saved_inventory_ids, _saved_pickup_ids)
 	if not result.ok:
 		if result.get("protected", false):
 			_protect_existing_save(result.reason)
@@ -102,7 +127,7 @@ func save_progress() -> bool:
 
 func reset_progress() -> bool:
 	# The journal's confirmation allows the service to archive a protected save.
-	var result := SaveService.reset_journal(save_path, _saved_loadout, _saved_checkpoint)
+	var result := SaveService.reset_journal(save_path, _saved_loadout, _saved_checkpoint, _saved_inventory_ids, _saved_pickup_ids)
 	if not result.ok:
 		_report_write_failure(result)
 		return false

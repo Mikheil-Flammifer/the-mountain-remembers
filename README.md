@@ -34,10 +34,12 @@ Xizane starts with 100 health and 100 stamina. The upper-left red and olive enam
 | W / A / S / D | Move relative to the camera |
 | Hold Shift | Run (uses stamina) |
 | Hold Q | Raise equipped shield; stamina is spent only on a confirmed impact |
+| F | Perform a light sword attack with an equipped sword |
 | Space | Jump (hold for more height, uses stamina) |
 | Move mouse | Orbit the camera |
 | Mouse wheel | Zoom in or out |
 | E | Interact with the prompted NPC/object; continue dialogue without choices |
+| I | Open or close the equipment inventory |
 | J | Open or close the journal |
 | 1 / 2 / 3 during dialogue | Select the displayed dialogue choice |
 | Enter / Tab / arrow keys | Activate or navigate dialogue/journal buttons |
@@ -81,6 +83,14 @@ Follow the **SVETITSKHOVELI / NORTH GATE** sign at the far end of the original c
 The cathedral keeps its existing historical-cleanup geometry, LODs and collision. Its atlas was reprojected from the original 4096-pixel scan rather than simply enlarged: 20.3% greater linear resolution, warmer stone, clay roofs and softened photo noise. The new enclosing wall follows the scan's irregular footprint, with an authored open arch and simple collision. The earlier simpler wall remains available as a period-inspired alternative. At the author’s request, the active route now uses the full fortified complex described below; its later towers and battlements are an artistic interpretation of uncertain earlier forms, not a verified 16th–17th-century reconstruction. No cars, scanned streets, modern surroundings or scaffolding are added.
 
 The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, adapted under **CC BY 4.0**. See [third-party notices](THIRD_PARTY_NOTICES.md), [the current style/enclosure notes](docs/technical/svetitskhoveli-living-fresco.md) and [Living Fresco art guide](docs/art/living-fresco.md). The offline preview uses a reprojected source crop plus the existing repair and actual enclosure mesh; it is not a rendered runtime LOD or a performance benchmark. Godot import, local traversal and hardware FPS still need testing.
+
+## Equipment pickup
+
+Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. Press **I** to see starting and collected gear and equip a different item. The placed sword stays collected after a successful save and restart.
+
+## Sword practice
+
+From the starting position, walk forward and left to the wooden target. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.
 
 ## First story interaction
 
@@ -203,6 +213,8 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `actors/npc/wayfarer.tscn` | Wayfarer's outfit, label, and conversation on the stationary NPC scene |
 | `actors/enemy/humanoid_enemy.tscn` | Humanoid enemy assembled from reusable movement, health, equipment, and hurtbox components |
 | `items/world_pickups/equipment_pickup.tscn` | Placeable equipment with a shared definition and a single-use transfer |
+| `interaction/equipment_pickup_target.gd` | Equipment pickups that use the existing Interact action |
+| `gameplay/sword_attack.gd` | Light sword attack timing, stamina cost, reach, and hit confirmation |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
@@ -240,6 +252,7 @@ From the repository root:
 godot_console --headless --path . --editor --import
 godot_console --headless --path . --script res://tests/movement_smoke.gd
 godot_console --headless --path . --script res://tests/hitbox_smoke.gd
+godot_console --headless --path . --script res://tests/sword_attack_smoke.gd
 godot_console --headless --path . --script res://tests/enemy_entity_smoke.gd
 godot_console --headless --path . --script res://tests/region_lighting_smoke.gd
 godot_console --headless --path . --script res://tests/camera_follow_smoke.gd

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
@@ -20,6 +20,9 @@
 [ext_resource type="Resource" path="res://data/characters/xizane.tres" id="17_character"]
 [ext_resource type="Script" path="res://components/character_movement_component.gd" id="18_movement"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="19_hurtbox"]
+[ext_resource type="Script" path="res://gameplay/sword_attack.gd" id="20_sword_attack"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="21_hitbox"]
+[ext_resource type="Script" path="res://gameplay/equipment_inventory.gd" id="22_inventory"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
 radius = 0.3
@@ -27,6 +30,10 @@ height = 1.8
 
 [sub_resource type="SphereShape3D" id="CameraShape"]
 radius = 0.2
+
+[sub_resource type="BoxShape3D" id="SwordSweep"]
+resource_local_to_scene = true
+size = Vector3(0.78, 0.7, 0.7)
 
 [node name="Xizane" type="CharacterBody3D"]
 collision_layer = 2
@@ -62,9 +69,26 @@ script = ExtResource("18_movement")
 script = ExtResource("4_equipment")
 definition = ExtResource("17_character")
 
+[node name="EquipmentInventory" type="Node" parent="."]
+script = ExtResource("22_inventory")
+
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("16_stats")
 definition = ExtResource("17_character")
+
+[node name="SwordAttack" type="Node3D" parent="."]
+script = ExtResource("20_sword_attack")
+
+[node name="Hitbox" type="Area3D" parent="SwordAttack"]
+position = Vector3(0, 1.05, -0.65)
+collision_layer = 0
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("21_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SwordAttack/Hitbox"]
+shape = SubResource("SwordSweep")
 
 [node name="CameraRig" type="Node3D" parent="."]
 position = Vector3(0, 1.35, 0)

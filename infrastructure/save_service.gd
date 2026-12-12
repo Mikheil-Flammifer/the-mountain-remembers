@@ -2,17 +2,22 @@ extends RefCounted
 ## Versioned game snapshots. Scene nodes own live state and save status.
 
 const StableId = preload("res://core/stable_id.gd")
-const JOURNAL_VERSION: int = 3
+const JOURNAL_VERSION: int = 4
 const MAX_JOURNAL_BYTES: int = 65536
 const MAX_DISCOVERIES: int = 128
 const MAX_LOADOUT_SLOTS: int = 32
+const MAX_INVENTORY_IDS: int = 128
+const MAX_PICKUP_IDS: int = 128
 
 
 static func load_journal(path: String) -> Dictionary:
 	if DirAccess.dir_exists_absolute(path):
 		return {"ok": false, "reason": "the save path is a folder"}
 	if not FileAccess.file_exists(path):
-		return {"ok": true, "missing": true, "discoveries": PackedStringArray(), "loadout": {}, "checkpoint_id": ""}
+		return {
+			"ok": true, "missing": true, "discoveries": PackedStringArray(), "loadout": {}, "checkpoint_id": "",
+			"inventory_ids": PackedStringArray(), "collected_pickups": PackedStringArray(),
+		}
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {"ok": false, "reason": "the existing file cannot be read"}
@@ -29,7 +34,7 @@ static func load_journal(path: String) -> Dictionary:
 		return {"ok": false, "reason": "the existing file is not valid journal data"}
 	var data: Dictionary = parser.data
 	var version: Variant = data.get("version")
-	if not (version is int or version is float) or (version != 1 and version != 2 and version != JOURNAL_VERSION):
+	if not (version is int or version is float) or (version != 1 and version != 2 and version != 3 and version != JOURNAL_VERSION):
 		return {"ok": false, "reason": "the existing file uses an unsupported save version"}
 	var entries: Variant = data.get("discoveries")
 	if not entries is Array or entries.size() > MAX_DISCOVERIES:
@@ -42,18 +47,25 @@ static func load_journal(path: String) -> Dictionary:
 			discoveries.append(entry)
 	# Version 1 has no equipment data. Keep its discoveries and use the authored loadout.
 	var loadout: Variant = {} if version == 1 else data.get("loadout")
-	if not _valid_loadout(loadout):
-		return {"ok": false, "reason": "the saved equipment data is invalid"}
+	var inventory_ids: Variant = PackedStringArray() if version < 4 else data.get("inventory_ids")
+	var collected_pickups: Variant = PackedStringArray() if version < 4 else data.get("collected_pickups")
+	var player_state := normalize_player_state(loadout, inventory_ids, collected_pickups)
+	if not player_state.ok:
+		return {"ok": false, "reason": player_state.reason}
 	var checkpoint_id: Variant = "" if version < 3 else data.get("checkpoint_id")
 	if not _valid_checkpoint(checkpoint_id):
 		return {"ok": false, "reason": "the saved checkpoint is invalid"}
 	return {
 		"ok": true, "missing": false, "version": version, "discoveries": discoveries,
 		"loadout": loadout, "checkpoint_id": checkpoint_id,
+		"inventory_ids": player_state.inventory_ids, "collected_pickups": player_state.collected_pickups,
 	}
 
 
-static func save_journal(path: String, discoveries: PackedStringArray, loadout: Dictionary, checkpoint_id: String) -> Dictionary:
+static func save_journal(
+	path: String, discoveries: PackedStringArray, loadout: Dictionary, checkpoint_id: String,
+	inventory_ids: Variant = null, collected_pickups: Variant = null
+) -> Dictionary:
 	# A different game session may have updated the file since it was loaded.
 	var previous := load_journal(path)
 	if not previous.ok:
@@ -63,19 +75,49 @@ static func save_journal(path: String, discoveries: PackedStringArray, loadout: 
 	for id in discoveries:
 		if not StableId.is_valid(id):
 			return _write_error("the discovery list is invalid", ERR_INVALID_DATA)
-	var backup_suffix := ".before-v3.bak" if previous.get("version", JOURNAL_VERSION) < JOURNAL_VERSION else ".bak"
-	return _write_journal(path, discoveries, loadout, checkpoint_id, backup_suffix)
+	var backup_suffix := ".before-v4.bak" if previous.get("version", JOURNAL_VERSION) < JOURNAL_VERSION else ".bak"
+	# Older callers omit these fields, so keep any v4 data already on disk.
+	if inventory_ids == null:
+		inventory_ids = previous.inventory_ids
+	if collected_pickups == null:
+		collected_pickups = previous.collected_pickups
+	return _write_journal(path, discoveries, loadout, checkpoint_id, inventory_ids, collected_pickups, backup_suffix)
 
 
 ## Clears discoveries and archives the previous file, including unreadable saves.
-static func reset_journal(path: String, loadout: Dictionary, checkpoint_id: String) -> Dictionary:
+static func reset_journal(
+	path: String, loadout: Dictionary, checkpoint_id: String, inventory_ids: Variant = null, collected_pickups: Variant = null
+) -> Dictionary:
+	if inventory_ids == null or collected_pickups == null:
+		var previous := load_journal(path)
+		if inventory_ids == null:
+			inventory_ids = previous.get("inventory_ids", PackedStringArray())
+		if collected_pickups == null:
+			collected_pickups = previous.get("collected_pickups", PackedStringArray())
 	var backup_suffix := ".before-reset-%s-%s.bak" % [OS.get_process_id(), Time.get_ticks_usec()]
-	return _write_journal(path, PackedStringArray(), loadout, checkpoint_id, backup_suffix)
+	return _write_journal(path, PackedStringArray(), loadout, checkpoint_id, inventory_ids, collected_pickups, backup_suffix)
 
 
-static func _write_journal(path: String, discoveries: PackedStringArray, loadout: Dictionary, checkpoint_id: String, backup_suffix: String) -> Dictionary:
+## Validates a complete set of player equipment and inventory data before changing state.
+static func normalize_player_state(loadout: Variant, inventory_ids: Variant, collected_pickups: Variant) -> Dictionary:
 	if not _valid_loadout(loadout):
 		return _write_error("the saved equipment data is invalid", ERR_INVALID_DATA)
+	var items: Variant = _unique_ids(inventory_ids, MAX_INVENTORY_IDS)
+	if items == null:
+		return _write_error("the saved inventory list is invalid", ERR_INVALID_DATA)
+	var pickups: Variant = _unique_ids(collected_pickups, MAX_PICKUP_IDS)
+	if pickups == null:
+		return _write_error("the saved pickup list is invalid", ERR_INVALID_DATA)
+	return {"ok": true, "inventory_ids": items, "collected_pickups": pickups}
+
+
+static func _write_journal(
+	path: String, discoveries: PackedStringArray, loadout: Dictionary, checkpoint_id: String,
+	inventory_ids: Variant, collected_pickups: Variant, backup_suffix: String
+) -> Dictionary:
+	var player_state := normalize_player_state(loadout, inventory_ids, collected_pickups)
+	if not player_state.ok:
+		return player_state
 	if not _valid_checkpoint(checkpoint_id):
 		return _write_error("the saved checkpoint is invalid", ERR_INVALID_DATA)
 	var absolute_path := ProjectSettings.globalize_path(path)
@@ -87,6 +129,7 @@ static func _write_journal(path: String, discoveries: PackedStringArray, loadout
 	var snapshot := {
 		"version": JOURNAL_VERSION, "discoveries": discoveries,
 		"loadout": loadout, "checkpoint_id": checkpoint_id,
+		"inventory_ids": player_state.inventory_ids, "collected_pickups": player_state.collected_pickups,
 	}
 	var serialized := JSON.stringify(snapshot, "\t") + "\n"
 	var payload := serialized.to_utf8_buffer()
@@ -127,6 +170,18 @@ static func _write_error(reason: String, error: Error = OK) -> Dictionary:
 
 static func _valid_checkpoint(checkpoint_id: Variant) -> bool:
 	return checkpoint_id is String and (checkpoint_id.is_empty() or StableId.is_valid(checkpoint_id))
+
+
+static func _unique_ids(entries: Variant, limit: int) -> Variant:
+	if not (entries is Array or entries is PackedStringArray) or entries.size() > limit:
+		return null
+	var ids := PackedStringArray()
+	for entry: Variant in entries:
+		if not entry is String or not StableId.is_valid(entry):
+			return null
+		if not ids.has(entry):
+			ids.append(entry)
+	return ids
 
 
 static func _valid_loadout(loadout: Variant) -> bool:
