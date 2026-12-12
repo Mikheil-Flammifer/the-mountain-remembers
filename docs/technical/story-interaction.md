@@ -51,13 +51,13 @@ Add journal wording to `journal_catalog.tres`. The current objective logic inten
 
 ## Persistence
 
-The main scene saves the discovered-ID list and Xizane's equipment loadout in `user://story_progress_v1.json`. The filename stays the same for existing installations. Position, vitals, camera state, and dialogue position remain session state.
+The main scene saves discoveries, equipment, and Xizane's checkpoint in `user://story_progress_v1.json`. The filename stays the same for existing installations. Entering Svetitskhoveli saves its west porch as the next launch location. The game still uses the original courtyard spawn before reaching that checkpoint and whenever **R** is pressed.
 
-Version 2 adds `loadout`. Each saved slot has an `item_id` and an `equipped` flag. Version 1 loads with its existing discoveries and the default equipment. The first autosave copies the original file to `.before-v2.bak`, which stays available after later autosaves. A saved item that is unavailable in the current build leaves the slot at its default on startup. The main scene autosaves new discoveries and equipment changes. Save status and **Retry save** are available in the journal.
+Version 3 adds `checkpoint_id`. Version 1 carries discoveries, and version 2 also carries equipment. Both load at the courtyard spawn until a checkpoint is reached. The first autosave of an older file copies it to `.before-v3.bak`. An unknown checkpoint ID uses the courtyard spawn. Each saved equipment slot still has an `item_id` and an `equipped` flag. Save status and **Retry save** are available in the journal.
 
 Writes use a sibling temporary file, flush and close it, back up an existing file, then perform a checked rename. Ordinary successful updates keep the previous file as `.bak`. This reduces partial-write exposure but is not a guarantee against all filesystem or power failures. See [Godot FileAccess](https://docs.godotengine.org/en/stable/classes/class_fileaccess.html) for file handling behavior.
 
-A missing file starts an empty journal with default equipment. Malformed, oversized, unreadable, or unsupported-version data is preserved and blocks autosave. Discoveries and equipment changes can still be used in the current session. **Reset journal** requires confirmation and archives the previous file under a unique `.before-reset-<process>-<time>.bak` name. It clears discoveries after the replacement succeeds and keeps the equipment loadout. After a temporary write failure, **Retry save** writes the current in-memory progress.
+A missing file starts an empty journal with default equipment. Malformed, oversized, unreadable, or unsupported-version data is preserved and blocks autosave. Discoveries and equipment changes can still be used in the current session. **Reset journal** requires confirmation and archives the previous file under a unique `.before-reset-<process>-<time>.bak` name. It clears discoveries after the replacement succeeds and keeps the equipment and checkpoint. After a temporary write failure, **Retry save** writes the current in-memory progress.
 
 ## Cost and scope
 

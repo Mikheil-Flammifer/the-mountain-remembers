@@ -41,6 +41,7 @@ func _run() -> void:
 	await _ticks(16)
 	await _tap(KEY_E)
 	_check(not _portal.call("is_inside_cathedral"), "E away from the door does not enter")
+	_check(not FileAccess.file_exists(_dir.path_join("journal.json")), "An unsuccessful interaction does not save a checkpoint")
 	var exterior := _portal.get_parent() as Node3D
 	var old_approach := exterior.to_global(Vector3(7.1, 0.08, 14.45))
 	var old_inward := -exterior.global_basis.z
@@ -170,7 +171,10 @@ func _run() -> void:
 		await _tap(KEY_E)
 		await _ticks(65)
 		_check(_portal.call("is_inside_cathedral"), "The cathedral can load again after its cached scene expires")
-	_check(not FileAccess.file_exists(_dir.path_join("journal.json")), "Door traversal writes no story discoveries")
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(_dir.path_join("journal.json")))
+	_check(saved is Dictionary and saved.get("discoveries") == [], "Door traversal writes no story discoveries")
+	_check(saved is Dictionary and saved.get("checkpoint_id") == "svetitskhoveli_west_porch", "Entering saves the outside checkpoint")
+	await _check_checkpoint_resume(approach, spawn)
 	current_scene = null
 	_scene.queue_free()
 	await process_frame
@@ -178,12 +182,32 @@ func _run() -> void:
 		DirAccess.remove_absolute(_dir.path_join(file))
 	DirAccess.remove_absolute(_dir)
 	if _failures.is_empty():
-		print("PASS: cathedral doorway, traversal, lighting, actor persistence, exit and reset")
+		print("PASS: cathedral doorway, traversal, lighting, actor persistence, checkpoint resume, exit and reset")
 		quit(0)
 	else:
 		for failure in _failures:
 			push_error("FAIL: " + failure)
 		quit(1)
+
+
+func _check_checkpoint_resume(approach: Vector3, original_spawn: Vector3) -> void:
+	current_scene = null
+	_scene.queue_free()
+	await process_frame
+	_scene = MAIN.instantiate() as Node3D
+	_scene.get_node("StoryProgress").set("save_path", _dir.path_join("journal.json"))
+	root.add_child(_scene)
+	current_scene = _scene
+	_actor = _scene.get_node("Xizane") as CharacterBody3D
+	_portal = _scene.get_node("CathedralExterior/InteriorPortal") as Node3D
+	_rig = _actor.get_node("CameraRig") as Node3D
+	_rig.call("capture_mouse")
+	await _ticks(20)
+	_check(not _portal.call("is_inside_cathedral") and _actor.is_on_floor() and _actor.global_position.distance_to(approach) < 0.3,
+		"Restart resumes on the grounded exterior porch even after closing the game indoors")
+	await _tap(KEY_R)
+	await _ticks(16)
+	_check(_actor.global_position.distance_to(original_spawn) < 0.3, "R still returns to the original spawn after resuming a checkpoint")
 
 
 func _check_entry_control_lock(_target: Node3D, credits_panel: PanelContainer) -> void:

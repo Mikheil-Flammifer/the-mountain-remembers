@@ -90,7 +90,7 @@ The wayfarer says that he saw **Samdzivari in Mtskheta**. This sighting follows 
 
 Press **J** to review discoveries. New discoveries save automatically and remain after restarting the game. Repeat conversations do not duplicate entries. Dialogue and the journal suspend movement, gear toggles, mouse orbit, and zoom; closing a panel restores the prior control state. If you switch away from the game, click to resume after closing the panel.
 
-The main game saves journal discoveries and Xizane's equipment choices. **Reset journal** requires confirmation and clears discoveries while keeping the loadout. **Retry save** retries saving after a temporary disk failure. The journal displays save status and protects unreadable or newer-version saves. See [dialogue, interactions, and persistence](docs/technical/story-interaction.md).
+The main game saves journal discoveries, Xizane's equipment choices, and his checkpoint. Entering Svetitskhoveli unlocks the west porch as the next launch location. **R** still returns to the original courtyard spawn. **Reset journal** clears discoveries while keeping the loadout and checkpoint. **Retry save** retries saving after a temporary disk failure. See [dialogue, interactions, and persistence](docs/technical/story-interaction.md).
 
 ## Modular character and equipment
 

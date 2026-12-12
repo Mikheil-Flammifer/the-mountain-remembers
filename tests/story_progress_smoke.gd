@@ -19,6 +19,7 @@ func _run() -> void:
 	_check(mkdir_error == OK, "The isolated test directory must be writable.")
 	_test_missing_and_roundtrip()
 	_test_unknown_and_order()
+	_test_checkpoint_migration()
 	_test_protected_files()
 	_test_service_rejects_invalid_snapshot()
 	_test_write_failure_and_retry()
@@ -77,14 +78,14 @@ func _test_unknown_and_order() -> void:
 	var recorded: bool = progress.record_discovery(&"witness_lead")
 	_check(loaded and recorded, "A valid file with an unknown content ID must load and accept discoveries.")
 	var migrated: Variant = JSON.parse_string(_read_text(path))
-	_check(migrated is Dictionary and migrated.get("version") == 2 and migrated.get("loadout") == {},
-		"The next save should write version 2 with an empty loadout for legacy data.")
-	_check(_read_text(path + ".before-v2.bak") == legacy_bytes, "Migration must back up the original version 1 journal.")
+	_check(migrated is Dictionary and migrated.get("version") == 3 and migrated.get("loadout") == {} and migrated.get("checkpoint_id") == "",
+		"The next save should write version 3 with the default loadout and spawn for version 1 data.")
+	_check(_read_text(path + ".before-v3.bak") == legacy_bytes, "Migration must back up the original version 1 journal.")
 	var reloaded = _new_progress(path)
 	var reload_ok: bool = reloaded.load_progress()
 	_check(reload_ok and reloaded.has_discovery(&"future_chapter_clue"), "Saving must preserve unknown valid discovery IDs.")
 	_check(reload_ok and reloaded.has_discovery(StringName(legacy_id)), "Saving must preserve a Unicode ID at the character limit.")
-	_check(reloaded.save_progress() and _read_text(path + ".before-v2.bak") == legacy_bytes,
+	_check(reloaded.save_progress() and _read_text(path + ".before-v3.bak") == legacy_bytes,
 		"Later autosaves must preserve the migration backup.")
 	var reverse = _new_progress(_test_root.path_join("reverse.json"))
 	var reverse_note: bool = reverse.record_discovery(&"folded_note")
@@ -92,11 +93,38 @@ func _test_unknown_and_order() -> void:
 	_check(reverse_note and reverse_witness, "Discoveries must work in either order.")
 	_check(reverse.has_discovery(&"witness_lead") and reverse.has_discovery(&"folded_note"), "Reverse order must retain both discoveries.")
 	# Protect a file changed by another build after this scene loaded it.
-	var newer_text := JSON.stringify({"version": 3, "discoveries": ["future_chapter_clue"]})
+	var newer_text := JSON.stringify({"version": 4, "discoveries": ["future_chapter_clue"]})
 	_write_text(path, newer_text)
 	var saved: bool = progress.save_progress()
 	_check(not saved and progress.is_save_blocked(), "Autosave must revalidate a file replaced by a newer version.")
 	_check(_read_text(path) == newer_text, "Autosave must not overwrite externally changed future-version data.")
+
+
+func _test_checkpoint_migration() -> void:
+	var path := _test_root.path_join("equipment_to_checkpoint.json")
+	var outfit := {"right_hand": {"item_id": "georgian_straight_sword", "equipped": false}}
+	var legacy_bytes := JSON.stringify({"version": 2, "discoveries": ["folded_note"], "loadout": outfit})
+	_write_text(path, legacy_bytes)
+	var progress = _new_progress(path)
+	var loaded: bool = progress.load_progress()
+	_check(loaded and progress.get_saved_checkpoint() == &"" and progress.get_saved_loadout() == outfit,
+		"Version 2 must load equipment and use the default spawn.")
+	_check(_read_text(path) == legacy_bytes, "Loading version 2 must leave the file untouched.")
+	var checkpoint := &"svetitskhoveli_west_porch"
+	progress.record_checkpoint(checkpoint)
+	var migrated: Variant = JSON.parse_string(_read_text(path))
+	_check(migrated is Dictionary and migrated.get("version") == 3 and migrated.get("checkpoint_id") == String(checkpoint),
+		"Recording a checkpoint should migrate the journal to version 3.")
+	_check(_read_text(path + ".before-v3.bak") == legacy_bytes, "Migration must preserve the version 2 snapshot.")
+	progress.record_checkpoint(checkpoint)
+	_check(not FileAccess.file_exists(path + ".bak"), "Revisiting the same checkpoint must skip the write.")
+	var reloaded = _new_progress(path)
+	loaded = reloaded.load_progress()
+	_check(loaded and reloaded.get_saved_checkpoint() == checkpoint and reloaded.has_discovery(&"folded_note"),
+		"Reloading must preserve the checkpoint and discovery.")
+	_check(reloaded.reset_progress() and reloaded.load_progress(), "Reset Journal should save a reloadable snapshot.")
+	_check(reloaded.get_discoveries().is_empty() and reloaded.get_saved_checkpoint() == checkpoint and reloaded.get_saved_loadout() == outfit,
+		"Reset Journal must keep the checkpoint and equipment.")
 
 
 func _test_protected_files() -> void:
@@ -105,7 +133,8 @@ func _test_protected_files() -> void:
 		too_many.append("entry_%s" % index)
 	var cases := {
 		"corrupt": "{unclosed journal",
-		"future": JSON.stringify({"version": 3, "discoveries": ["future_clue"]}),
+		"future": JSON.stringify({"version": 4, "discoveries": ["future_clue"]}),
+		"wrong_checkpoint": JSON.stringify({"version": 3, "discoveries": [], "loadout": {}, "checkpoint_id": 42}),
 		"wrong_loadout": JSON.stringify({"version": 2, "discoveries": [], "loadout": {"head": {"equipped": "yes"}}}),
 		"wrong_root": "[]",
 		"boolean_version": JSON.stringify({"version": true, "discoveries": []}),
@@ -141,10 +170,10 @@ func _test_protected_files() -> void:
 
 func _test_service_rejects_invalid_snapshot() -> void:
 	var path := _test_root.path_join("service_invalid_snapshot.json")
-	var valid := SaveService.save_journal(path, PackedStringArray(["folded_note"]), {})
+	var valid := SaveService.save_journal(path, PackedStringArray(["folded_note"]), {}, "")
 	_check(valid.ok, "The save service must accept a valid journal snapshot.")
 	var previous := _read_text(path)
-	var invalid := SaveService.save_journal(path, PackedStringArray(["invalid\nclue"]), {})
+	var invalid := SaveService.save_journal(path, PackedStringArray(["invalid\nclue"]), {}, "")
 	_check(not invalid.ok and invalid.get("error") == ERR_INVALID_DATA, "The save service must reject invalid IDs before writing.")
 	_check(_read_text(path) == previous and not FileAccess.file_exists(path + ".bak"),
 		"Rejecting an invalid snapshot must leave the save and backups untouched.")

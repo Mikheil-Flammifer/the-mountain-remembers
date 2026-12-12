@@ -24,6 +24,8 @@ Architectural reference is Erik Thunø's [Svetitskhoveli Cathedral entry in the 
 
 ## Runtime design
 
+The main game saves the west porch checkpoint once entry completes. Restarting resumes outside at the same grounded marker used by the exit. Re-entering the cathedral with that checkpoint already saved skips the write.
+
 The portal uses `SceneLoader.request_scene()` on approach and at the doorway. The loader shares pending requests for the same path. The portal holds the result while Xizane is near the door, inside, or in transition. After Xizane leaves the area, one recently released scene stays available for up to 12 seconds. The cache then drops its reference, so Godot can reclaim resources that have no other users. If a load fails, the fade clears and controls return outdoors. The next interaction can retry.
 
 The room uses thirteen merged architectural meshes and 56 simple box collision proxies. Eight localized omni lights and two spots serve the window and candle pools. The two compact beam meshes share a depth-tested transparency shader for the Compatibility renderer. The floor and lower masonry retain a reduced baked bounce, and Full quality adds one static room reflection capture. The candles use one shared flame shader. The room starts loading in the background within 18 m of the western doorway and is instanced beyond the exterior camera’s far range on entry. Exiting frees the instance. The camera gets a local Environment override and the outdoor sun is temporarily hidden during the visit.

@@ -2,6 +2,8 @@ extends Node3D
 ## Local doorway into an independently loaded interior. The same player,
 ## equipment, story state, settings and camera persist across the transition.
 
+signal interior_entered()
+
 const Interactable = preload("res://interaction/interactable.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
 const RegionLighting = preload("res://world/lighting/region_lighting.gd")
@@ -142,6 +144,8 @@ func _finish_transition(entering: bool) -> void:
 	_release_unused_request()
 	if is_instance_valid(_rig):
 		_rig.call("release_control_block", self)
+	if entering and is_inside_cathedral():
+		interior_entered.emit()
 
 
 func _on_preload_range_entered(body: Node3D) -> void:
@@ -198,11 +202,15 @@ func _refresh_reflections() -> void:
 
 
 func _leave() -> void:
-	# Face out through the porch after returning to the western threshold.
+	place_at_outside_return(_player)
+	_remove_interior()
+
+
+## Places the actor at the western threshold facing out through the porch.
+func place_at_outside_return(actor: CharacterBody3D) -> void:
 	var direction := outside_return.global_position - entrance.global_position
 	var yaw := atan2(-direction.x, -direction.z)
-	_player.call("place_at", outside_return.global_position, yaw)
-	_remove_interior()
+	actor.call("place_at", outside_return.global_position, yaw)
 
 
 func _remove_interior() -> void:

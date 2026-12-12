@@ -13,6 +13,7 @@ const SaveService = preload("res://infrastructure/save_service.gd")
 
 var _discoveries: PackedStringArray = PackedStringArray()
 var _saved_loadout: Dictionary = {}
+var _saved_checkpoint := ""
 var _save_blocked: bool = false
 var _status_text: String = "No saved journal yet."
 var _status_reason: String = ""
@@ -58,6 +59,18 @@ func record_loadout(loadout: Dictionary) -> void:
 	save_progress()
 
 
+func get_saved_checkpoint() -> StringName:
+	return StringName(_saved_checkpoint)
+
+
+func record_checkpoint(id: StringName) -> void:
+	var key := String(id)
+	if key == _saved_checkpoint or not StableId.is_valid(key):
+		return
+	_saved_checkpoint = key
+	save_progress()
+
+
 func load_progress() -> bool:
 	var snapshot := SaveService.load_journal(save_path)
 	if not snapshot.ok:
@@ -65,6 +78,7 @@ func load_progress() -> bool:
 		return false
 	_discoveries = snapshot.discoveries
 	_saved_loadout = snapshot.loadout
+	_saved_checkpoint = snapshot.checkpoint_id
 	_save_blocked = false
 	progress_changed.emit()
 	_set_status("No saved journal yet." if snapshot.missing else "Journal loaded.")
@@ -75,7 +89,7 @@ func load_progress() -> bool:
 func save_progress() -> bool:
 	if _save_blocked:
 		return false
-	var result := SaveService.save_journal(save_path, _discoveries, _saved_loadout)
+	var result := SaveService.save_journal(save_path, _discoveries, _saved_loadout, _saved_checkpoint)
 	if not result.ok:
 		if result.get("protected", false):
 			_protect_existing_save(result.reason)
@@ -88,7 +102,7 @@ func save_progress() -> bool:
 
 func reset_progress() -> bool:
 	# The journal's confirmation allows the service to archive a protected save.
-	var result := SaveService.reset_journal(save_path, _saved_loadout)
+	var result := SaveService.reset_journal(save_path, _saved_loadout, _saved_checkpoint)
 	if not result.ok:
 		_report_write_failure(result)
 		return false
