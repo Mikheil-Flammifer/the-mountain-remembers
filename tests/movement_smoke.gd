@@ -3,6 +3,7 @@ extends SceneTree
 ## Exercises the actual playable scene and collision course, without rendering.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const Movement = preload("res://components/character_movement_component.gd")
 const ACTIONS := [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"jump", &"reset_player"]
 const RUN_TICKS := 36
 
@@ -70,8 +71,59 @@ func _run() -> void:
 	await _check_wall()
 	await _check_camera_retraction()
 	await _check_fall_recovery()
+	await _check_standalone_movement()
 	print("Measured displacement over %d physics ticks: walk=%.2f m, sprint=%.2f m, diagonal=%.2f m" % [RUN_TICKS, walk["distance"], sprint["distance"], diagonal["distance"]])
 	_finish()
+
+
+func _check_standalone_movement() -> void:
+	var fixture := Node3D.new()
+	fixture.position = Vector3(200.0, 0.0, 200.0)
+	var floor_body := StaticBody3D.new()
+	floor_body.position.y = -0.25
+	_add_box(floor_body, Vector3(12.0, 0.5, 12.0))
+	fixture.add_child(floor_body)
+	var body := CharacterBody3D.new()
+	body.position.y = 0.5
+	_add_box(body, Vector3(0.5, 0.5, 0.5))
+	var movement := Movement.new()
+	body.add_child(movement)
+	fixture.add_child(body)
+	root.add_child(fixture)
+	var delta := 1.0 / Engine.physics_ticks_per_second
+	for _tick in range(24):
+		await physics_frame
+		movement.step(delta, Vector3.ZERO, 0.0)
+	_check(movement.is_grounded(), "A basic body with the shared movement component lands on its own floor.")
+	for _tick in range(18):
+		await physics_frame
+		movement.step(delta, Vector3.RIGHT, 2.0)
+	_check(body.position.x > 0.3, "An externally supplied direction moves a body with no player controller.")
+	await physics_frame
+	var jump_requests := [0]
+	var deny_jump := func() -> bool:
+		jump_requests[0] += 1
+		return false
+	var denied := not movement.step(delta, Vector3.ZERO, 0.0, true, true, false, deny_jump)
+	_check(denied and jump_requests[0] == 1 and movement.is_grounded(), "A controller can reject a valid takeoff exactly once.")
+	movement.reset_motion()
+	_check(not movement.is_grounded(), "Reset invalidates the previous slide's floor contact.")
+	await physics_frame
+	movement.step(delta, Vector3.ZERO, 0.0)
+	await physics_frame
+	_check(movement.step(delta, Vector3.ZERO, 0.0, true, true) and body.velocity.y > 0.0,
+		"A plain body can jump using commands without stamina or input dependencies.")
+	movement.reset_motion()
+	_check(body.velocity.is_zero_approx(), "Reset clears motion after takeoff.")
+	fixture.queue_free()
+
+
+func _add_box(body: PhysicsBody3D, size: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	body.add_child(collider)
 
 
 func _measure_run(sprinting: bool, diagonal: bool) -> Dictionary:

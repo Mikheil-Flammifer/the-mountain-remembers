@@ -37,6 +37,7 @@ The prototype demonstrates attachment and equipment changes. A confirmed hit on 
 | `data/characters/xizane.tres` | Xizane's base attributes and starting equipment |
 | `components/health_component.gd` | Per-instance health, damage, healing, and depletion |
 | `components/stamina_component.gd` | Per-instance stamina capacity, spending, and delayed recovery |
+| `components/character_movement_component.gd` | Acceleration, braking, air steering, gravity, jump timing, and collision movement |
 | `actors/components/player_stats.gd` | Xizane's attribute progression, guard and sprint rules, and vital components |
 | `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
 | `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
@@ -66,6 +67,12 @@ Xizane's `PlayerStats` creates a health component and sets its capacity from `Ch
 Add a `StaminaComponent` child to a scene and set its capacity, regeneration rate, and regeneration delay in the Inspector. Call `spend(amount)` to attempt an action and `recover(delta)` on ticks when recovery is allowed. An accepted spend starts the delay. The owner decides when an action is allowed and when recovery runs.
 
 Xizane's `PlayerStats` reads the stamina tuning from `CharacterDefinition` and applies player-specific rules for jump cost, sprint exhaustion, and shield impacts. The HUD reads current and maximum stamina through `PlayerStats`.
+
+## Reusing movement
+
+Add a `CharacterMovementComponent` child to a `CharacterBody3D` and set acceleration, braking, and jump timing on the child. Each physics tick, call `step` with a planar steering vector of length zero to one, a target speed, and any jump request. The controller can supply a callback to approve an eligible takeoff. After teleporting, call `reset_motion` to clear velocity and old floor contact.
+
+Xizane's controller supplies camera-relative steering and chooses walking or sprinting speed. It checks stamina when the component requests takeoff and animates from the body's actual travel after collision.
 
 ## Rigid attachments and a deforming garment
 
