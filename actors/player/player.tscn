@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://actors/components/player_stats.gd" id="16_stats"]
 [ext_resource type="Resource" path="res://data/characters/xizane.tres" id="17_character"]
 [ext_resource type="Script" path="res://components/character_movement_component.gd" id="18_movement"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="19_hurtbox"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
 radius = 0.3
@@ -39,6 +40,16 @@ sword_variants = Array[ExtResource("5_item")]([ExtResource("7_sword"), ExtResour
 head_variants = Array[ExtResource("5_item")]([ExtResource("6_hat"), ExtResource("15_coif")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleCollision")
+
+[node name="BodyHurtbox" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("19_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BodyHurtbox"]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleCollision")
 

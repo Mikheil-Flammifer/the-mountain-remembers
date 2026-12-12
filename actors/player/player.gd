@@ -8,6 +8,7 @@ const EquipmentItem = preload("res://items/equipment_item.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
 const PlayerStats = preload("res://actors/components/player_stats.gd")
 const CharacterMovement = preload("res://components/character_movement_component.gd")
+const Hurtbox = preload("res://components/hurtbox_component.gd")
 const Damping = preload("res://core/damping.gd")
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
@@ -30,6 +31,7 @@ const EQUIPMENT_ACTIONS := {
 @onready var equipment: EquipmentComponent = $EquipmentComponent
 @onready var stats: PlayerStats = $PlayerStats
 @onready var movement: CharacterMovement = $CharacterMovementComponent
+@onready var body_hurtbox: Hurtbox = $BodyHurtbox
 
 signal returned_to_spawn
 
@@ -40,6 +42,7 @@ var _initial_visual_yaw: float
 func _ready() -> void:
 	_spawn_transform = global_transform
 	_initial_visual_yaw = visual_root.rotation.y
+	body_hurtbox.set_damage_handler(_receive_body_damage)
 
 
 func _physics_process(delta: float) -> void:
@@ -98,8 +101,14 @@ func _reset_movement() -> void:
 	visual_root.reset_motion()
 
 
-## Future combat/hitbox code calls this once per actual impact. Only a hit
-## confirmed to contact the raised shield can block damage and spend stamina.
+func _receive_body_damage(damage: float) -> bool:
+	if stats.health <= 0.0:
+		return false
+	receive_hit(damage)
+	return true
+
+
+## A confirmed shield contact can block damage and spend stamina on impact.
 ## Pass a numeric guard cost to override the equipped shield's authored cost.
 func receive_hit(damage: float, shield_contact: bool = false, guard_cost: Variant = null) -> bool:
 	if not is_finite(damage) or damage <= 0.0 or stats.health <= 0.0:
