@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://items/definitions/traveller_hat.tres" id="5_hat"]
 [ext_resource type="Resource" path="res://items/definitions/traveller_tunic.tres" id="6_tunic"]
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="7_interactable"]
-[ext_resource type="Resource" path="res://story/dialogues/wayfarer.tres" id="8_dialogue"]
+[ext_resource type="Resource" path="res://data/dialogues/wayfarer.tres" id="8_dialogue"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 radius = 0.32

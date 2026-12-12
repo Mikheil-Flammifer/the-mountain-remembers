@@ -4,12 +4,14 @@ extends SceneTree
 
 const MAIN = preload("res://scenes/main/main.tscn")
 const DialogueData = preload("res://story/dialogue_data.gd")
+const DialogueDefinition = preload("res://data/dialogue_definition.gd")
+const DialogueNode = preload("res://data/dialogue_node.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
 const QuestDefinition = preload("res://data/quest_definition.gd")
 const QuestObjective = preload("res://data/quest_objective.gd")
 const JournalCatalog = preload("res://story/journal_catalog.gd")
-const WAYFARER = preload("res://story/dialogues/wayfarer.tres")
-const FOLDED_NOTE = preload("res://story/dialogues/folded_note.tres")
+const WAYFARER = preload("res://data/dialogues/wayfarer.tres")
+const FOLDED_NOTE = preload("res://data/dialogues/folded_note.tres")
 const CATALOG = preload("res://story/journal_catalog.tres")
 const OBJECTIVE_START := "Ask the wayfarer about Samdzivari."
 const OBJECTIVE_AFTER_WITNESS := "Inspect the folded scrap on the nearby bench."
@@ -46,6 +48,7 @@ func _run() -> void:
 	_test_objective_rules()
 	await _create_scene()
 	_check(_ui.objective_label.text == OBJECTIVE_START, "A fresh game must show the authored starting objective.")
+	_test_legacy_dialogue()
 	await _test_target_revalidation()
 	await _test_witness_then_note()
 	await _test_journal_and_modal_input()
@@ -81,6 +84,14 @@ func _run() -> void:
 
 func _test_dialogue_validation() -> void:
 	_check(WAYFARER.validate().is_empty() and FOLDED_NOTE.validate().is_empty(), "Both authored dialogue graphs must remain valid.")
+	_check(not WAYFARER.dialogue_nodes.is_empty() and not FOLDED_NOTE.dialogue_nodes.is_empty(), "Both playable conversations author typed nodes.")
+	var typed_node := DialogueNode.new()
+	typed_node.text = "Fixture"
+	typed_node.next = "missing"
+	var typed := DialogueDefinition.new()
+	typed.dialogue_id = &"typed_validation_fixture"
+	typed.dialogue_nodes = {"start": typed_node}
+	_check(typed.validate().has("Dialogue next link is invalid: start"), "Typed nodes must reject a missing link target.")
 	var malformed := DialogueData.new()
 	malformed.dialogue_id = &"validation_fixture"
 	malformed.nodes = {"start": {"text": "Fixture", "next": 123, "choices": [{"text": "Exit", "next": ""}]}}
@@ -100,6 +111,25 @@ func _test_dialogue_validation() -> void:
 		malformed.repeat_discovery = &""
 	malformed.repeat_entry = &"start"
 	_check(not malformed.validate().is_empty(), "A configured repeat entry must name the discovery that unlocks it.")
+
+
+func _test_legacy_dialogue() -> void:
+	var legacy := DialogueData.new()
+	legacy.dialogue_id = &"legacy_fixture"
+	legacy.nodes = {
+		"start": {"text": "Legacy greeting.", "choices": [{"text": "Continue", "next": "end"}]},
+		"end": {"text": "Legacy ending."},
+	}
+	var opened: bool = _session.start_dialogue(legacy)
+	_check(opened and _session.get_current_node_id() == &"start", "A legacy dialogue still opens through StorySession.")
+	if not opened:
+		return
+	var expected_choices: Array[Dictionary] = [{"text": "Continue", "next": "end"}]
+	_check(_session.get_available_choices() == expected_choices, "Legacy choices retain their public dictionary shape.")
+	legacy.nodes["end"]["text"] = "Edited after opening."
+	_check(_session.choose_dialogue(0) and _session.get_current_node_id() == &"end" and _ui.dialogue_text.text == "Legacy ending.",
+		"The running dialogue follows the graph it opened with.")
+	_check(_session.advance_dialogue() and _session.get_mode() == &"", "A legacy dialogue can close normally.")
 
 
 func _test_objective_rules() -> void:
@@ -192,7 +222,9 @@ func _test_witness_then_note() -> void:
 	await _tap_key(KEY_E)
 	_check(_session.get_mode() == &"dialogue" and _session.get_current_node_id() == &"start", "E must open the wayfarer greeting.")
 	_check(not _camera.is_control_active(), "Dialogue must block player control.")
-	_check(_session.get_available_choices().size() == 2, "The sketch choice must stay hidden before the note is read.")
+	var choices: Array[Dictionary] = _session.get_available_choices()
+	_check(choices.size() == 2 and choices[0] == {"text": "My sister. Her name is Samdzivari.", "next": "account"},
+		"The sketch choice stays hidden and an unconditional choice keeps its dictionary shape.")
 	_check(not _progress.has_discovery(&"witness_lead"), "The greeting must not award an unheard account.")
 	await _tap_key(KEY_ESCAPE)
 	_check(_session.get_mode() == &"" and not _progress.has_discovery(&"witness_lead"), "Escape at the greeting must close without earning a discovery.")
@@ -341,7 +373,10 @@ func _test_note_then_witness() -> void:
 	_session.close_modal()
 	await _approach(NPC_APPROACH)
 	await _tap_key(KEY_E)
-	_check(_session.get_current_node_id() == &"start" and _session.get_available_choices().size() == 3, "Reading the note must unlock its conversation choice.")
+	var choices: Array[Dictionary] = _session.get_available_choices()
+	_check(_session.get_current_node_id() == &"start" and choices.size() == 3, "Reading the note must unlock its conversation choice.")
+	_check(choices.size() == 3 and choices[1] == {"text": "I found this sketch on the bench.", "next": "sketch", "requires": "folded_note"},
+		"The available sketch choice retains its discovery requirement in the public API.")
 	await _tap_key(KEY_2)
 	_check(_session.get_current_node_id() == &"sketch" and _progress.has_discovery(&"witness_lead"), "Numeric choice 2 must follow the unlocked sketch branch and record the account.")
 	_check(_ui.dialogue_text.text.contains("Samdzivari") and _ui.dialogue_text.text.contains("Mtskheta"), "The note-first branch must retain the confirmed sighting.")
