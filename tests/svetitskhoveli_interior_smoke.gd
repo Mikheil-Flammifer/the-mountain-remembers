@@ -60,10 +60,15 @@ func _run() -> void:
 	_check(_actor.is_on_floor() and _actor.global_position.distance_to(approach) < 0.65, "Xizane can walk through the western porch to the door")
 	_interaction.call("refresh_target")
 	_check(_interaction.call("get_current_target") == entrance, "Western door is selected at actual reach and sightline")
-	_interaction.connect(&"interacted", _check_entry_control_lock, CONNECT_ONE_SHOT)
+	var credits_panel := _scene.get_node("AssetCredits/Panel") as PanelContainer
+	await _tap(KEY_F9)
+	_check(credits_panel.visible, "Credits are visible before entering the doorway")
+	_interaction.connect(&"interacted", _check_entry_control_lock.bind(credits_panel), CONNECT_ONE_SHOT)
 	await _tap(KEY_E)
 	await _ticks(65)
 	_check(_portal.call("is_inside_cathedral"), "Physical E loads the cathedral interior")
+	_check(credits_panel.visible, "Credits resume after the cathedral transition")
+	await _tap(KEY_F9)
 	var room := _scene.get_node_or_null("SvetitskhoveliInterior") as Node3D
 	if room == null:
 		_check(false, "Interior was instanced")
@@ -173,9 +178,10 @@ func _run() -> void:
 		quit(1)
 
 
-func _check_entry_control_lock(_target: Node3D) -> void:
+func _check_entry_control_lock(_target: Node3D, credits_panel: PanelContainer) -> void:
 	# The portal has accepted the request. Its deferred scene change is still pending.
 	_check(_rig.call("is_modal_blocked"), "Doorway transit blocks gameplay before loading the interior")
+	_check(not credits_panel.visible, "Credits hide as soon as the doorway owns the control lock")
 	_check(not root.get_node("GameSettings").call("open_menu"), "Settings cannot open during doorway transit")
 	_check(not _scene.get_node("StorySession").call("open_journal"), "Journal cannot open during doorway transit")
 

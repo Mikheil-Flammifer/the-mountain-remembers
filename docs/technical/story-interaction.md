@@ -39,6 +39,8 @@ Story panels, settings, and the cathedral transition share the camera's gameplay
 
 This gate is necessary because [Godot's Input state](https://docs.godotengine.org/en/stable/classes/class_input.html) is independent of whether a GUI consumed an event. Handling a number-key dialogue choice alone would not prevent the player from polling that same key as an equipment action.
 
+The camera publishes the gate state through its scene-scoped `EventBus`. The weapon details and asset credits panels hide while dialogue, the journal, settings, or a cathedral transition holds the lock. They restore their prior visibility when it releases.
+
 ## Authoring another conversation
 
 Create a `.tres` using `story/dialogue_data.gd` and assign it to an `Interactable`. The graph uses string node IDs and dictionaries. Each node supplies `speaker` and `text`, then either a `next` link or up to three `choices`. An empty link closes the conversation. A choice has `text`, `next`, and an optional `requires` discovery ID. A node may list `discoveries` to award when its text is shown.

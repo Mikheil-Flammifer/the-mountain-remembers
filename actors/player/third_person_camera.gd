@@ -6,6 +6,7 @@ signal control_state_changed(active: bool)
 
 const Damping = preload("res://core/damping.gd")
 const ExclusiveGate = preload("res://core/exclusive_gate.gd")
+const EventBus = preload("res://infrastructure/event_bus.gd")
 
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
 @export_range(-85.0, -10.0) var minimum_pitch_degrees: float = -65.0
@@ -27,6 +28,7 @@ const ExclusiveGate = preload("res://core/exclusive_gate.gd")
 @onready var spring_arm: SpringArm3D = $Pitch/SpringArm3D
 @onready var camera: Camera3D = $Pitch/SpringArm3D/Camera3D
 
+var events := EventBus.new()
 var _settings: Node
 var _controls_enabled: bool = false
 var _window_focused: bool = true
@@ -234,6 +236,7 @@ func try_block_controls(requester: Node) -> bool:
 	_resume_after_modal = resume
 	_release_gameplay_actions()
 	release_mouse()
+	events.modal_controls_changed.emit(true)
 	return true
 
 
@@ -249,6 +252,7 @@ func _on_modal_gate_released() -> void:
 		_resume_capture_frame = Engine.get_physics_frames() + 1
 	else:
 		control_state_changed.emit(false)
+	events.modal_controls_changed.emit(false)
 
 
 func movement_direction(input_vector: Vector2) -> Vector3:

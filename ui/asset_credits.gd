@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Read-only source attribution shipped with the game, with no modal or frame work.
 
+const CameraController = preload("res://actors/player/third_person_camera.gd")
 const SOURCE_URL := "https://sketchfab.com/3d-models/svetitskhoveli-cathedral-mtskheta-georgia-22362072fe5d4bd08ea78e89df4b3e4c"
 const LICENSE_URL := "https://creativecommons.org/licenses/by/4.0/"
 const CREATOR := "bumbeishvili"
@@ -20,9 +21,8 @@ const JVARI_SOURCE_URL := "https://sketchfab.com/3d-models/jvari-monastery-georg
 @onready var changes: Label = $Panel/Rows/Changes
 @onready var hint: Label = $Panel/Rows/Hint
 
-var _camera: Node
+var _camera: CameraController
 var _requested_visible := false
-var _story_mode: StringName = &""
 
 
 func _ready() -> void:
@@ -34,33 +34,23 @@ func _resolve_actor() -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
-	_camera = scene.get_node_or_null("Xizane/CameraRig")
-	var story := scene.get_node_or_null("StorySession")
-	if story != null:
-		if story.has_signal("mode_changed"):
-			story.connect("mode_changed", _on_story_mode_changed)
-		if story.has_method("get_mode"):
-			_story_mode = story.call("get_mode")
+	_camera = scene.get_node_or_null("Xizane/CameraRig") as CameraController
+	if _camera != null:
+		_camera.events.modal_controls_changed.connect(_update_panel_visibility)
 	_refresh()
 
 
 func _input(event: InputEvent) -> void:
-	if is_instance_valid(_camera) and _camera.call("is_modal_blocked"):
+	if is_instance_valid(_camera) and _camera.is_modal_blocked():
 		return
 	if not InputMap.has_action("toggle_asset_credits"):
 		return
 	if not event.is_action_pressed("toggle_asset_credits") or event.is_echo():
 		return
-	# Story panels temporarily hide credits without changing the user's choice.
-	if not _story_mode.is_empty():
+	if not _requested_visible and (not is_instance_valid(_camera) or not _camera.is_control_active()):
 		return
-	if not _requested_visible:
-		if not is_instance_valid(_camera) or not _camera.has_method("is_control_active"):
-			return
-		if not _camera.call("is_control_active"):
-			return
 	_requested_visible = not _requested_visible
-	_refresh()
+	_update_panel_visibility(false)
 	get_viewport().set_input_as_handled()
 
 
@@ -69,15 +59,14 @@ func _notification(what: int) -> void:
 		_refresh()
 
 
-func _on_story_mode_changed(mode: StringName) -> void:
-	_story_mode = mode
-	_refresh()
+func _update_panel_visibility(blocked: bool) -> void:
+	panel.visible = _requested_visible and not blocked
 
 
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	panel.visible = _requested_visible and _story_mode.is_empty()
+	_update_panel_visibility(is_instance_valid(_camera) and _camera.is_modal_blocked())
 	heading.text = tr("Asset credits")
 	model_title.text = tr("Jvari Monastery, Mtskheta, Georgia") if jvari_preview else tr("Svetitskhoveli Cathedral, Mtskheta, Georgia")
 	creator.text = tr("Original model by %s") % (JVARI_CREATOR if jvari_preview else CREATOR)

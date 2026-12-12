@@ -38,9 +38,17 @@ func _run() -> void:
 	_camera = _scene.get_node("Xizane/CameraRig")
 	_camera.call("capture_mouse")
 	await process_frame
+	var weapon_panel := _scene.get_node("WeaponDetails/Panel") as PanelContainer
+	var credits_panel := _scene.get_node("AssetCredits/Panel") as PanelContainer
+	await _tap(KEY_F7)
+	await _tap(KEY_F9)
+	_check(weapon_panel.visible and credits_panel.visible, "F7 and F9 open their panels during exploration")
 	await _tap(KEY_F1)
 	_check(_settings.call("is_menu_open") and _camera.call("is_modal_blocked"), "F1 opens modal settings")
 	_check(not _camera.call("is_control_active"), "Settings blocks gameplay")
+	_check(not weapon_panel.visible and not credits_panel.visible, "Settings hides the active exploration panels")
+	await _tap(KEY_F7)
+	await _tap(KEY_F9)
 	await _tap(KEY_J)
 	_check(_scene.get_node("StorySession").call("get_mode") == &"", "Journal cannot overlap settings")
 	var menu := _settings.get_node("SettingsMenu")
@@ -52,6 +60,9 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	_check(_camera.call("is_control_active"), "Closing restores prior control")
+	_check(weapon_panel.visible and credits_panel.visible, "Closing restores both panels despite hotkeys pressed while settings was open")
+	await _tap(KEY_F7)
+	await _tap(KEY_F9)
 	_check(not FileAccess.file_exists(_dir.path_join("game.cfg")), "Cancel never writes settings")
 
 	await _tap(KEY_F1)
