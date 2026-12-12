@@ -31,11 +31,17 @@ Edit `data/characters/xizane.tres` to tune Xizane's health, stamina, strength mu
 
 Stamina regenerates steadily at 24 per second after 0.85 seconds without expenditure, including while holding the shield without a hit. Jumping costs stamina at takeoff, including when pressing the button up to 0.10 s after leaving a ledge or up to 0.12 s before landing. Insufficient stamina prevents jumping. Exhaustion falls back to walking; release the sprint request and recover at least 25 stamina before running again. No separate sprint drain while airborne or on the jump tick. The existing R/fall recovery resets position and camera, not attributes.
 
-Hold Q to guard (remappable in F1). The shield follows a blended left-arm pose over locomotion; guarding prevents sprinting, but does not consume stamina. The guard pose is a first authored approximation and needs in-game visual/clipping review. Future hit-detection code must call player.receive_hit(damage, shield_contact, guard_cost) once per actual hit. Only a confirmed shield contact with an equipped, raised shield and active controls can spend stamina to block damage. If guard stamina is insufficient, the impact consumes the remainder and damage passes through. Unblocked hits reduce health without spending stamina. There is no enemy, hitbox system, automatic collision damage, or attack animation yet. The test calls the impact API explicitly.
+Hold Q to guard (remappable in F1). The shield follows a blended left-arm pose over locomotion. Guarding prevents sprinting and holding the shield costs zero stamina. A confirmed shield contact passed to `player.receive_hit(damage, shield_contact, guard_cost)` can spend stamina when the shield is equipped, raised, and controls are active. If stamina is insufficient, the impact consumes the remainder and damage passes through. Unblocked hits reduce health.
 
 `ShieldDefinition` extends the shared equipment Resource. Set `guard_stamina_cost` on the shield's `.tres` in `items/definitions/`. When a hit supplies an explicit cost, it takes precedence over the equipment value. A legacy shield uses the standard cost. The three current shields all author a cost of 20 stamina.
 
 PlayerStats is actor-local. A later progression service can authorize upgrade_stat(&"health"), upgrade_stat(&"strength") or upgrade_stat(&"endurance"). Health and endurance upgrades preserve missing vital points. A depleted-health event is available for a later death system. No combat economy, free upgrade shortcut, XP economy, level cap, or save format is assumed. Levels and vitals are session-only.
+
+## Hit detection
+
+Add a `HurtboxComponent` area with a collision shape to a damageable scene. Assign its `HealthComponent` or bind a custom damage handler. Hurtboxes on the same recipient share one hit per window. Use the `recipient` field to identify the owner when hurtboxes are nested. The physics layer named **Hurtboxes** is separate from movement and interaction.
+
+An attack controller can open a `HitboxComponent` window with a source and damage, call `sample_hits()` on active physics ticks, and close it with `end_window()`. Sampling uses the latest physics overlaps, skips the source, and applies at most one accepted impact per recipient per window. Xizane's capsule-shaped body hurtbox routes ordinary damage through `receive_hit`. Shield contact classification and attack activation belong to future combat controllers.
 
 ## Validation
 
@@ -43,6 +49,7 @@ Import the project, then:
 
 ```powershell
 godot --headless --path . --script res://tests/player_stats_smoke.gd
+godot --headless --path . --script res://tests/hitbox_smoke.gd
 godot --headless --path . --script res://tests/movement_smoke.gd
 godot --headless --path . --script res://tests/settings_smoke.gd
 godot --headless --path . --script res://tests/localization_smoke.gd
