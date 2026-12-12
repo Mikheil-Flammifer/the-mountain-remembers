@@ -92,6 +92,31 @@ func get_equipped_visual(slot: StringName) -> Node3D:
 	return _visuals.get(slot)
 
 
+func capture_loadout() -> Dictionary:
+	var loadout := {}
+	for slot in SLOTS:
+		var selected: EquipmentItem = _last_selected.get(slot)
+		if selected != null and not selected.item_id.is_empty():
+			loadout[String(slot)] = {"item_id": String(selected.item_id), "equipped": _equipped.has(slot)}
+	return loadout
+
+
+func restore_loadout(loadout: Dictionary, available: Array[EquipmentItem]) -> void:
+	for slot in SLOTS:
+		var entry: Dictionary = loadout.get(String(slot), {})
+		if entry.is_empty():
+			continue
+		for item in available:
+			if item == null or item.slot != slot or String(item.item_id) != entry.item_id:
+				continue
+			if entry.equipped:
+				equip(item)
+			else:
+				_last_selected[slot] = item
+				unequip(slot)
+			break
+
+
 func get_summary() -> String:
 	return "%s · %s\n%s · %s" % [
 		tr(_equipped[&"head"].display_name) if _equipped.has(&"head") else tr("Headgear off"),

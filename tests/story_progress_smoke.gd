@@ -68,22 +68,31 @@ func _test_missing_and_roundtrip() -> void:
 func _test_unknown_and_order() -> void:
 	var path := _test_root.path_join("forward_content.json")
 	var legacy_id := "ა".repeat(128)
-	_write_text(path, JSON.stringify({"version": 1, "discoveries": ["future_chapter_clue", "folded_note", legacy_id]}))
+	var legacy_bytes := JSON.stringify({"version": 1, "discoveries": ["future_chapter_clue", "folded_note", legacy_id]})
+	_write_text(path, legacy_bytes)
 	var progress = _new_progress(path)
 	var loaded: bool = progress.load_progress()
+	_check(loaded and progress.get_saved_loadout().is_empty() and _read_text(path) == legacy_bytes,
+		"Loading a version 1 journal must preserve it on disk and use the default loadout.")
 	var recorded: bool = progress.record_discovery(&"witness_lead")
 	_check(loaded and recorded, "A valid file with an unknown content ID must load and accept discoveries.")
+	var migrated: Variant = JSON.parse_string(_read_text(path))
+	_check(migrated is Dictionary and migrated.get("version") == 2 and migrated.get("loadout") == {},
+		"The next save should write version 2 with an empty loadout for legacy data.")
+	_check(_read_text(path + ".before-v2.bak") == legacy_bytes, "Migration must back up the original version 1 journal.")
 	var reloaded = _new_progress(path)
 	var reload_ok: bool = reloaded.load_progress()
 	_check(reload_ok and reloaded.has_discovery(&"future_chapter_clue"), "Saving must preserve unknown valid discovery IDs.")
 	_check(reload_ok and reloaded.has_discovery(StringName(legacy_id)), "Saving must preserve a Unicode ID at the character limit.")
+	_check(reloaded.save_progress() and _read_text(path + ".before-v2.bak") == legacy_bytes,
+		"Later autosaves must preserve the migration backup.")
 	var reverse = _new_progress(_test_root.path_join("reverse.json"))
 	var reverse_note: bool = reverse.record_discovery(&"folded_note")
 	var reverse_witness: bool = reverse.record_discovery(&"witness_lead")
 	_check(reverse_note and reverse_witness, "Discoveries must work in either order.")
 	_check(reverse.has_discovery(&"witness_lead") and reverse.has_discovery(&"folded_note"), "Reverse order must retain both discoveries.")
 	# Protect a file changed by another build after this scene loaded it.
-	var newer_text := JSON.stringify({"version": 2, "discoveries": ["future_chapter_clue"]})
+	var newer_text := JSON.stringify({"version": 3, "discoveries": ["future_chapter_clue"]})
 	_write_text(path, newer_text)
 	var saved: bool = progress.save_progress()
 	_check(not saved and progress.is_save_blocked(), "Autosave must revalidate a file replaced by a newer version.")
@@ -96,7 +105,8 @@ func _test_protected_files() -> void:
 		too_many.append("entry_%s" % index)
 	var cases := {
 		"corrupt": "{unclosed journal",
-		"future": JSON.stringify({"version": 2, "discoveries": ["future_clue"]}),
+		"future": JSON.stringify({"version": 3, "discoveries": ["future_clue"]}),
+		"wrong_loadout": JSON.stringify({"version": 2, "discoveries": [], "loadout": {"head": {"equipped": "yes"}}}),
 		"wrong_root": "[]",
 		"boolean_version": JSON.stringify({"version": true, "discoveries": []}),
 		"wrong_entries": JSON.stringify({"version": 1, "discoveries": [4]}),
@@ -131,10 +141,10 @@ func _test_protected_files() -> void:
 
 func _test_service_rejects_invalid_snapshot() -> void:
 	var path := _test_root.path_join("service_invalid_snapshot.json")
-	var valid := SaveService.save_journal(path, PackedStringArray(["folded_note"]))
+	var valid := SaveService.save_journal(path, PackedStringArray(["folded_note"]), {})
 	_check(valid.ok, "The save service must accept a valid journal snapshot.")
 	var previous := _read_text(path)
-	var invalid := SaveService.save_journal(path, PackedStringArray(["invalid\nclue"]))
+	var invalid := SaveService.save_journal(path, PackedStringArray(["invalid\nclue"]), {})
 	_check(not invalid.ok and invalid.get("error") == ERR_INVALID_DATA, "The save service must reject invalid IDs before writing.")
 	_check(_read_text(path) == previous and not FileAccess.file_exists(path + ".bak"),
 		"Rejecting an invalid snapshot must leave the save and backups untouched.")

@@ -90,7 +90,7 @@ The wayfarer says that he saw **Samdzivari in Mtskheta**. This sighting follows 
 
 Press **J** to review discoveries. New discoveries save automatically and remain after restarting the game. Repeat conversations do not duplicate entries. Dialogue and the journal suspend movement, gear toggles, mouse orbit, and zoom; closing a panel restores the prior control state. If you switch away from the game, click to resume after closing the panel.
 
-Only journal discoveries are saved in this milestone. Position, outfit, and an unfinished conversation restart with the scene. **Reset journal** requires confirmation and clears only discoveries; **Retry save** retries saving if the disk was temporarily unavailable. The journal displays save status and preserves an unreadable or newer-version save until you explicitly choose to replace it. See [dialogue, interactions, and persistence](docs/technical/story-interaction.md).
+The main game saves journal discoveries and Xizane's equipment choices. **Reset journal** requires confirmation and clears discoveries while keeping the loadout. **Retry save** retries saving after a temporary disk failure. The journal displays save status and protects unreadable or newer-version saves. See [dialogue, interactions, and persistence](docs/technical/story-interaction.md).
 
 ## Modular character and equipment
 
@@ -98,7 +98,7 @@ The humanoid visual is separate from movement and camera code. It uses one skele
 
 Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. The sword and shield are visual attachment demonstrations; attack and block gameplay are not implemented.
 
-All four slots start equipped: **mail coif, mail coat, curved sword, and riveted shield**. Keys 1–4 toggle them while the cursor is captured; 5 switches shields, 6 cycles the men's tunic, women's dress, and mail coat, 7 switches swords, and 8 switches headgear. The coif and hat share one head slot, so swapping them replaces the previous headpiece. Removing/restoring an item preserves the last selected design. These are prototype preview controls, not an inventory or a story choice. R preserves the current loadout; restarting the scene restores the defaults. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
+The default equipment is a **mail coif, mail coat, curved sword, and riveted shield**. Keys 1–4 toggle the four slots while the cursor is captured. Left Arrow switches shields, Right Arrow switches swords, 6 cycles garments, and 8 switches headgear. Removing an item preserves its selected design. The main game restores those selections and their on/off states after restart. **R** returns to spawn with the current loadout. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
 
 ## Khevsurian equipment
 

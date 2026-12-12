@@ -3,6 +3,7 @@ extends Node
 
 signal progress_changed()
 signal persistence_changed()
+signal snapshot_loaded()
 
 const StableId = preload("res://core/stable_id.gd")
 const SaveService = preload("res://infrastructure/save_service.gd")
@@ -11,6 +12,7 @@ const SaveService = preload("res://infrastructure/save_service.gd")
 @export var load_on_ready: bool = true
 
 var _discoveries: PackedStringArray = PackedStringArray()
+var _saved_loadout: Dictionary = {}
 var _save_blocked: bool = false
 var _status_text: String = "No saved journal yet."
 var _status_reason: String = ""
@@ -45,22 +47,35 @@ func get_discoveries() -> PackedStringArray:
 	return _discoveries.duplicate()
 
 
+func get_saved_loadout() -> Dictionary:
+	return _saved_loadout.duplicate(true)
+
+
+func record_loadout(loadout: Dictionary) -> void:
+	if loadout == _saved_loadout:
+		return
+	_saved_loadout = loadout.duplicate(true)
+	save_progress()
+
+
 func load_progress() -> bool:
 	var snapshot := SaveService.load_journal(save_path)
 	if not snapshot.ok:
 		_protect_existing_save(String(snapshot.reason))
 		return false
 	_discoveries = snapshot.discoveries
+	_saved_loadout = snapshot.loadout
 	_save_blocked = false
 	progress_changed.emit()
 	_set_status("No saved journal yet." if snapshot.missing else "Journal loaded.")
+	snapshot_loaded.emit()
 	return true
 
 
 func save_progress() -> bool:
 	if _save_blocked:
 		return false
-	var result := SaveService.save_journal(save_path, _discoveries)
+	var result := SaveService.save_journal(save_path, _discoveries, _saved_loadout)
 	if not result.ok:
 		if result.get("protected", false):
 			_protect_existing_save(result.reason)
@@ -73,7 +88,7 @@ func save_progress() -> bool:
 
 func reset_progress() -> bool:
 	# The journal's confirmation allows the service to archive a protected save.
-	var result := SaveService.reset_journal(save_path)
+	var result := SaveService.reset_journal(save_path, _saved_loadout)
 	if not result.ok:
 		_report_write_failure(result)
 		return false

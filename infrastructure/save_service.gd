@@ -1,17 +1,18 @@
 extends RefCounted
-## Versioned journal storage. The story session owns discoveries and UI status.
+## Versioned game snapshots. Scene nodes own live state and save status.
 
 const StableId = preload("res://core/stable_id.gd")
-const JOURNAL_VERSION: int = 1
+const JOURNAL_VERSION: int = 2
 const MAX_JOURNAL_BYTES: int = 65536
 const MAX_DISCOVERIES: int = 128
+const MAX_LOADOUT_SLOTS: int = 32
 
 
 static func load_journal(path: String) -> Dictionary:
 	if DirAccess.dir_exists_absolute(path):
 		return {"ok": false, "reason": "the save path is a folder"}
 	if not FileAccess.file_exists(path):
-		return {"ok": true, "missing": true, "discoveries": PackedStringArray()}
+		return {"ok": true, "missing": true, "discoveries": PackedStringArray(), "loadout": {}}
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {"ok": false, "reason": "the existing file cannot be read"}
@@ -28,7 +29,7 @@ static func load_journal(path: String) -> Dictionary:
 		return {"ok": false, "reason": "the existing file is not valid journal data"}
 	var data: Dictionary = parser.data
 	var version: Variant = data.get("version")
-	if not (version is int or version is float) or version != JOURNAL_VERSION:
+	if not (version is int or version is float) or (version != 1 and version != JOURNAL_VERSION):
 		return {"ok": false, "reason": "the existing file uses an unsupported save version"}
 	var entries: Variant = data.get("discoveries")
 	if not entries is Array or entries.size() > MAX_DISCOVERIES:
@@ -39,10 +40,14 @@ static func load_journal(path: String) -> Dictionary:
 			return {"ok": false, "reason": "the existing file contains an invalid discovery ID"}
 		if not discoveries.has(entry):
 			discoveries.append(entry)
-	return {"ok": true, "missing": false, "discoveries": discoveries}
+	# Version 1 has no equipment data. Keep its discoveries and use the authored loadout.
+	var loadout: Variant = {} if version == 1 else data.get("loadout")
+	if not _valid_loadout(loadout):
+		return {"ok": false, "reason": "the saved equipment data is invalid"}
+	return {"ok": true, "missing": false, "version": version, "discoveries": discoveries, "loadout": loadout}
 
 
-static func save_journal(path: String, discoveries: PackedStringArray) -> Dictionary:
+static func save_journal(path: String, discoveries: PackedStringArray, loadout: Dictionary) -> Dictionary:
 	# A different game session may have updated the file since it was loaded.
 	var previous := load_journal(path)
 	if not previous.ok:
@@ -52,22 +57,27 @@ static func save_journal(path: String, discoveries: PackedStringArray) -> Dictio
 	for id in discoveries:
 		if not StableId.is_valid(id):
 			return _write_error("the discovery list is invalid", ERR_INVALID_DATA)
-	return _write_journal(path, discoveries, false)
+	var backup_suffix := ".before-v2.bak" if previous.get("version") == 1 else ".bak"
+	return _write_journal(path, discoveries, loadout, backup_suffix)
 
 
-## Starts an empty journal and archives the previous file, including unreadable saves.
-static func reset_journal(path: String) -> Dictionary:
-	return _write_journal(path, PackedStringArray(), true)
+## Clears discoveries and archives the previous file, including unreadable saves.
+static func reset_journal(path: String, loadout: Dictionary) -> Dictionary:
+	var backup_suffix := ".before-reset-%s-%s.bak" % [OS.get_process_id(), Time.get_ticks_usec()]
+	return _write_journal(path, PackedStringArray(), loadout, backup_suffix)
 
 
-static func _write_journal(path: String, discoveries: PackedStringArray, archive_previous: bool) -> Dictionary:
+static func _write_journal(path: String, discoveries: PackedStringArray, loadout: Dictionary, backup_suffix: String) -> Dictionary:
+	if not _valid_loadout(loadout):
+		return _write_error("the saved equipment data is invalid", ERR_INVALID_DATA)
 	var absolute_path := ProjectSettings.globalize_path(path)
 	if path.is_empty() or DirAccess.dir_exists_absolute(absolute_path):
 		return _write_error("the save path is not a file")
 	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_path.get_base_dir())
 	if directory_error != OK:
 		return _write_error("the save folder cannot be created", directory_error)
-	var serialized := JSON.stringify({"version": JOURNAL_VERSION, "discoveries": discoveries}, "\t") + "\n"
+	var snapshot := {"version": JOURNAL_VERSION, "discoveries": discoveries, "loadout": loadout}
+	var serialized := JSON.stringify(snapshot, "\t") + "\n"
 	var payload := serialized.to_utf8_buffer()
 	if payload.size() > MAX_JOURNAL_BYTES:
 		return _write_error("the journal exceeds the size limit")
@@ -85,9 +95,7 @@ static func _write_journal(path: String, discoveries: PackedStringArray, archive
 		DirAccess.remove_absolute(temporary_path)
 		return _write_error("the temporary journal could not be written completely", write_error)
 	if FileAccess.file_exists(absolute_path):
-		var backup_path := absolute_path + ".bak"
-		if archive_previous:
-			backup_path = absolute_path + ".before-reset-%s-%s.bak" % [OS.get_process_id(), Time.get_ticks_usec()]
+		var backup_path := absolute_path + backup_suffix
 		if DirAccess.dir_exists_absolute(backup_path):
 			DirAccess.remove_absolute(temporary_path)
 			return _write_error("the previous journal's backup path is a folder")
@@ -104,3 +112,18 @@ static func _write_journal(path: String, discoveries: PackedStringArray, archive
 
 static func _write_error(reason: String, error: Error = OK) -> Dictionary:
 	return {"ok": false, "reason": reason, "error": error}
+
+
+static func _valid_loadout(loadout: Variant) -> bool:
+	if not loadout is Dictionary or loadout.size() > MAX_LOADOUT_SLOTS:
+		return false
+	for slot: Variant in loadout:
+		if not slot is String or not StableId.is_valid(slot):
+			return false
+		var entry: Variant = loadout[slot]
+		if not entry is Dictionary or not entry.get("equipped") is bool:
+			return false
+		var item_id: Variant = entry.get("item_id")
+		if not item_id is String or not StableId.is_valid(item_id):
+			return false
+	return true

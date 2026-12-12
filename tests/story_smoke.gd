@@ -39,9 +39,17 @@ func _run() -> void:
 	await _test_target_revalidation()
 	await _test_witness_then_note()
 	await _test_journal_and_modal_input()
+	await _tap_key(KEY_RIGHT)
+	await _tap_key(KEY_2)
 	await _destroy_scene()
 	await _create_scene()
 	_check(_progress.has_discovery(&"witness_lead") and _progress.has_discovery(&"folded_note"), "Restart must reload both journal discoveries.")
+	var equipment := _player.get_node("EquipmentComponent")
+	_check(equipment.get_equipped_item(&"right_hand") == null, "Restart must restore an unequipped sword slot.")
+	await _tap_key(KEY_2)
+	var restored_sword: Resource = equipment.get_equipped_item(&"right_hand")
+	_check(restored_sword != null and restored_sword.item_id == &"georgian_straight_sword",
+		"Equipping the saved slot must restore the previously selected design.")
 	await _test_reset_confirmation()
 	await _test_note_then_witness()
 	await _destroy_scene()
@@ -251,6 +259,7 @@ func _test_journal_and_modal_input() -> void:
 
 
 func _test_reset_confirmation() -> void:
+	var saved_loadout: Dictionary = _progress.get_saved_loadout()
 	await _tap_key(KEY_J)
 	var reset_button := _ui.get_node("%ResetJournalButton") as Button
 	reset_button.pressed.emit()
@@ -264,6 +273,9 @@ func _test_reset_confirmation() -> void:
 	_ui.reset_confirmation.get_ok_button().pressed.emit()
 	await _ticks(2)
 	_check(_progress.get_discoveries().is_empty(), "Confirming New Journal must clear the current journal.")
+	var reset_snapshot: Variant = JSON.parse_string(FileAccess.get_file_as_string(_progress.save_path))
+	_check(not saved_loadout.is_empty() and reset_snapshot is Dictionary and reset_snapshot.get("loadout") == saved_loadout,
+		"Reset Journal must preserve the saved equipment loadout.")
 	_check(_ui.objective_label.text == CATALOG.objective_start, "New Journal must restore the starting objective.")
 	var archived := false
 	for filename in DirAccess.get_files_at(_test_root):

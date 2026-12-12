@@ -39,6 +39,8 @@ func _run() -> void:
 		_finish()
 		return
 	var scene := packed.instantiate()
+	scene.get_node("PlayerSave").free()
+	scene.get_node("StoryProgress").set("load_on_ready", false)
 	root.add_child(scene)
 	current_scene = scene
 	_player = scene.get_node_or_null("Xizane") as CharacterBody3D

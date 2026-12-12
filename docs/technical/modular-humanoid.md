@@ -22,7 +22,7 @@ Run the main scene, click to capture control, and use the existing movement cont
 | R | Reset position, camera, and movement animation; keep the current loadout |
 | F3 | Show or hide the existing camera follow zone |
 
-Equipment keys operate while player control is captured. The HUD reports the current loadout. Restarting the scene restores the default loadout; saving inventory or outfit state is outside this milestone.
+Equipment keys operate while player control is captured. The HUD reports the current loadout. The main scene restores saved item selections and equipped state when reopened. Standalone previews use their authored equipment defaults.
 
 Walk, run, jump, turn, climb the ramp, and push against a wall. The movement cycle follows actual horizontal travel after collision handling, so pushing into a wall should blend toward idle. Orbit the camera to inspect the front and sides, then remove the garment to compare the underlying body regions. The three garment variants are the men's tunic, women's dress, and mail coat; headgear remains independently selectable.
 

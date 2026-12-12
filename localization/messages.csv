@@ -134,6 +134,7 @@ the existing file is not valid journal data,the existing file is not valid journ
 the existing file uses an unsupported save version,the existing file uses an unsupported save version,არსებული ფაილის შენახვის ვერსია მხარდაჭერილი არ არის
 the existing discovery list is invalid,the existing discovery list is invalid,აღმოჩენების არსებული სია არასწორია
 the discovery list is invalid,the discovery list is invalid,აღმოჩენების სია არასწორია
+the saved equipment data is invalid,the saved equipment data is invalid,აღჭურვილობის შენახული მონაცემები არასწორია
 the existing file contains an invalid discovery ID,the existing file contains an invalid discovery ID,არსებული ფაილი აღმოჩენის არასწორ იდენტიფიკატორს შეიცავს
 the save path is not a file,the save path is not a file,შენახვის გზა ფაილზე არ მიუთითებს
 the save folder cannot be created,the save folder cannot be created,შენახვის საქაღალდე ვერ იქმნება
