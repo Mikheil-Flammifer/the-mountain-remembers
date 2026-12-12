@@ -185,6 +185,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `data/quests/mtskheta_discoveries.tres` | Mtskheta journal objectives and their discovery requirements |
 | `data/regions/` | Outdoor sky, ambient light, tonemapping, and fog for Mtskheta, Jvari, and the high mountains |
 | `components/health_component.gd` | Instance health, damage, healing, and depletion for actors and destructible objects |
+| `components/stamina_component.gd` | Instance stamina capacity, spending, and delayed recovery |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |
 | `world/mtskheta/svetitskhoveli_exterior.tscn` | Cathedral placement, walkable prototype courtyard, and boundaries |
 | `assets/environments/svetitskhoveli/` | Three saved meshes, shared atlas/material, collision, and source records |

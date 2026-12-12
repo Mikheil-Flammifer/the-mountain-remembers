@@ -8,6 +8,7 @@ const ShieldDefinition = preload("res://data/shield_definition.gd")
 const CharacterDefinition = preload("res://data/character_definition.gd")
 const EnemyDefinition = preload("res://data/enemy_definition.gd")
 const Health = preload("res://components/health_component.gd")
+const Stamina = preload("res://components/stamina_component.gd")
 const XIZANE_DEFINITION = preload("res://data/characters/xizane.tres")
 const PLAYER = preload("res://actors/player/player.tscn")
 const HUD = preload("res://ui/prototype_hud.tscn")
@@ -34,6 +35,9 @@ func _run() -> void:
 	var stats := player.get_node("PlayerStats") as Stats
 	var player_health := stats.get_node_or_null("HealthComponent") as Health
 	_check(player_health != null and player_health.current_health == stats.health, "PlayerStats composes a reusable HealthComponent")
+	var player_stamina := stats.get_node_or_null("StaminaComponent") as Stamina
+	_check(player_stamina != null and player_stamina.current_stamina == stats.stamina and player_stamina.max_stamina == stats.max_stamina(),
+		"PlayerStats composes a reusable StaminaComponent")
 	var view := hud.get_node("Screen/PlayerHUD") as PlayerHUD
 	var equipment := player.get_node("EquipmentComponent") as EquipmentComponent
 	_check(stats.definition == XIZANE_DEFINITION, "Player scene assigns the authored character definition")
@@ -59,8 +63,10 @@ func _run() -> void:
 	stats.heal(999.0)
 	_check(stats.upgrade_stat(&"strength") and is_equal_approx(stats.strength_multiplier(), 1.1), "Strength upgrade")
 	_check(not stats.upgrade_stat(&"unknown"), "Unknown stat rejected")
+	view.set_actor(stats, equipment)
 	stats.update_stamina(1.0, true, true)
 	_check(is_equal_approx(stats.stamina, 82.0), "Sprint drains stamina")
+	_check(view.is_processing(), "A stamina change wakes the bound HUD meter")
 	stats.update_stamina(0.5, false, false)
 	_check(is_equal_approx(stats.stamina, 82.0), "Regen delay")
 	stats.update_stamina(0.5, false, false)
@@ -93,6 +99,7 @@ func _run() -> void:
 	var before_health := stats.health
 	_check(bool(player.call("receive_hit", 10.0, true)), "A confirmed shield hit blocks damage")
 	_check(stats.stamina == before_hit - Stats.BLOCK_HIT_COST and stats.health == before_health, "Only the actual blocked hit costs stamina")
+	_check(view._impact_flash > 0.0 and view._last_block_succeeded, "The HUD shows a successful guard impact")
 	_check(not bool(player.call("receive_hit", 10.0, false)), "A non-shield hit is not blocked")
 	_check(stats.stamina == before_hit - Stats.BLOCK_HIT_COST and stats.health == before_health - 10.0, "Unblocked hit reduces only HP")
 	stats.update_stamina(2.0, false, false)
@@ -103,6 +110,7 @@ func _run() -> void:
 	stats.spend_stamina(stats.stamina - 5.0)
 	_check(not stats.try_jump() and stats.stamina == 5.0, "Insufficient stamina rejects jump without spending")
 	_check(not bool(player.call("receive_hit", 5.0, true)) and stats.stamina == 0.0, "Unaffordable shield hit breaks guard and drains remaining stamina")
+	_check(view._impact_flash > 0.0 and not view._last_block_succeeded, "The HUD distinguishes a guard break")
 	stats.update_stamina(10.0, false, false)
 	stats.set_guarding(false)
 	equipment.call("toggle_slot", &"left_hand")
@@ -120,6 +128,7 @@ func _run() -> void:
 	_check_shield_costs(player, equipment, stats)
 	_check_character_tuning(fixture)
 	_check_standalone_health(fixture)
+	_check_standalone_stamina(fixture)
 	await process_frame
 	fixture.queue_free()
 	current_scene = null
@@ -154,6 +163,30 @@ func _check_standalone_health(fixture: Node) -> void:
 	_check(health.current_health == 60.0 and other.current_health == other.max_health, "Healing clamps to capacity and health is independent per instance")
 	health.max_health = 0.0
 	_check(health.max_health == 60.0, "Health rejects invalid capacity")
+
+
+func _check_standalone_stamina(fixture: Node) -> void:
+	var stamina := Stamina.new()
+	stamina.max_stamina = 50.0
+	stamina.regen_per_second = 8.0
+	stamina.regen_delay = 0.25
+	fixture.add_child(stamina)
+	var other := Stamina.new()
+	fixture.add_child(other)
+	var changes := [0]
+	stamina.changed.connect(func() -> void: changes[0] += 1)
+	_check(stamina.current_stamina == 50.0 and stamina.spend(20.0), "A standalone stamina component starts full and accepts an affordable cost")
+	stamina.recover(0.125)
+	_check(stamina.current_stamina == 30.0 and changes[0] == 1, "A spend emits once and delays recovery")
+	_check(not stamina.spend(31.0) and not stamina.spend(NAN), "An invalid or unaffordable cost leaves stamina and its timer intact")
+	stamina.recover(INF)
+	stamina.recover(0.25)
+	_check(stamina.current_stamina == 31.0 and changes[0] == 2, "Only the portion of a tick after the delay restores stamina")
+	_check(stamina.spend(31.0) and stamina.current_stamina == 0.0, "Exact-cost spending reaches zero")
+	stamina.max_stamina = 60.0
+	_check(stamina.current_stamina == 10.0, "Increasing capacity preserves missing stamina points")
+	stamina.recover(20.0)
+	_check(stamina.current_stamina == 60.0 and other.current_stamina == other.max_stamina, "Recovery clamps to capacity and each instance owns its state")
 
 
 func _check_character_tuning(fixture: Node) -> void:
@@ -204,8 +237,11 @@ func _check_character_tuning(fixture: Node) -> void:
 	_check(legacy.try_jump() and legacy.stamina == 85.0, "Detached stats can spend default stamina")
 	fixture.add_child(legacy)
 	_check(legacy.health == 77.0 and legacy.stamina == 85.0, "A legacy component keeps its existing state on tree entry")
+	var observed_vitals: Array[Vector2] = []
+	legacy.changed.connect(func() -> void: observed_vitals.append(Vector2(legacy.health, legacy.stamina)))
 	legacy.definition = profile
 	_check(legacy.health == 117.0 and legacy.stamina == 5.0, "Assigning new tuning preserves missing health and stamina")
+	_check(observed_vitals == [Vector2(117.0, 5.0)], "Profile swaps notify the HUD once with both new vitals")
 	var malformed := profile.duplicate() as CharacterDefinition
 	malformed.regen_delay = NAN
 	legacy.definition = malformed

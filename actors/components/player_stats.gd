@@ -8,6 +8,7 @@ signal shield_impact(blocked: bool)
 
 const CharacterDefinition = preload("res://data/character_definition.gd")
 const Health = preload("res://components/health_component.gd")
+const Stamina = preload("res://components/stamina_component.gd")
 const BLOCK_HIT_COST := 20.0
 
 static var _default_tuning := CharacterDefinition.new()
@@ -18,11 +19,13 @@ static var _default_tuning := CharacterDefinition.new()
 		var tuning := value if value != null and value.has_valid_tuning() else _default_tuning
 		if _tuning == tuning:
 			return
-		var missing_stamina := maxf(max_stamina() - stamina, 0.0)
 		_tuning = tuning
-		stamina = maxf(max_stamina() - missing_stamina, 0.0)
+		_updating_tuning = true
+		_apply_stamina_tuning()
+		_updating_tuning = false
 		if stamina <= 0.0:
 			_exhausted = true
+		# Refresh health last so one notification sees both new capacities.
 		_refresh_health_limit()
 
 var health_level: int = 1:
@@ -32,17 +35,30 @@ var health_level: int = 1:
 		health_level = value
 		_refresh_health_limit()
 var strength_level: int = 1
-var endurance_level: int = 1
+var endurance_level: int = 1:
+	set(value):
+		if value == endurance_level:
+			return
+		endurance_level = value
+		var previous_maximum := max_stamina()
+		_refresh_stamina_limit()
+		if previous_maximum == max_stamina():
+			changed.emit()
 var health: float:
 	get:
 		return _health_component.current_health
 	set(value):
 		_health_component.current_health = value
-var stamina: float = _default_tuning.base_stamina
+var stamina: float:
+	get:
+		return _stamina_component.current_stamina
+	set(value):
+		_stamina_component.current_stamina = value
 var guarding: bool = false
 var _health_component := Health.new()
+var _stamina_component := Stamina.new()
 var _tuning: CharacterDefinition = _default_tuning
-var _regen_delay_left: float = 0.0
+var _updating_tuning := false
 var _exhausted: bool = false
 
 
@@ -52,6 +68,10 @@ func _init() -> void:
 	add_child(_health_component)
 	_health_component.changed.connect(func() -> void: changed.emit())
 	_health_component.depleted.connect(func() -> void: health_depleted.emit())
+	_stamina_component.name = &"StaminaComponent"
+	_apply_stamina_tuning()
+	add_child(_stamina_component)
+	_stamina_component.changed.connect(_on_stamina_changed)
 
 
 func max_health() -> float:
@@ -59,7 +79,7 @@ func max_health() -> float:
 
 
 func max_stamina() -> float:
-	return _tuning.base_stamina + (endurance_level - 1) * _tuning.stamina_per_level
+	return _stamina_component.max_stamina
 
 
 func strength_multiplier() -> float:
@@ -80,11 +100,8 @@ func can_sprint() -> bool:
 
 
 func spend_stamina(amount: float) -> bool:
-	# Reusable for later actions. An unaffordable action does not spend points.
-	if not is_finite(amount) or amount <= 0.0 or amount > stamina:
+	if not _stamina_component.spend(amount):
 		return false
-	_regen_delay_left = _tuning.regen_delay
-	_set_stamina(stamina - amount)
 	if stamina <= 0.0:
 		_exhausted = true
 	return true
@@ -116,17 +133,12 @@ func try_block_hit(cost: float = BLOCK_HIT_COST) -> bool:
 
 
 func update_stamina(delta: float, sprinting: bool, sprint_requested: bool) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	if sprinting and can_sprint():
 		spend_stamina(minf(stamina, _tuning.sprint_drain_per_second * delta))
 		return
-	# Consume exactly the waiting portion of a tick, then restore steadily.
-	var waiting := minf(delta, _regen_delay_left)
-	_regen_delay_left -= waiting
-	var restore_time := delta - waiting
-	if restore_time > 0.0:
-		_set_stamina(stamina + _tuning.regen_per_second * restore_time)
+	_stamina_component.recover(delta)
 	# Release the sprint request after exhaustion to prevent repeated bursts.
 	if _exhausted and not sprint_requested and stamina >= minf(_tuning.sprint_recovery_threshold, max_stamina()):
 		_exhausted = false
@@ -143,7 +155,7 @@ func upgrade_stat(stat: StringName) -> bool:
 			strength_level += 1
 		&"endurance":
 			endurance_level += 1
-			stamina = minf(max_stamina(), stamina + _tuning.stamina_per_level)
+			return true
 		_:
 			return false
 	changed.emit()
@@ -158,8 +170,16 @@ func _refresh_health_limit() -> void:
 		_health_component.max_health = maximum
 
 
-func _set_stamina(value: float) -> void:
-	var next := clampf(value, 0.0, max_stamina())
-	if next != stamina:
-		stamina = next
+func _refresh_stamina_limit() -> void:
+	_stamina_component.max_stamina = _tuning.base_stamina + (endurance_level - 1) * _tuning.stamina_per_level
+
+
+func _apply_stamina_tuning() -> void:
+	_stamina_component.regen_per_second = _tuning.regen_per_second
+	_stamina_component.regen_delay = _tuning.regen_delay
+	_refresh_stamina_limit()
+
+
+func _on_stamina_changed() -> void:
+	if not _updating_tuning:
 		changed.emit()
