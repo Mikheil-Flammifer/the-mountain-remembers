@@ -176,9 +176,12 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `infrastructure/performance_monitor.gd` | On-demand engine and viewport performance readings |
 | `infrastructure/audio_service.gd` | Runtime levels, muting, and fallback routing for the global audio buses |
 | `infrastructure/event_bus.gd` | Scene-scoped notification of gameplay control locks |
-| `data/shield_definition.gd` | Shared shield definition with an authored guard stamina cost |
+| `data/item_definition.gd` | Shared item ID, name, description, icon, and properties |
+| `data/shield_definition.gd` | Shared shield defence, weight, stability, and guard stamina cost |
+| `data/armor_definition.gd` | Shared armor protection, weight, and material IDs |
 | `data/weapon_definition.gd` | Shared weapon definition with authored damage, weight, reach, and attack stamina cost |
-| `data/characters/xizane.tres` | Xizane's base vitals, level gains, and stamina tuning |
+| `data/characters/xizane.tres` | Xizane's vitals, level gains, stamina tuning, and starting outfit |
+| `data/enemy_definition.gd` | Shared character attributes and behavior settings for future enemy controllers |
 | `data/quests/mtskheta_discoveries.tres` | Mtskheta journal objectives and their discovery requirements |
 | `data/regions/` | Outdoor sky, ambient light, tonemapping, and fog for Mtskheta, Jvari, and the high mountains |
 | `actors/player/player.tscn` | Player body, reusable humanoid visual, equipment component, and camera |

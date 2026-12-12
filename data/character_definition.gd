@@ -1,5 +1,7 @@
 extends Resource
-## Shared character tuning. Current vitals and levels belong to each actor.
+## Shared character appearance and tuning. Runtime state belongs to each actor.
+
+const EquipmentItem = preload("res://items/equipment_item.gd")
 
 @export_group("Base Attributes")
 @export_range(0.1, 1000.0, 0.1, "or_greater") var base_health: float = 100.0
@@ -17,6 +19,9 @@ extends Resource
 @export_range(0.1, 100.0, 0.1, "or_greater") var regen_per_second: float = 24.0
 @export_range(0.0, 10.0, 0.01, "or_greater") var regen_delay: float = 0.85
 @export_range(0.0, 100.0, 0.1, "or_greater") var sprint_recovery_threshold: float = 25.0
+
+@export_group("Appearance")
+@export var starting_equipment: Array[EquipmentItem] = []
 
 
 func has_valid_tuning() -> bool:

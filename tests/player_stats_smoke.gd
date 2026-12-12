@@ -2,9 +2,11 @@ extends SceneTree
 ## Component and actual HUD/equipment integration check; no writes to saves.
 const Stats = preload("res://actors/components/player_stats.gd")
 const PlayerHUD = preload("res://ui/player_hud.gd")
+const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
 const CharacterDefinition = preload("res://data/character_definition.gd")
+const EnemyDefinition = preload("res://data/enemy_definition.gd")
 const XIZANE_DEFINITION = preload("res://data/characters/xizane.tres")
 const PLAYER = preload("res://actors/player/player.tscn")
 const HUD = preload("res://ui/prototype_hud.tscn")
@@ -30,8 +32,15 @@ func _run() -> void:
 	await process_frame
 	var stats := player.get_node("PlayerStats") as Stats
 	var view := hud.get_node("Screen/PlayerHUD") as PlayerHUD
-	var equipment := player.get_node("EquipmentComponent")
+	var equipment := player.get_node("EquipmentComponent") as EquipmentComponent
 	_check(stats.definition == XIZANE_DEFINITION, "Player scene assigns the authored character definition")
+	_check(equipment.definition == XIZANE_DEFINITION, "Xizane's outfit and vitals use the same character definition")
+	var starter := equipment.get_starting_items()
+	_check(starter.size() == 4, "Xizane has four authored starting items")
+	for item in starter:
+		_check(item != null and equipment.get_equipped_item(item.slot) == item, "Each authored starter is equipped through its usual slot")
+	starter.clear()
+	_check(XIZANE_DEFINITION.starting_equipment.size() == 4, "Changing the loadout list copy leaves the shared character resource intact")
 	_check(stats.health == 100.0 and stats.stamina == 100.0, "Full initial vitals")
 	_check(stats.health_level == 1 and stats.strength_level == 1 and stats.endurance_level == 1, "Independent level-one attributes")
 	stats.health_depleted.connect(_on_depleted)
@@ -116,7 +125,9 @@ func _run() -> void:
 
 
 func _check_character_tuning(fixture: Node) -> void:
-	var profile := CharacterDefinition.new()
+	var profile := EnemyDefinition.new()
+	profile.detection_range_m = 5.0
+	_check(profile.detection_range_m == 5.0, "Enemy definitions have their own authored behavior parameters")
 	profile.base_health = 140.0
 	profile.base_stamina = 20.0
 	profile.base_strength_multiplier = 1.25

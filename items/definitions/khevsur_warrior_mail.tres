@@ -1,12 +1,16 @@
 [gd_resource type="Resource" load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://items/equipment_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://data/armor_definition.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://actors/humanoid/equipment/khevsur_warrior_mail.tscn" id="2_visual"]
 
 [resource]
 script = ExtResource("1_item")
 item_id = &"khevsur_warrior_mail"
 display_name = "Khevsurian mail coat"
+description = "A knee-length mail coat with a split hem and leather straps."
 slot = &"garment"
 visual_scene = ExtResource("2_visual")
 covered_regions = PackedStringArray("torso", "upper_arms", "forearms")
+protection = 0.42
+weight_kg = 7.5
+materials = PackedStringArray("iron", "cloth", "leather")

@@ -9,6 +9,7 @@
 script = ExtResource("1_item")
 item_id = &"georgian_curved_sword"
 display_name = "Curved sword"
+description = "A gently curved, single-edged blade with a dark grip and small brass fittings."
 slot = &"right_hand"
 visual_scene = ExtResource("2_visual")
 hud_icon = ExtResource("3_icon")

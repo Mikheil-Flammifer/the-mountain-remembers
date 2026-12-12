@@ -9,8 +9,12 @@
 script = ExtResource("1_item")
 item_id = &"khevsur_shield_riveted"
 display_name = "Khevsurian riveted shield"
+description = "A round shield with riveted iron bands and a small raised centre."
 slot = &"left_hand"
 visual_scene = ExtResource("2_visual")
 hud_icon = ExtResource("3_icon")
 covered_regions = PackedStringArray()
 guard_stamina_cost = 20.0
+defence = 0.68
+weight_kg = 2.40
+stability = 0.76

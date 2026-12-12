@@ -32,7 +32,9 @@ The prototype demonstrates attachment and equipment changes. A confirmed hit on 
 
 | Part | Responsibility |
 |---|---|
-| `items/equipment_item.gd` and `items/definitions/` | Shared item ID, display-name translation key, slot, visual scene, body coverage, and anatomy IDs |
+| `data/item_definition.gd` | Shared item ID, English name and description keys, optional HUD icon, and extra properties |
+| `items/equipment_item.gd` and `items/definitions/` | Equipment definitions that add slot, visual scene, body coverage, and anatomy IDs |
+| `data/characters/xizane.tres` | Xizane's base attributes and starting equipment |
 | `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
 | `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
 | `actors/humanoid/humanoid_visual.gd` | Animation parameters, garment compatibility, and body visibility |
@@ -42,9 +44,13 @@ The visual and equipment components do not read player input. A future NPC can u
 
 The actor owns the mutable loadout. Shared item, mesh, material, skin, and animation resources are treated as immutable. Changing one actor's outfit must not change another actor's outfit.
 
+Edit **Appearance → Starting Equipment** in `data/characters/xizane.tres` to change Xizane's default outfit. The equipment component equips that list on startup. In the main scene, saved selections restore by item ID from the starting list and the authored variants. Actors without an assigned character definition use their scene's starting items.
+
 To author another sword, duplicate a `WeaponDefinition` Resource in `items/definitions/`. Give it a unique `item_id`, set `slot` to `right_hand`, assign its model scene and HUD icon, and add it to `sword_variants` on the player scene. `part_ids` supplies the optional bilingual F7 labels.
 
-Set `damage` in health points, `weight_kg` in kilograms, `reach_m` in meters from the grip, and `stamina_cost` in stamina points per attack. The existing sword definitions use provisional gameplay values. Use a `ShieldDefinition` for a shield and set its `guard_stamina_cost` in that Resource.
+Set `damage` in health points, `weight_kg` in kilograms, `reach_m` in meters from the grip, and `stamina_cost` in stamina points per attack. A `ShieldDefinition` also provides `defence` and `stability` fractions with an authored `guard_stamina_cost`. An `ArmorDefinition` provides a `protection` fraction, weight in kilograms, and material IDs. The new ratings and weights are provisional gameplay values for future combat tuning. The current guard uses the shield's stamina cost on a confirmed block.
+
+`EnemyDefinition` extends `CharacterDefinition` with movement speed, detection and attack ranges, and attack cooldown for an enemy controller to read. Encounter placement and behavior belong to the enemy scene and controller.
 
 ## Rigid attachments and a deforming garment
 

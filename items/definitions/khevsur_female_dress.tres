@@ -7,6 +7,7 @@
 script = ExtResource("1_item")
 item_id = &"khevsur_female_dress"
 display_name = "Khevsurian women's dress"
+description = "A dark ankle-length dress with embroidery on the chest, cuffs, and hem."
 slot = &"garment"
 visual_scene = ExtResource("2_visual")
 covered_regions = PackedStringArray("torso", "upper_arms", "forearms", "upper_legs", "lower_legs")
