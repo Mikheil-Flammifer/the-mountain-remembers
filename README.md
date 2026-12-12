@@ -203,6 +203,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `actors/npc/wayfarer.tscn` | Wayfarer's outfit, label, and conversation on the stationary NPC scene |
 | `actors/enemy/humanoid_enemy.tscn` | Humanoid enemy assembled from reusable movement, health, equipment, and hurtbox components |
 | `items/world_pickups/equipment_pickup.tscn` | Placeable equipment with a shared definition and a single-use transfer |
+| `interaction/equipment_pickup_target.gd` | Equipment pickups that use the existing Interact action |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |

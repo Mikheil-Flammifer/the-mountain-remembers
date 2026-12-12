@@ -4,6 +4,9 @@ extends SceneTree
 
 const MAIN = preload("res://scenes/main/main.tscn")
 const STATIONARY_HUMANOID = preload("res://actors/npc/stationary_humanoid.tscn")
+const EQUIPMENT_PICKUP = preload("res://items/world_pickups/equipment_pickup.tscn")
+const CURVED_SWORD = preload("res://items/definitions/georgian_curved_sword.tres")
+const STRAIGHT_SWORD = preload("res://items/definitions/georgian_straight_sword.tres")
 const DialogueData = preload("res://story/dialogue_data.gd")
 const DialogueDefinition = preload("res://data/dialogue_definition.gd")
 const DialogueNode = preload("res://data/dialogue_node.gd")
@@ -72,6 +75,7 @@ func _run() -> void:
 		"Equipping the saved slot must restore the previously selected design.")
 	await _test_reset_confirmation()
 	await _test_note_then_witness()
+	await _test_pickup_interaction()
 	await _destroy_scene()
 	_remove_test_tree(_test_root)
 	_check(not DirAccess.dir_exists_absolute(_test_root), "The integration test must remove only its own save directory.")
@@ -413,6 +417,38 @@ func _test_note_then_witness() -> void:
 	var nested: bool = _session.open_journal()
 	_check(not nested and _session.get_mode() == &"dialogue", "Opening a second modal must not replace an active conversation.")
 	_session.close_modal()
+
+
+func _test_pickup_interaction() -> void:
+	var equipment := _player.get_node("EquipmentComponent")
+	_check(equipment.equip(CURVED_SWORD), "The pickup fixture starts with a different sword.")
+	var pickup := EQUIPMENT_PICKUP.instantiate()
+	pickup.definition = STRAIGHT_SWORD
+	pickup.position = Vector3(2.0, 0.1, 4.25)
+	_scene.add_child(pickup)
+	await _approach(Vector3(2.0, 0.03, 8.0))
+	await _tap_key(KEY_E)
+	_check(is_instance_valid(pickup) and equipment.get_equipped_item(&"right_hand") == CURVED_SWORD,
+		"Interact cannot collect a pickup outside reach.")
+
+	await _approach(Vector3(2.0, 0.03, 5.8))
+	_check(_ui.prompt_label.text.contains("Pick up equipment"), "A nearby pickup uses the shared Interact prompt.")
+	await _tap_key(KEY_J)
+	await _tap_key(KEY_E)
+	_check(_session.get_mode() == &"journal" and is_instance_valid(pickup),
+		"An open journal blocks direct collection.")
+	await _tap_key(KEY_J)
+	await _ticks(8)
+	var discoveries: PackedStringArray = _progress.get_discoveries()
+	await _tap_key(KEY_E)
+	_check(not is_instance_valid(pickup) and equipment.get_equipped_item(&"right_hand") == STRAIGHT_SWORD,
+		"Interact equips the shared definition and consumes the pickup.")
+	_check(_interaction.get_current_target() == null and _ui.prompt_label.text.is_empty(),
+		"Collecting the pickup clears its prompt.")
+	_check(_session.get_mode().is_empty() and _progress.get_discoveries() == discoveries,
+		"Equipment collection leaves the story session and discoveries alone.")
+	if is_instance_valid(pickup):
+		pickup.queue_free()
 
 
 func _is_target(id: StringName) -> bool:

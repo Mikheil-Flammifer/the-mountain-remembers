@@ -1,8 +1,23 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://items/world_pickups/equipment_pickup.gd" id="1_pickup"]
+[ext_resource type="Script" path="res://interaction/equipment_pickup_target.gd" id="2_target"]
+
+[sub_resource type="SphereShape3D" id="TargetShape"]
+radius = 0.35
 
 [node name="EquipmentPickup" type="Node3D"]
 script = ExtResource("1_pickup")
 
 [node name="VisualAnchor" type="Node3D" parent="."]
+
+[node name="InteractionTarget" type="Area3D" parent="."]
+position = Vector3(0, 0.65, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_target")
+prompt_text = "Pick up equipment"
+
+[node name="Collision" type="CollisionShape3D" parent="InteractionTarget"]
+shape = SubResource("TargetShape")

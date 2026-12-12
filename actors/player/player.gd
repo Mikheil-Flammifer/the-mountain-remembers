@@ -9,6 +9,9 @@ const ShieldDefinition = preload("res://data/shield_definition.gd")
 const PlayerStats = preload("res://actors/components/player_stats.gd")
 const CharacterMovement = preload("res://components/character_movement_component.gd")
 const Hurtbox = preload("res://components/hurtbox_component.gd")
+const InteractionComponent = preload("res://actors/components/interaction_component.gd")
+const Interactable = preload("res://interaction/interactable.gd")
+const EquipmentPickupTarget = preload("res://interaction/equipment_pickup_target.gd")
 const Damping = preload("res://core/damping.gd")
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
@@ -32,6 +35,7 @@ const EQUIPMENT_ACTIONS := {
 @onready var stats: PlayerStats = $PlayerStats
 @onready var movement: CharacterMovement = $CharacterMovementComponent
 @onready var body_hurtbox: Hurtbox = $BodyHurtbox
+@onready var interaction: InteractionComponent = $InteractionComponent
 
 signal returned_to_spawn
 
@@ -43,6 +47,8 @@ func _ready() -> void:
 	_spawn_transform = global_transform
 	_initial_visual_yaw = visual_root.rotation.y
 	body_hurtbox.set_damage_handler(_receive_body_damage)
+	if not interaction.interacted.is_connected(_on_interacted):
+		interaction.interacted.connect(_on_interacted)
 
 
 func _physics_process(delta: float) -> void:
@@ -99,6 +105,11 @@ func _reset_movement() -> void:
 	stats.set_guarding(false)
 	movement.reset_motion()
 	visual_root.reset_motion()
+
+
+func _on_interacted(target: Interactable) -> void:
+	if target is EquipmentPickupTarget and target.try_equip(equipment):
+		interaction.refresh_target()
 
 
 func _receive_body_damage(damage: float) -> bool:

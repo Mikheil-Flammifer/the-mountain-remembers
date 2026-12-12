@@ -46,6 +46,12 @@ This gate is necessary because [Godot's Input state](https://docs.godotengine.or
 
 The camera publishes the gate state through its scene-scoped `EventBus`. The weapon details and asset credits panels hide while dialogue, the journal, settings, or a cathedral transition holds the lock. They restore their prior visibility when it releases.
 
+## Picking up equipment
+
+Place `items/world_pickups/equipment_pickup.tscn` in a scene that routes the player's Interact action. Assign an equipment definition and position the visual and interaction focus. The pickup uses the same reach, visibility, and modal checks as other targets. A successful interaction equips the item in its slot and removes the pickup from the running scene.
+
+Pickup availability is session-local. For the main scene to restore the equipped selection on restart, its item ID must resolve through the player's starting equipment or variants, as with any saved loadout.
+
 ## Authoring another conversation
 
 Use a `.tres` with `data/dialogue_definition.gd` and assign it to an `Interactable`. Open the existing examples under `data/dialogues/` to see their `dialogue_nodes` in the Godot Inspector. Each string key identifies a `DialogueNode`. Set `speaker` and `text`, then supply either a `next` node ID or up to three `DialogueChoice` resources. Each choice has `text`, `next`, and an optional `requires` discovery ID. An empty link closes the conversation. The node's `discoveries` list awards those IDs when its text is shown.
