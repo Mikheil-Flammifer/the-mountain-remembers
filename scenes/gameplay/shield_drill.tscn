@@ -1,0 +1,24 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://actors/npc/stationary_humanoid.tscn" id="1_actor"]
+[ext_resource type="Script" path="res://scenes/gameplay/shield_drill.gd" id="2_drill"]
+[ext_resource type="Script" path="res://items/equipment_item.gd" id="3_item"]
+[ext_resource type="Resource" path="res://items/definitions/georgian_straight_sword.tres" id="4_sword"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_male_tunic.tres" id="5_tunic"]
+[ext_resource type="PackedScene" path="res://ui/shield_drill_readout.tscn" id="6_readout"]
+
+[node name="ShieldDrill" instance=ExtResource("1_actor")]
+rotation = Vector3(0, 3.1415927, 0)
+script = ExtResource("2_drill")
+player_path = NodePath("../Xizane")
+
+[node name="EquipmentComponent" parent="." index="2"]
+starting_items = Array[ExtResource("3_item")]([ExtResource("4_sword"), ExtResource("5_tunic")])
+
+[node name="InteractionTarget" parent="." index="3"]
+interaction_id = &"shield_drill"
+prompt_text = "Start shield drill"
+enabled = true
+
+[node name="ShieldDrillReadout" parent="." instance=ExtResource("6_readout")]
+position = Vector3(0, 2.10, 0)

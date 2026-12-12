@@ -46,7 +46,9 @@ PlayerStats is actor-local. A later progression service can authorize upgrade_st
 
 Add a `HurtboxComponent` area with a collision shape to a damageable scene. Assign its `HealthComponent` or bind a custom damage handler. Hurtboxes on the same recipient share one hit per window. Use the `recipient` field to identify the owner when hurtboxes are nested. The physics layer named **Hurtboxes** is separate from movement and interaction.
 
-The light sword attack uses the equipped `WeaponDefinition` for reach, damage, and stamina cost. A valid swing spends stamina once. Its impact window follows a short wind-up and hits each eligible target at most once. Xizane's capsule-shaped body hurtbox routes ordinary damage through `receive_hit`. Shield contact classification belongs to a separate combat decision.
+The light sword attack uses the equipped `WeaponDefinition` for reach, damage, and stamina cost. A valid swing spends stamina once. Its impact window follows a short wind-up and hits each eligible target at most once. Xizane's body hurtbox routes ordinary damage through `receive_hit`. Directional attacks can call `receive_attack_from(damage, source_position)`. It checks the player's visible facing and treats attacks within 60 degrees to either side as potential shield contact.
+
+The courtyard shield drill uses the standard interaction prompt to start one practice swing. The opponent telegraphs the direction at wind-up. The impact checks distance, direction, height, and obstructions. A modal panel or a return to spawn cancels the drill. The drill leaves at least 1 HP and adds no save fields.
 
 ## Validation
 
@@ -56,6 +58,7 @@ Import the project, then:
 godot --headless --path . --script res://tests/player_stats_smoke.gd
 godot --headless --path . --script res://tests/hitbox_smoke.gd
 godot --headless --path . --script res://tests/sword_attack_smoke.gd
+godot --headless --path . --script res://tests/shield_drill_smoke.gd
 godot --headless --path . --script res://tests/movement_smoke.gd
 godot --headless --path . --script res://tests/settings_smoke.gd
 godot --headless --path . --script res://tests/localization_smoke.gd

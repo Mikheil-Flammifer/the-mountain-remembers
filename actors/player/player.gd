@@ -16,6 +16,7 @@ const EquipmentPickupTarget = preload("res://interaction/equipment_pickup_target
 const SwordAttack = preload("res://gameplay/sword_attack.gd")
 const EquipmentInventory = preload("res://gameplay/equipment_inventory.gd")
 const Damping = preload("res://core/damping.gd")
+const SHIELD_GUARD_MIN_DOT := 0.5 # Cosine of the 60-degree guard half-angle.
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
 	&"toggle_sword": &"right_hand",
@@ -167,6 +168,19 @@ func _receive_body_damage(damage: float) -> bool:
 		return false
 	receive_hit(damage)
 	return true
+
+
+## Uses the visible character's facing to classify a directional impact.
+func receive_attack_from(damage: float, source_position: Vector3) -> bool:
+	var offset := source_position - global_position
+	if not offset.is_finite():
+		return receive_hit(damage)
+	var forward := -visual_root.global_basis.z
+	forward.y = 0.0
+	offset.y = 0.0
+	var shield_contact := forward.is_finite() and not forward.is_zero_approx() and not offset.is_zero_approx() \
+		and forward.normalized().dot(offset.normalized()) >= SHIELD_GUARD_MIN_DOT
+	return receive_hit(damage, shield_contact)
 
 
 ## A confirmed shield contact can block damage and spend stamina on impact.
