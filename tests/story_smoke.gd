@@ -76,10 +76,18 @@ func _run() -> void:
 	await _test_note_then_witness()
 	await _test_pickup_interaction()
 	await _destroy_scene()
+	await _create_scene()
+	_check(_scene.get_node_or_null("EquipmentStand/StraightSwordPickup") == null,
+		"The collected courtyard pickup stays gone after a restart.")
+	var inventory := _player.get_node("EquipmentInventory")
+	_check(inventory.get_items().has(STRAIGHT_SWORD), "The inventory restores collected gear after a restart.")
+	_check(_player.get_node("EquipmentComponent").get_equipped_item(&"right_hand") == CURVED_SWORD,
+		"The saved equipped choice is restored independently of ownership.")
+	await _destroy_scene()
 	_remove_test_tree(_test_root)
 	_check(not DirAccess.dir_exists_absolute(_test_root), "The integration test must remove only its own save directory.")
 	if _failures.is_empty():
-		print("PASS: story integration smoke (graph validation, authored objective rules, real NPC/note interaction, range/LOS revalidation, E/J/Escape/numeric input, choices/repeats, both discovery orders, modal controls/focus, journal reload and confirmed reset).")
+		print("PASS: story integration smoke (dialogue, interaction revalidation, journal and equipment inventory controls, pickup and loadout restore, confirmed reset).")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -450,8 +458,44 @@ func _test_pickup_interaction() -> void:
 		"Collecting the pickup clears its prompt.")
 	_check(_session.get_mode().is_empty() and _progress.get_discoveries() == discoveries,
 		"Equipment collection leaves the story session and discoveries alone.")
+	_check(_progress.get_saved_inventory_ids().has("georgian_straight_sword")
+		and _progress.get_saved_pickup_ids().has("courtyard_straight_sword"),
+		"The collection records the owned sword and the placed pickup ID together.")
+	await _test_inventory_panel()
 	if is_instance_valid(pickup):
 		pickup.queue_free()
+
+
+func _test_inventory_panel() -> void:
+	var panel := _scene.get_node("InventoryPanel")
+	var inventory := _player.get_node("EquipmentInventory")
+	var equipment := _player.get_node("EquipmentComponent")
+	await _tap_key(KEY_I)
+	_check(panel.is_open() and _camera.is_modal_blocked(), "Physical I opens the inventory and locks gameplay.")
+	await _tap_key(KEY_J)
+	_check(panel.is_open() and _session.get_mode().is_empty(), "Inventory and journal cannot overlap.")
+	var items := panel.get_node("%Items") as ItemList
+	var row: int = inventory.get_items().find(CURVED_SWORD)
+	_check(row >= 0 and items.item_count == inventory.get_items().size(), "Inventory lists the owned gear.")
+	if row >= 0 and row < items.item_count:
+		items.select(row)
+		items.item_selected.emit(row)
+		var equip := panel.get_node("%EquipButton") as Button
+		var localization := root.get_node("Localization")
+		var previous_locale: String = localization.current_locale
+		localization.set_language("ka", false)
+		await _ticks(2)
+		var title := panel.get_node("%Title") as Label
+		_check(title.text == "ინვენტარი" and equip.text == "აღჭურვა" and items.is_selected(row),
+			"An open inventory updates to Georgian without losing selection.")
+		localization.set_language(previous_locale, false)
+		await _ticks(2)
+		equip.pressed.emit()
+		_check(equipment.get_equipped_item(&"right_hand") == CURVED_SWORD,
+			"The inventory equips the selected owned item.")
+	await _tap_key(KEY_ESCAPE)
+	await _ticks(6)
+	_check(not panel.is_open() and _camera.is_control_active(), "Escape closes inventory and restores prior controls.")
 
 
 func _is_target(id: StringName) -> bool:

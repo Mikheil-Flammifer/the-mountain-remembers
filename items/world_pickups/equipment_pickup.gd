@@ -5,6 +5,8 @@ const EquipmentItem = preload("res://items/equipment_item.gd")
 const StableId = preload("res://core/stable_id.gd")
 
 @export var definition: EquipmentItem
+## A stable ID records collection across visits. An empty ID lasts for this visit.
+@export var pickup_id: StringName
 ## A separate model for display in the world. Required for garments.
 @export var world_visual: PackedScene
 
@@ -16,8 +18,11 @@ var _collecting := false
 
 
 func _ready() -> void:
+	add_to_group(&"equipment_pickups")
 	var item := definition
 	if item == null or not StableId.is_valid(String(item.item_id)) or is_instance_valid(_visual):
+		return
+	if not pickup_id.is_empty() and not StableId.is_valid(String(pickup_id)):
 		return
 	var source := world_visual
 	match item.slot:

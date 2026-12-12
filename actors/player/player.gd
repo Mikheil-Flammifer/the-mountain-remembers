@@ -14,6 +14,7 @@ const InteractionComponent = preload("res://actors/components/interaction_compon
 const Interactable = preload("res://interaction/interactable.gd")
 const EquipmentPickupTarget = preload("res://interaction/equipment_pickup_target.gd")
 const SwordAttack = preload("res://gameplay/sword_attack.gd")
+const EquipmentInventory = preload("res://gameplay/equipment_inventory.gd")
 const Damping = preload("res://core/damping.gd")
 const EQUIPMENT_ACTIONS := {
 	&"toggle_hat": &"head",
@@ -39,6 +40,7 @@ const EQUIPMENT_ACTIONS := {
 @onready var body_hurtbox: Hurtbox = $BodyHurtbox
 @onready var interaction: InteractionComponent = $InteractionComponent
 @onready var sword_attack: SwordAttack = $SwordAttack
+@onready var inventory: EquipmentInventory = $EquipmentInventory
 
 signal returned_to_spawn
 
@@ -50,11 +52,18 @@ func _ready() -> void:
 	_spawn_transform = global_transform
 	_initial_visual_yaw = visual_root.rotation.y
 	body_hurtbox.set_damage_handler(_receive_body_damage)
+	for item in get_equipment_definitions():
+		inventory.register_item(item)
+	inventory.restore(PackedStringArray(), PackedStringArray(), equipment.get_starting_items())
 	if not interaction.interacted.is_connected(_on_interacted):
 		interaction.interacted.connect(_on_interacted)
 	camera_rig.control_state_changed.connect(_on_attack_controls_changed)
 	equipment.equipment_changed.connect(_on_attack_equipment_changed)
 	stats.health_depleted.connect(sword_attack.cancel)
+
+
+func get_equipment_definitions() -> Array[EquipmentItem]:
+	return equipment.get_starting_items() + head_variants + sword_variants + shield_variants + garment_variants
 
 
 func _physics_process(delta: float) -> void:
@@ -149,7 +158,7 @@ func _reset_movement() -> void:
 
 
 func _on_interacted(target: Interactable) -> void:
-	if target is EquipmentPickupTarget and target.try_equip(equipment):
+	if target is EquipmentPickupTarget and target.try_equip(equipment, inventory):
 		interaction.refresh_target()
 
 

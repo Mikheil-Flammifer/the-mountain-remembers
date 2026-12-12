@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_full_exterior.tscn" id="8_cathedral"]
 [ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="9_credits"]
 [ext_resource type="Script" path="res://scenes/main/player_save.gd" id="10_player_save"]
+[ext_resource type="PackedScene" path="res://ui/inventory_panel.tscn" id="inventory_panel"]
 [ext_resource type="PackedScene" path="res://items/world_pickups/equipment_pickup.tscn" id="11_pickup"]
 [ext_resource type="Resource" path="res://items/definitions/georgian_straight_sword.tres" id="13_straight_sword"]
 
@@ -388,6 +389,7 @@ shape = SubResource("EquipmentStandShape")
 [node name="StraightSwordPickup" parent="EquipmentStand" instance=ExtResource("11_pickup")]
 position = Vector3(0, 0.48, 0)
 definition = ExtResource("13_straight_sword")
+pickup_id = &"courtyard_straight_sword"
 
 [node name="VisualAnchor" parent="EquipmentStand/StraightSwordPickup" index="0"]
 position = Vector3(0, 0, 0.3375)
@@ -420,5 +422,7 @@ script = ExtResource("6_story_session")
 
 [node name="PlayerSave" type="Node" parent="."]
 script = ExtResource("10_player_save")
+
+[node name="InventoryPanel" parent="." instance=ExtResource("inventory_panel")]
 
 [editable path="EquipmentStand/StraightSwordPickup"]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="19_hurtbox"]
 [ext_resource type="Script" path="res://gameplay/sword_attack.gd" id="20_sword_attack"]
 [ext_resource type="Script" path="res://components/hitbox_component.gd" id="21_hitbox"]
+[ext_resource type="Script" path="res://gameplay/equipment_inventory.gd" id="22_inventory"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleCollision"]
 radius = 0.3
@@ -67,6 +68,9 @@ script = ExtResource("18_movement")
 [node name="EquipmentComponent" type="Node" parent="."]
 script = ExtResource("4_equipment")
 definition = ExtResource("17_character")
+
+[node name="EquipmentInventory" type="Node" parent="."]
+script = ExtResource("22_inventory")
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("16_stats")

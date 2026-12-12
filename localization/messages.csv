@@ -270,6 +270,14 @@ Visible draws %s,Visible draws %s,ხილული ხატვის გა�
 %.1f MiB,%.1f MiB,%.1f MiB
 Hold shield guard,Hold shield guard,ფარის აწევა
 Light sword attack,Light sword attack,ხმლის მსუბუქი დარტყმა
+Open / close inventory,Open / close inventory,ინვენტარის გახსნა / დახურვა
+Inventory,Inventory,ინვენტარი
+Inventory is empty.,Inventory is empty.,ინვენტარი ცარიელია.
+Equip,Equip,აღჭურვა
+Equipped,Equipped,აღჭურვილია
+Close,Close,დახურვა
+the saved inventory list is invalid,the saved inventory list is invalid,შენახული ინვენტარის სია არასწორია
+the saved pickup list is invalid,the saved pickup list is invalid,აღებული ნივთების შენახული სია არასწორია
 %s Guard,%s Guard,%s დაცვა
 Riveted shield,Riveted shield,მოქლონებიანი ფარი
 Dark shield,Dark shield,მუქი ფარი

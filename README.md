@@ -39,6 +39,7 @@ Xizane starts with 100 health and 100 stamina. The upper-left red and olive enam
 | Move mouse | Orbit the camera |
 | Mouse wheel | Zoom in or out |
 | E | Interact with the prompted NPC/object; continue dialogue without choices |
+| I | Open or close the equipment inventory |
 | J | Open or close the journal |
 | 1 / 2 / 3 during dialogue | Select the displayed dialogue choice |
 | Enter / Tab / arrow keys | Activate or navigate dialogue/journal buttons |
@@ -85,7 +86,7 @@ The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbe
 
 ## Equipment pickup
 
-Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane equips the sword. Reloading the courtyard restores the display pickup.
+Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. Press **I** to see starting and collected gear and equip a different item. The placed sword stays collected after a successful save and restart.
 
 ## Sword practice
 

@@ -50,7 +50,9 @@ The camera publishes the gate state through its scene-scoped `EventBus`. The wea
 
 Place `items/world_pickups/equipment_pickup.tscn` in a scene that routes the player's Interact action. Assign an equipment definition and position the visual and interaction focus. The pickup uses the same reach, visibility, and modal checks as other targets. A successful interaction equips the item in its slot and removes the pickup from the running scene.
 
-Pickup availability is session-local. For the main scene to restore the equipped selection on restart, its item ID must resolve through the player's starting equipment or variants, as with any saved loadout.
+Give an authored pickup a unique `pickup_id` to remember its collection across restarts. The shared item ID identifies the gear in inventory, while the pickup ID identifies that particular world placement. Pickups with an empty ID stay session-local. The main scene resolves equipment from the player's authored lists and its placed pickup definitions.
+
+Press **I** to open inventory. It lists the starting and collected equipment, and selecting a row shows the item's description and equip action. The inventory takes the same gameplay control lock as the journal.
 
 ## Authoring another conversation
 
@@ -68,13 +70,13 @@ Use the same discovery IDs that dialogue awards and add the exact English object
 
 ## Persistence
 
-The main scene saves discoveries, equipment, and Xizane's checkpoint in `user://story_progress_v1.json`. The filename stays the same for existing installations. Entering Svetitskhoveli saves its west porch as the next launch location. The game still uses the original courtyard spawn before reaching that checkpoint and whenever **R** is pressed.
+The main scene saves discoveries, equipment, inventory, collected pickup IDs, and Xizane's checkpoint in `user://story_progress_v1.json`. The filename stays the same for existing installations. Entering Svetitskhoveli saves its west porch as the next launch location. The game uses the original courtyard spawn before reaching that checkpoint and whenever **R** is pressed.
 
-Version 3 adds `checkpoint_id`. Version 1 carries discoveries, and version 2 also carries equipment. Both load at the courtyard spawn until a checkpoint is reached. The first autosave of an older file copies it to `.before-v3.bak`. An unknown checkpoint ID uses the courtyard spawn. Each saved equipment slot still has an `item_id` and an `equipped` flag. Save status and **Retry save** are available in the journal.
+Version 4 adds `inventory_ids` and `collected_pickups`. Versions 1 through 3 still load. Older saves start with the authored inventory and gain pickup records as items are collected. The first autosave of an older file copies it to `.before-v4.bak`. Each saved equipment slot has an `item_id` and an `equipped` flag. Save status and **Retry save** are available in the journal.
 
 Writes use a sibling temporary file, flush and close it, back up an existing file, then perform a checked rename. Ordinary successful updates keep the previous file as `.bak`. This reduces partial-write exposure but is not a guarantee against all filesystem or power failures. See [Godot FileAccess](https://docs.godotengine.org/en/stable/classes/class_fileaccess.html) for file handling behavior.
 
-A missing file starts an empty journal with default equipment. Malformed, oversized, unreadable, or unsupported-version data is preserved and blocks autosave. Discoveries and equipment changes can still be used in the current session. **Reset journal** requires confirmation and archives the previous file under a unique `.before-reset-<process>-<time>.bak` name. It clears discoveries after the replacement succeeds and keeps the equipment and checkpoint. After a temporary write failure, **Retry save** writes the current in-memory progress.
+A missing file starts an empty journal with the authored equipment. Malformed, oversized, unreadable, or unsupported-version data is preserved and blocks autosave. Discoveries and equipment changes can still be used in the current session. **Reset journal** requires confirmation and archives the previous file under a unique `.before-reset-<process>-<time>.bak` name. It clears discoveries after the replacement succeeds and keeps the equipment, inventory, collected pickup IDs, and checkpoint. After a temporary write failure, **Retry save** writes the current in-memory progress.
 
 ## Cost and scope
 
