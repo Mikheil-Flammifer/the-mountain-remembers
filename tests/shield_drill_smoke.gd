@@ -1,10 +1,11 @@
 extends SceneTree
-## Exercise the authored F5 drill through the normal player input and control gate.
+## Exercise the authored F5 drill and recovery through normal player input.
 
 const Main = preload("res://scenes/main/main.tscn")
 const Player = preload("res://actors/player/player.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
 const APPROACH := Vector3(-9.75, 0.03, 5.45)
+const REST_APPROACH := Vector3(-9.75, 0.03, 10.65)
 
 var _scene: Node3D
 var _player: Player
@@ -91,6 +92,7 @@ func _run() -> void:
 	_player.stats.health = 2.0
 	await _start_swing()
 	_check(await _wait_for_cue(&"hit") and _player.stats.health == 1.0, "Practice damage stops at 1 HP.")
+	await _test_courtyard_rest()
 
 	_scene.queue_free()
 	await process_frame
@@ -100,7 +102,7 @@ func _run() -> void:
 	for message in _failures:
 		push_error(message)
 	if _failures.is_empty():
-		print("PASS: shield drill (E/Q input, one stamina charge, unguarded damage, range, obstacles, and modal cancellation).")
+		print("PASS: shield drill and rest point (physical input, guard, damage, modal controls, full recovery, and localized feedback).")
 	quit(0 if _failures.is_empty() else 1)
 
 
@@ -110,6 +112,51 @@ func _start_swing() -> void:
 	await _ticks(2)
 	_key(KEY_E, false)
 	_check(_drill.cue == &"windup", "E begins one visible wind-up.")
+
+
+func _test_courtyard_rest() -> void:
+	var rest_point := _scene.get_node("RestPoint")
+	var feedback := rest_point.get_node("RestFeedback") as Label3D
+	var progress := _scene.get_node("StoryProgress")
+	var discoveries: PackedStringArray = progress.get_discoveries()
+	var checkpoint: StringName = progress.get_saved_checkpoint()
+	var loadout := _player.equipment.capture_loadout()
+	await _tap(KEY_E)
+	_check(_player.stats.health == 1.0 and not feedback.visible, "Resting requires approaching the seat.")
+	_player.place_at(REST_APPROACH, 0.0)
+	await _ticks(15)
+	_check(_player.interaction.get_current_target() == rest_point.get_node("InteractionTarget"),
+		"The seat supplies the normal Rest prompt within reach.")
+	_check(_player.stats.spend_stamina(35.0), "The rest fixture has missing stamina as well as damage.")
+	await _tap(KEY_J)
+	await _tap(KEY_E)
+	_check(_player.stats.health == 1.0 and not feedback.visible, "A journal modal blocks the rest interaction.")
+	await _tap(KEY_J)
+	await _ticks(6)
+	_check(_player.stats.stamina < _player.stats.max_stamina(), "Stamina is still below capacity before resting.")
+	await _tap(KEY_E)
+	_check(_player.stats.health == _player.stats.max_health() and _player.stats.stamina == _player.stats.max_stamina(),
+		"Pressing E at the seat after practice refills both vitals.")
+	_check(feedback.visible and feedback.text == tr("Health and stamina restored"),
+		"The scene shows a recovery result after refilling.")
+	var localization := root.get_node("Localization")
+	var previous_locale: String = localization.current_locale
+	localization.set_language("ka", false)
+	await _ticks(2)
+	_check(feedback.text == "ჯანმრთელობა და გამძლეობა აღდგა", "The visible rest result switches to Georgian.")
+	localization.set_language(previous_locale, false)
+	await _tap(KEY_E)
+	_check(feedback.text == tr("Health and stamina are full"), "Resting again reports that both vitals are full.")
+	_check(_player.equipment.capture_loadout() == loadout and progress.get_discoveries() == discoveries
+		and progress.get_saved_checkpoint() == checkpoint and not FileAccess.file_exists(progress.save_path),
+		"Recovery uses live vitals without changing equipment, discoveries, checkpoint, or the save file.")
+
+
+func _tap(code: Key) -> void:
+	_key(code, true)
+	await _ticks(2)
+	_key(code, false)
+	await _ticks(2)
 
 
 func _wait_for_cue(expected: StringName) -> bool:

@@ -281,6 +281,10 @@ Blocked,Blocked,დარტყმა მოიგერიე
 Hit,Hit,დარტყმა მიიღე
 Missed,Missed,დარტყმა აცდა
 Rest before practicing,Rest before practicing,ვარჯიშამდე დაისვენე
+Rest,Rest,დასვენება
+Health and stamina restored,Health and stamina restored,ჯანმრთელობა და გამძლეობა აღდგა
+Health and stamina are full,Health and stamina are full,ჯანმრთელობა და გამძლეობა მაქსიმუმზეა
+Rest is unavailable,Rest is unavailable,დასვენება ამჟამად შეუძლებელია
 Open / close inventory,Open / close inventory,ინვენტარის გახსნა / დახურვა
 Inventory,Inventory,ინვენტარი
 Inventory is empty.,Inventory is empty.,ინვენტარი ცარიელია.

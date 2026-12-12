@@ -49,6 +49,14 @@ func spend(amount: float) -> bool:
 	return true
 
 
+## Refills the gauge and clears any pending recovery delay.
+func refill() -> bool:
+	var recovered := current_stamina < max_stamina or _regen_delay_left > 0.0
+	_regen_delay_left = 0.0
+	current_stamina = max_stamina
+	return recovered
+
+
 func recover(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
 		return

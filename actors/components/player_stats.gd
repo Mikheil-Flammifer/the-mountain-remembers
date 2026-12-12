@@ -20,9 +20,9 @@ static var _default_tuning := CharacterDefinition.new()
 		if _tuning == tuning:
 			return
 		_tuning = tuning
-		_updating_tuning = true
+		_updating_vitals = true
 		_apply_stamina_tuning()
-		_updating_tuning = false
+		_updating_vitals = false
 		if stamina <= 0.0:
 			_exhausted = true
 		# Refresh health last so one notification sees both new capacities.
@@ -58,7 +58,7 @@ var guarding: bool = false
 var _health_component := Health.new()
 var _stamina_component := Stamina.new()
 var _tuning: CharacterDefinition = _default_tuning
-var _updating_tuning := false
+var _updating_vitals := false
 var _exhausted: bool = false
 
 
@@ -66,12 +66,12 @@ func _init() -> void:
 	_health_component.name = &"HealthComponent"
 	_health_component.max_health = _tuning.base_health
 	add_child(_health_component)
-	_health_component.changed.connect(func() -> void: changed.emit())
+	_health_component.changed.connect(_on_vitals_changed)
 	_health_component.depleted.connect(func() -> void: health_depleted.emit())
 	_stamina_component.name = &"StaminaComponent"
 	_apply_stamina_tuning()
 	add_child(_stamina_component)
-	_stamina_component.changed.connect(_on_stamina_changed)
+	_stamina_component.changed.connect(_on_vitals_changed)
 
 
 func max_health() -> float:
@@ -92,6 +92,23 @@ func apply_damage(amount: float) -> void:
 
 func heal(amount: float) -> void:
 	_health_component.heal(amount)
+
+
+## Rest restores the current vitals of a living actor.
+func rest() -> bool:
+	if health <= 0.0:
+		return false
+	var needed_health := health < max_health()
+	var was_exhausted := _exhausted
+	_updating_vitals = true
+	_exhausted = false
+	health = max_health()
+	var refilled_stamina := _stamina_component.refill()
+	_updating_vitals = false
+	var recovered := needed_health or was_exhausted or refilled_stamina
+	if recovered:
+		changed.emit()
+	return recovered
 
 
 func can_sprint() -> bool:
@@ -179,6 +196,6 @@ func _apply_stamina_tuning() -> void:
 	_refresh_stamina_limit()
 
 
-func _on_stamina_changed() -> void:
-	if not _updating_tuning:
+func _on_vitals_changed() -> void:
+	if not _updating_vitals:
 		changed.emit()

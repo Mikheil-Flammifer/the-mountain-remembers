@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay/practice_target.tscn" id="sword_practice_target"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay/shield_drill.tscn" id="shield_drill"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/rest_point.tscn" id="rest_point"]
 
 [sub_resource type="BoxMesh" id="UnitBox"]
 size = Vector3(1, 1, 1)
@@ -407,6 +408,9 @@ position = Vector3(0, 0.1, 8)
 
 [node name="ShieldDrill" parent="." instance=ExtResource("shield_drill")]
 position = Vector3(-9.75, 0, 4.25)
+
+[node name="RestPoint" parent="." instance=ExtResource("rest_point")]
+position = Vector3(-9.75, 0, 9.4)
 
 [node name="PrototypeHUD" parent="." instance=ExtResource("2_hud")]
 

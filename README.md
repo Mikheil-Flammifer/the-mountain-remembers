@@ -100,6 +100,8 @@ From the starting position, walk forward and left to the wooden target. Stand wi
 
 The practice partner stands on the far left of the courtyard, past the wayfarer's bench. Get close, face the partner and press **E** when **Start shield drill** appears. When the partner winds up, hold **Q** with a shield equipped. A block uses stamina and protects health. Step back to make the swing miss. Each interaction starts one practice swing. The prompt and guard cue use your configured keys.
 
+The low stone seat on the same side of the courtyard, closer to the starting edge, is a rest point. Face it and press **E** when **Rest** appears to refill health and stamina before another round.
+
 ## First story interaction
 
 Walk diagonally forward-left from the starting position toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.
