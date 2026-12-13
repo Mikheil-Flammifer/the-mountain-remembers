@@ -93,6 +93,8 @@ func _physics_process(delta: float) -> void:
 	var started_attack := controls_active and not guard_requested and movement.is_grounded() \
 		and Input.is_action_just_pressed(&"light_attack") and _start_sword_attack()
 	var attacking := sword_attack.is_attacking()
+	if controls_active and not attacking and Input.is_action_just_pressed(&"use_quick_item"):
+		use_quick_item()
 	var movement_enabled := controls_active and not attacking
 	var guarding := guard_requested and not attacking
 	stats.set_guarding(guarding)
@@ -159,8 +161,23 @@ func _reset_movement() -> void:
 
 
 func _on_interacted(target: Interactable) -> void:
-	if target is EquipmentPickupTarget and target.try_equip(equipment, inventory):
+	if target is EquipmentPickupTarget and target.try_pick_up(equipment, inventory):
 		interaction.refresh_target()
+
+
+func use_quick_item() -> bool:
+	if not is_node_ready() or not camera_rig.is_control_active() or sword_attack.is_attacking():
+		return false
+	if stats.health <= 0.0 or stats.health >= stats.max_health():
+		return false
+	var item := inventory.get_quick_item()
+	if item == null:
+		return false
+	var healing := item.heal_amount
+	if not is_finite(healing) or healing <= 0.0 or not inventory.remove_item(item.item_id):
+		return false
+	stats.heal(healing)
+	return true
 
 
 func _receive_body_damage(damage: float) -> bool:

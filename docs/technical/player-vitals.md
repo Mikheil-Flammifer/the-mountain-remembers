@@ -1,6 +1,6 @@
 # Player vitals and progression
 
-Health and stamina have compact, translucent backgrounds with muted red and green fills and current/maximum values. The equipment cluster has three circles, with the shield on the left, sword on the right, and a reserved upper circle for a future item or ability. The equipped portraits are transparent 224 × 224 WebP renders of the actual game meshes and materials. Names and key hints update with equipment, language, and remapping. Holding guard outlines the shield, and confirmed impacts briefly highlight its ring.
+Health and stamina have compact, translucent backgrounds with muted red and green fills and current/maximum values. The equipment cluster has three circles, with the shield on the left, sword on the right, and the first carried consumable above. Names and key hints update with equipment, language, and remapping. Holding guard outlines the shield, and confirmed impacts briefly highlight its ring.
 
 Left Arrow cycles shields and Right Arrow cycles swords. Earlier preference files using the old default 5/7 bindings adopt the arrows in memory when those keys are free. Custom bindings remain assigned. Saving settings records the keyboard version so deliberate later choices of 5 or 7 survive a restart.
 
@@ -38,6 +38,8 @@ Stamina regenerates steadily at 24 per second after 0.85 seconds without expendi
 
 The courtyard rest point uses the normal interaction prompt and calls `PlayerStats.rest()` to restore a living player's current health and stamina to their current limits and clear exhaustion. The same seat can be used between practice rounds. Rest is session-local and leaves checkpoint and journal data intact.
 
+A `ConsumableDefinition` sets the amount healed by a carried supply. The field dressing restores up to 35 HP when used with **C**. Its inventory entry is consumed only when a living player has health to recover, and its placed pickup receipt remains in the existing save.
+
 Hold Q to guard (remappable in F1). The shield follows a blended left-arm pose over locomotion. Guarding prevents sprinting and holding the shield costs zero stamina. A confirmed shield contact passed to `player.receive_hit(damage, shield_contact, guard_cost)` can spend stamina when the shield is equipped, raised, and controls are active. If stamina is insufficient, the impact consumes the remainder and damage passes through. Unblocked hits reduce health.
 
 `ShieldDefinition` extends the shared equipment Resource. Set `guard_stamina_cost` on the shield's `.tres` in `items/definitions/`. When a hit supplies an explicit cost, it takes precedence over the equipment value. A legacy shield uses the standard cost. The three current shields all author a cost of 20 stamina.
@@ -61,6 +63,7 @@ godot --headless --path . --script res://tests/player_stats_smoke.gd
 godot --headless --path . --script res://tests/hitbox_smoke.gd
 godot --headless --path . --script res://tests/sword_attack_smoke.gd
 godot --headless --path . --script res://tests/shield_drill_smoke.gd
+godot --headless --path . --script res://tests/quick_item_smoke.gd
 godot --headless --path . --script res://tests/movement_smoke.gd
 godot --headless --path . --script res://tests/settings_smoke.gd
 godot --headless --path . --script res://tests/localization_smoke.gd

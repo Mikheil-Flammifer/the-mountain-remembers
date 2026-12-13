@@ -1,18 +1,19 @@
 extends Node3D
-## A world representation of one shared equipment definition.
+## A world representation of one shared item definition.
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const ItemDefinition = preload("res://data/item_definition.gd")
 const StableId = preload("res://core/stable_id.gd")
 
-@export var definition: EquipmentItem
+@export var definition: ItemDefinition
 ## A stable ID records collection across visits. An empty ID lasts for this visit.
 @export var pickup_id: StringName
-## A separate model for display in the world. Required for garments.
+## A separate model for display in the world. Required for garments and ordinary items.
 @export var world_visual: PackedScene
 
 @onready var _visual_anchor: Node3D = $VisualAnchor
 
-var _item: EquipmentItem
+var _item: ItemDefinition
 var _visual: Node3D
 var _collecting := false
 
@@ -25,14 +26,16 @@ func _ready() -> void:
 	if not pickup_id.is_empty() and not StableId.is_valid(String(pickup_id)):
 		return
 	var source := world_visual
-	match item.slot:
-		&"head", &"right_hand", &"left_hand":
-			if source == null:
-				source = item.visual_scene
-		&"garment":
-			pass
-		_:
-			return
+	var gear := item as EquipmentItem
+	if gear != null:
+		match gear.slot:
+			&"head", &"right_hand", &"left_hand":
+				if source == null:
+					source = gear.visual_scene
+			&"garment":
+				pass
+			_:
+				return
 	if source == null or not source.can_instantiate():
 		return
 	var instance := source.instantiate()

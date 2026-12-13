@@ -26,6 +26,7 @@ const ACTION_LABELS := {
 	"guard_shield": "Hold shield guard",
 	"light_attack": "Light sword attack",
 	"open_inventory": "Open / close inventory",
+	"use_quick_item": "Use quick item",
 }
 const RESERVED_KEYS := [KEY_ESCAPE, KEY_F1, KEY_F3, KEY_F7, KEY_F8, KEY_F9]
 const VOLUME_FIELDS := ["master_volume", "music_volume", "sfx_volume", "ambience_volume"]
@@ -149,7 +150,7 @@ func load_preferences() -> Error:
 		# Preserve bindings in older saves when introducing an action whose
 		# default key is already in use.
 		var bindings: Dictionary = loaded["bindings"]
-		for action: String in ["guard_shield", "light_attack", "open_inventory"]:
+		for action: String in ["guard_shield", "light_attack", "open_inventory", "use_quick_item"]:
 			if config.has_section_key("keyboard", action):
 				continue
 			var occupied := bindings.values()

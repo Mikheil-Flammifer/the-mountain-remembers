@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://ui/inventory_panel.tscn" id="inventory_panel"]
 [ext_resource type="PackedScene" path="res://items/world_pickups/equipment_pickup.tscn" id="11_pickup"]
 [ext_resource type="Resource" path="res://items/definitions/georgian_straight_sword.tres" id="13_straight_sword"]
+[ext_resource type="Resource" path="res://items/definitions/field_dressing.tres" id="field_dressing"]
+[ext_resource type="PackedScene" path="res://items/world_pickups/field_dressing_visual.tscn" id="dressing_visual"]
 
 [ext_resource type="Environment" path="res://data/regions/mtskheta_courtyard.tres" id="12_outdoor"]
 [ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
@@ -90,6 +92,9 @@ size = Vector3(0.25, 1.8, 4)
 
 [sub_resource type="BoxShape3D" id="EquipmentStandShape"]
 size = Vector3(0.72, 0.92, 1.18)
+
+[sub_resource type="BoxShape3D" id="DressingStandShape"]
+size = Vector3(0.62, 0.46, 0.62)
 
 [node name="MovementCourse" type="Node3D"]
 
@@ -400,6 +405,31 @@ rotation = Vector3(1.5707963, 0, 0)
 [node name="InteractionTarget" parent="EquipmentStand/StraightSwordPickup" index="1"]
 position = Vector3(0, 0.18, 0)
 
+[node name="DressingStand" type="StaticBody3D" parent="."]
+position = Vector3(4.35, 0.23, 6.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="DressingStand"]
+scale = Vector3(0.62, 0.46, 0.62)
+mesh = SubResource("UnitBox")
+material_override = SubResource("Stone")
+
+[node name="Collision" type="CollisionShape3D" parent="DressingStand"]
+shape = SubResource("DressingStandShape")
+
+[node name="FieldDressingPickup" parent="DressingStand" instance=ExtResource("11_pickup")]
+position = Vector3(0, 0.23, 0)
+definition = ExtResource("field_dressing")
+pickup_id = &"courtyard_field_dressing"
+world_visual = ExtResource("dressing_visual")
+
+[node name="InteractionTarget" parent="DressingStand/FieldDressingPickup" index="1"]
+position = Vector3(0, 0.26, 0)
+interaction_id = &"courtyard_field_dressing"
+prompt_text = "Pick up item"
+collision_body_path = NodePath("../..")
+
 [node name="PracticeTarget" parent="." instance=ExtResource("sword_practice_target")]
 position = Vector3(-2, 0, 4.25)
 
@@ -435,3 +465,4 @@ script = ExtResource("10_player_save")
 [node name="InventoryPanel" parent="." instance=ExtResource("inventory_panel")]
 
 [editable path="EquipmentStand/StraightSwordPickup"]
+[editable path="DressingStand/FieldDressingPickup"]

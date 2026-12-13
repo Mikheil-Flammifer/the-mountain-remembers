@@ -41,7 +41,7 @@ func _resolve_actor() -> void:
 		_camera_controller = player.camera_rig
 		camera_overlay.set_camera_controller(_camera_controller)
 		_equipment_component = player.equipment
-		player_hud.set_actor(player.stats, _equipment_component)
+		player_hud.set_actor(player.stats, _equipment_component, player.inventory)
 	if is_instance_valid(_equipment_component):
 		_equipment_component.equipment_changed.connect(_refresh_equipment)
 	_refresh_equipment()
