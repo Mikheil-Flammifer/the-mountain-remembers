@@ -1,6 +1,5 @@
 extends Node
-## Per-player vitals and attribute levels. Progression currency is deliberately
-## external: a future reward system may authorize calls to upgrade_stat().
+## Per-player vitals and attribute levels. StoryProgress owns earned training.
 
 signal changed
 signal health_depleted
@@ -43,7 +42,7 @@ var endurance_level: int = 1:
 		var previous_maximum := max_stamina()
 		_refresh_stamina_limit()
 		if previous_maximum == max_stamina():
-			changed.emit()
+			_on_vitals_changed()
 var health: float:
 	get:
 		return _health_component.current_health
@@ -160,9 +159,29 @@ func update_stamina(delta: float, sprinting: bool, sprint_requested: bool) -> vo
 		_exhausted = false
 
 
+## Applies a saved set of absolute levels as one attribute change.
+func apply_training_levels(levels: Dictionary) -> void:
+	var next_health: Variant = levels.get("health", 1)
+	var next_strength: Variant = levels.get("strength", 1)
+	var next_endurance: Variant = levels.get("endurance", 1)
+	if not (next_health is int and next_strength is int and next_endurance is int):
+		return
+	if next_health < 1 or next_strength < 1 or next_endurance < 1:
+		return
+	if health_level == next_health and strength_level == next_strength and endurance_level == next_endurance:
+		return
+	_updating_vitals = true
+	strength_level = next_strength
+	endurance_level = next_endurance
+	if stamina <= 0.0:
+		_exhausted = true
+	health_level = next_health
+	_updating_vitals = false
+	changed.emit()
+
+
 func upgrade_stat(stat: StringName) -> bool:
-	# No free player-facing upgrade button: the future progression system must
-	# decide when an upgrade is earned. Preserve existing missing vital points.
+	# The caller authorizes the upgrade. Preserve existing missing vital points.
 	match stat:
 		&"health":
 			health_level += 1
@@ -181,7 +200,7 @@ func upgrade_stat(stat: StringName) -> bool:
 func _refresh_health_limit() -> void:
 	var maximum := _tuning.base_health + (health_level - 1) * _tuning.health_per_level
 	if maximum == max_health():
-		changed.emit()
+		_on_vitals_changed()
 	else:
 		_health_component.max_health = maximum
 

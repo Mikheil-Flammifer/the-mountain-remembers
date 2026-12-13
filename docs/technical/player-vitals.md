@@ -42,7 +42,7 @@ Hold Q to guard (remappable in F1). The shield follows a blended left-arm pose o
 
 `ShieldDefinition` extends the shared equipment Resource. Set `guard_stamina_cost` on the shield's `.tres` in `items/definitions/`. When a hit supplies an explicit cost, it takes precedence over the equipment value. A legacy shield uses the standard cost. The three current shields all author a cost of 20 stamina.
 
-PlayerStats is actor-local. A later progression service can authorize upgrade_stat(&"health"), upgrade_stat(&"strength") or upgrade_stat(&"endurance"). Health and endurance upgrades preserve missing vital points. A depleted-health event is available for a later death system. No combat economy, free upgrade shortcut, XP economy, level cap, or save format is assumed. Levels and vitals are session-only.
+The Mtskheta journal awards one training point for the first record of each authored discovery. Spend one point in **I → Attributes** to raise Health, Strength, or Endurance. Health and Endurance upgrades preserve missing vital points. The save stores attribute levels and discovery rewards. Current health and stamina are session-local.
 
 ## Hit detection
 

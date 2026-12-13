@@ -4,18 +4,22 @@ extends Node
 signal progress_changed()
 signal persistence_changed()
 signal snapshot_loaded()
+signal training_changed()
 
 const StableId = preload("res://core/stable_id.gd")
 const SaveService = preload("res://infrastructure/save_service.gd")
 
 @export var save_path: String = "user://story_progress_v1.json"
 @export var load_on_ready: bool = true
+@export var training_discoveries := PackedStringArray()
 
 var _discoveries: PackedStringArray = PackedStringArray()
 var _saved_loadout: Dictionary = {}
 var _saved_inventory_ids := PackedStringArray()
 var _saved_pickup_ids := PackedStringArray()
 var _saved_checkpoint := ""
+var _training_receipts := PackedStringArray()
+var _training_levels := SaveService.DEFAULT_TRAINING_LEVELS.duplicate()
 var _save_blocked: bool = false
 var _status_text: String = "No saved journal yet."
 var _status_reason: String = ""
@@ -39,7 +43,10 @@ func record_discovery(id: StringName) -> bool:
 		_set_status("Journal is full; this discovery could not be recorded.")
 		return false
 	_discoveries.append(key)
+	var training_earned := _award_training(key)
 	progress_changed.emit()
+	if training_earned:
+		training_changed.emit()
 	# A new discovery is useful in this session even when the disk is unavailable.
 	# The return value says whether it was newly recorded, not whether I/O succeeded.
 	save_progress()
@@ -48,6 +55,28 @@ func record_discovery(id: StringName) -> bool:
 
 func get_discoveries() -> PackedStringArray:
 	return _discoveries.duplicate()
+
+
+func get_training_points() -> int:
+	var points := _training_receipts.size()
+	for level: int in _training_levels.values():
+		points -= level - 1
+	return points
+
+
+func get_training_levels() -> Dictionary:
+	return _training_levels.duplicate()
+
+
+## Returns whether a point was spent. A failed write leaves it spent in memory.
+func spend_training_point(stat: StringName) -> bool:
+	var key := String(stat)
+	if not _training_levels.has(key) or get_training_points() <= 0:
+		return false
+	_training_levels[key] += 1
+	training_changed.emit()
+	save_progress()
+	return true
 
 
 func get_saved_loadout() -> Dictionary:
@@ -104,8 +133,14 @@ func load_progress() -> bool:
 	_saved_inventory_ids = snapshot.inventory_ids
 	_saved_pickup_ids = snapshot.collected_pickups
 	_saved_checkpoint = snapshot.checkpoint_id
+	_training_receipts = snapshot.training.earned_discoveries
+	_training_levels = snapshot.training.levels
+	# Older saves and newly eligible clues earn their points on the next normal write.
+	for discovery in _discoveries:
+		_award_training(discovery)
 	_save_blocked = false
 	progress_changed.emit()
+	training_changed.emit()
 	_set_status("No saved journal yet." if snapshot.missing else "Journal loaded.")
 	snapshot_loaded.emit()
 	return true
@@ -114,7 +149,8 @@ func load_progress() -> bool:
 func save_progress() -> bool:
 	if _save_blocked:
 		return false
-	var result := SaveService.save_journal(save_path, _discoveries, _saved_loadout, _saved_checkpoint, _saved_inventory_ids, _saved_pickup_ids)
+	var result := SaveService.save_journal(save_path, _discoveries, _saved_loadout, _saved_checkpoint,
+		_saved_inventory_ids, _saved_pickup_ids, _training_snapshot())
 	if not result.ok:
 		if result.get("protected", false):
 			_protect_existing_save(result.reason)
@@ -127,7 +163,8 @@ func save_progress() -> bool:
 
 func reset_progress() -> bool:
 	# The journal's confirmation allows the service to archive a protected save.
-	var result := SaveService.reset_journal(save_path, _saved_loadout, _saved_checkpoint, _saved_inventory_ids, _saved_pickup_ids)
+	var result := SaveService.reset_journal(save_path, _saved_loadout, _saved_checkpoint,
+		_saved_inventory_ids, _saved_pickup_ids, _training_snapshot())
 	if not result.ok:
 		_report_write_failure(result)
 		return false
@@ -149,6 +186,18 @@ func get_status_text() -> String:
 
 func is_save_blocked() -> bool:
 	return _save_blocked
+
+
+func _award_training(discovery: String) -> bool:
+	if not training_discoveries.has(discovery) or _training_receipts.has(discovery) \
+		or _training_receipts.size() >= SaveService.MAX_TRAINING_DISCOVERIES:
+		return false
+	_training_receipts.append(discovery)
+	return true
+
+
+func _training_snapshot() -> Dictionary:
+	return {"earned_discoveries": _training_receipts, "levels": _training_levels}
 
 
 func _protect_existing_save(reason: String) -> void:

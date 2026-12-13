@@ -92,6 +92,8 @@ Press **F5** and walk forward and right from Xizane's starting position to the l
 
 Press **I** to see Xizane's starting and collected gear. Browse **Weapons**, **Shields**, **Garments**, **Helmets & hats**, or **Trousers**. **Items** lists carried objects outside the equipment categories. Select a card to inspect the item and equip it when available. Use **Tab** and the arrow keys to browse with the keyboard, and **I** or **Escape** to close.
 
+Each first journal discovery in Mtskheta awards a training point. Speak to the wayfarer and inspect the folded sketch to earn both points. In the inventory, open **Attributes** to spend a point on maximum health, sword damage, or maximum stamina. Saved levels and unused points carry over to the next session.
+
 ## Sword practice
 
 From the starting position, walk forward and left to the wooden target. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.

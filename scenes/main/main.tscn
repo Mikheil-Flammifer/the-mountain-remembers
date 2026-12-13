@@ -420,6 +420,7 @@ position = Vector3(-9.75, 0, 9.4)
 
 [node name="StoryProgress" type="Node" parent="."]
 script = ExtResource("3_progress")
+training_discoveries = PackedStringArray("witness_lead", "folded_note")
 
 [node name="StoryCorner" parent="." instance=ExtResource("4_story_corner")]
 

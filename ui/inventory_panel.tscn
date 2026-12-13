@@ -1,6 +1,7 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://ui/inventory_panel.gd" id="1_inventory"]
+[ext_resource type="PackedScene" path="res://ui/training_panel.tscn" id="2_training"]
 
 [sub_resource type="StyleBoxFlat" id="FrameStyle"]
 content_margin_left = 24.0
@@ -229,6 +230,16 @@ Button/styles/hover = SubResource("ButtonHover")
 Button/styles/hover_pressed = SubResource("CategorySelected")
 Button/styles/pressed = SubResource("CategorySelected")
 Button/styles/focus = SubResource("FocusStyle")
+TrainingUpgrade/base_type = &"Button"
+TrainingUpgrade/colors/font_color = Color(0.16, 0.12, 0.076, 1)
+TrainingUpgrade/colors/font_focus_color = Color(0.16, 0.12, 0.076, 1)
+TrainingUpgrade/colors/font_hover_color = Color(0.16, 0.12, 0.076, 1)
+TrainingUpgrade/colors/font_hover_pressed_color = Color(0.16, 0.12, 0.076, 1)
+TrainingUpgrade/colors/font_pressed_color = Color(0.16, 0.12, 0.076, 1)
+TrainingUpgrade/styles/normal = SubResource("ActionNormal")
+TrainingUpgrade/styles/hover = SubResource("ActionHover")
+TrainingUpgrade/styles/hover_pressed = SubResource("ActionHover")
+TrainingUpgrade/styles/pressed = SubResource("ActionHover")
 ItemList/colors/font_color = Color(0.85, 0.83, 0.77, 1)
 ItemList/colors/font_selected_color = Color(1, 0.95, 0.83, 1)
 ItemList/constants/h_separation = 12
@@ -298,6 +309,14 @@ theme_override_colors/font_color = Color(0.97, 0.92, 0.80, 1)
 theme_override_font_sizes/font_size = 38
 vertical_alignment = 1
 
+[node name="AttributesButton" type="Button" parent="Screen/Panel/Column/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 39)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.94, 0.81, 0.57, 1)
+theme_override_styles/pressed = SubResource("ButtonHover")
+
 [node name="CloseButton" type="Button" parent="Screen/Panel/Column/Header"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(114, 39)
@@ -311,30 +330,31 @@ layout_mode = 2
 mouse_filter = 2
 color = Color(0.40, 0.33, 0.23, 1)
 
-[node name="Content" type="HBoxContainer" parent="Screen/Panel/Column"]
+[node name="GearContent" type="HBoxContainer" parent="Screen/Panel/Column"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="CategoryRail" type="ScrollContainer" parent="Screen/Panel/Column/Content"]
+[node name="CategoryRail" type="ScrollContainer" parent="Screen/Panel/Column/GearContent"]
 custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("RailStyle")
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Categories" type="VBoxContainer" parent="Screen/Panel/Column/Content/CategoryRail"]
+[node name="Categories" type="VBoxContainer" parent="Screen/Panel/Column/GearContent/CategoryRail"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="Browser" type="VBoxContainer" parent="Screen/Panel/Column/Content"]
+[node name="Browser" type="VBoxContainer" parent="Screen/Panel/Column/GearContent"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.8
 
-[node name="Items" type="ItemList" parent="Screen/Panel/Column/Content/Browser"]
+[node name="Items" type="ItemList" parent="Screen/Panel/Column/GearContent/Browser"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -345,7 +365,7 @@ max_text_lines = 2
 icon_mode = 0
 fixed_icon_size = Vector2i(108, 108)
 
-[node name="EmptyLabel" type="Label" parent="Screen/Panel/Column/Content/Browser"]
+[node name="EmptyLabel" type="Label" parent="Screen/Panel/Column/GearContent/Browser"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -356,29 +376,29 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Inspector" type="PanelContainer" parent="Screen/Panel/Column/Content"]
+[node name="Inspector" type="PanelContainer" parent="Screen/Panel/Column/GearContent"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(262, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("InspectionStyle")
 
-[node name="Layout" type="VBoxContainer" parent="Screen/Panel/Column/Content/Inspector"]
+[node name="Layout" type="VBoxContainer" parent="Screen/Panel/Column/GearContent/Inspector"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Details" type="ScrollContainer" parent="Screen/Panel/Column/Content/Inspector/Layout"]
+[node name="Details" type="ScrollContainer" parent="Screen/Panel/Column/GearContent/Inspector/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="DetailsColumn" type="VBoxContainer" parent="Screen/Panel/Column/Content/Inspector/Layout/Details"]
+[node name="DetailsColumn" type="VBoxContainer" parent="Screen/Panel/Column/GearContent/Inspector/Layout/Details"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 11
 
-[node name="ItemIcon" type="TextureRect" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
+[node name="ItemIcon" type="TextureRect" parent="Screen/Panel/Column/GearContent/Inspector/Layout/Details/DetailsColumn"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(208, 208)
 layout_mode = 2
@@ -387,7 +407,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PortraitFrame" type="Panel" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn/ItemIcon"]
+[node name="PortraitFrame" type="Panel" parent="Screen/Panel/Column/GearContent/Inspector/Layout/Details/DetailsColumn/ItemIcon"]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
@@ -398,7 +418,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("PortraitFrame")
 
-[node name="PortraitLight" type="TextureRect" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn/ItemIcon"]
+[node name="PortraitLight" type="TextureRect" parent="Screen/Panel/Column/GearContent/Inspector/Layout/Details/DetailsColumn/ItemIcon"]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
@@ -410,20 +430,20 @@ mouse_filter = 2
 texture = SubResource("PortraitWash")
 expand_mode = 1
 
-[node name="ItemName" type="Label" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
+[node name="ItemName" type="Label" parent="Screen/Panel/Column/GearContent/Inspector/Layout/Details/DetailsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.97, 0.92, 0.81, 1)
 theme_override_font_sizes/font_size = 25
 autowrap_mode = 3
 
-[node name="ItemRule" type="ColorRect" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
+[node name="ItemRule" type="ColorRect" parent="Screen/Panel/Column/GearContent/Inspector/Layout/Details/DetailsColumn"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
 color = Color(0.32, 0.285, 0.205, 1)
 
-[node name="ItemDescription" type="Label" parent="Screen/Panel/Column/Content/Inspector/Layout/Details/DetailsColumn"]
+[node name="ItemDescription" type="Label" parent="Screen/Panel/Column/GearContent/Inspector/Layout/Details/DetailsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.81, 0.73, 1)
@@ -431,7 +451,7 @@ theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
-[node name="EquipButton" type="Button" parent="Screen/Panel/Column/Content/Inspector/Layout"]
+[node name="EquipButton" type="Button" parent="Screen/Panel/Column/GearContent/Inspector/Layout"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -446,3 +466,7 @@ theme_override_styles/disabled = SubResource("ActionStatus")
 theme_override_styles/hover = SubResource("ActionHover")
 theme_override_styles/hover_pressed = SubResource("ActionHover")
 theme_override_styles/pressed = SubResource("ActionHover")
+
+[node name="TrainingPanel" parent="Screen/Panel/Column" instance=ExtResource("2_training")]
+unique_name_in_owner = true
+layout_mode = 2

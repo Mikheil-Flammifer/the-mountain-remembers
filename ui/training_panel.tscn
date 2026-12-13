@@ -1,0 +1,224 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/training_panel.gd" id="1_training"]
+
+[sub_resource type="StyleBoxEmpty" id="Page"]
+
+[sub_resource type="StyleBoxFlat" id="SummaryStyle"]
+content_margin_left = 22.0
+content_margin_top = 24.0
+content_margin_right = 22.0
+content_margin_bottom = 24.0
+bg_color = Color(0.091, 0.094, 0.082, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.30, 0.215, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="RowStyle"]
+content_margin_left = 24.0
+content_margin_top = 15.0
+content_margin_right = 24.0
+content_margin_bottom = 15.0
+bg_color = Color(0.113, 0.115, 0.099, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29, 0.255, 0.189, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[node name="TrainingPanel" type="PanelContainer"]
+visible = false
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("Page")
+script = ExtResource("1_training")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Content" type="HBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="Points" type="PanelContainer" parent="Scroll/Content"]
+custom_minimum_size = Vector2(242, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.36
+theme_override_styles/panel = SubResource("SummaryStyle")
+
+[node name="Copy" type="VBoxContainer" parent="Scroll/Content/Points"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PointsLabel" type="Label" parent="Scroll/Content/Points/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.8, 0.55, 1)
+theme_override_font_sizes/font_size = 25
+autowrap_mode = 3
+
+[node name="Rule" type="ColorRect" parent="Scroll/Content/Points/Copy"]
+custom_minimum_size = Vector2(42, 1)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.66, 0.515, 0.315, 1)
+
+[node name="Explanation" type="Label" parent="Scroll/Content/Points/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.80, 0.72, 1)
+theme_override_constants/line_spacing = 5
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Rows" type="VBoxContainer" parent="Scroll/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Health" type="PanelContainer" parent="Scroll/Content/Rows"]
+custom_minimum_size = Vector2(0, 94)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("RowStyle")
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Content/Rows/Health"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Details" type="VBoxContainer" parent="Scroll/Content/Rows/Health/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 5
+
+[node name="HealthName" type="Label" parent="Scroll/Content/Rows/Health/Row/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="HealthEffect" type="Label" parent="Scroll/Content/Rows/Health/Row/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.77, 0.62, 1)
+autowrap_mode = 3
+
+[node name="HealthLevel" type="Label" parent="Scroll/Content/Rows/Health/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.89, 0.82, 0.685, 1)
+horizontal_alignment = 1
+
+[node name="UpgradeHealth" type="Button" parent="Scroll/Content/Rows/Health/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 42)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TrainingUpgrade"
+disabled = true
+
+[node name="Strength" type="PanelContainer" parent="Scroll/Content/Rows"]
+custom_minimum_size = Vector2(0, 94)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("RowStyle")
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Content/Rows/Strength"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Details" type="VBoxContainer" parent="Scroll/Content/Rows/Strength/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 5
+
+[node name="StrengthName" type="Label" parent="Scroll/Content/Rows/Strength/Row/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="StrengthEffect" type="Label" parent="Scroll/Content/Rows/Strength/Row/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.77, 0.62, 1)
+autowrap_mode = 3
+
+[node name="StrengthLevel" type="Label" parent="Scroll/Content/Rows/Strength/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.89, 0.82, 0.685, 1)
+horizontal_alignment = 1
+
+[node name="UpgradeStrength" type="Button" parent="Scroll/Content/Rows/Strength/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 42)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TrainingUpgrade"
+disabled = true
+
+[node name="Endurance" type="PanelContainer" parent="Scroll/Content/Rows"]
+custom_minimum_size = Vector2(0, 94)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("RowStyle")
+
+[node name="Row" type="HBoxContainer" parent="Scroll/Content/Rows/Endurance"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Details" type="VBoxContainer" parent="Scroll/Content/Rows/Endurance/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 5
+
+[node name="EnduranceName" type="Label" parent="Scroll/Content/Rows/Endurance/Row/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="EnduranceEffect" type="Label" parent="Scroll/Content/Rows/Endurance/Row/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.77, 0.62, 1)
+autowrap_mode = 3
+
+[node name="EnduranceLevel" type="Label" parent="Scroll/Content/Rows/Endurance/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.89, 0.82, 0.685, 1)
+horizontal_alignment = 1
+
+[node name="UpgradeEndurance" type="Button" parent="Scroll/Content/Rows/Endurance/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 42)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TrainingUpgrade"
+disabled = true

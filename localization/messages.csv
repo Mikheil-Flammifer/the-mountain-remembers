@@ -260,6 +260,8 @@ Cathedral entrance,Cathedral entrance,ტაძრის შესასვლ�
 Enter Svetitskhoveli,Enter Svetitskhoveli,სვეტიცხოველში შესვლა
 Leave Svetitskhoveli,Leave Svetitskhoveli,სვეტიცხოვლიდან გასვლა
 Health,Health,ჯანმრთელობა
+Strength,Strength,ძალა
+Endurance,Endurance,გამძლეობა
 Stamina,Stamina,გამძლეობა
 Health %d · Strength %d · Endurance %d,Health %d · Strength %d · Endurance %d,ჯანმრთელობა %d · ძალა %d · გამძლეობა %d
 Shield,Shield,ფარი
@@ -287,6 +289,14 @@ Health and stamina are full,Health and stamina are full,ჯანმრთელ
 Rest is unavailable,Rest is unavailable,დასვენება ამჟამად შეუძლებელია
 Open / close inventory,Open / close inventory,ინვენტარის გახსნა / დახურვა
 Inventory,Inventory,ინვენტარი
+Attributes,Attributes,მახასიათებლები
+Available points  ·  %d,Available points  ·  %d,ხელმისაწვდომი ქულები  ·  %d
+Each new journal discovery earns one point. Spend one point to raise an attribute.,Each new journal discovery earns one point. Spend one point to raise an attribute.,ჟურნალში ყოველი ახალი აღმოჩენა ერთ ქულას გაძლევს. მახასიათებლის გასაზრდელად დახარჯე ერთი ქულა.
+Level %d,Level %d,დონე %d
+Maximum health %s,Maximum health %s,მაქსიმალური ჯანმრთელობა %s
+Sword damage ×%s,Sword damage ×%s,ხმლის ზიანი ×%s
+Maximum stamina %s,Maximum stamina %s,მაქსიმალური გამძლეობა %s
+Upgrade,Upgrade,გაუმჯობესება
 Inventory is empty.,Inventory is empty.,ინვენტარი ცარიელია.
 All,All,ყველა
 Weapons,Weapons,იარაღი
@@ -302,6 +312,7 @@ Equipped,Equipped,აღჭურვილია
 Close,Close,დახურვა
 the saved inventory list is invalid,the saved inventory list is invalid,შენახული ინვენტარის სია არასწორია
 the saved pickup list is invalid,the saved pickup list is invalid,აღებული ნივთების შენახული სია არასწორია
+the saved training data is invalid,the saved training data is invalid,გაუმჯობესებების შენახული მონაცემები არასწორია
 %s Guard,%s Guard,%s დაცვა
 Riveted shield,Riveted shield,მოქლონებიანი ფარი
 Dark shield,Dark shield,მუქი ფარი
