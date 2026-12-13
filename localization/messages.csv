@@ -288,6 +288,11 @@ Health and stamina restored,Health and stamina restored,ჯანმრთელ
 Health and stamina are full,Health and stamina are full,ჯანმრთელობა და გამძლეობა მაქსიმუმზეა
 Rest is unavailable,Rest is unavailable,დასვენება ამჟამად შეუძლებელია
 Open / close inventory,Open / close inventory,ინვენტარის გახსნა / დახურვა
+Use quick item,Use quick item,სწრაფი სლოტის ნივთის გამოყენება
+Pick up item,Pick up item,ნივთის აღება
+Field dressing,Field dressing,საველე სახვევი
+A roll of clean linen tied with a cord.,A roll of clean linen tied with a cord.,ზონრით შეკრული სუფთა სელის სახვევი.
+Restores up to %s health when used.,Restores up to %s health when used.,გამოყენებისას აღადგენს ჯანმრთელობის %s-მდე ქულას.
 Inventory,Inventory,ინვენტარი
 Attributes,Attributes,მახასიათებლები
 Available points  ·  %d,Available points  ·  %d,ხელმისაწვდომი ქულები  ·  %d

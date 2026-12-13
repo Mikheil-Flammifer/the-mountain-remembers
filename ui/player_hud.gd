@@ -5,6 +5,8 @@ extends Control
 const Stats = preload("res://actors/components/player_stats.gd")
 const Equipment = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
+const EquipmentInventory = preload("res://gameplay/equipment_inventory.gd")
+const ConsumableDefinition = preload("res://data/consumable_definition.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
 const EMPTY_SHIELD: Texture2D = preload("res://assets/ui/equipment/khevsur_shield_riveted.webp")
 const EMPTY_SWORD: Texture2D = preload("res://assets/ui/equipment/georgian_straight_sword.webp")
@@ -23,6 +25,8 @@ const STAMINA_COLOR := Color("a5bd83")
 var _vitals_back := _panel_style()
 var _stats: Stats
 var _equipment: Equipment
+var _inventory: EquipmentInventory
+var _quick_item: ConsumableDefinition
 var _shown_health: float = 0.0
 var _shown_stamina: float = 0.0
 var _impact_flash: float = 0.0
@@ -35,7 +39,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-func set_actor(stats: Stats, equipment: Equipment) -> void:
+func set_actor(stats: Stats, equipment: Equipment, inventory: EquipmentInventory = null) -> void:
 	if is_instance_valid(_stats):
 		if _stats.changed.is_connected(_on_stats_changed):
 			_stats.changed.disconnect(_on_stats_changed)
@@ -43,8 +47,11 @@ func set_actor(stats: Stats, equipment: Equipment) -> void:
 			_stats.shield_impact.disconnect(_on_shield_impact)
 	if is_instance_valid(_equipment) and _equipment.equipment_changed.is_connected(queue_redraw):
 		_equipment.equipment_changed.disconnect(queue_redraw)
+	if is_instance_valid(_inventory) and _inventory.changed.is_connected(_refresh_quick_item):
+		_inventory.changed.disconnect(_refresh_quick_item)
 	_stats = stats
 	_equipment = equipment
+	_inventory = inventory
 	_impact_flash = 0.0
 	if is_instance_valid(_stats):
 		_shown_health = _stats.health
@@ -53,8 +60,18 @@ func set_actor(stats: Stats, equipment: Equipment) -> void:
 		_stats.shield_impact.connect(_on_shield_impact)
 	if is_instance_valid(_equipment):
 		_equipment.equipment_changed.connect(queue_redraw)
+	if is_instance_valid(_inventory):
+		_inventory.changed.connect(_refresh_quick_item)
+	_refresh_quick_item()
 	set_process(false)
 	queue_redraw()
+
+
+func _refresh_quick_item() -> void:
+	var item: ConsumableDefinition = _inventory.get_quick_item() if is_instance_valid(_inventory) else null
+	if item != _quick_item:
+		_quick_item = item
+		queue_redraw()
 
 
 func _on_stats_changed() -> void:
@@ -125,8 +142,7 @@ func _draw_equipment() -> void:
 	var sword := _get_item(&"right_hand")
 	var guarding := shield != null and _stats.guarding
 
-	_circle(upper, 24, false)
-	draw_line(upper - Vector2(5, 0), upper + Vector2(5, 0), MUTED, 1.0, true)
+	_draw_quick_slot(upper)
 	_draw_slot(left, shield, EMPTY_SHIELD, &"left_hand", &"cycle_shield")
 	_draw_slot(right, sword, EMPTY_SWORD, &"right_hand", &"cycle_sword")
 	if guarding:
@@ -138,6 +154,19 @@ func _draw_equipment() -> void:
 	if shield != null:
 		var hint := tr("%s Guard") % InputLabels.key_label(&"guard_shield")
 		_text(left + Vector2(-51, -50), hint, 11, GUARD_LIGHT if guarding else TEXT, 102, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_quick_slot(center: Vector2) -> void:
+	_circle(center, 24, _quick_item != null)
+	if _quick_item == null:
+		draw_line(center - Vector2(5, 0), center + Vector2(5, 0), MUTED, 1.0, true)
+		return
+	var key := InputLabels.key_label(&"use_quick_item")
+	if _quick_item.hud_icon == null:
+		_key_hint(center, key)
+		return
+	draw_texture_rect(_quick_item.hud_icon, Rect2(center - Vector2(20, 20), Vector2(40, 40)), false)
+	_key_hint(center + Vector2(0, -24), key)
 
 
 func _draw_slot(center: Vector2, item: EquipmentItem, fallback: Texture2D, slot: StringName, action: StringName) -> void:
@@ -166,6 +195,10 @@ func get_equipped_id(slot: StringName) -> StringName:
 func get_equipped_icon(slot: StringName) -> Texture2D:
 	var item := _get_item(slot)
 	return item.hud_icon if item != null else null
+
+
+func get_quick_item_id() -> StringName:
+	return _quick_item.item_id if _quick_item != null else &""
 
 
 func _short_name(item: EquipmentItem, slot: StringName) -> String:

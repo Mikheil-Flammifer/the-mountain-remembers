@@ -1,10 +1,11 @@
 extends Node
-## Per-actor equipment ownership and receipts for placed pickups.
+## Per-actor item ownership and receipts for placed pickups.
 
 signal changed
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ItemDefinition = preload("res://data/item_definition.gd")
+const ConsumableDefinition = preload("res://data/consumable_definition.gd")
 const StableId = preload("res://core/stable_id.gd")
 const SaveService = preload("res://infrastructure/save_service.gd")
 
@@ -37,6 +38,24 @@ func get_carried_items() -> Array[ItemDefinition]:
 		if item != null:
 			items.append(item)
 	return items
+
+
+func get_quick_item() -> ConsumableDefinition:
+	for item_id in _item_ids:
+		var item := _definitions.get(item_id) as ConsumableDefinition
+		if item != null and is_finite(item.heal_amount) and item.heal_amount > 0.0:
+			return item
+	return null
+
+
+## Removes ownership while keeping any recorded world pickup.
+func remove_item(item_id: StringName) -> bool:
+	var index := _item_ids.find(String(item_id))
+	if index < 0:
+		return false
+	_item_ids.remove_at(index)
+	changed.emit()
+	return true
 
 
 func get_item_ids() -> PackedStringArray:
@@ -85,7 +104,10 @@ func can_collect(item: ItemDefinition, pickup_id: StringName) -> bool:
 	var item_id := String(item.item_id)
 	if not StableId.is_valid(item_id):
 		return false
-	if not _item_ids.has(item_id) and _item_ids.size() >= SaveService.MAX_INVENTORY_IDS:
+	var already_owned := _item_ids.has(item_id)
+	if item is ConsumableDefinition and already_owned:
+		return false
+	if not already_owned and _item_ids.size() >= SaveService.MAX_INVENTORY_IDS:
 		return false
 	return pickup_id.is_empty() or (
 		StableId.is_valid(String(pickup_id)) and not has_collected(pickup_id)

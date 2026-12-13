@@ -5,6 +5,7 @@ const Player = preload("res://actors/player/player.gd")
 const StoryProgress = preload("res://story/story_progress.gd")
 const TrainingPanel = preload("res://ui/training_panel.gd")
 const ItemDefinition = preload("res://data/item_definition.gd")
+const ConsumableDefinition = preload("res://data/consumable_definition.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const WeaponDefinition = preload("res://data/weapon_definition.gd")
@@ -259,8 +260,14 @@ func _select_item(index: int) -> void:
 		_details.scroll_vertical = 0
 	_selected = _items[index]
 	_item_name.text = tr(_selected.display_name)
-	_description.visible = not _selected.description.is_empty()
-	_description.text = tr(_selected.description) if _description.visible else ""
+	var description := tr(_selected.description) if not _selected.description.is_empty() else ""
+	var consumable := _selected as ConsumableDefinition
+	if consumable != null and is_finite(consumable.heal_amount) and consumable.heal_amount > 0.0:
+		if not description.is_empty():
+			description += "\n\n"
+		description += tr("Restores up to %s health when used.") % String.num(consumable.heal_amount, 1).trim_suffix(".0")
+	_description.text = description
+	_description.visible = not description.is_empty()
 	_icon.texture = _selected.hud_icon
 	_icon.visible = _icon.texture != null
 	var gear := _get_equippable(_selected)
