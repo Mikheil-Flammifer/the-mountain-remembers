@@ -59,6 +59,9 @@ func _refresh() -> void:
 		&"blocked":
 			text = "%s  ·  %s" % [tr("Blocked"), _attack_hint()]
 			modulate = SAGE
+		&"interrupted":
+			text = "%s  ·  %s" % [tr("Interrupted"), _attack_hint()]
+			modulate = SAGE
 		&"hit":
 			text = "%s  ·  %s" % [tr("Hit"), _attack_hint()]
 			modulate = TERRACOTTA

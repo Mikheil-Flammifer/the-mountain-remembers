@@ -114,6 +114,8 @@ The low stone seat on the same side of the courtyard, closer to the starting edg
 
 Follow the left side of the courtyard past the shield drill. Press **E** at the next partner when **Start sparring** appears. Use **F** to land sword hits, **Q** to guard, and **V** to step out of reach. The partner's readout shows their remaining health and the result. The bout ends at 1 HP for Xizane. Step away or open a menu to leave the bout, and press **E** to try again.
 
+Landing a sword hit during the partner's wind-up interrupts the swing and gives you a brief opening for a follow-up.
+
 ## First story interaction
 
 Walk diagonally forward-left from the starting position toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.

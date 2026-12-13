@@ -10,6 +10,7 @@ const WINDUP_RANGE := 2.1
 @onready var _hurtbox: Hurtbox = $BodyHurtbox
 
 var _bout_active := false
+var _interrupt_left := 0.0
 
 
 func _ready() -> void:
@@ -44,7 +45,8 @@ func _physics_process(delta: float) -> void:
 		if _trainee.stats.health <= 1.0:
 			_end_bout(&"lost")
 			return
-		if _phase == Phase.IDLE:
+		_interrupt_left = maxf(0.0, _interrupt_left - delta)
+		if _phase == Phase.IDLE and _interrupt_left == 0.0:
 			var offset := _trainee.global_position - global_position
 			if absf(offset.y) <= MAX_HEIGHT_DIFFERENCE and Vector2(offset.x, offset.z).length_squared() <= WINDUP_RANGE * WINDUP_RANGE:
 				_begin_swing()
@@ -72,6 +74,10 @@ func _receive_strike(damage: float) -> bool:
 	if not _bout_active or not _can_practice() or _trainee.stats.health <= 1.0 or _health.current_health <= 0.0:
 		return false
 	_health.apply_damage(damage)
+	if _bout_active and _phase == Phase.WINDUP:
+		_reset_strike()
+		_interrupt_left = RECOVERY_TIME
+		_set_cue(&"interrupted")
 	return true
 
 
@@ -83,6 +89,7 @@ func _end_bout(outcome: StringName) -> void:
 	if not _bout_active:
 		return
 	_bout_active = false
+	_interrupt_left = 0.0
 	_hurtbox.set_deferred(&"monitorable", false)
 	_reset_strike()
 	_target.enabled = _has_trainee()

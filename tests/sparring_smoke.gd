@@ -61,7 +61,7 @@ func _run() -> void:
 	for failure in _failures:
 		push_error("FAIL: " + failure)
 	if _failures.is_empty():
-		print("PASS: courtyard sparring (physical E/F/Q/V, voluntary bout, victory, retry, modal cancellation, and nonlethal loss).")
+		print("PASS: courtyard sparring (E/F/Q/V, wind-up interrupt, victory, retry, modal cancellation, and nonlethal loss).")
 	quit(0 if _failures.is_empty() else 1)
 
 
@@ -83,11 +83,20 @@ func _test_defense() -> void:
 
 func _test_victory() -> void:
 	var damage: float = SWORD.damage * _player.stats.strength_multiplier()
-	for hit_index: int in [1, 2]:
-		await _swing()
-		var expected: float = 60.0 - damage * hit_index
-		_check(_partner.is_bout_active() and is_equal_approx(_partner_health.current_health, expected),
-			"Sword swing %d leaves the active partner at %.1f HP, got %.1f." % [hit_index, expected, _partner_health.current_health])
+	var starting_health := _player.stats.health
+	_check(await _wait_for_cue(&"windup"), "The next wind-up gives Xizane a timing window.")
+	await _swing()
+	_check(_partner.is_bout_active() and _partner.get("cue") == &"interrupted"
+		and is_equal_approx(_partner_health.current_health, 60.0 - damage),
+		"A real sword hit during wind-up interrupts the swing and applies normal damage.")
+	var readout := _partner.get_node("SparringReadout") as Label3D
+	_check(readout.text.begins_with(tr("Interrupted")), "The overhead cue confirms the interruption.")
+	_check(await _wait_for_cue(&"windup"), "The partner begins a new swing after interrupt recovery.")
+	await _ticks(20)
+	_check(_player.stats.health == starting_health, "The interrupted strike does not land during the new wind-up.")
+	await _swing()
+	_check(_partner.is_bout_active() and is_equal_approx(_partner_health.current_health, 60.0 - damage * 2.0),
+		"The second hit deals normal damage and the bout continues.")
 	await _swing()
 	_check(await _wait_for_cue(&"won"), "The third real sword hit wins the 60 HP bout.")
 	_check(not _partner.is_bout_active(), "Winning closes the live bout.")
