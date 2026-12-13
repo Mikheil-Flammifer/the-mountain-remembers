@@ -57,6 +57,8 @@ The light sword attack uses the equipped `WeaponDefinition` for reach, damage, a
 
 The courtyard shield drill uses the standard interaction prompt to start one practice swing. The opponent telegraphs the direction at wind-up. The impact checks distance, direction, height, and obstructions. A modal panel or a return to spawn cancels the drill. The drill leaves at least 1 HP and adds no save fields.
 
+The courtyard sparring partner reuses the drill's committed swing and has a separate health component. The bout starts through the normal interaction prompt, and the opponent's hurtbox accepts hits from Xizane's sword during the bout. A retreat beyond the bout area, a modal, or a return to spawn ends the bout. The next bout starts with the partner's health refilled.
+
 ## Validation
 
 Import the project, then:
@@ -68,6 +70,7 @@ godot --headless --path . --script res://tests/sword_attack_smoke.gd
 godot --headless --path . --script res://tests/shield_drill_smoke.gd
 godot --headless --path . --script res://tests/quick_item_smoke.gd
 godot --headless --path . --script res://tests/evade_smoke.gd
+godot --headless --path . --script res://tests/sparring_smoke.gd
 godot --headless --path . --script res://tests/movement_smoke.gd
 godot --headless --path . --script res://tests/settings_smoke.gd
 godot --headless --path . --script res://tests/localization_smoke.gd

@@ -50,15 +50,20 @@ func _bind_player() -> void:
 
 
 func _on_interacted(target: Interactable) -> void:
-	if target != _target or _phase != Phase.IDLE or not _can_practice():
-		return
+	if target == _target:
+		_begin_swing()
+
+
+func _begin_swing() -> bool:
+	if _phase != Phase.IDLE or not _can_practice():
+		return false
 	if _trainee.stats.health <= 1.0:
 		_set_cue(&"rest")
-		return
+		return false
 	var offset := _trainee.global_position - global_position
 	_aim = Vector3(offset.x, 0.0, offset.z).normalized()
 	if _aim.is_zero_approx():
-		return
+		return false
 	var local_aim := global_basis.inverse() * _aim
 	_visual.rotation.y = atan2(-local_aim.x, -local_aim.z)
 	_phase = Phase.WINDUP
@@ -66,6 +71,7 @@ func _on_interacted(target: Interactable) -> void:
 	_target.enabled = false
 	_trainee.interaction.refresh_target()
 	_set_cue(&"windup")
+	return true
 
 
 func _physics_process(delta: float) -> void:
@@ -92,7 +98,7 @@ func _physics_process(delta: float) -> void:
 					_set_cue(outcome)
 		Phase.RECOVERY:
 			if _elapsed >= RECOVERY_TIME:
-				_cancel_drill()
+				_finish_swing()
 				return
 
 	_visual.set_motion_state(0.0, true, 0.0, delta)
@@ -134,17 +140,25 @@ func _on_controls_changed(active: bool) -> void:
 		_cancel_drill()
 
 
+func _finish_swing() -> void:
+	_cancel_drill()
+
+
 func _cancel_drill() -> void:
 	if _phase == Phase.IDLE:
 		return
-	_phase = Phase.IDLE
-	_elapsed = 0.0
-	_aim = Vector3.ZERO
+	_reset_strike()
 	_target.enabled = _has_trainee()
-	_visual.reset_motion()
 	_set_cue(&"ready")
 	if _target.enabled:
 		_trainee.interaction.refresh_target()
+
+
+func _reset_strike() -> void:
+	_phase = Phase.IDLE
+	_elapsed = 0.0
+	_aim = Vector3.ZERO
+	_visual.reset_motion()
 
 
 func _set_cue(value: StringName) -> void:

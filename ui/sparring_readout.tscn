@@ -1,0 +1,25 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/sparring_readout.gd" id="1_readout"]
+
+[node name="SparringReadout" type="Label3D"]
+billboard = 1
+pixel_size = 0.005
+font_size = 36
+outline_size = 7
+outline_modulate = Color(0.07, 0.06, 0.05, 1)
+visibility_range_end = 9.0
+visibility_range_end_margin = 0.75
+script = ExtResource("1_readout")
+
+[node name="OpponentHealth" type="Label3D" parent="."]
+position = Vector3(0, -0.23, 0)
+visible = false
+billboard = 1
+pixel_size = 0.0045
+font_size = 30
+outline_size = 6
+modulate = Color(0.94, 0.89, 0.77, 1)
+outline_modulate = Color(0.07, 0.06, 0.05, 1)
+visibility_range_end = 9.0
+visibility_range_end_margin = 0.75

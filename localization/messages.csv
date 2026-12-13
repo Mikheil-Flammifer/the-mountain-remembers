@@ -278,6 +278,14 @@ Hold shield guard,Hold shield guard,ფარის აწევა
 Light sword attack,Light sword attack,ხმლის მსუბუქი დარტყმა
 Shield drill,Shield drill,ფარით ვარჯიში
 Start shield drill,Start shield drill,ფარით ვარჯიშის დაწყება
+Start sparring,Start sparring,სავარჯიშო ორთაბრძოლის დაწყება
+Sparring,Sparring,სავარჯიშო ორთაბრძოლა
+Move closer,Move closer,მიუახლოვდი
+Attack %s,Attack %s,%s დარტყმა
+Guard %s  ·  Evade %s,Guard %s  ·  Evade %s,%s ფარი  ·  %s თავის არიდება
+You won,You won,გაიმარჯვე
+You lost,You lost,დამარცხდი
+Bout ended,Bout ended,ორთაბრძოლა დასრულდა
 Hold %s to guard,Hold %s to guard,ფარის ასაწევად დააჭირე და გეჭიროს %s
 Blocked,Blocked,დარტყმა მოიგერიე
 Hit,Hit,დარტყმა მიიღე
