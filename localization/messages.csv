@@ -282,7 +282,10 @@ Start sparring,Start sparring,სავარჯიშო ორთაბრძ�
 Sparring,Sparring,სავარჯიშო ორთაბრძოლა
 Move closer,Move closer,მიუახლოვდი
 Attack %s,Attack %s,%s დარტყმა
-Guard %s  ·  Evade %s,Guard %s  ·  Evade %s,%s ფარი  ·  %s თავის არიდება
+Quick strike,Quick strike,სწრაფი დარტყმა
+Interrupt %s  ·  Guard %s  ·  Evade %s,Interrupt %s  ·  Guard %s  ·  Evade %s,%s შეწყვეტა  ·  %s ფარი  ·  %s თავის არიდება
+Heavy strike,Heavy strike,ძლიერი დარტყმა
+Evade %s  ·  Guard %s (%d stamina),Evade %s  ·  Guard %s (%d stamina),%s თავის არიდება  ·  %s ფარი (%d გამძლეობა)
 You won,You won,გაიმარჯვე
 You lost,You lost,დამარცხდი
 Bout ended,Bout ended,ორთაბრძოლა დასრულდა

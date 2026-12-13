@@ -22,6 +22,8 @@ var cue: StringName = &"ready"
 var _trainee: Player
 var _phase := Phase.IDLE
 var _elapsed := 0.0
+var _windup_time := WINDUP_TIME
+var _recovery_time := RECOVERY_TIME
 var _aim := Vector3.ZERO
 var _sight_query := PhysicsRayQueryParameters3D.new()
 
@@ -54,7 +56,11 @@ func _on_interacted(target: Interactable) -> void:
 		_begin_swing()
 
 
-func _begin_swing() -> bool:
+func _begin_swing(
+	windup_cue: StringName = &"windup",
+	windup_time: float = WINDUP_TIME,
+	recovery_time: float = RECOVERY_TIME,
+) -> bool:
 	if _phase != Phase.IDLE or not _can_practice():
 		return false
 	if _trainee.stats.health <= 1.0:
@@ -68,9 +74,11 @@ func _begin_swing() -> bool:
 	_visual.rotation.y = atan2(-local_aim.x, -local_aim.z)
 	_phase = Phase.WINDUP
 	_elapsed = 0.0
+	_windup_time = windup_time
+	_recovery_time = recovery_time
 	_target.enabled = false
 	_trainee.interaction.refresh_target()
-	_set_cue(&"windup")
+	_set_cue(windup_cue)
 	return true
 
 
@@ -86,7 +94,7 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	match _phase:
 		Phase.WINDUP:
-			if _elapsed >= WINDUP_TIME:
+			if _elapsed >= _windup_time:
 				_phase = Phase.SWING
 				_elapsed = 0.0
 		Phase.SWING:
@@ -97,14 +105,15 @@ func _physics_process(delta: float) -> void:
 				if _phase == Phase.RECOVERY:
 					_set_cue(outcome)
 		Phase.RECOVERY:
-			if _elapsed >= RECOVERY_TIME:
+			if _elapsed >= _recovery_time:
 				_finish_swing()
 				return
 
 	_visual.set_motion_state(0.0, true, 0.0, delta)
 	match _phase:
 		Phase.WINDUP:
-			_visual.apply_sword_attack_pose(Vector2(0.0, minf(_elapsed / 0.22, 1.0)))
+			var raise_time := 0.22 * (_windup_time / WINDUP_TIME)
+			_visual.apply_sword_attack_pose(Vector2(0.0, minf(_elapsed / raise_time, 1.0)))
 		Phase.SWING:
 			_visual.apply_sword_attack_pose(Vector2(_elapsed / SWING_TIME, 1.0))
 		Phase.RECOVERY:
@@ -112,6 +121,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _resolve_impact() -> StringName:
+	return _apply_impact(PRACTICE_DAMAGE)
+
+
+func _apply_impact(damage: float, guard_cost: Variant = null) -> StringName:
 	var offset := _trainee.global_position - global_position
 	var horizontal := Vector3(offset.x, 0.0, offset.z)
 	if absf(offset.y) > MAX_HEIGHT_DIFFERENCE or horizontal.length_squared() > REACH * REACH \
@@ -121,10 +134,10 @@ func _resolve_impact() -> StringName:
 	_sight_query.to = _trainee.global_position + STRIKE_HEIGHT
 	if not get_world_3d().direct_space_state.intersect_ray(_sight_query).is_empty():
 		return &"missed"
-	var damage := minf(PRACTICE_DAMAGE, _trainee.stats.health - 1.0)
-	if damage <= 0.0:
+	var practice_damage := minf(damage, _trainee.stats.health - 1.0)
+	if practice_damage <= 0.0:
 		return &"rest"
-	return &"blocked" if _trainee.receive_attack_from(damage, global_position) else &"hit"
+	return &"blocked" if _trainee.receive_attack_from(practice_damage, global_position, guard_cost) else &"hit"
 
 
 func _has_trainee() -> bool:

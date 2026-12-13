@@ -3,6 +3,7 @@ extends SceneTree
 
 const MAIN = preload("res://scenes/main/main.tscn")
 const Player = preload("res://actors/player/player.gd")
+const Partner = preload("res://scenes/gameplay/sparring_partner.gd")
 const Health = preload("res://components/health_component.gd")
 const Hurtbox = preload("res://components/hurtbox_component.gd")
 const SHIELD = preload("res://items/definitions/khevsur_shield_riveted.tres")
@@ -11,8 +12,9 @@ const APPROACH := Vector3(-10.75, 0.03, -0.15)
 
 var _scene: Node3D
 var _player: Player
-var _partner: Node3D
+var _partner: Partner
 var _partner_health: Health
+var _readout: Label3D
 var _failures: Array[String] = []
 
 
@@ -32,9 +34,10 @@ func _run() -> void:
 	root.add_child(_scene)
 	current_scene = _scene
 	_player = _scene.get_node("Xizane")
-	_partner = _scene.get_node_or_null("SparringPartner")
+	_partner = _scene.get_node_or_null("SparringPartner") as Partner
 	if _partner != null:
 		_partner_health = _partner.get_node_or_null("HealthComponent") as Health
+		_readout = _partner.get_node("SparringReadout") as Label3D
 	_check(_partner_health != null, "The courtyard has a sparring partner with its own health component.")
 	if _partner_health != null:
 		_check(_partner.get_node_or_null("BodyHurtbox") is Hurtbox and _partner_health.max_health == 60.0,
@@ -48,6 +51,7 @@ func _run() -> void:
 		if await _begin_bout():
 			await _test_defense()
 			await _test_victory()
+			await _test_heavy_guard()
 			await _test_retry_and_cancel()
 			await _test_loss()
 	_check(progress.get_discoveries().is_empty() and not FileAccess.file_exists(progress.save_path),
@@ -61,7 +65,7 @@ func _run() -> void:
 	for failure in _failures:
 		push_error("FAIL: " + failure)
 	if _failures.is_empty():
-		print("PASS: courtyard sparring (E/F/Q/V, wind-up interrupt, victory, retry, modal cancellation, and nonlethal loss).")
+		print("PASS: courtyard sparring (quick interrupts, heavy block/guard break/evade, bilingual rebound hints, victory, cancellation, and nonlethal loss).")
 	quit(0 if _failures.is_empty() else 1)
 
 
@@ -73,9 +77,11 @@ func _test_defense() -> void:
 	_check(_player.stats.health == starting_health and is_equal_approx(_player.stats.stamina, stamina - SHIELD.guard_stamina_cost),
 		"The block preserves HP and charges the equipped shield's stamina cost once.")
 	_key(KEY_Q, false)
-	_check(await _wait_for_cue(&"windup"), "The partner winds up another strike when the bout continues.")
+	_check(await _wait_for_cue(&"heavy_windup"), "The quick strike is followed by a heavy wind-up.")
+	_check(_readout.text.begins_with("Heavy strike\n") and _readout.text.contains("34 stamina"),
+		"The warning distinguishes the strike and tells the player the block cost.")
 	await _tap(KEY_V)
-	_check(await _wait_for_cue(&"missed"), "A physical V retreat makes the committed return strike miss.")
+	_check(await _wait_for_cue(&"missed"), "A physical V retreat makes the committed heavy strike miss.")
 	_check(_partner.is_bout_active() and _player.stats.health == starting_health,
 		"The retreat preserves HP and stays within the live sparring bout.")
 	await _approach()
@@ -89,24 +95,62 @@ func _test_victory() -> void:
 	_check(_partner.is_bout_active() and _partner.get("cue") == &"interrupted"
 		and is_equal_approx(_partner_health.current_health, 60.0 - damage),
 		"A real sword hit during wind-up interrupts the swing and applies normal damage.")
-	var readout := _partner.get_node("SparringReadout") as Label3D
-	_check(readout.text.begins_with(tr("Interrupted")), "The overhead cue confirms the interruption.")
-	_check(await _wait_for_cue(&"windup"), "The partner begins a new swing after interrupt recovery.")
+	_check(_readout.text.begins_with(tr("Interrupted")), "The overhead cue confirms the interruption.")
+	_check(await _wait_for_cue(&"heavy_windup"), "Interrupting a quick strike leads to a heavy after recovery.")
 	await _ticks(20)
 	_check(_player.stats.health == starting_health, "The interrupted strike does not land during the new wind-up.")
 	await _swing()
-	_check(_partner.is_bout_active() and is_equal_approx(_partner_health.current_health, 60.0 - damage * 2.0),
-		"The second hit deals normal damage and the bout continues.")
+	_check(_partner.is_bout_active() and _partner.cue == &"heavy_windup"
+		and is_equal_approx(_partner_health.current_health, 60.0 - damage * 2.0),
+		"A sword hit still deals damage while the heavy wind-up continues.")
 	await _swing()
 	_check(await _wait_for_cue(&"won"), "The third real sword hit wins the 60 HP bout.")
 	_check(not _partner.is_bout_active(), "Winning closes the live bout.")
 	_check(await _wait_for_prompt(), "The interaction prompt returns after victory.")
 
 
+func _test_heavy_guard() -> void:
+	if not (await _begin_bout()):
+		return
+	_player.stats.rest()
+	var starting_health := _player.stats.health
+	_key(KEY_Q, true)
+	_check(await _wait_for_cue(&"blocked"), "Retry starts with the normal guardable strike.")
+	_check(await _wait_for_cue(&"heavy_windup"), "The partner telegraphs the next heavy strike.")
+	_player.stats.rest()
+	_check(await _wait_for_cue(&"blocked"), "A raised shield can stop a heavy strike with enough stamina.")
+	_check(_player.stats.health == starting_health
+		and is_equal_approx(_player.stats.stamina, _player.stats.max_stamina() - Partner.HEAVY_GUARD_COST),
+		"The heavy hit spends its advertised stamina exactly once and preserves HP.")
+	await _ticks(45)
+	_check(_partner.cue == &"blocked", "A heavy strike leaves a longer recovery opening than a quick strike.")
+	_check(await _wait_for_cue(&"windup"), "A heavy strike is followed by a quick strike.")
+	_check(await _wait_for_cue(&"blocked"), "The next quick strike remains guardable.")
+	_check(await _wait_for_cue(&"heavy_windup"), "Another heavy wind-up follows the quick strike.")
+	await _ticks(50)
+	var remaining_stamina := 25.0
+	_check(_player.stats.spend_stamina(_player.stats.stamina - remaining_stamina),
+		"The fixture leaves stamina for a quick guard but too little for a heavy guard.")
+	_check(await _wait_for_cue(&"hit"), "The second heavy strike breaks the low-stamina guard.")
+	_check(_player.stats.health == starting_health - Partner.HEAVY_DAMAGE and _player.stats.stamina == 0.0,
+		"Breaking guard spends the remaining stamina and applies heavy damage once.")
+	_key(KEY_Q, false)
+	await _tap(KEY_R)
+	_check(not _partner.is_bout_active() and _partner.cue == &"ended",
+		"Physical R ends the bout and clears the pending recovery.")
+	await _approach()
+
+
 func _test_retry_and_cancel() -> void:
+	_player.stats.rest()
 	if not (await _begin_bout()):
 		return
 	_check(_partner_health.current_health == 60.0, "Retry starts a fresh partner health pool.")
+	_key(KEY_Q, true)
+	_check(await _wait_for_cue(&"blocked"), "The remap fixture blocks the quick strike.")
+	_key(KEY_Q, false)
+	_check(await _wait_for_cue(&"heavy_windup"), "The remap fixture is in a heavy wind-up.")
+	await _test_heavy_hint()
 	var health := _player.stats.health
 	await _tap(KEY_J)
 	var story := _scene.get_node("StorySession")
@@ -118,6 +162,23 @@ func _test_retry_and_cancel() -> void:
 	await _tap(KEY_ESCAPE)
 	_check(story.get_mode().is_empty() and _player.camera_rig.is_control_active(), "The journal closes and restores exploration input.")
 	_check(await _wait_for_prompt(), "The interaction prompt returns after cancellation.")
+
+
+func _test_heavy_hint() -> void:
+	var settings := root.get_node("GameSettings")
+	var localization := root.get_node("Localization")
+	settings.settings_path = _scene.get_node("StoryProgress").save_path.get_base_dir().path_join("game_settings.cfg")
+	var defaults: Dictionary = settings.get_preferences()
+	var remapped := defaults.duplicate(true)
+	remapped["bindings"]["evade"] = KEY_G
+	_check(settings.apply_and_save(remapped) == OK, "The evade remap succeeds in an isolated settings file.")
+	_check(localization.set_language("ka", false), "Georgian loads during the bout.")
+	await _ticks(2)
+	_check(_readout.text.begins_with("ძლიერი დარტყმა\n")
+		and _readout.text.contains("G თავის არიდება") and _readout.text.contains("34 გამძლეობა"),
+		"The visible heavy warning updates to Georgian and the new evade binding during the wind-up.")
+	localization.set_language("en", false)
+	_check(settings.apply_and_save(defaults) == OK, "Original bindings are restored for the remaining tests.")
 
 
 func _test_loss() -> void:

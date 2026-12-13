@@ -59,6 +59,13 @@ The courtyard shield drill uses the standard interaction prompt to start one pra
 
 The courtyard sparring partner reuses the drill's committed swing and has a separate health component. The bout starts through the normal interaction prompt, and the opponent's hurtbox accepts hits from Xizane's sword during the bout. A retreat beyond the bout area, a modal, or a return to spawn ends the bout. The next bout starts with the partner's health refilled.
 
+Each bout starts with a quick strike and alternates with a heavy strike. Both use the same facing, range, height, obstruction, and nonlethal checks as the drill. The heavy strike passes an explicit guard cost through the normal directional hit API. The overhead cues show the current controls in English or Georgian.
+
+| Strike | Wind-up | Damage | Stamina to block | Recovery | Interrupted by a sword hit |
+|---|---:|---:|---|---:|---|
+| Quick | 0.90 s | 12 HP | Equipped shield cost | 0.65 s | Yes, during wind-up |
+| Heavy | 1.35 s | 22 HP | 34 | 1.05 s | A winning hit ends the bout |
+
 ## Validation
 
 Import the project, then:

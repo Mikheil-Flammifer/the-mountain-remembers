@@ -114,7 +114,7 @@ The low stone seat on the same side of the courtyard, closer to the starting edg
 
 Follow the left side of the courtyard past the shield drill. Press **E** at the next partner when **Start sparring** appears. Use **F** to land sword hits, **Q** to guard, and **V** to step out of reach. The partner's readout shows their remaining health and the result. The bout ends at 1 HP for Xizane. Step away or open a menu to leave the bout, and press **E** to try again.
 
-Landing a sword hit during the partner's wind-up interrupts the swing and gives you a brief opening for a follow-up.
+The partner alternates quick and heavy strikes. Land **F** during a quick wind-up to interrupt it. During a heavy wind-up, **V** steps out of reach or **Q** blocks when you have at least **34 stamina**. Sword hits still deal damage during a heavy wind-up. A heavy swing leaves more time to counter after it lands or misses.
 
 ## First story interaction
 
@@ -130,7 +130,7 @@ The main game saves journal discoveries, Xizane's equipment choices, and his che
 
 The humanoid visual is separate from movement and camera code. It uses one skeleton for the body and garments, with bone sockets for rigid headgear, sword, and shield. A garment hides the body regions it covers, then restores them when removed. Item definitions are shared resources; each actor owns its own equipped state.
 
-Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. The sword and shield are visual attachment demonstrations; attack and block gameplay are not implemented.
+Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. The sword and shield remain attached to the same rig during attacks and blocks.
 
 The default equipment is a **mail coif, mail coat, curved sword, and riveted shield**. Keys 1–4 toggle the four slots while the cursor is captured. Left Arrow switches shields, Right Arrow switches swords, 6 cycles garments, and 8 switches headgear. Removing an item preserves its selected design. The main game restores those selections and their on/off states after restart. **R** returns to spawn with the current loadout. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
 

@@ -235,7 +235,7 @@ func _receive_body_damage(damage: float) -> bool:
 
 
 ## Uses the visible character's facing to classify a directional impact.
-func receive_attack_from(damage: float, source_position: Vector3) -> bool:
+func receive_attack_from(damage: float, source_position: Vector3, guard_cost: Variant = null) -> bool:
 	var offset := source_position - global_position
 	if not offset.is_finite():
 		return receive_hit(damage)
@@ -244,7 +244,7 @@ func receive_attack_from(damage: float, source_position: Vector3) -> bool:
 	offset.y = 0.0
 	var shield_contact := forward.is_finite() and not forward.is_zero_approx() and not offset.is_zero_approx() \
 		and forward.normalized().dot(offset.normalized()) >= SHIELD_GUARD_MIN_DOT
-	return receive_hit(damage, shield_contact)
+	return receive_hit(damage, shield_contact, guard_cost)
 
 
 ## A confirmed shield contact can block damage and spend stamina on impact.

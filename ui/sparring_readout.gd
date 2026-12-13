@@ -3,6 +3,7 @@ extends Label3D
 
 const InputLabels = preload("res://settings/input_labels.gd")
 const Health = preload("res://components/health_component.gd")
+const SparringPartner = preload("res://scenes/gameplay/sparring_partner.gd")
 const CREAM := Color(0.94, 0.89, 0.77)
 const BRASS := Color(1.0, 0.74, 0.34)
 const SAGE := Color(0.72, 0.90, 0.75)
@@ -54,8 +55,13 @@ func _refresh() -> void:
 		&"active":
 			text = _attack_hint()
 		&"windup":
-			text = tr("Guard %s  ·  Evade %s") % [InputLabels.key_label(&"guard_shield"), InputLabels.key_label(&"evade")]
+			text = "%s\n%s" % [tr("Quick strike"), tr("Interrupt %s  ·  Guard %s  ·  Evade %s") % [
+				InputLabels.key_label(&"light_attack"), InputLabels.key_label(&"guard_shield"), InputLabels.key_label(&"evade")]]
 			modulate = BRASS
+		&"heavy_windup":
+			text = "%s\n%s" % [tr("Heavy strike"), tr("Evade %s  ·  Guard %s (%d stamina)") % [
+				InputLabels.key_label(&"evade"), InputLabels.key_label(&"guard_shield"), SparringPartner.HEAVY_GUARD_COST]]
+			modulate = TERRACOTTA
 		&"blocked":
 			text = "%s  ·  %s" % [tr("Blocked"), _attack_hint()]
 			modulate = SAGE

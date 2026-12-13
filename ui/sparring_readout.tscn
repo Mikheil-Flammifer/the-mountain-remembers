@@ -4,6 +4,7 @@
 
 [node name="SparringReadout" type="Label3D"]
 billboard = 1
+vertical_alignment = 2
 pixel_size = 0.005
 font_size = 36
 outline_size = 7
