@@ -24,9 +24,10 @@ func _run() -> void:
 	_check(DirAccess.make_dir_recursive_absolute(_dir) == OK, "Isolated settings directory")
 	_settings.set("settings_path", _dir.path_join("game.cfg"))
 	var defaults: Dictionary = _settings.call("get_defaults")
-	_check(defaults["bindings"].size() == 21 and defaults["bindings"]["light_attack"] == KEY_F
-		and defaults["bindings"]["open_inventory"] == KEY_I and defaults["bindings"]["use_quick_item"] == KEY_C,
-		"All gameplay actions have default keys, including the quick item")
+	_check(defaults["bindings"].size() == 22 and defaults["bindings"]["light_attack"] == KEY_F
+		and defaults["bindings"]["open_inventory"] == KEY_I and defaults["bindings"]["use_quick_item"] == KEY_C
+		and defaults["bindings"]["evade"] == KEY_V,
+		"All gameplay actions have default keys, including the evasive step")
 	_check(defaults["bindings"]["cycle_shield"] == KEY_LEFT and defaults["bindings"]["cycle_sword"] == KEY_RIGHT, "Arrow keys select shield and sword")
 	_check_equipment_binding_upgrade(defaults)
 	_check(_settings.call("load_preferences") == ERR_FILE_NOT_FOUND, "Missing preferences use defaults")
@@ -210,9 +211,11 @@ func _check_equipment_binding_upgrade(defaults: Dictionary) -> void:
 	config.erase_section_key("keyboard", "light_attack")
 	config.erase_section_key("keyboard", "open_inventory")
 	config.erase_section_key("keyboard", "use_quick_item")
+	config.erase_section_key("keyboard", "evade")
 	config.set_value("keyboard", "move_forward", KEY_F)
 	config.set_value("keyboard", "move_left", KEY_I)
 	config.set_value("keyboard", "move_right", KEY_C)
+	config.set_value("keyboard", "move_backward", KEY_V)
 	config.save(path)
 	_settings.call("load_preferences")
 	bindings = _settings.call("get_preferences")["bindings"]
@@ -222,6 +225,8 @@ func _check_equipment_binding_upgrade(defaults: Dictionary) -> void:
 		"An older custom I binding stays assigned when the inventory is added.")
 	_check(bindings["move_right"] == KEY_C and bindings["use_quick_item"] != KEY_C,
 		"An older custom C binding stays assigned when the quick item is added.")
+	_check(bindings["move_backward"] == KEY_V and bindings["evade"] != KEY_V,
+		"An older custom V binding stays assigned when the evasive step is added.")
 
 	var rebound := defaults.duplicate(true)
 	rebound["bindings"]["cycle_shield"] = KEY_5

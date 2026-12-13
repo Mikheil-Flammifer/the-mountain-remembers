@@ -30,6 +30,7 @@ Edit `data/characters/xizane.tres` to tune Xizane's health, stamina, strength mu
 | Ground sprint with actual movement | 18 per second |
 | Successful jump | 15 |
 | Light sword attack | Set by the equipped weapon definition |
+| Successful evasive step | 22 |
 | Confirmed hit on a raised equipped shield | 20 on the current shields, set by each definition |
 | Raising/holding shield without impact | 0 |
 | Walking, standing, pushing into a wall | 0 |
@@ -41,6 +42,8 @@ The courtyard rest point uses the normal interaction prompt and calls `PlayerSta
 A `ConsumableDefinition` sets the amount healed by a carried supply. The field dressing restores up to 35 HP when used with **C**. Its inventory entry is consumed only when a living player has health to recover, and its placed pickup receipt remains in the existing save.
 
 Hold Q to guard (remappable in F1). The shield follows a blended left-arm pose over locomotion. Guarding prevents sprinting and holding the shield costs zero stamina. A confirmed shield contact passed to `player.receive_hit(damage, shield_contact, guard_cost)` can spend stamina when the shield is equipped, raised, and controls are active. If stamina is insufficient, the impact consumes the remainder and damage passes through. Unblocked hits reduce health.
+
+Press **V** while grounded to make a short, committed step. Hold a direction to move with camera-relative steering or release movement keys to step backward. The step uses normal body collision. In the shield drill, move beyond the swing's reach or arc before impact. Author Xizane's speed, duration, and stamina cost in the character definition.
 
 `ShieldDefinition` extends the shared equipment Resource. Set `guard_stamina_cost` on the shield's `.tres` in `items/definitions/`. When a hit supplies an explicit cost, it takes precedence over the equipment value. A legacy shield uses the standard cost. The three current shields all author a cost of 20 stamina.
 
@@ -64,6 +67,7 @@ godot --headless --path . --script res://tests/hitbox_smoke.gd
 godot --headless --path . --script res://tests/sword_attack_smoke.gd
 godot --headless --path . --script res://tests/shield_drill_smoke.gd
 godot --headless --path . --script res://tests/quick_item_smoke.gd
+godot --headless --path . --script res://tests/evade_smoke.gd
 godot --headless --path . --script res://tests/movement_smoke.gd
 godot --headless --path . --script res://tests/settings_smoke.gd
 godot --headless --path . --script res://tests/localization_smoke.gd

@@ -20,12 +20,20 @@ const EquipmentItem = preload("res://items/equipment_item.gd")
 @export_range(0.0, 10.0, 0.01, "or_greater") var regen_delay: float = 0.85
 @export_range(0.0, 100.0, 0.1, "or_greater") var sprint_recovery_threshold: float = 25.0
 
+@export_group("Evade")
+@export_range(0.1, 100.0, 0.1, "or_greater") var evade_cost: float = 22.0
+@export_range(0.1, 20.0, 0.1, "or_greater") var evade_speed: float = 8.5
+@export_range(0.01, 1.0, 0.01, "or_greater") var evade_duration: float = 0.24
+
 @export_group("Appearance")
 @export var starting_equipment: Array[EquipmentItem] = []
 
 
 func has_valid_tuning() -> bool:
-	for value: float in [base_health, base_stamina, base_strength_multiplier, sprint_drain_per_second, jump_cost, regen_per_second]:
+	for value: float in [
+		base_health, base_stamina, base_strength_multiplier, sprint_drain_per_second, jump_cost, regen_per_second,
+		evade_cost, evade_speed, evade_duration,
+	]:
 		if not is_finite(value) or value <= 0.0:
 			return false
 	for value: float in [health_per_level, stamina_per_level, strength_per_level, regen_delay, sprint_recovery_threshold]:

@@ -47,6 +47,9 @@ signal returned_to_spawn
 
 var _spawn_transform: Transform3D
 var _initial_visual_yaw: float
+var _evade_direction := Vector3.ZERO
+var _evade_speed := 0.0
+var _evade_time_left := 0.0
 
 
 func _ready() -> void:
@@ -58,9 +61,10 @@ func _ready() -> void:
 	inventory.restore(PackedStringArray(), PackedStringArray(), equipment.get_starting_items())
 	if not interaction.interacted.is_connected(_on_interacted):
 		interaction.interacted.connect(_on_interacted)
-	camera_rig.control_state_changed.connect(_on_attack_controls_changed)
+	camera_rig.control_state_changed.connect(_on_controls_changed)
 	equipment.equipment_changed.connect(_on_attack_equipment_changed)
 	stats.health_depleted.connect(sword_attack.cancel)
+	stats.health_depleted.connect(_end_evade)
 
 
 func get_equipment_definitions() -> Array[EquipmentItem]:
@@ -76,6 +80,8 @@ func _physics_process(delta: float) -> void:
 	if controls_active and Input.is_action_just_pressed("reset_player"):
 		reset_to_spawn()
 		return
+	if is_evading() and (not controls_active or not movement.is_grounded()):
+		_end_evade()
 	if controls_active:
 		for action: StringName in EQUIPMENT_ACTIONS:
 			if Input.is_action_just_pressed(action):
@@ -90,24 +96,36 @@ func _physics_process(delta: float) -> void:
 			equipment.cycle_slot(&"head", head_variants)
 
 	var guard_requested := controls_active and Input.is_action_pressed(&"guard_shield") and equipment.get_equipped_item(&"left_hand") != null
-	var started_attack := controls_active and not guard_requested and movement.is_grounded() \
+	var input_vector := Vector2.ZERO
+	var started_evade := false
+	if controls_active and not is_evading() and not sword_attack.is_attacking():
+		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+		if not guard_requested and Input.is_action_just_pressed(&"evade"):
+			started_evade = _start_evade(input_vector)
+	var evading := is_evading()
+	var started_attack := controls_active and not evading and not guard_requested and movement.is_grounded() \
 		and Input.is_action_just_pressed(&"light_attack") and _start_sword_attack()
 	var attacking := sword_attack.is_attacking()
-	if controls_active and not attacking and Input.is_action_just_pressed(&"use_quick_item"):
+	var movement_enabled := controls_active and not attacking and not evading
+	if movement_enabled and Input.is_action_just_pressed(&"use_quick_item"):
 		use_quick_item()
-	var movement_enabled := controls_active and not attacking
-	var guarding := guard_requested and not attacking
+	var guarding := guard_requested and not attacking and not evading
 	stats.set_guarding(guarding)
-	var input_vector := Vector2.ZERO
-	if movement_enabled:
-		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
-	var direction := camera_rig.movement_direction(input_vector)
-	var sprint_requested := not input_vector.is_zero_approx() and Input.is_action_pressed("sprint")
+	var direction := _evade_direction if evading else camera_rig.movement_direction(input_vector)
+	var sprint_requested := movement_enabled and not input_vector.is_zero_approx() and Input.is_action_pressed("sprint")
 	var sprinting := movement.is_grounded() and sprint_requested and not guarding and stats.can_sprint()
 	var speed := sprint_speed if sprinting else walk_speed
+	if evading:
+		speed = _evade_speed * minf(_evade_time_left / delta, 1.0)
 	var jump_pressed := movement_enabled and Input.is_action_just_pressed(&"jump")
 	var jump_held := movement_enabled and Input.is_action_pressed(&"jump")
-	var jumped := movement.step(delta, direction, speed, movement_enabled, jump_pressed, jump_held, stats.try_jump)
+	var jumped := movement.step(delta, direction, speed, movement_enabled or evading,
+		jump_pressed, jump_held, stats.try_jump, evading)
+	if evading:
+		if not movement.is_grounded() or _evade_time_left <= delta:
+			_end_evade()
+		else:
+			_evade_time_left -= delta
 	if attacking and not started_attack:
 		if controls_active and movement.is_grounded():
 			sword_attack.advance(delta)
@@ -118,7 +136,7 @@ func _physics_process(delta: float) -> void:
 	var real_motion := get_real_velocity()
 	real_motion.y = 0.0
 	var travel_speed := real_motion.length()
-	if not jumped and not started_attack:
+	if not jumped and not started_attack and not started_evade:
 		stats.update_stamina(delta, sprinting and travel_speed > 0.1, sprint_requested)
 	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, guarding)
 	if sword_attack.is_attacking():
@@ -127,6 +145,33 @@ func _physics_process(delta: float) -> void:
 		var facing := real_motion if travel_speed > 0.15 else direction
 		if not facing.is_zero_approx():
 			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, _facing_yaw(facing), Damping.weight(turn_speed, delta))
+
+
+func is_evading() -> bool:
+	return _evade_time_left > 0.0
+
+
+func _start_evade(input_vector: Vector2) -> bool:
+	if stats.health <= 0.0 or not movement.is_grounded():
+		return false
+	var forward := camera_rig.movement_direction(Vector2.UP)
+	var backward := input_vector.is_zero_approx()
+	var direction := -forward if backward else camera_rig.movement_direction(input_vector).normalized()
+	if not direction.is_finite() or direction.is_zero_approx() or not stats.try_evade():
+		return false
+	_evade_direction = direction
+	_evade_speed = stats.evade_speed()
+	_evade_time_left = stats.evade_duration()
+	visual_root.rotation.y = _facing_yaw(forward if backward else direction)
+	return true
+
+
+func _end_evade() -> void:
+	if not is_evading():
+		return
+	_evade_time_left = 0.0
+	velocity.x = 0.0
+	velocity.z = 0.0
 
 
 func _start_sword_attack() -> bool:
@@ -144,8 +189,9 @@ func _facing_yaw(direction: Vector3) -> float:
 	return atan2(-local_direction.x, -local_direction.z)
 
 
-func _on_attack_controls_changed(active: bool) -> void:
+func _on_controls_changed(active: bool) -> void:
 	if not active:
+		_end_evade()
 		sword_attack.cancel()
 
 
@@ -154,6 +200,7 @@ func _on_attack_equipment_changed() -> void:
 
 
 func _reset_movement() -> void:
+	_end_evade()
 	stats.set_guarding(false)
 	sword_attack.cancel()
 	movement.reset_motion()
@@ -166,7 +213,7 @@ func _on_interacted(target: Interactable) -> void:
 
 
 func use_quick_item() -> bool:
-	if not is_node_ready() or not camera_rig.is_control_active() or sword_attack.is_attacking():
+	if not is_node_ready() or not camera_rig.is_control_active() or sword_attack.is_attacking() or is_evading():
 		return false
 	if stats.health <= 0.0 or stats.health >= stats.max_health():
 		return false

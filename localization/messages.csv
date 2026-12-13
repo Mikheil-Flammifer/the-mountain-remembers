@@ -38,7 +38,7 @@ Courtyard prototype  /  Khevsurian equipment study,Courtyard prototype  /  Khevs
 -- FPS,-- FPS,-- კადრი/წმ
 %d FPS,%d FPS,%d კადრი/წმ
 0.5 s sample,0.5 s sample,"განახლება: 0,5 წმ"
-WASD Move   Shift Run   Space Jump   Mouse Look   Wheel Zoom   E Interact   J Journal   F3 Camera zone,WASD Move   Shift Run   Space Jump   Mouse Look   Wheel Zoom   E Interact   J Journal   F3 Camera zone,WASD მოძრაობა   Shift სირბილი   Space ნახტომი   მაუსი ხედვა   ბორბალი მასშტაბი   E ურთიერთქმედება   J ჩანაწერები   F3 კამერის არე
+WASD Move   Shift Run   Space Jump   V Evade   Mouse Look   Wheel Zoom   E Interact   J Journal   F3 Camera zone,WASD Move   Shift Run   Space Jump   V Evade   Mouse Look   Wheel Zoom   E Interact   J Journal   F3 Camera zone,WASD მოძრაობა   Shift სირბილი   Space ნახტომი   V თავის არიდება   მაუსი ხედვა   ბორბალი მასშტაბი   E ურთიერთქმედება   J ჩანაწერები   F3 კამერის არე
 "Toggle: 1 Hat   2 Sword   3 Shield   4 Garment
 Change style: 5 Shield   6 Garment   7 Sword  |  F7 Weapon parts","Toggle: 1 Hat   2 Sword   3 Shield   4 Garment
 Change style: 5 Shield   6 Garment   7 Sword  |  F7 Weapon parts","აღჭურვა/მოხსნა: 1 ქუდი   2 ხმალი   3 ფარი   4 სამოსი
@@ -248,7 +248,7 @@ Part labels for the equipped weapon.,Part labels for the equipped weapon.,აღ
 "Close  [%s / Esc]","Close  [%s / Esc]","დახურვა  [%s / Esc]"
 "Mouse captured  |  Esc releases cursor  |  %s returns to the start","Mouse captured  |  Esc releases cursor  |  %s returns to the start","მაუსი მართავს ხედვას  |  Esc ათავისუფლებს კურსორს  |  %s საწყის ადგილას დაბრუნება"
 "Settings open  |  Apply or cancel to return","Settings open  |  Apply or cancel to return","პარამეტრები გახსნილია  |  დასაბრუნებლად გამოიყენეთ ან გააუქმეთ ცვლილებები"
-"%s Move   %s Run   %s Jump   Mouse Look   Wheel Zoom   %s Interact   %s Journal   F1 Settings   F3 Camera zone","%s Move   %s Run   %s Jump   Mouse Look   Wheel Zoom   %s Interact   %s Journal   F1 Settings   F3 Camera zone","%s მოძრაობა   %s სირბილი   %s ნახტომი   მაუსი ხედვა   ბორბალი მასშტაბი   %s ურთიერთქმედება   %s ჩანაწერები   F1 პარამეტრები   F3 კამერის არე"
+"%s Move   %s Run   %s Jump   %s Evade   Mouse Look   Wheel Zoom   %s Interact   %s Journal   F1 Settings   F3 Camera zone","%s Move   %s Run   %s Jump   %s Evade   Mouse Look   Wheel Zoom   %s Interact   %s Journal   F1 Settings   F3 Camera zone","%s მოძრაობა   %s სირბილი   %s ნახტომი   %s თავის არიდება   მაუსი ხედვა   ბორბალი მასშტაბი   %s ურთიერთქმედება   %s ჩანაწერები   F1 პარამეტრები   F3 კამერის არე"
 "Toggle: %s Headgear   %s Sword   %s Shield   %s Garment
 Style: %s Shield   %s Garment   %s Sword   %s Headgear
 F7 Weapon parts   F9 Credits","Toggle: %s Headgear   %s Sword   %s Shield   %s Garment
@@ -289,6 +289,7 @@ Health and stamina are full,Health and stamina are full,ჯანმრთელ
 Rest is unavailable,Rest is unavailable,დასვენება ამჟამად შეუძლებელია
 Open / close inventory,Open / close inventory,ინვენტარის გახსნა / დახურვა
 Use quick item,Use quick item,სწრაფი სლოტის ნივთის გამოყენება
+Evade,Evade,თავის არიდება
 Pick up item,Pick up item,ნივთის აღება
 Field dressing,Field dressing,საველე სახვევი
 A roll of clean linen tied with a cord.,A roll of clean linen tied with a cord.,ზონრით შეკრული სუფთა სელის სახვევი.

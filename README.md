@@ -41,6 +41,7 @@ Xizane starts with 100 health and 100 stamina. The upper-left meters show live v
 | E | Interact with the prompted NPC/object; continue dialogue without choices |
 | I | Open or close the equipment inventory |
 | C | Use the item in the upper HUD slot |
+| V | Step back, or evade in the direction held with W/A/S/D |
 | J | Open or close the journal |
 | 1 / 2 / 3 during dialogue | Select the displayed dialogue choice |
 | Enter / Tab / arrow keys | Activate or navigate dialogue/journal buttons |
@@ -104,6 +105,8 @@ From the starting position, walk forward and left to the wooden target. Stand wi
 ## Shield drill
 
 The practice partner stands on the far left of the courtyard, past the wayfarer's bench. Get close, face the partner and press **E** when **Start shield drill** appears. When the partner winds up, hold **Q** with a shield equipped. A block uses stamina and protects health. Step back to make the swing miss. Each interaction starts one practice swing. The prompt and guard cue use your configured keys.
+
+Try pressing **V** during the wind-up to step out of reach. **V** alone steps backward relative to the camera. Hold a movement direction when pressing **V** to evade that way. A grounded evasive step uses 22 stamina. Change the key in **F1 → Keyboard**.
 
 The low stone seat on the same side of the courtyard, closer to the starting edge, is a rest point. Face it and press **E** when **Rest** appears to refill health and stamina before another round.
 

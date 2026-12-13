@@ -127,6 +127,18 @@ func try_jump() -> bool:
 	return spend_stamina(_tuning.jump_cost)
 
 
+func try_evade() -> bool:
+	return spend_stamina(_tuning.evade_cost)
+
+
+func evade_speed() -> float:
+	return _tuning.evade_speed
+
+
+func evade_duration() -> float:
+	return _tuning.evade_duration
+
+
 func set_guarding(active: bool) -> void:
 	if guarding == active:
 		return

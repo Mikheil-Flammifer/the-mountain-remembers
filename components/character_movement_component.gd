@@ -22,7 +22,8 @@ func is_grounded() -> bool:
 	return _floor_contact_valid and _body.is_on_floor()
 
 
-## Reports whether this tick launched a jump. An optional callback can deny an eligible takeoff.
+## Reports whether this tick launched a jump. An optional callback can deny takeoff.
+## Committed movement uses the requested grounded velocity and suppresses jumps.
 func step(
 	delta: float,
 	direction: Vector3,
@@ -30,16 +31,18 @@ func step(
 	movement_enabled: bool = true,
 	jump_pressed: bool = false,
 	jump_held: bool = false,
-	allow_jump: Callable = Callable()
+	allow_jump: Callable = Callable(),
+	committed_motion: bool = false
 ) -> bool:
 	if _body == null:
 		return false
 	var was_grounded := is_grounded()
-	_update_horizontal_velocity(direction, speed, movement_enabled, was_grounded, delta)
-	var jumped := _update_jump(movement_enabled, was_grounded, jump_pressed, jump_held, allow_jump, delta)
+	_update_horizontal_velocity(direction, speed, movement_enabled, was_grounded, delta, committed_motion)
+	var jump_enabled := movement_enabled and not committed_motion
+	var jumped := _update_jump(jump_enabled, was_grounded, jump_pressed, jump_held, allow_jump, delta)
 	_body.move_and_slide()
 	_floor_contact_valid = true
-	if movement_enabled and was_grounded and not is_grounded() and not jumped:
+	if jump_enabled and was_grounded and not is_grounded() and not jumped:
 		_ledge_grace_left = ledge_jump_grace
 	return jumped
 
@@ -53,7 +56,9 @@ func reset_motion() -> void:
 	_floor_contact_valid = false
 
 
-func _update_horizontal_velocity(direction: Vector3, speed: float, movement_enabled: bool, grounded: bool, delta: float) -> void:
+func _update_horizontal_velocity(
+	direction: Vector3, speed: float, movement_enabled: bool, grounded: bool, delta: float, committed_motion: bool
+) -> void:
 	if not movement_enabled:
 		_body.velocity.x = 0.0
 		_body.velocity.z = 0.0
@@ -62,11 +67,13 @@ func _update_horizontal_velocity(direction: Vector3, speed: float, movement_enab
 	var horizontal := Vector2(_body.velocity.x, _body.velocity.z)
 	var steering := Vector2(direction.x, direction.z)
 	var target := steering * speed
-	if grounded:
+	if grounded and committed_motion:
+		horizontal = target
+	elif grounded:
 		var slowing := steering.is_zero_approx() or horizontal.dot(target) < 0.0 or horizontal.length_squared() > target.length_squared()
 		var rate := ground_braking if slowing else ground_acceleration
 		horizontal = horizontal.move_toward(target, rate * delta)
-	elif not steering.is_zero_approx():
+	elif not committed_motion and not steering.is_zero_approx():
 		# Carry takeoff speed and allow limited steering from the same momentum.
 		target = steering.normalized() * maxf(horizontal.length(), target.length())
 		horizontal = horizontal.move_toward(target, air_acceleration * delta)

@@ -140,9 +140,9 @@ func _refresh_binding_hints() -> void:
 	for action in [&"move_forward", &"move_left", &"move_backward", &"move_right"]:
 		move_keys.append(InputLabels.key_label(action))
 	var controls: Label = $Screen/BottomMargin/ControlsPanel/ControlRows/Controls
-	controls.text = tr("%s Move   %s Run   %s Jump   Mouse Look   Wheel Zoom   %s Interact   %s Journal   F1 Settings   F3 Camera zone") % [
+	controls.text = tr("%s Move   %s Run   %s Jump   %s Evade   Mouse Look   Wheel Zoom   %s Interact   %s Journal   F1 Settings   F3 Camera zone") % [
 		"/".join(move_keys), InputLabels.key_label(&"sprint"), InputLabels.key_label(&"jump"),
-		InputLabels.key_label(&"interact"), InputLabels.key_label(&"open_journal")
+		InputLabels.key_label(&"evade"), InputLabels.key_label(&"interact"), InputLabels.key_label(&"open_journal")
 	]
 	var gear: Label = $Screen/BottomMargin/ControlsPanel/ControlRows/EquipmentRow/EquipmentControls
 	gear.text = tr("Toggle: %s Headgear   %s Sword   %s Shield   %s Garment\nStyle: %s Shield   %s Garment   %s Sword   %s Headgear\nF7 Weapon parts   F9 Credits") % [
