@@ -92,6 +92,8 @@ Press **F5** and walk forward and right from Xizane's starting position to the l
 
 Press **I** to see Xizane's starting and collected gear. Browse **Weapons**, **Shields**, **Garments**, **Helmets & hats**, or **Trousers**. **Items** lists carried objects outside the equipment categories. Select a card to inspect the item and equip it when available. Use **Tab** and the arrow keys to browse with the keyboard, and **I** or **Escape** to close.
 
+Each first journal discovery in Mtskheta awards a training point. Speak to the wayfarer and inspect the folded sketch to earn both points. In the inventory, open **Attributes** to spend a point on maximum health, sword damage, or maximum stamina. Saved levels and unused points carry over to the next session.
+
 ## Sword practice
 
 From the starting position, walk forward and left to the wooden target. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.
@@ -99,6 +101,8 @@ From the starting position, walk forward and left to the wooden target. Stand wi
 ## Shield drill
 
 The practice partner stands on the far left of the courtyard, past the wayfarer's bench. Get close, face the partner and press **E** when **Start shield drill** appears. When the partner winds up, hold **Q** with a shield equipped. A block uses stamina and protects health. Step back to make the swing miss. Each interaction starts one practice swing. The prompt and guard cue use your configured keys.
+
+The low stone seat on the same side of the courtyard, closer to the starting edge, is a rest point. Face it and press **E** when **Rest** appears to refill health and stamina before another round.
 
 ## First story interaction
 

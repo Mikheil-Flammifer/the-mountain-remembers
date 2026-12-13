@@ -136,6 +136,7 @@ func _run() -> void:
 	_check_character_tuning(fixture)
 	_check_standalone_health(fixture)
 	_check_standalone_stamina(fixture)
+	_check_rest(fixture)
 	await process_frame
 	fixture.queue_free()
 	current_scene = null
@@ -194,6 +195,41 @@ func _check_standalone_stamina(fixture: Node) -> void:
 	_check(stamina.current_stamina == 10.0, "Increasing capacity preserves missing stamina points")
 	stamina.recover(20.0)
 	_check(stamina.current_stamina == 60.0 and other.current_stamina == other.max_stamina, "Recovery clamps to capacity and each instance owns its state")
+
+
+func _check_rest(fixture: Node) -> void:
+	var stats := Stats.new()
+	fixture.add_child(stats)
+	stats.upgrade_stat(&"health")
+	stats.upgrade_stat(&"strength")
+	stats.upgrade_stat(&"endurance")
+	stats.set_guarding(true)
+	var observations: Array[Vector2] = []
+	stats.changed.connect(func() -> void: observations.append(Vector2(stats.health, stats.stamina)))
+	_check(not stats.rest() and observations.is_empty(), "Resting at full health and stamina is a no-op")
+	stats.apply_damage(25.0)
+	stats.spend_stamina(stats.stamina)
+	_check(not stats.can_sprint() and stats.stamina == 0.0, "The rest fixture starts injured and exhausted")
+	observations.clear()
+	_check(stats.rest() and stats.can_sprint(), "Rest restores a living actor and clears sprint exhaustion immediately")
+	_check(stats.health == 115.0 and stats.stamina == 110.0 and observations == [Vector2(115.0, 110.0)],
+		"Rest refills both upgraded gauges before notifying listeners once")
+	_check(stats.health_level == 2 and stats.strength_level == 2 and stats.endurance_level == 2 and stats.guarding,
+		"Rest preserves progression and guard state")
+	stats.stamina -= 5.0
+	stats.update_stamina(0.125, false, false)
+	_check(stats.stamina == 108.0, "Rest clears the recovery delay from the previous stamina spend")
+
+	stats.spend_stamina(stats.stamina)
+	stats.update_stamina(20.0, false, true)
+	_check(stats.stamina == stats.max_stamina() and not stats.can_sprint(), "Held sprint can leave a full gauge exhausted")
+	_check(stats.rest() and stats.can_sprint() and not stats.rest(), "Clearing exhaustion alone is meaningful recovery")
+	stats.apply_damage(stats.health)
+	stats.spend_stamina(7.0)
+	var stamina_before := stats.stamina
+	observations.clear()
+	_check(not stats.rest() and stats.health == 0.0 and stats.stamina == stamina_before and observations.is_empty(),
+		"Rest leaves a depleted actor's health and stamina alone")
 
 
 func _check_character_tuning(fixture: Node) -> void:

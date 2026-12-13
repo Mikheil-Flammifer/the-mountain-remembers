@@ -68,15 +68,17 @@ Edit `data/quests/mtskheta_discoveries.tres` in the Godot Inspector to change th
 
 Use the same discovery IDs that dialogue awards and add the exact English objective text to `localization/messages.csv` with its Georgian translation. `StoryProgress` owns the player's discoveries and `StoryUI` translates the selected text when displaying it.
 
+Add a discovery ID to the scene's `StoryProgress.training_discoveries` list to award one training point the first time that discovery is recorded.
+
 ## Persistence
 
-The main scene saves discoveries, equipment, inventory, collected pickup IDs, and Xizane's checkpoint in `user://story_progress_v1.json`. The filename stays the same for existing installations. Entering Svetitskhoveli saves its west porch as the next launch location. The game uses the original courtyard spawn before reaching that checkpoint and whenever **R** is pressed.
+The main scene saves discoveries, equipment, inventory, collected pickup IDs, training, and Xizane's checkpoint in `user://story_progress_v1.json`. The filename stays the same for existing installations. Entering Svetitskhoveli saves its west porch as the next launch location. The game uses the original courtyard spawn before reaching that checkpoint and whenever **R** is pressed.
 
-Version 4 adds `inventory_ids` and `collected_pickups`. Versions 1 through 3 still load. Older saves start with the authored inventory and gain pickup records as items are collected. The first autosave of an older file copies it to `.before-v4.bak`. Each saved equipment slot has an `item_id` and an `equipped` flag. Save status and **Retry save** are available in the journal.
+Version 5 adds training levels and a record of which discoveries awarded points. Versions 1 through 4 still load. The main scene recognizes previously recorded eligible discoveries and makes their points available when the save is loaded. The first autosave of an older file copies it to `.before-v5.bak`. Save status and **Retry save** are available in the journal.
 
 Writes use a sibling temporary file, flush and close it, back up an existing file, then perform a checked rename. Ordinary successful updates keep the previous file as `.bak`. This reduces partial-write exposure but is not a guarantee against all filesystem or power failures. See [Godot FileAccess](https://docs.godotengine.org/en/stable/classes/class_fileaccess.html) for file handling behavior.
 
-A missing file starts an empty journal with the authored equipment. Malformed, oversized, unreadable, or unsupported-version data is preserved and blocks autosave. Discoveries and equipment changes can still be used in the current session. **Reset journal** requires confirmation and archives the previous file under a unique `.before-reset-<process>-<time>.bak` name. It clears discoveries after the replacement succeeds and keeps the equipment, inventory, collected pickup IDs, and checkpoint. After a temporary write failure, **Retry save** writes the current in-memory progress.
+A missing file starts an empty journal with the authored equipment. Malformed, oversized, unreadable, or unsupported-version data is preserved and blocks autosave. Discoveries and equipment changes can still be used in the current session. **Reset journal** requires confirmation and archives the previous file under a unique `.before-reset-<process>-<time>.bak` name. It keeps earned training points and upgrades, so rediscovering a clue cannot award its point again. After a temporary write failure, **Retry save** writes the current in-memory progress.
 
 ## Cost and scope
 
@@ -87,6 +89,8 @@ These are cost-conscious choices, not measured performance guarantees. The autho
 ## Verification
 
 `tests/story_progress_smoke.gd` exercises real filesystem persistence, idempotence, backup/reset behavior, malformed/newer/oversized files, preserved unknown IDs, and write failures. `tests/story_smoke.gd` exercises the real main scene, E/J/Escape/choice events, both discovery orders, cancellation, repeat dialogue, input gating, capture restoration, and selection obstruction. Both use isolated temporary user-data folders and leave the normal journal untouched.
+
+`tests/attribute_training_smoke.gd` checks training from the real clue interactions through the inventory buttons, save reload, and rediscovery after a journal reset.
 
 Headless checks verify behavior and computed UI bounds. The author should still check on Windows: prompt reach, readable text and buttons, returning to play after closing panels, tabbing away and back, and discoveries surviving a full restart.
 

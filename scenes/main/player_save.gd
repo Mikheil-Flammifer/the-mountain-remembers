@@ -1,5 +1,5 @@
 extends Node
-## Connects Xizane's inventory, equipment, and checkpoint to the save snapshot.
+## Connects Xizane's inventory, equipment, attributes, and checkpoint to the save snapshot.
 
 const Player = preload("res://actors/player/player.gd")
 const StoryProgress = preload("res://story/story_progress.gd")
@@ -19,9 +19,11 @@ var _pickups: Array[EquipmentPickup] = []
 func _ready() -> void:
 	_register_scene_pickups()
 	_restore_player_state()
+	_apply_training_levels()
 	if _progress.get_saved_checkpoint() == CATHEDRAL_CHECKPOINT:
 		_cathedral.place_at_outside_return(_player)
 	_progress.snapshot_loaded.connect(_restore_player_state)
+	_progress.training_changed.connect(_apply_training_levels)
 	_player.equipment.equipment_changed.connect(_queue_player_save)
 	_player.inventory.changed.connect(_queue_player_save)
 	_cathedral.interior_entered.connect(_record_cathedral_checkpoint)
@@ -50,6 +52,10 @@ func _restore_player_state() -> void:
 		if is_instance_valid(pickup) and _player.inventory.has_collected(pickup.pickup_id):
 			pickup.queue_free()
 	_restoring = false
+
+
+func _apply_training_levels() -> void:
+	_player.stats.apply_training_levels(_progress.get_training_levels())
 
 
 func _queue_player_save() -> void:

@@ -1,7 +1,9 @@
 extends CanvasLayer
-## Browse carried items and equip supported gear while the camera controls are blocked.
+## Browse carried equipment and attributes while the camera controls are blocked.
 
 const Player = preload("res://actors/player/player.gd")
+const StoryProgress = preload("res://story/story_progress.gd")
+const TrainingPanel = preload("res://ui/training_panel.gd")
 const ItemDefinition = preload("res://data/item_definition.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
@@ -22,6 +24,9 @@ const CATEGORY_LABELS: Dictionary[StringName, String] = {
 
 @onready var _screen: Control = $Screen
 @onready var _title: Label = %Title
+@onready var _attributes_button: Button = %AttributesButton
+@onready var _gear_content: Control = %GearContent
+@onready var _training_panel: TrainingPanel = %TrainingPanel
 @onready var _categories: VBoxContainer = %Categories
 @onready var _list: ItemList = %Items
 @onready var _empty: Label = %EmptyLabel
@@ -34,6 +39,7 @@ const CATEGORY_LABELS: Dictionary[StringName, String] = {
 @onready var _close_button: Button = %CloseButton
 
 var _player: Player
+var _progress: StoryProgress
 var _items: Array[ItemDefinition] = []
 var _selected: ItemDefinition
 var _category: StringName = &"all"
@@ -43,6 +49,8 @@ var _suspended_viewport: Viewport
 
 func _ready() -> void:
 	_build_categories()
+	_attributes_button.hide()
+	_attributes_button.pressed.connect(_toggle_attributes)
 	_list.item_selected.connect(_select_item)
 	_equip_button.pressed.connect(_equip_selected)
 	_close_button.pressed.connect(close_inventory)
@@ -75,6 +83,10 @@ func _resolve_player() -> void:
 		return
 	_player.inventory.changed.connect(_refresh_items)
 	_player.equipment.equipment_changed.connect(_refresh_items)
+	_progress = get_node_or_null(^"../StoryProgress") as StoryProgress
+	if _progress != null:
+		_training_panel.bind_player(_player.stats, _progress)
+		_attributes_button.show()
 
 
 func _input(event: InputEvent) -> void:
@@ -104,12 +116,43 @@ func open_inventory() -> bool:
 		_suspended_viewport = viewport
 		viewport.disable_3d = true
 	_screen.show()
+	show_inventory()
+	return true
+
+
+func show_attributes() -> bool:
+	if not is_open() or not is_instance_valid(_progress):
+		return false
+	_gear_content.hide()
+	_training_panel.show()
+	_refresh_header()
+	_attributes_button.grab_focus()
+	_training_panel.focus_first_action()
+	return true
+
+
+func show_inventory() -> void:
+	if not is_open():
+		return
+	_training_panel.hide()
+	_gear_content.show()
+	_refresh_header()
 	_refresh_items()
 	if _items.is_empty():
 		_category_buttons[_category].grab_focus()
 	else:
 		_list.grab_focus()
-	return true
+
+
+func is_showing_attributes() -> bool:
+	return is_open() and _training_panel.visible
+
+
+func _toggle_attributes() -> void:
+	if is_showing_attributes():
+		show_inventory()
+	else:
+		show_attributes()
 
 
 func close_inventory() -> void:
@@ -135,7 +178,8 @@ func _resume_world_rendering() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and is_open():
+		_refresh_header()
 		_refresh_items()
 
 
@@ -157,12 +201,17 @@ func get_category() -> StringName:
 	return _category
 
 
-func _refresh_items() -> void:
-	if not is_open() or not is_instance_valid(_player):
-		return
-	_title.text = tr("Inventory")
-	_empty.text = tr("No items carried.") if _category in [&"all", &"items"] else tr("No equipment in this category.")
+func _refresh_header() -> void:
+	var showing_attributes := is_showing_attributes()
+	_title.text = tr("Attributes") if showing_attributes else tr("Inventory")
+	_attributes_button.text = tr("Inventory") if showing_attributes else tr("Attributes")
 	_close_button.text = tr("Close")
+
+
+func _refresh_items() -> void:
+	if not is_open() or is_showing_attributes() or not is_instance_valid(_player):
+		return
+	_empty.text = tr("No items carried.") if _category in [&"all", &"items"] else tr("No equipment in this category.")
 	for id in _category_buttons:
 		var button := _category_buttons[id]
 		button.text = tr(CATEGORY_LABELS[id])
@@ -227,7 +276,8 @@ func _select_item(index: int) -> void:
 
 func _equip_selected() -> void:
 	var gear := _get_equippable(_selected)
-	if is_open() and is_instance_valid(_player) and gear != null and _player.inventory.get_items().has(gear):
+	if is_open() and not is_showing_attributes() and is_instance_valid(_player) and gear != null \
+		and _player.inventory.get_items().has(gear):
 		_player.equipment.equip(gear)
 
 

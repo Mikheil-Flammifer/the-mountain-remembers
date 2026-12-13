@@ -36,11 +36,13 @@ Edit `data/characters/xizane.tres` to tune Xizane's health, stamina, strength mu
 
 Stamina regenerates steadily at 24 per second after 0.85 seconds without expenditure, including while holding the shield without a hit. Jumping costs stamina at takeoff, including when pressing the button up to 0.10 s after leaving a ledge or up to 0.12 s before landing. Insufficient stamina prevents jumping. Exhaustion falls back to walking; release the sprint request and recover at least 25 stamina before running again. No separate sprint drain while airborne or on the jump tick. The existing R/fall recovery resets position and camera, not attributes.
 
+The courtyard rest point uses the normal interaction prompt and calls `PlayerStats.rest()` to restore a living player's current health and stamina to their current limits and clear exhaustion. The same seat can be used between practice rounds. Rest is session-local and leaves checkpoint and journal data intact.
+
 Hold Q to guard (remappable in F1). The shield follows a blended left-arm pose over locomotion. Guarding prevents sprinting and holding the shield costs zero stamina. A confirmed shield contact passed to `player.receive_hit(damage, shield_contact, guard_cost)` can spend stamina when the shield is equipped, raised, and controls are active. If stamina is insufficient, the impact consumes the remainder and damage passes through. Unblocked hits reduce health.
 
 `ShieldDefinition` extends the shared equipment Resource. Set `guard_stamina_cost` on the shield's `.tres` in `items/definitions/`. When a hit supplies an explicit cost, it takes precedence over the equipment value. A legacy shield uses the standard cost. The three current shields all author a cost of 20 stamina.
 
-PlayerStats is actor-local. A later progression service can authorize upgrade_stat(&"health"), upgrade_stat(&"strength") or upgrade_stat(&"endurance"). Health and endurance upgrades preserve missing vital points. A depleted-health event is available for a later death system. No combat economy, free upgrade shortcut, XP economy, level cap, or save format is assumed. Levels and vitals are session-only.
+The Mtskheta journal awards one training point for the first record of each authored discovery. Spend one point in **I → Attributes** to raise Health, Strength, or Endurance. Health and Endurance upgrades preserve missing vital points. The save stores attribute levels and discovery rewards. Current health and stamina are session-local.
 
 ## Hit detection
 

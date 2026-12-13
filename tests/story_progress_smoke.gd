@@ -21,6 +21,8 @@ func _run() -> void:
 	_test_unknown_and_order()
 	_test_checkpoint_migration()
 	_test_inventory_migration()
+	_test_training_migration()
+	_test_training_reconciliation()
 	_test_protected_files()
 	_test_service_rejects_invalid_snapshot()
 	_test_write_failure_and_retry()
@@ -30,7 +32,7 @@ func _run() -> void:
 	_remove_test_tree(_test_root)
 	_check(not DirAccess.dir_exists_absolute(_test_root), "The test must clean up its own directory.")
 	if _failures.is_empty():
-		print("PASS: story persistence smoke (migration, inventory, pickup receipts, discovery order, protected saves, backup safety, isolated cleanup).")
+		print("PASS: story persistence smoke (migration, training, inventory, pickup receipts, protected saves, backup safety, isolated cleanup).")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -46,6 +48,8 @@ func _test_missing_and_roundtrip() -> void:
 	_check(progress.get_discoveries().is_empty(), "A missing journal must have no discoveries.")
 	_check(progress.get_saved_inventory_ids().is_empty() and progress.get_saved_pickup_ids().is_empty(),
 		"A missing journal must have no inventory or pickup receipts.")
+	_check(progress.get_training_points() == 0 and progress.get_training_levels() == {"health": 1, "strength": 1, "endurance": 1},
+		"A missing journal starts at level one with no training points.")
 	_check(not FileAccess.file_exists(path), "Loading a missing journal must not create a file.")
 	var signal_count := {"progress": 0}
 	progress.progress_changed.connect(func(): signal_count.progress += 1)
@@ -81,14 +85,14 @@ func _test_unknown_and_order() -> void:
 	var recorded: bool = progress.record_discovery(&"witness_lead")
 	_check(loaded and recorded, "A valid file with an unknown content ID must load and accept discoveries.")
 	var migrated: Variant = JSON.parse_string(_read_text(path))
-	_check(migrated is Dictionary and migrated.get("version") == 4 and migrated.get("loadout") == {} and migrated.get("checkpoint_id") == "",
-		"The next save should write version 4 with the default loadout and spawn for version 1 data.")
-	_check(_read_text(path + ".before-v4.bak") == legacy_bytes, "Migration must back up the original version 1 journal.")
+	_check(migrated is Dictionary and migrated.get("version") == 5 and migrated.get("loadout") == {} and migrated.get("checkpoint_id") == "",
+		"The next save should write version 5 with the default loadout and spawn for version 1 data.")
+	_check(_read_text(path + ".before-v5.bak") == legacy_bytes, "Migration must back up the original version 1 journal.")
 	var reloaded = _new_progress(path)
 	var reload_ok: bool = reloaded.load_progress()
 	_check(reload_ok and reloaded.has_discovery(&"future_chapter_clue"), "Saving must preserve unknown valid discovery IDs.")
 	_check(reload_ok and reloaded.has_discovery(StringName(legacy_id)), "Saving must preserve a Unicode ID at the character limit.")
-	_check(reloaded.save_progress() and _read_text(path + ".before-v4.bak") == legacy_bytes,
+	_check(reloaded.save_progress() and _read_text(path + ".before-v5.bak") == legacy_bytes,
 		"Later autosaves must preserve the migration backup.")
 	var reverse = _new_progress(_test_root.path_join("reverse.json"))
 	var reverse_note: bool = reverse.record_discovery(&"folded_note")
@@ -96,7 +100,7 @@ func _test_unknown_and_order() -> void:
 	_check(reverse_note and reverse_witness, "Discoveries must work in either order.")
 	_check(reverse.has_discovery(&"witness_lead") and reverse.has_discovery(&"folded_note"), "Reverse order must retain both discoveries.")
 	# Protect a file changed by another build after this scene loaded it.
-	var newer_text := JSON.stringify({"version": 5, "discoveries": ["future_chapter_clue"]})
+	var newer_text := JSON.stringify({"version": 6, "discoveries": ["future_chapter_clue"]})
 	_write_text(path, newer_text)
 	var saved: bool = progress.save_progress()
 	_check(not saved and progress.is_save_blocked(), "Autosave must revalidate a file replaced by a newer version.")
@@ -116,9 +120,9 @@ func _test_checkpoint_migration() -> void:
 	var checkpoint := &"svetitskhoveli_west_porch"
 	progress.record_checkpoint(checkpoint)
 	var migrated: Variant = JSON.parse_string(_read_text(path))
-	_check(migrated is Dictionary and migrated.get("version") == 4 and migrated.get("checkpoint_id") == String(checkpoint),
-		"Recording a checkpoint should migrate the journal to version 4.")
-	_check(_read_text(path + ".before-v4.bak") == legacy_bytes, "Migration must preserve the version 2 snapshot.")
+	_check(migrated is Dictionary and migrated.get("version") == 5 and migrated.get("checkpoint_id") == String(checkpoint),
+		"Recording a checkpoint should migrate the journal to version 5.")
+	_check(_read_text(path + ".before-v5.bak") == legacy_bytes, "Migration must preserve the version 2 snapshot.")
 	progress.record_checkpoint(checkpoint)
 	_check(not FileAccess.file_exists(path + ".bak"), "Revisiting the same checkpoint must skip the write.")
 	var reloaded = _new_progress(path)
@@ -154,10 +158,10 @@ func _test_inventory_migration() -> void:
 	_check(writes.count == 1 and not FileAccess.file_exists(path + ".bak"), "Recording a player state must autosave once.")
 	var saved_bytes := _read_text(path)
 	var migrated: Variant = JSON.parse_string(saved_bytes)
-	_check(migrated is Dictionary and migrated.get("version") == 4 and migrated.get("loadout") == outfit
+	_check(migrated is Dictionary and migrated.get("version") == 5 and migrated.get("loadout") == outfit
 		and migrated.get("inventory_ids") == Array(items) and migrated.get("collected_pickups") == Array(receipts),
-		"Version 4 must write the loadout and deduplicated inventory and pickup arrays together.")
-	_check(_read_text(path + ".before-v4.bak") == legacy_bytes and _read_text(path + ".before-v3.bak") == "previous migration archive",
+		"Version 5 must write the loadout and deduplicated inventory and pickup arrays together.")
+	_check(_read_text(path + ".before-v5.bak") == legacy_bytes and _read_text(path + ".before-v3.bak") == "previous migration archive",
 		"Migration must archive the version 3 snapshot and keep earlier migration archives.")
 	_check(not progress.record_player_state(outfit, items, receipts) and writes.count == 1, "Equivalent player state must skip the write.")
 	_check(not progress.record_player_state({}, items, PackedStringArray(["invalid\npickup"])) and progress.get_saved_loadout() == outfit,
@@ -166,7 +170,7 @@ func _test_inventory_migration() -> void:
 
 	var reloaded = _new_progress(path)
 	_check(reloaded.load_progress() and reloaded.get_saved_inventory_ids() == items and reloaded.get_saved_pickup_ids() == receipts,
-		"Version 4 must round-trip both known and unknown valid IDs.")
+		"Version 5 must round-trip both known and unknown valid IDs.")
 	var copied_items: PackedStringArray = reloaded.get_saved_inventory_ids()
 	var copied_receipts: PackedStringArray = reloaded.get_saved_pickup_ids()
 	copied_items.clear()
@@ -184,9 +188,79 @@ func _test_inventory_migration() -> void:
 		"Reset preserves equipment, inventory, pickup receipts and checkpoint.")
 	_check(SaveService.save_journal(path, PackedStringArray(["folded_note"]), next_outfit, checkpoint).ok
 		and SaveService.reset_journal(path, next_outfit, checkpoint).ok and reloaded.load_progress(),
-		"The older save and reset calls must remain usable on version 4.")
+		"The older save and reset calls must remain usable on version 5.")
 	_check(reloaded.get_saved_inventory_ids() == items and reloaded.get_saved_pickup_ids() == receipts,
 		"Older save and reset calls must preserve stored inventory and pickup receipts.")
+
+
+func _test_training_migration() -> void:
+	var path := _test_root.path_join("training_migration.json")
+	var checkpoint := "svetitskhoveli_west_porch"
+	var outfit := {"right_hand": {"item_id": "georgian_straight_sword", "equipped": true}}
+	var legacy_bytes := JSON.stringify({
+		"version": 4, "discoveries": ["witness_lead", "future_clue"], "loadout": outfit, "checkpoint_id": checkpoint,
+		"inventory_ids": ["georgian_straight_sword"], "collected_pickups": ["courtyard_sword"],
+	})
+	_write_text(path, legacy_bytes)
+	_write_text(path + ".before-v4.bak", "earlier migration archive")
+	var progress = _new_progress(path)
+	progress.training_discoveries = PackedStringArray(["witness_lead", "folded_note", "witness_lead"])
+	var observations: Array[Vector2i] = []
+	progress.training_changed.connect(func():
+		observations.append(Vector2i(progress.get_training_points(), progress.get_training_levels().health))
+	)
+	_check(progress.load_progress() and observations == [Vector2i(1, 1)] and _read_text(path) == legacy_bytes,
+		"Version 4 credits eligible discoveries once before notifying listeners, without saving at startup.")
+	_check(not progress.spend_training_point(&"unknown_stat") and _read_text(path) == legacy_bytes,
+		"An invalid stat cannot spend a point or write a save.")
+	_check(progress.spend_training_point(&"health") and observations == [Vector2i(1, 1), Vector2i(0, 2)],
+		"A valid spend updates the available points and level together before notifying listeners.")
+	var migrated := SaveService.load_journal(path)
+	_check(migrated.ok and migrated.version == 5 and migrated.training.earned_discoveries == PackedStringArray(["witness_lead"])
+		and migrated.training.levels.health == 2, "Version 5 stores the training receipt and level together.")
+	_check(_read_text(path + ".before-v5.bak") == legacy_bytes and _read_text(path + ".before-v4.bak") == "earlier migration archive",
+		"The first normal write archives version 4 and retains earlier migration backups.")
+	_check(migrated.inventory_ids == PackedStringArray(["georgian_straight_sword"]) and migrated.loadout == outfit
+		and migrated.collected_pickups == PackedStringArray(["courtyard_sword"]) and migrated.checkpoint_id == checkpoint,
+		"The training migration preserves equipment, inventory, pickup receipts, and checkpoint.")
+	var writes := {"count": 0}
+	progress.persistence_changed.connect(func(): writes.count += 1)
+	_check(not progress.spend_training_point(&"strength") and writes.count == 0, "Without a point, spending leaves the save alone.")
+	_check(progress.record_discovery(&"folded_note") and observations.back() == Vector2i(1, 2) and writes.count == 1,
+		"A newly eligible clue earns one point in the same autosave as the discovery.")
+	_check(not progress.record_discovery(&"folded_note") and writes.count == 1, "A repeated clue earns nothing and does not autosave.")
+	_check(progress.record_discovery(&"ordinary_clue") and observations.size() == 3 and progress.get_training_points() == 1,
+		"Other clues can be recorded without earning a point or emitting training changes.")
+
+	var reloaded = _new_progress(path)
+	reloaded.training_discoveries = PackedStringArray(["witness_lead", "folded_note"])
+	_check(reloaded.load_progress() and reloaded.get_training_points() == 1 and reloaded.get_training_levels().health == 2,
+		"Reload restores unspent points and trained levels without rewarding old discoveries again.")
+	var level_copy: Dictionary = reloaded.get_training_levels()
+	level_copy.health = 99
+	_check(reloaded.get_training_levels().health == 2, "The level getter returns a copy of the live state.")
+	_check(reloaded.reset_progress() and reloaded.get_discoveries().is_empty(), "Reset clears only journal discoveries.")
+	_check(reloaded.load_progress() and reloaded.get_training_points() == 1 and reloaded.get_training_levels().health == 2,
+		"Reset keeps unspent points, levels, and training receipts through reload.")
+	_check(reloaded.record_discovery(&"witness_lead") and reloaded.record_discovery(&"folded_note") and reloaded.get_training_points() == 1,
+		"Rediscovering clues after reset cannot earn the same training points twice.")
+	_check(SaveService.save_journal(path, PackedStringArray(), outfit, checkpoint).ok
+		and SaveService.reset_journal(path, outfit, checkpoint).ok and reloaded.load_progress()
+		and reloaded.get_training_points() == 1 and reloaded.get_training_levels().health == 2,
+		"Older save and reset calls preserve existing version 5 training data.")
+
+
+func _test_training_reconciliation() -> void:
+	var path := _test_root.path_join("training_reconciliation.json")
+	var training := {"earned_discoveries": PackedStringArray(["witness_lead"]), "levels": {"health": 1, "strength": 2, "endurance": 1}}
+	_check(SaveService.save_journal(path, PackedStringArray(["witness_lead", "folded_note"]), {}, "", null, null, training).ok,
+		"Create a version 5 fixture with an uncredited clue.")
+	var source := _read_text(path)
+	var progress = _new_progress(path)
+	progress.training_discoveries = PackedStringArray(["witness_lead", "folded_note"])
+	_check(progress.load_progress() and progress.get_training_points() == 1 and progress.get_training_levels().strength == 2,
+		"Version 5 reconciles an eligible uncredited clue while keeping the existing spend.")
+	_check(_read_text(path) == source and not FileAccess.file_exists(path + ".bak"), "Reconciliation does not autosave at startup.")
 
 
 func _test_protected_files() -> void:
@@ -195,7 +269,7 @@ func _test_protected_files() -> void:
 		too_many.append("entry_%s" % index)
 	var cases := {
 		"corrupt": "{unclosed journal",
-		"future": JSON.stringify({"version": 5, "discoveries": ["future_clue"]}),
+		"future": JSON.stringify({"version": 6, "discoveries": ["future_clue"]}),
 		"wrong_checkpoint": JSON.stringify({"version": 3, "discoveries": [], "loadout": {}, "checkpoint_id": 42}),
 		"wrong_loadout": JSON.stringify({"version": 2, "discoveries": [], "loadout": {"head": {"equipped": "yes"}}}),
 		"wrong_root": "[]",
@@ -212,6 +286,21 @@ func _test_protected_files() -> void:
 	cases["invalid_pickup_type"] = JSON.stringify(valid_v4.merged({"collected_pickups": {}}, true))
 	cases["invalid_pickup_id"] = JSON.stringify(valid_v4.merged({"collected_pickups": [4]}, true))
 	cases["too_many_pickup_ids"] = JSON.stringify(valid_v4.merged({"collected_pickups": too_many}, true))
+	var valid_v5 := valid_v4.merged({"version": 5}, true)
+	cases["missing_training"] = JSON.stringify(valid_v5)
+	var training := {"earned_discoveries": ["witness_lead"], "levels": {"health": 1, "strength": 1, "endurance": 1}}
+	var invalid_training := {
+		"duplicate_training_receipts": training.merged({"earned_discoveries": ["witness_lead", "witness_lead"]}, true),
+		"invalid_training_receipt_id": training.merged({"earned_discoveries": [" invalid_clue "]}, true),
+		"too_many_training_receipts": training.merged({"earned_discoveries": too_many}, true),
+		"unknown_training_stat": training.merged({"levels": {"health": 1, "unknown": 1, "endurance": 1}}, true),
+		"nonintegral_training_level": training.merged({"levels": {"health": 1.5, "strength": 1, "endurance": 1}}, true),
+		"boolean_training_level": training.merged({"levels": {"health": true, "strength": 1, "endurance": 1}}, true),
+		"decremented_training_level": training.merged({"levels": {"health": 0, "strength": 1, "endurance": 1}}, true),
+		"spent_too_many_training_points": training.merged({"levels": {"health": 2, "strength": 2, "endurance": 1}}, true),
+	}
+	for label: String in invalid_training:
+		cases[label] = JSON.stringify(valid_v5.merged({"training": invalid_training[label]}, true))
 	valid_v4.erase("collected_pickups")
 	cases["missing_pickups"] = JSON.stringify(valid_v4)
 	for label: String in cases:
@@ -248,9 +337,12 @@ func _test_service_rejects_invalid_snapshot() -> void:
 	_check(not invalid.ok and invalid.get("error") == ERR_INVALID_DATA, "The save service must reject invalid IDs before writing.")
 	var invalid_inventory := SaveService.save_journal(path, PackedStringArray(), {}, "", PackedStringArray([" invalid_item "]))
 	var invalid_pickup := SaveService.reset_journal(path, {}, "", PackedStringArray(), PackedStringArray(["invalid\npickup"]))
+	var invalid_training := SaveService.reset_journal(path, {}, "", null, null,
+		{"earned_discoveries": ["witness_lead"], "levels": {"health": INF, "strength": 1, "endurance": 1}})
 	_check(not invalid_inventory.ok and invalid_inventory.get("error") == ERR_INVALID_DATA
-		and not invalid_pickup.ok and invalid_pickup.get("error") == ERR_INVALID_DATA,
-		"A save or reset with invalid inventory or pickup IDs must be rejected before writing.")
+		and not invalid_pickup.ok and invalid_pickup.get("error") == ERR_INVALID_DATA
+		and not invalid_training.ok and invalid_training.get("error") == ERR_INVALID_DATA,
+		"A save or reset with invalid inventory, pickup IDs or training must be rejected before writing.")
 	_check(_read_text(path) == previous and not FileAccess.file_exists(path + ".bak"),
 		"Rejecting an invalid snapshot must leave the save and backups untouched.")
 
@@ -261,8 +353,11 @@ func _test_write_failure_and_retry() -> void:
 	_write_text(obstruction, "keep this sentinel")
 	var path := obstruction.path_join("journal.json")
 	var progress = _new_progress(path)
+	progress.training_discoveries = PackedStringArray(["witness_lead"])
 	var recorded: bool = progress.record_discovery(&"witness_lead")
 	_check(recorded and progress.has_discovery(&"witness_lead"), "A failed write must retain new progress in memory.")
+	_check(progress.spend_training_point(&"strength") and progress.get_training_points() == 0 and progress.get_training_levels().strength == 2,
+		"A failed write must retain an accepted training spend in memory.")
 	var items := PackedStringArray(["georgian_straight_sword"])
 	var receipts := PackedStringArray(["courtyard_sword"])
 	_check(progress.record_player_state({}, items, receipts)
@@ -282,6 +377,8 @@ func _test_write_failure_and_retry() -> void:
 	_check(loaded and reloaded.has_discovery(&"witness_lead"), "Retried progress must survive reload.")
 	_check(reloaded.get_saved_inventory_ids() == items and reloaded.get_saved_pickup_ids() == receipts,
 		"Retried inventory and pickup receipts must survive reload together.")
+	_check(reloaded.get_training_points() == 0 and reloaded.get_training_levels().strength == 2,
+		"Retried training receipts and spending must survive reload together.")
 
 
 func _test_backup_failure() -> void:
