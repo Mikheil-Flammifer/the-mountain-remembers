@@ -28,8 +28,8 @@
 ## Narrative and scope
 
 - The game is an exploration-led Georgian narrative adventure, not primarily a survival game.
-- Xizane searches for his sister Samdzivari, whose choice to remain in the mountains is central to the ending.
-- The opening centres on Mtskheta. Xizane is close to becoming a monk, has a vision of Dali that he interprets as demonic temptation, and afterward meets a merchant carrying words from his mother, Lelatuti. Treat the demonic interpretation as Xizane's belief, not an objective fact about Dali.
-- The author has confirmed that an NPC saw Samdzivari in Mtskheta. The mother's exact message, the precise vision site, the sighting's timing, and whether merchant and witness are the same person remain open. Read docs/story/opening-canon.md before extending the opening; do not fill those gaps with invented canon.
+- Xizane searches for his sister Samdzivari out of love, without returning to his home village or meeting his family. Her choice to remain in the forest is central to the peaceful reunion. Killing Cucqira unarmed in rage leads to a missed reunion; sparing or bypassing him preserves the peaceful ending. Neither ending defines Xizane's future.
+- The opening centres on Mtskheta. Xizane prepares for monastic life without having taken vows. After prolonged prayer he falls asleep in his cell and dreams of Dali, who identifies herself and warns him of Samdzivari's danger without directing him to leave. He fears demonic temptation but remains uncertain; this is his interpretation, not an objective fact.
+- Several days later a passing trader relays Lelatuti's plea to find Samdzivari. The mother withholds the underlying story; the merchant has never seen Samdzivari, and she was never in or near Mtskheta. The current courtyard sighting is superseded prototype content. Read [docs/story/opening-canon.md](docs/story/opening-canon.md) and [docs/story/narrative-design.md](docs/story/narrative-design.md) before writing or implementing narrative; distinguish confirmed facts, author-only information, proposals and open questions. Keep exact dialogue marked **Story draft** until author approval.
 - Do not present invented historical customs, geography, story incidents, or performance budgets as confirmed facts.
 - Build and validate one small playable milestone at a time before expanding the full route.

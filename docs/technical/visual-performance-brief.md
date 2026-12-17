@@ -19,7 +19,7 @@ The author wants roughly Dark Souls 1-era visual ambition, with weak-PC accessib
 
 **Core design rule: compose logically, render selectively, simulate only what matters.**
 
-The user-provided location plan is: Mtskheta; Jvari; the road north; lower Khevsureti; Sakhare and the family past; the bridge and Khevari; deeper Khevsureti; the high mountains; the high village; the epilogue. These are narrative locations, not ten simultaneously loaded maps or a verified historical itinerary. The opening's confirmed vision-before-merchant sequence and its unresolved staging are recorded in [the opening story record](../story/opening-canon.md); this location plan does not fix the precise site of Dali's vision.
+The updated narrative plan is documented in [the narrative design](../story/narrative-design.md) and [opening record](../story/opening-canon.md). The opening centres on Mtskheta, followed by connected northern and mountain regions, optional Khevari, a cave pass, a burial village and a final forest. Xizane does not visit his home village. The earlier ten-part location plan is superseded as a fixed sequence; the specific role of Jvari and exact geography/chapter boundaries remain undecided. Build connected small areas, not a simultaneous full world or purported historical itinerary.
 
 The verified repository is `Mikheil-Flammifer/the-mountain-remembers`. The author uploaded the initial Godot scaffold as commit `6a3fd1def25375f843fae7b1e41e048a0c78eb19` on December 7, 2026. Check the current remote head before each future update.
 

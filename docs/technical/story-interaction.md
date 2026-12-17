@@ -4,11 +4,11 @@ Milestone 3 adds a short narrative loop to the existing development courtyard: a
 
 ## Narrative status
 
-The author has confirmed that an NPC saw **Samdzivari in Mtskheta**. The wayfarer's account, sketch branch, repeat greeting, and journal now state this sighting. Exact dialogue wording remains **Story draft**, visibly labelled in dialogue and journal panels. The unsigned route sketch is still a proposed inspection object; its ownership and connection to Samdzivari are unconfirmed.
+The current prototype wayfarer's account, sketch branch, repeat greeting, and journal still describe a sighting of **Samdzivari in Mtskheta**. The author has superseded this as canon: Samdzivari was never in or near Mtskheta. The prototype wording remains **Story draft** pending a separately scoped update. The unsigned route sketch's ownership and narrative connection remain unconfirmed.
 
-The confirmed opening premise is Xizane's preparation to become a monk, followed by a vision of Dali that he interprets as demonic temptation, then an encounter with a merchant carrying Lelatuti's words. The interpretation belongs to Xizane; it does not establish that Dali is a demon. The mother's exact message, the precise vision location, the sighting's timing, and whether the merchant and witness are the same person remain open. No merchant speech or full opening sequence is implemented in this courtyard. See [the opening story record](../story/opening-canon.md). The bridge accusation and Cucqira's role also remain unresolved.
+The confirmed opening is Xizane's monastic preparation, Dali's dream warning in his cell, his uncertainty about demonic temptation, and a merchant delivering Lelatuti's plea several days later. Dali does not order him to leave; the merchant never saw Samdzivari. Xizane chooses to search out of love. Exact dialogue and staging remain open. The new opening and later branching narrative are documented in [the opening record](../story/opening-canon.md) and [the narrative design](../story/narrative-design.md); they are not yet implemented in the courtyard.
 
-The existing `witness_lead` and `folded_note` IDs are retained. Saved discoveries therefore display the corrected journal wording after an update without requiring a reset or migration.
+The existing `witness_lead` and `folded_note` IDs remain unchanged in this documentation update. A later prototype revision must consider the meaning of saved discoveries, retain save compatibility, and update dialogue, journal, objectives, localization and tests together.
 
 The courtyard is still a test course. Historical Mtskheta, architecture, costume, routes, and specific cultural details need separate research and author review before being presented as such.
 
