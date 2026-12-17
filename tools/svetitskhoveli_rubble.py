@@ -32,14 +32,16 @@ def rubble_tile(size=1024):
     joint = np.clip((edge - 0.024) / 0.135, 0, 1)
     bevel = joint * joint * (3 - 2 * joint)
     stone_id = ids[:, :, 0]
+    # Match the cathedral's unlit sandstone (~163, 143, 112). Keep the
+    # fieldstone slightly darker and reserve lighter cuts for the gate.
     palette = np.array(
         [
-            [153, 140, 121],
-            [163, 146, 126],
-            [149, 142, 127],
-            [168, 151, 130],
-            [154, 137, 117],
-            [158, 147, 128],
+            [153, 134, 106],
+            [163, 140, 109],
+            [151, 135, 110],
+            [168, 146, 116],
+            [154, 131, 101],
+            [159, 141, 113],
         ]
     )
     stone = palette[rng.integers(len(palette), size=len(centers))[stone_id]].astype(
@@ -48,7 +50,7 @@ def rubble_tile(size=1024):
     stone += (4 * surface + 2.5 * variation(2) + 4 * variation(28) + 1.2 * noise)[
         ..., None
     ]
-    mortar = np.array([132, 120, 99]) + (3 * surface + 2 * noise)[..., None]
+    mortar = np.array([133, 117, 92]) + (3 * surface + 2 * noise)[..., None]
     # Bake bevel highlights and hairline crevices into albedo.
     slope = (
         np.roll(bevel, 2, 0)
@@ -64,7 +66,7 @@ def rubble_tile(size=1024):
     vertical = np.abs(4 * x - np.rint(4 * x)) / 4
     dist = np.minimum(vertical, np.minimum(abs(y - 0.75), abs(y - 0.875)))
     dressed = (
-        np.array([181, 159, 128])
+        np.array([172, 150, 118])
         + (
             np.sin(col * 4.3) * 5
             + 3 * surface

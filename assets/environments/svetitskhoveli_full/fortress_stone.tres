@@ -4,8 +4,9 @@
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli/limestone_bounce.gdshader" id="2_bounce"]
 
 [resource]
-resource_name = "Living Fresco / Fortified masonry"
+resource_name = "Living Fresco / Fortified sandstone"
 shader = ExtResource("2_bounce")
 shader_parameter/limestone_atlas = ExtResource("1_stone")
+shader_parameter/sandstone = true
 shader_parameter/bounce_height = 4.5
 shader_parameter/bounce_strength = 0.38
