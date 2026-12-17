@@ -3,6 +3,7 @@ uniform vec3 ground_tint : source_color = vec3(0.82, 0.96, 0.79);
 uniform float bounce_height = 7.0;
 uniform float bounce_strength = 0.44;
 uniform bool sandstone = false;
+uniform float sandstone_warmth : hint_range(0.0, 1.0, 0.01) = 0.55;
 uniform bool sanctuary_frame = false;
 uniform bool correct_scan_apron = false;
 
@@ -33,7 +34,7 @@ vec3 dressed_sandstone(vec3 color, vec2 uv) {
 	float value = dot(color, vec3(0.30, 0.59, 0.11));
 	float warm = smoothstep(0.15, 0.39, value) * smoothstep(0.63, 0.83, color.g / max(color.r, 0.001));
 	vec3 honey = vec3(1.10, 1.035, 0.92);
-	color *= mix(vec3(1.0), honey, warm);
+	color *= mix(vec3(1.0), honey, warm * sandstone_warmth);
 
 	if (!sanctuary_frame) {
 		return color;
