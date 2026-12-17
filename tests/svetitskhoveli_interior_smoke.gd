@@ -12,10 +12,9 @@ var _portal: Node3D
 var _dir: String
 
 
-func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh) -> void:
+func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: TriangleMesh) -> void:
 	for side in [-1.0, 1.0]:
 		var x: float = side * 9.06
-		var sides := murals if side < 0 else frescoes
 		for y in [0.86, 3.5, 6.54]:
 			# Probe both shoulders as well as the center of the curved wall.
 			for dx in [-2.22, 0.0, 2.22]:
@@ -26,6 +25,7 @@ func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh) -> void:
 			for z in [-21.32, -17.1, -14.45]:
 				var start := Vector3(x, y, z)
 				for direction in [-1.0, 1.0]:
+					var sides := murals if side < 0 else (history if direction > 0 else frescoes)
 					var wall := sides.intersect_segment(start, start + Vector3.RIGHT * direction * 3)
 					_check(not wall.is_empty(), "Chapel x=%s has paint on wall %s at %s" % [x, direction, start])
 
@@ -93,7 +93,7 @@ func _run() -> void:
 		_check(false, "Interior was instanced")
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
-		_check(room.get_node("Architecture").get_child_count() == 13, "Thirteen shared interior material meshes")
+		_check(room.get_node("Architecture").get_child_count() == 14, "Fourteen shared interior material meshes")
 		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
 		var atlas := (fresco.material_override as StandardMaterial3D).albedo_texture
 		_check(atlas != null and atlas.resource_path.ends_with("period_frescoes.webp"),
@@ -103,14 +103,27 @@ func _run() -> void:
 		for part in room.get_node("Architecture").get_children():
 			var mesh_instance := part as MeshInstance3D
 			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
-		for part in ["LifeGivingPillar", "JerusalemChapel", "NorthGalleryDeck", "SouthGalleryDeck", "NorthUpperGallery", "SouthUpperGallery"]:
+		for part in ["BaptismalFont", "LifeGivingPillar", "JerusalemChapel", "NorthGalleryDeck", "SouthGalleryDeck", "NorthUpperGallery", "SouthUpperGallery"]:
 			_check(room.get_node_or_null("Collision/" + part) is CollisionShape3D, part + " has static collision")
 		var cycle := room.get_node("Architecture/Mural") as MeshInstance3D
 		var paintings := (cycle.material_override as StandardMaterial3D).albedo_texture
 		_check(paintings != null and paintings.resource_path.ends_with("sanctuary_cycle.webp"), "Dome and sanctuary share the new cycle")
 		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "Sanctuary atlas includes both St Nicholas scenes")
 		var murals := cycle.mesh.generate_triangle_mesh()
-		_check_chapel_paint(murals, fresco.mesh.generate_triangle_mesh())
+		var frescoes := fresco.mesh.generate_triangle_mesh()
+		var history := room.get_node("Architecture/History") as MeshInstance3D
+		var artwork := (history.material_override as StandardMaterial3D).albedo_texture
+		_check(artwork != null and artwork.get_size() == Vector2(1024, 1536), "Apse and Pillar paintings loaded")
+		var painted_apse := history.mesh.generate_triangle_mesh()
+		_check_chapel_paint(murals, frescoes, painted_apse)
+		for height in [7.5, 11.0, 15.0, 17.2]:
+			for x in [-2.7, 0.1, 2.7]:
+				var start := Vector3(x, height, -17.9)
+				var conch := painted_apse.intersect_segment(start, start + Vector3.FORWARD * 6.3)
+				_check(not conch.is_empty(), "Apse mural covers %s at %s" % [x, height])
+		for z in [7.6, 10.72]:
+			var north := frescoes.intersect_segment(Vector3(0, 14, z), Vector3(-7, 14, z))
+			_check(not north.is_empty(), "Paintings above the north arch at %s" % z)
 		var dome := murals.intersect_segment(Vector3(0.1, 24, -2), Vector3(0.1, 33, -2))
 		_check(not dome.is_empty() and absf(dome.position.y - 30.8) < .1, "Painted dome meets the lowered crown")
 		var lighting := room.get_node("Lighting")

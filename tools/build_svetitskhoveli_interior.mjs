@@ -1,14 +1,14 @@
 // Original static interior; no runtime generation. Node.js standard library only.
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
-import { carveDrum, drumSun, Fresco, periodDecor } from "./svetitskhoveli_period_art.mjs";
+import { carveDrum, drumSun, Fresco, periodDecor, paintedCover } from "./svetitskhoveli_period_art.mjs";
 
 import { sanctuaryArt, pillarCycle, furnishSanctuary } from "./svetitskhoveli_sanctuary.mjs";
 
 const WEST_DOOR_Z = 23.65;
 
 function build(){
- const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
+ const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
  const frescoPlacements = {};
  function recordFresco(subject, place) {
   if (!Object.hasOwn(Fresco, subject) || subject === "ornament") throw Error("Unknown figure: " + subject);
@@ -262,6 +262,7 @@ function build(){
  const az = -18, ar = 6;
  const ap = (radius, y, t) => [radius * Math.cos(t), y, az - radius * Math.sin(t)];
  const inward = t => [-Math.cos(t), 0, Math.sin(t)];
+ const paintingBase = 7.33;
  const windowHalf = .114, windowBottom = 3.85, windowSpring = 6.43;
  const windowAngle = PI / 2;
  const windowT = angle => windowAngle + windowHalf * Math.cos(angle);
@@ -270,12 +271,12 @@ function build(){
  for (let i = 0; i < 16; i++) {
   for (const [start, end] of [[0, windowStart], [windowEnd, PI]]) {
    const a = start + (end - start) * i / 16, b = start + (end - start) * (i + 1) / 16;
-   face("stone", [ap(ar, 0, a), ap(ar, 0, b), ap(ar, 12, b), ap(ar, 12, a)],
+   face("stone", [ap(ar, 0, a), ap(ar, 0, b), ap(ar, paintingBase, b), ap(ar, paintingBase, a)],
     null, inward((a + b) / 2));
   }
   const a = PI * (i + 1) / 16, b = PI * i / 16;
   const t0 = windowT(a), t1 = windowT(b), y0 = windowY(a), y1 = windowY(b);
-  face("stone", [ap(ar, y0, t0), ap(ar, y1, t1), ap(ar, 12, t1), ap(ar, 12, t0)], null, [0,0,1]);
+  face("stone", [ap(ar, y0, t0), ap(ar, y1, t1), ap(ar, paintingBase, t1), ap(ar, paintingBase, t0)], null, [0,0,1]);
   face("stone", [ap(ar, 0, t0), ap(ar, 0, t1), ap(ar, windowBottom, t1), ap(ar, windowBottom, t0)], null, [0,0,1]);
   face("trim", [ap(ar+.34, y0, t0), ap(ar+.34, y1, t1), ap(ar, y1, t1), ap(ar, y0, t0)], null, [0,-1,0]);
  }
@@ -285,25 +286,36 @@ function build(){
  }
  panel("window", 0, windowBottom, -24.33, 1.50, 3.32, "x", [0,0,1]);
  box("trim", 0, windowBottom-.06, -24.13, 1.65, .12, .61);
- for (let i = 0; i < 32; i++) {
-  const a = i * PI / 32, b = (i + 1) * PI / 32, m = (a + b) / 2;
-  for (let j = 0; j < 10; j++) {
-   const t0 = j * PI / 20, t1 = (j + 1) * PI / 20;
-   const point = (angle, sweep) => ap(ar * Math.cos(sweep), 12 + 6 * Math.sin(sweep), angle);
-   const normal = [-Math.cos(m)*Math.cos(t0), -Math.sin(t1), Math.sin(m)*Math.cos(t0)];
-   const band = [point(a, t0), point(b, t0)];
-   if (j === 9) band.push([0, 18, az]);
-   else band.push(point(b,t1), point(a,t1));
-   face("stone", band, null, normal);
+ // Paint the masonry itself, matching the window vertices at the lower seam.
+ // The angular spacing of U opens up at the center for the head and halo.
+ const christ = art.register("enthroned","Sanctuary conch and upper apse");
+ const cuts = [];
+ for (let i=0; i<16; i++) {
+  cuts.push(windowStart*i/16,windowT(PI-i*PI/16),windowEnd+(PI-windowEnd)*i/16);
+ }
+ cuts.push(PI);
+ cuts.sort((a,b)=>a-b);
+ const conchRing = (angle,row) => {
+  const h = Math.max(row,0)*PI/24;
+  const y = row<0 ? paintingBase : 12+ar*Math.sin(h);
+  const t = 1-2*angle/PI;
+  const inset = .29 + .23*Math.min(1,Math.sin(h)*1.5);
+  const shoulder = Math.max(0,(Math.abs(t)-.31)/.69);
+  // Keep the flanking angels on the shoulders while the center converges
+  // more gradually, preserving the face proportions from the nave.
+  const taper = 1-Math.sin(h)**4;
+  const u = .5 + .5*t*((1-inset)*taper+shoulder**1.6*(1-Math.sin(h)**12-(1-inset)*taper));
+  const v = row<0 ? 0 : .39+.61*(.60*Math.sin(h)+.40*2*h/PI);
+  return [ap(ar*Math.cos(h),y,angle),christ(u,v)];
+ };
+ for (let i=1; i<cuts.length; i++) {
+  const a=cuts[i-1], b=cuts[i];
+  for (let row=-1; row<12; row++) {
+   const patch = [conchRing(a,row),conchRing(b,row),conchRing(b,row+1)];
+   if (row<11) patch.push(conchRing(a,row+1));
+   face("history",patch.map(p=>p[0]),patch.map(p=>p[1]),inward((a+b)/2));
   }
  }
- const muralPoint = (u, v) => {
-  // Taper the outer edges to follow the hood of the conch.
-  const y = 7.40 + (9.18 - 2.74 * Math.pow(Math.abs(2*u-1), 3)) * v;
-  const radius = y <= 12 ? ar : Math.sqrt(ar * ar - (y - 12) ** 2);
-  return ap(radius - .058, y, PI / 2 + (.5 - u) * 1.60);
- };
- art.surface("enthroned","Sanctuary conch",muralPoint,[0,-.3,1],24,28);
  // The 8 x 5 grid in sanctuary_icons.webp is shared by the wall and the templon.
  const iconUV = (slot, u, v) => [
   (slot % 8 + .012 + .976 * u) / 8,
@@ -341,8 +353,6 @@ function build(){
   face("paint", corners.map(([u,v])=>[side*5.74,3.88+4.25*v,-16.02+side*(u-.5)*2.66]),
    corners.map(([u,v])=>iconUV(slot,u,v)),[-side,0,0]);
  }
- apseFresco(16, -1.23, .40, 13.06, 2.28);
- apseFresco(17, 1.23, .40, 13.06, 2.28);
 
  function flatIcon(slot, x, y, z, width, height) {
   const quad = [[0,0], [1,0], [1,1], [0,1]];
@@ -455,6 +465,7 @@ function build(){
  }
  box("trim",shrineX,5.56,shrineZ,2.96,.21,2.96);
  box("stone",shrineX,5.72,shrineZ,3.05,.12,3.05);
+ paintedCover({face,box,profile},shrineX,shrineZ,true);
  // Keep the painted border on the canopy's cornice.
  for (const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
   const cx = shrineX + 1.484 * nx, cz = shrineZ + 1.484 * nz;
@@ -462,7 +473,7 @@ function build(){
   face("paint", quad.map(([u,v]) => [cx + nz * 2.94 * (u-.5), 5.46 + v * .20, cz - nx * 2.94 * (u-.5)]),
    quad.map(([u,v]) => iconUV(37,u,v)), [nx,0,nz]);
  }
- periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision, recordFresco});
+ periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco});
  const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art,recordFresco},az,ar);
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.
  for (let i = 0; i < 3; i++) {
@@ -488,6 +499,7 @@ function makeScene(b,dir){
   window:'albedo_color = Color(0.81, 0.83, 0.76, 1)\nemission_enabled = true\nemission = Color(0.94, 0.92, 0.83, 1)\nemission_energy_multiplier = 0.61',
   drumglazing:'albedo_color = Color(0.54, 0.59, 0.61, 1)\nemission_enabled = true\nemission = Color(0.67, 0.72, 0.77, 1)\nemission_energy_multiplier = 0.41',
   fresco:'specular_mode = 2\nalbedo_texture = ExtResource("period_frescoes")\nemission_enabled = true\nemission_texture = ExtResource("period_frescoes")\nemission_energy_multiplier = 0.15',
+  history:'specular_mode = 2\nalbedo_texture = ExtResource("history")\nalbedo_color = Color(0.94, 0.885, 0.78, 1)\nemission_enabled = true\nemission_texture = ExtResource("history")\nemission_energy_multiplier = 0.135',
   mural:'specular_mode = 2\nalbedo_texture = ExtResource("cycle")\nalbedo_color = Color(0.94, 0.885, 0.78, 1)\nemission_enabled = true\nemission_texture = ExtResource("cycle")\nemission_energy_multiplier = 0.135',
   sand:'albedo_texture = ExtResource("sand_tex")',
   wax:'albedo_color = Color(0.90, 0.65, 0.30, 1)'
@@ -501,7 +513,7 @@ function makeScene(b,dir){
   ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .72, 8.0],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 15} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 16} format=3]
 
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
@@ -515,6 +527,7 @@ ${ext}
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="interactable"]
 [ext_resource type="Texture2D" path="res://${dir}/period_frescoes.webp" id="period_frescoes"]
 [ext_resource type="Shader" path="res://${dir}/drum_daylight.gdshader" id="daylight_shader"]
+[ext_resource type="Texture2D" path="res://${dir}/apse_and_pillar.jpg" id="history"]
 [ext_resource type="ArrayMesh" path="res://${dir}/beam.obj" id="mesh_beam"]
 
 ${[

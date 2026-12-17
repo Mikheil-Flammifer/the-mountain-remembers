@@ -1,6 +1,6 @@
 // The 4 × 4 atlas contains the distinct paintings and furnishing ornament.
 export const Fresco = Object.freeze({
- mariam: 0, alexander: 1, zodiac: 2, psalmsEnding: 3,
+ mariam: 0, alexander: 1, psalmsEnding: 3,
  canopy: 4, prophets: 5, ornament: 6, annunciation: 7,
  council: 8, abraham: 9, trinity: 10, teachers: 11,
  healing: 12, constantine: 13, blessing: 14,
@@ -17,7 +17,74 @@ export function frescoUV(slot, u, v) {
 const QUAD = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const TAU = Math.PI * 2;
 
-export function periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision, recordFresco}) {
+
+// Interior coordinates run east along -Z and south along +X.
+function baptismalFont({profile,face,collision}) {
+ const x=3.38,z=21.88;
+ profile("stone",x,z,[[.77,.012],[.77,.13],[.64,.19],[.58,.29],[.67,.42],
+  [.81,.52],[.86,.86],[.88,.92],[.88,1.01],[.70,1.01],[.65,.85],[.53,.39],[.37,.29]],20);
+ profile("trim",x,z,[[.855,.83],[.877,.84],[.882,.89],[.875,.91]],20);
+ face("stone",Array.from({length:20},(_,i)=>[x+.37*Math.cos(i*Math.PI/10),.29,
+  z+.37*Math.sin(i*Math.PI/10)]),null,[0,1,0]);
+ collision.push({name:"BaptismalFont",pos:[x,.51,z],size:[1.62,1.02,1.62]});
+}
+
+function jerusalemChapel({box,face,profile,cylinder}) {
+ const x=10.01,z=.16,front=8.29;
+ box("trim",x,.11,z,3.72,.22,4.45,"JerusalemChapelBase");
+ box("stone",x,1.91,z,3.44,3.42,4.22,"JerusalemChapel");
+ box("trim",x,3.56,z,3.59,.16,4.42);
+ box("stone",x,3.79,z,3.49,.33,4.28);
+ // A recessed dark field surrounded by two stepped archivolts. Use a
+ // tangent basis so the same stone molding follows each drum facet.
+ function niche(cx,cz,nx,nz,base,spring,r,w) {
+  const normal=[nx,0,nz];
+  const p=(u,y,d)=>[cx+nz*u+nx*d,y,cz-nx*u+nz*d];
+  const path=(radius,d)=>{
+   const a=[p(-radius,base,d)];
+   for(let i=0;i<=8;i++) a.push(p(-radius*Math.cos(i*Math.PI/8),spring+radius*Math.sin(i*Math.PI/8),d));
+   a.push(p(radius,base,d));
+   return a;
+  };
+  face("dark",path(r,.012),null,normal);
+  const rings = [[0,.014],[.22,.63],[.44,.78],[.58,.42],[.78,.74],[1,.49],[1.05,0]]
+   .map(([a,d])=>path(r+a*w,.01+d*w));
+  for (let j=1;j<rings.length;j++) {
+   const a=rings[j-1],b=rings[j];
+   for(let i=1;i<a.length;i++) {
+    face(j===3?"stone":"trim",[a[i-1],a[i],b[i],b[i-1]],null,normal);
+   }
+  }
+ }
+ niche(front,z,-1,0,.215,1.83,.49,.32);
+ for (const s of [-1,1]) {
+  const sideZ=z+s*1.48;
+  niche(front,sideZ,-1,0,1.39,2.43,.142,.236);
+  box("trim",front-.074,1.35,sideZ,.19,.105,.81);
+  box("trim",front-.043,1.07,z+s*.035,.054,.07,.05);
+ }
+ box("trim",front-.045,2.91,z,.105,.46,.078);
+ box("trim",front-.045,2.98,z,.105,.072,.34);
+ box("trim",front-.12,.21,z,.44,.07,1.76);
+ // Ten flat faces, each with a slender window. The central one faces the nave.
+ cylinder("stone",x,4.07,z,1.40,1.29,.32,20);
+ const radius=1.26, step=TAU/10;
+ for (let i=0;i<10;i++) {
+  const angle=i*step,nx=Math.cos(angle),nz=Math.sin(angle);
+  const point=(a,y)=>[x+radius*Math.cos(a),y,z+radius*Math.sin(a)];
+  const a=angle-step/2,b=angle+step/2,d=radius*Math.cos(step/2);
+  face("stone",[point(a,4.18),point(b,4.18),point(b,5.97),point(a,5.97)],null,[nx,0,nz]);
+  niche(x+nx*d,z+nz*d,nx,nz,4.53,5.41,.089,.17);
+  const corbel=point(a,5.86);
+  box("trim",...corbel,.142,.24,.142);
+ }
+ profile("trim",x,z,[[1.17,4.21],[1.33,4.24],[1.34,4.34],[1.19,4.42]],20);
+ cylinder("trim",x,6.01,z,1.34,1.41,.16,20);
+ cylinder("stone",x,6.51,z,1.40,.104,.86,20);
+ cylinder("trim",x,6.99,z,.113,.076,.14,10);
+}
+
+export function periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco}) {
  const painting = (texture, point, normal) =>
   face("fresco", QUAD.map(([u, v]) => point(u, v)), QUAD.map(([u, v]) => texture(u, v)), normal);
  const wallPanel = (texture, x, z, width, bottom, height, nx, nz) =>
@@ -31,24 +98,23 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
   wallPanel((u, v) => frescoUV(slot, u, v), ...surface);
  };
 
- // Mount only the painted registers. The wall mesh supplies the surrounding stone.
- const wallRegisters = [
-  ["constantine", 5.9, 9.8],
-  ["teachers", 9.8, 13.9],
-  ["trinity", 13.9, 18.5],
-  ["healing", 18.5, 23.6],
- ];
- for (const [subject, left, right] of wallRegisters) {
-  figure(subject, "North wall, west arm",
-   -11.786, (left + right) / 2, right - left - .055, 1.53, 3.67, 1, 0);
+ // The north wall of this bay springs into a barrel vault at 12 m.
+ // Follow its curve just above the arch, clear of the window and stone ribs.
+ function northRegister(name,center,width,start,end) {
+  const tile = recordFresco(name,"North arch, western arm");
+  for (let i=0; i<6; i++) {
+   const corners = QUAD.map(([u,v]) => [u,(i+v)/6]);
+   const points = corners.map(([u,v]) => {
+    const a = start+(end-start)*v;
+    return [-6.035*Math.cos(a),12+6.035*Math.sin(a),center+width*(.5-u)];
+   });
+   face("fresco",points,corners.map(([u,v])=>frescoUV(tile,u,v)),[1,-1,0]);
+  }
  }
-
- // Keep the north-arch group together in a bay where the paintings can
- // be seen from the floor. The upper register sits below the aisle vault.
- const northWall = -11.786;
- figure("council", "North arch group, central register", northWall, 2.95, 3.70, 1.53, 2.54, 1, 0);
- figure("abraham", "North arch group, above the Council", northWall, 1.48, 2.87, 4.11, 2.18, 1, 0);
- figure("annunciation", "North arch group, upper register", northWall, 4.42, 2.87, 4.11, 2.18, 1, 0);
+ const main = ["trinity","council","abraham","annunciation"];
+ const left = ["constantine","healing","teachers"];
+ main.forEach((name,i)=>northRegister(name,7.60,3.04,.165+i*.30,.462+i*.30));
+ left.forEach((name,i)=>northRegister(name,10.72,3.16,.165+i*.40,.562+i*.40));
 
  // Mariam is on the east face and Alexander on the north face of the
  // southwestern pier. The unnamed young ruler belongs to the opposite pier.
@@ -65,7 +131,7 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
  for (const [index, [nx, nz, offset]] of figures.entries()) {
   const start = [0.011, .337, .662][index], end = [.325, .65, .990][index];
   wallPanel((u, v) => frescoUV(prophets, start + (end - start) * u, .02 + .96 * v),
-   4.65 + nx * 1.369 + nz * offset, 8.4 + nz * 1.369 - nx * offset, .31, 3.04, 1.21, nx, nz);
+   4.65 + nx * 1.387 + nz * offset, 8.4 + nz * 1.387 - nx * offset, .31, 3.04, 1.21, nx, nz);
  }
 
  for (const side of [-1, 1]) {
@@ -109,27 +175,8 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
   }
  }
 
- // A stone aedicule in the south aisle recalls the Holy Sepulchre chapel.
- // Build its recessed west-facing opening from jambs, lintel and depth.
- const chapelX = 9.45, chapelZ = .26;
- box("trim", chapelX, .10, chapelZ, 3.15, .20, 3.06, "JerusalemChapelBase");
- box("stone", chapelX + .64, 1.55, chapelZ, 1.38, 2.9, 2.71, "JerusalemChapel");
- for (const side of [-1, 1]) {
-  box("stone", chapelX - .66, 1.41, chapelZ + side * 1.01, 1.24, 2.55, .70, "ChapelJamb" + side);
-  cylinder("trim", chapelX - 1.22, 1.39, chapelZ + side * .91, .145, .103, 2.40, 8);
-  box("trim", chapelX - 1.21, 2.53, chapelZ + side * .91, .34, .16, .32);
- }
- arch("trim", chapelX - 1.17, chapelZ, 1.99, .67, .18, .27, "z", 14);
- panel("dark", chapelX - .014, .18, chapelZ, 1.26, 2.45, "z", [-1, 0, 0]);
- box("trim", chapelX, 2.86, chapelZ, 2.91, .30, 2.91);
- ornamentPanel(vine, chapelX - 1.47, chapelZ, 2.75, 2.737, .20, -1, 0);
- profile("trim", chapelX, chapelZ, [[1.16, 3.0], [1.12, 3.23], [.85, 3.53], [.55, 3.77],
-  [.20, 3.95], [.16, 4.03]], 12);
- box("gold", chapelX, 4.20, chapelZ, .09, .46, .09);
- box("gold", chapelX, 4.26, chapelZ, .08, .08, .33);
- profile("gold", chapelX - .81, chapelZ, [[.03, 1.64], [.14, 1.68], [.165, 1.74], [.147, 1.76]], 12);
- cylinder("dark", chapelX - .81, 2.22, chapelZ, .013, .013, .94, 6);
- flame(chapelX - .81, 1.74, chapelZ, .087, .003, .29);
+ baptismalFont({profile,face,collision});
+ jerusalemChapel({box,face,profile,cylinder});
 
  // Narrow carved stands with gilded crosses at the heads of the aisles.
  for (const [x, z, motif, name] of [[-8.10, -8.14, vine, "NorthIconStand"],
@@ -174,6 +221,46 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
  for (const x of [-1.01, 1.01]) {
   profile("gold", x, -19.03, [[.07, 1.68], [.10, 1.70], [.073, 1.76], [.056, 1.86]], 8);
   flame(x, 1.84, -19.03, .087, .007, x);
+ }
+}
+
+
+// The two neighboring baldachins share a square plan. Wrap the paint around
+// the reveals and fill the spandrels between the arch and the roof course.
+export function paintedCover({face,box,profile},x,z,tall) {
+ const [half,r,spring,top,depth,roof,overhang,rise] = tall
+  ? [1.365,1.01,4.35,5.45,.35,5.78,1.57,1.17]
+  : [.965,.68,2.73,3.52,.29,3.86,1.12,.69];
+ const material = tall ? "dark" : "trim";
+ box(material,x,roof+.045,z,2*overhang,.105,2*overhang);
+ for (const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+  const p = (u,y,d=half+.012) => [x+nx*d+nz*u,y,z+nz*d-nx*u];
+  const normal = [nx,0,nz];
+  face(material,[p(-overhang,roof+.096,overhang),p(overhang,roof+.096,overhang),
+   [x,roof+rise,z]],null,normal);
+  const ornament = (u,v) => frescoUV(Fresco.ornament,u,.025+.263*v);
+  for (const sign of [-1,1]) {
+   const edge = sign*half;
+   const inside = sign*r;
+   const lower = tall ? 2.98 : 1.42;
+   face("fresco",QUAD.map(([u,v])=>p(inside+(edge-inside)*u,lower+(spring-lower)*v)),
+    QUAD.map(([u,v])=>ornament(v,u)),normal);
+   face("fresco",[p(inside,spring),p(edge,spring),p(edge,top),p(inside,top)],
+    QUAD.map(([u,v])=>ornament(v,u)),normal);
+  }
+  const point = (i,d=half+.012) => p(r*Math.cos(Math.PI*i/12),spring+r*Math.sin(Math.PI*i/12),d);
+  for (let i=0;i<12;i++) {
+   const a=point(i), b=point(i+1);
+   const upright=([px,,pz])=>[px,top,pz];
+   const strip=QUAD.map(([u,v])=>ornament((i%4+u)/4,v));
+   face("fresco",[a,b,upright(b),upright(a)],strip,normal);
+   face("fresco",[a,b,point(i+1,half-depth),point(i,half-depth)],strip,[0,-1,0]);
+  }
+ }
+ if (tall) {
+  profile("trim",x,z,[[.155,6.87],[.135,7.02],[.077,7.1],[.046,7.19]],8);
+  box("gold",x,7.33,z,.05,.43,.05);
+  box("gold",x,7.38,z,.25,.049,.051);
  }
 }
 

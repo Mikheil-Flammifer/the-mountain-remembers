@@ -1,6 +1,6 @@
 // Offline extensions to the merged interior batches. Interior +X is south,
 // -Z is east. All dimensions are in metres and approximate.
-import {frescoUV, Fresco} from "./svetitskhoveli_period_art.mjs";
+import {frescoUV, Fresco, paintedCover} from "./svetitskhoveli_period_art.mjs";
 
 const PI = Math.PI;
 const quad = [[0,0],[1,0],[1,1],[0,1]];
@@ -9,8 +9,15 @@ const cycle = [
  "nicholas", "elias", "angelsNorth", "angelsSouth",
  "crucifixion", "resurrection", "ascensionOfPillar", "mirian",
  "royalPrayer", "fieryPillar", "ancientOfDays", "nino",
- "sailors", "innocents"
+ "sailors", "innocents", "psalms", "armazi", "ninoHealing", "clergy", "consecration", "sudji"
 ];
+
+// Inset the eight paintings a few texels to avoid sampling neighboring scenes.
+const history = {
+ enthroned:[4,4,1020,404], psalms:[4,413,1020,887],
+ crucifixion:[4,897,337,1186], armazi:[346,897,677,1186], ninoHealing:[687,897,1020,1186],
+ clergy:[4,1196,337,1532], consecration:[346,1196,677,1532], sudji:[687,1196,1020,1532]
+};
 
 export function sanctuaryArt(face) {
  const subjects = {};
@@ -18,6 +25,10 @@ export function sanctuaryArt(face) {
   const slot = cycle.indexOf(name);
   if (slot < 0 || Object.hasOwn(subjects, name)) throw Error("Invalid sanctuary fresco: " + name);
   subjects[name] = location;
+  if (Object.hasOwn(history,name)) {
+   const [x,y,right,bottom] = history[name];
+   return (u,v) => [(x+(right-x)*u)/1024,1-(bottom-(bottom-y)*v)/1536];
+  }
   // The original 4 × 4 cycle occupies the left square of the packed atlas.
   // Two landscape paintings share the remaining column, top then bottom.
   const split = 1254 / 2258;
@@ -33,7 +44,7 @@ export function sanctuaryArt(face) {
   const uv = register(name, location);
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
    const patch = quad.map(([x,y]) => [(i+x)/cols,(j+y)/rows]);
-   face("mural", patch.map(([u,v]) => point(u,v)), patch.map(([u,v]) => uv(u,v)), normal);
+   face(Object.hasOwn(history,name) ? "history" : "mural", patch.map(([u,v]) => point(u,v)), patch.map(([u,v]) => uv(u,v)), normal);
   }
  }
  function report() {
@@ -50,13 +61,16 @@ export function pillarCycle(art, x, z, width) {
    x + nx*r + nz*(center + (u-.5)*w), bottom + h*v, z + nz*r - nx*(center + (u-.5)*w)
   ], [nx,0,nz]);
  }
- // West reads from upper left, then across the lower register.
- ["crucifixion","resurrection","ascensionOfPillar","mirian"].forEach((name,i) =>
-  panel(name, "west", 0, 1, i%2 ? .635 : -.635, i < 2 ? 1.55 : .29, 1.25, 1.24));
- panel("royalPrayer", "south", 1, 0, 0, 1.55, 2.52, 1.24);
- panel("fieryPillar", "south", 1, 0, 0, .29, 2.52, 1.24);
- panel("ancientOfDays", "north", -1, 0, 0, .29, 2.52, 2.5);
- panel("nino", "east", 0, -1, 0, .29, 2.52, 2.5);
+ // Read each narrative face across the upper register first.
+ const faces = [
+  ["west",0,1,["crucifixion","resurrection","ascensionOfPillar","mirian"]],
+  ["south",1,0,["royalPrayer","fieryPillar","sudji","nino"]],
+  ["east",0,-1,["armazi","ninoHealing","clergy","consecration"]]
+ ];
+ for (const [side,nx,nz,subjects] of faces) {
+  subjects.forEach((name,i) => panel(name,side,nx,nz,i%2 ? .675 : -.675,i<2 ? 1.55 : .25,1.34,1.29));
+ }
+ panel("ancientOfDays","north",-1,0,0,.25,2.69,2.59);
 }
 
 // Use a local tangent and inward normal so one niche fits both the
@@ -143,17 +157,18 @@ function chapelWalls({face, art, recordFresco}, side, apseZ) {
    const subject = inner ? "innocents" : "sailors";
    const uv = art.register(subject, inner ? "StNicholas, inner right wall" : "StNicholas, outer left wall");
    field("mural",uv,-half,half,chapelBase,chapelCornice);
+  } else if (inner) {
+   const slot = recordFresco("psalmsEnding","StElias, inner left wall, Second Coming");
+   field("fresco",(u,v)=>frescoUV(slot,u,v),-half,half,chapelBase,chapelCornice);
   } else {
-   const subject = inner ? "psalmsEnding" : "zodiac";
-   const slot = recordFresco(subject, inner ? "StElias, inner left wall" : "StElias, outer right wall");
-   // Preserve the zodiac circle. Painted vine and star bands fill the returns.
-   const edge = inner ? half : height/2;
-   field("fresco",(u,v)=>frescoUV(slot,u,v),-edge,edge,chapelBase,chapelCornice);
-   if (!inner) for (const sign of [-1,1]) {
-    for (const [from,to,pattern] of [[edge,half-.32,stars],[half-.32,half,vine]]) {
-     const low = sign>0 ? from : -to;
-     field("fresco",(u,v)=>pattern(v,u),low,low+to-from,chapelBase,chapelCornice);
-    }
+   // Keep the central circle round. The groups at the ends take up the
+   // remainder of the wall without a break in the panorama.
+   const psalms = art.register("psalms","South wall by the sanctuary, Psalms 148–150");
+   const edge = height*165/474;
+   const cuts = [[-half,0],[-edge,.338],[edge,.662],[half,1]];
+   for (let i=1; i<cuts.length; i++) {
+    const [left,a]=cuts[i-1], [right,b]=cuts[i];
+    field("history",(u,v)=>psalms(a+(b-a)*u,v),left,right,chapelBase,chapelCornice);
    }
   }
   // The longer outer wall already has a stone cornice and high windows.
@@ -254,7 +269,9 @@ function stoneThrone({box,arch,profile,face,art,collision}) {
   box("gold",x+.31,1.219,z+s*.596,.91,.041,.16);
   for(const t of [-1,1]) {
    const cx=x+t*.82,cz=z+s*.82;
-   profile("trim",cx,cz,[[.17,.32],[.17,.52],[.11,.63],[.102,2.46],[.153,2.54],[.18,2.65]],8);
+   box("stone",cx,1.48,cz,.29,2.32,.29);
+   box("trim",cx,.47,cz,.37,.31,.37);
+   box("trim",cx,1.36,cz,.34,.09,.34);
    box("trim",cx,2.68,cz,.36,.12,.36);
   }
   arch("trim",x,z+s*.82,2.73,.68,.16,.26,"x",12);
@@ -263,9 +280,10 @@ function stoneThrone({box,arch,profile,face,art,collision}) {
  box("trim",x,3.60,z,2.03,.16,2.03);
  box("gold",x,3.705,z,2.07,.055,2.07);
  box("stone",x,3.79,z,2.14,.14,2.14);
- profile("trim",x,z,[[.96,3.855],[.96,4],[.81,4.23],[.59,4.44],[.29,4.57],[.04,4.62]],16);
- box("gold",x,4.78,z,.063,.44,.063);
- box("gold",x,4.85,z,.06,.067,.29);
+ paintedCover({face,box,profile},x,z,false);
+ box("dark",x+.15,.978,z,1.08,.12,1.04);
+ face("fresco",quad.map(([u,v])=>[x-.39+1.08*v,1.04,z+1.04*(u-.5)]),
+  quad.map(([u,v])=>vine(u,v)),[0,1,0]);
  art.surface("throneCeiling","Catholicos throne, underside",(u,v)=>[x+(v-.5)*1.88,3.51,z+(u-.5)*1.88],[0,-1,0]);
  for(const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
   face("fresco",quad.map(([u,v])=>[x+nx*1.02+nz*2*(u-.5),3.53+.15*v,z+nz*1.02-nx*2*(u-.5)]),
