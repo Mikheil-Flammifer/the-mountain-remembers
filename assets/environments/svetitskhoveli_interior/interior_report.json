@@ -1,26 +1,25 @@
 {
   "scope": "Late-17th-century Living Fresco interior",
   "triangles": {
-    "stone": 4648,
-    "trim": 10082,
+    "stone": 6291,
+    "trim": 13330,
     "floor": 1442,
-    "dark": 4492,
-    "gold": 3592,
-    "paint": 810,
-    "window": 318,
-    "mural": 1344,
+    "dark": 5386,
+    "gold": 4180,
+    "paint": 518,
+    "window": 332,
+    "mural": 2404,
     "sand": 72,
     "wax": 2920,
-    "flame": 1050,
-    "fresco": 950,
+    "flame": 1110,
+    "fresco": 58,
     "drumglazing": 120,
     "beam": 6
   },
-  "collision_shapes": 56,
+  "collision_shapes": 78,
   "votive_trays": 3,
   "drum_daylight_shafts": 2,
   "figurative_registers": {
-    "dome": "Main dome, conjectural Christ in Glory",
     "constantine": "North wall, west arm",
     "teachers": "North wall, west arm",
     "trinity": "North wall, west arm",
@@ -36,5 +35,27 @@
     "canopy": "Ceiling of the Life-Giving Pillar",
     "prophets": "Three distinct figures on the Pillar canopy"
   },
-  "total_triangles": 31846
+  "sanctuary": {
+    "seats": 17,
+    "memorial_slabs": 3,
+    "paintings": {
+      "pantocrator": "Lowered crossing dome",
+      "enthroned": "Sanctuary conch",
+      "crucifixion": "Pillar, west",
+      "resurrection": "Pillar, west",
+      "ascensionOfPillar": "Pillar, west",
+      "mirian": "Pillar, west",
+      "royalPrayer": "Pillar, south",
+      "fieryPillar": "Pillar, south",
+      "ancientOfDays": "Pillar, north",
+      "nino": "Pillar, east",
+      "nicholas": "StNicholas apse",
+      "angelsNorth": "Bema vault",
+      "elias": "StElias apse",
+      "angelsSouth": "Bema vault",
+      "throneCeiling": "Catholicos throne, underside",
+      "samaritan": "West wall, south of window"
+    }
+  },
+  "total_triangles": 38169
 }

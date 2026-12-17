@@ -87,6 +87,11 @@ func _run() -> void:
 			_check(mesh_instance != null and mesh_instance.mesh != null, "Imported static mesh: %s" % part.name)
 		for part in ["LifeGivingPillar", "JerusalemChapel", "NorthGalleryDeck", "SouthGalleryDeck", "NorthUpperGallery", "SouthUpperGallery"]:
 			_check(room.get_node_or_null("Collision/" + part) is CollisionShape3D, part + " has static collision")
+		var cycle := room.get_node("Architecture/Mural") as MeshInstance3D
+		var paintings := (cycle.material_override as StandardMaterial3D).albedo_texture
+		_check(paintings != null and paintings.resource_path.ends_with("sanctuary_cycle.webp"), "Dome and sanctuary share the new cycle")
+		var dome := cycle.mesh.generate_triangle_mesh().intersect_segment(Vector3(0.1, 24, -2), Vector3(0.1, 33, -2))
+		_check(not dome.is_empty() and absf(dome.position.y - 30.8) < .1, "Painted dome meets the lowered crown")
 		var lighting := room.get_node("Lighting")
 		_check(lighting.find_children("*", "OmniLight3D").size() == 8, "Eight localized fill or candle lights")
 		for name in ["DrumSunEast", "DrumSunWest"]:
@@ -139,6 +144,15 @@ func _run() -> void:
 		var gate_hit := space.intersect_ray(leaves)
 		var barrier := room.get_node("Collision") as StaticBody3D
 		_check(not gate_hit.is_empty() and barrier.shape_owner_get_owner(barrier.shape_find_owner(gate_hit["shape"])) == room.get_node("Collision/RoyalDoors"), "Low royal doors block the sanctuary passage")
+		for furnishing in ["CatholicosThrone", "StNicholasAltar", "StEliasAltar", "StEliasWell"]:
+			var shape := barrier.get_node(furnishing) as CollisionShape3D
+			var center := shape.global_position
+			var ray := PhysicsRayQueryParameters3D.create(center + Vector3.UP * 3, center, 1, [_actor.get_rid()])
+			var hit := space.intersect_ray(ray)
+			_check(hit.get("collider") == barrier and barrier.shape_owner_get_owner(barrier.shape_find_owner(hit.shape)) == shape, furnishing + " has physical depth")
+		for x in [-9.06, 7.8, 10.32]:
+			var aisle := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(x, .55, -9.4)), room.to_global(Vector3(x, .55, -20.2)), 1, [_actor.get_rid()])
+			_check(space.intersect_ray(aisle).is_empty(), "Open chapel approach at x=%s" % x)
 		var gap := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(1.80, 1.32, -12.7)), room.to_global(Vector3(1.80, 1.32, -15.3)), 1, [_actor.get_rid()])
 		_check(space.intersect_ray(gap).is_empty(), "Templon leaves an open sightline between columns")
 		await _tap(KEY_J)

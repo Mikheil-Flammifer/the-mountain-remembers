@@ -1,4 +1,4 @@
-[gd_scene load_steps=97 format=3]
+[gd_scene load_steps=119 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/nave_limestone.webp" id="limestone"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/floor_limestone.webp" id="floor_tex"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_icons.webp" id="icons"]
-[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/apse_fresco.webp" id="apse"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_cycle.webp" id="cycle"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/votive_sand.webp" id="sand_tex"]
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/beeswax_flame.gdshader" id="flame_shader"]
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/baked_stone_light.gdshader" id="stone_light_shader"]
@@ -92,10 +92,12 @@ emission_energy_multiplier = 0.15
 
 [sub_resource type="StandardMaterial3D" id="Mat_mural"]
 roughness = 0.9
-albedo_texture = ExtResource("apse")
-albedo_color = Color(1, 0.976, 0.93, 0.97)
-transparency = 1
-depth_draw_mode = 2
+specular_mode = 2
+albedo_texture = ExtResource("cycle")
+albedo_color = Color(0.94, 0.885, 0.78, 1)
+emission_enabled = true
+emission_texture = ExtResource("cycle")
+emission_energy_multiplier = 0.135
 
 [sub_resource type="StandardMaterial3D" id="Mat_sand"]
 roughness = 0.9
@@ -278,6 +280,72 @@ size = Vector3(0.79, 0.4, 0.52)
 
 [sub_resource type="BoxShape3D" id="Shape_55"]
 size = Vector3(0.79, 0.4, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_56"]
+size = Vector3(0.68, 8.3, 10.5)
+
+[sub_resource type="BoxShape3D" id="Shape_57"]
+size = Vector3(0.83, 4.32, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape_58"]
+size = Vector3(0.83, 4.32, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape_59"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_60"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_61"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_62"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_63"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_64"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_65"]
+size = Vector3(1.32, 1.27, 0.96)
+
+[sub_resource type="BoxShape3D" id="Shape_66"]
+size = Vector3(0.68, 8.3, 10.5)
+
+[sub_resource type="BoxShape3D" id="Shape_67"]
+size = Vector3(0.83, 4.32, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape_68"]
+size = Vector3(0.83, 4.32, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape_69"]
+size = Vector3(1.45, 0.84, 1.45)
+
+[sub_resource type="BoxShape3D" id="Shape_70"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_71"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_72"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_73"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_74"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_75"]
+size = Vector3(0.28, 6.8, 1.48)
+
+[sub_resource type="BoxShape3D" id="Shape_76"]
+size = Vector3(1.32, 1.27, 0.96)
+
+[sub_resource type="BoxShape3D" id="Shape_77"]
+size = Vector3(2.1, 3.62, 2.04)
 
 [sub_resource type="SphereShape3D" id="DoorFocus"]
 radius = 0.48
@@ -592,6 +660,106 @@ shape = SubResource("Shape_54")
 position = Vector3(9.35, 0.2, 2.78)
 shape = SubResource("Shape_55")
 
+[node name="NorthBema" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-6.1, 4.15, -19.25)
+shape = SubResource("Shape_56")
+
+[node name="StNicholasJamb-1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-11.35, 2.16, -11.67)
+shape = SubResource("Shape_57")
+
+[node name="StNicholasJamb1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-6.77, 2.16, -11.67)
+shape = SubResource("Shape_58")
+
+[node name="StNicholasApse0" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-6.50996, 3.4, -22.43328)
+rotation = Vector3(0, 0.261799, 0)
+shape = SubResource("Shape_59")
+
+[node name="StNicholasApse1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-7.19324, 3.4, -23.61676)
+rotation = Vector3(0, 0.785398, 0)
+shape = SubResource("Shape_60")
+
+[node name="StNicholasApse2" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-8.37672, 3.4, -24.30004)
+rotation = Vector3(0, 1.308997, 0)
+shape = SubResource("Shape_61")
+
+[node name="StNicholasApse3" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-9.74328, 3.4, -24.30004)
+rotation = Vector3(0, 1.832596, 0)
+shape = SubResource("Shape_62")
+
+[node name="StNicholasApse4" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-10.92676, 3.4, -23.61676)
+rotation = Vector3(0, 2.356194, 0)
+shape = SubResource("Shape_63")
+
+[node name="StNicholasApse5" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-11.61004, 3.4, -22.43328)
+rotation = Vector3(0, 2.879793, 0)
+shape = SubResource("Shape_64")
+
+[node name="StNicholasAltar" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-9.06, 0.64, -21.7)
+shape = SubResource("Shape_65")
+
+[node name="SouthBema" type="CollisionShape3D" parent="Collision"]
+position = Vector3(6.1, 4.15, -19.25)
+shape = SubResource("Shape_66")
+
+[node name="StEliasJamb-1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(6.77, 2.16, -11.67)
+shape = SubResource("Shape_67")
+
+[node name="StEliasJamb1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(11.35, 2.16, -11.67)
+shape = SubResource("Shape_68")
+
+[node name="StEliasWell" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.06, 0.41, -17.2)
+shape = SubResource("Shape_69")
+
+[node name="StEliasApse0" type="CollisionShape3D" parent="Collision"]
+position = Vector3(11.61004, 3.4, -22.43328)
+rotation = Vector3(0, 0.261799, 0)
+shape = SubResource("Shape_70")
+
+[node name="StEliasApse1" type="CollisionShape3D" parent="Collision"]
+position = Vector3(10.92676, 3.4, -23.61676)
+rotation = Vector3(0, 0.785398, 0)
+shape = SubResource("Shape_71")
+
+[node name="StEliasApse2" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.74328, 3.4, -24.30004)
+rotation = Vector3(0, 1.308997, 0)
+shape = SubResource("Shape_72")
+
+[node name="StEliasApse3" type="CollisionShape3D" parent="Collision"]
+position = Vector3(8.37672, 3.4, -24.30004)
+rotation = Vector3(0, 1.832596, 0)
+shape = SubResource("Shape_73")
+
+[node name="StEliasApse4" type="CollisionShape3D" parent="Collision"]
+position = Vector3(7.19324, 3.4, -23.61676)
+rotation = Vector3(0, 2.356194, 0)
+shape = SubResource("Shape_74")
+
+[node name="StEliasApse5" type="CollisionShape3D" parent="Collision"]
+position = Vector3(6.50996, 3.4, -22.43328)
+rotation = Vector3(0, 2.879793, 0)
+shape = SubResource("Shape_75")
+
+[node name="StEliasAltar" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.06, 0.64, -21.7)
+shape = SubResource("Shape_76")
+
+[node name="CatholicosThrone" type="CollisionShape3D" parent="Collision"]
+position = Vector3(3.87, 1.81, 5.56)
+shape = SubResource("Shape_77")
+
 [node name="Lighting" type="Node3D" parent="."]
 
 [node name="ApseWindow" type="OmniLight3D" parent="Lighting"]
@@ -611,10 +779,10 @@ omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="PillarVigil" type="OmniLight3D" parent="Lighting"]
-position = Vector3(4.1, 3.05, 7.17)
+position = Vector3(2.55, 3.05, 6.9)
 light_color = Color(1, 0.73, 0.47, 1)
-light_energy = 0.58
-omni_range = 4.9
+light_energy = 0.79
+omni_range = 5.5
 omni_attenuation = 0.8
 shadow_enabled = false
 

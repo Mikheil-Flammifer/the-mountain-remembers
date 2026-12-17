@@ -34,6 +34,10 @@ void fragment() {
 	// Unlit upper vaults receive no contribution from the lower-wall map.
 	if (floor_bounce > 0.0) {
 		light = texture(indirect_lightmap, lightmap_uv).rgb * floor_bounce;
+		// Mirrored pools beneath the chapel lamps. No additional dynamic lights.
+		vec2 vigil = vec2(abs(room_position.x), room_position.y) - vec2(9.06, -21.52);
+		float pool = max(0.0, 1.0 - dot(vigil, vigil) / 13.0);
+		light.rg += vec2(0.66, 1.45) * pool * pool * floor_bounce;
 	}
 	ALBEDO = surface * (1.0 - light.b * 0.22);
 	EMISSION = surface * bounce_strength * (

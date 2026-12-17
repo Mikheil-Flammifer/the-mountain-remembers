@@ -3,7 +3,7 @@ export const Fresco = Object.freeze({
  mariam: 0, alexander: 1, zodiac: 2, psalmsEnding: 3,
  canopy: 4, prophets: 5, ornament: 6, annunciation: 7,
  council: 8, abraham: 9, trinity: 10, teachers: 11,
- healing: 12, constantine: 13, blessing: 14, dome: 15,
+ healing: 12, constantine: 13, blessing: 14,
 });
 
 export function frescoUV(slot, u, v) {
@@ -37,8 +37,8 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
   ["teachers", 9.8, 13.9, -1],
   ["trinity", 13.9, 18.5, -1],
   ["healing", 18.5, 23.6, -1],
-  ["psalmsEnding", -23.6, -18.34, 1],
-  ["zodiac", -18.34, -12.63, 1],
+  ["psalmsEnding", -21.69, -17.35, 1],
+  ["zodiac", -17.35, -12.63, 1],
  ];
  for (const [subject, left, right, side] of wallRegisters) {
   figure(subject, side < 0 ? "North wall, west arm" : "South wall by the sanctuary",
@@ -174,7 +174,7 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
   cylinder("dark", x, (high + y + 1.9) / 2, z, .022, .022, high - y - 1.9, 6);
  }
  // Small sanctuary vigil lights read near the surviving painted screen.
- for (const x of [-1.44, 1.44]) {
+ for (const x of [-1.01, 1.01]) {
   profile("gold", x, -19.03, [[.07, 1.68], [.10, 1.70], [.073, 1.76], [.056, 1.86]], 8);
   flame(x, 1.84, -19.03, .087, .007, x);
  }

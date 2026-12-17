@@ -1,0 +1,263 @@
+// Offline extensions to the merged interior batches. Interior +X is south,
+// -Z is east. All dimensions are in metres and approximate.
+import {frescoUV, Fresco} from "./svetitskhoveli_period_art.mjs";
+
+const PI = Math.PI;
+const quad = [[0,0],[1,0],[1,1],[0,1]];
+const cycle = [
+ "enthroned", "pantocrator", "samaritan", "throneCeiling",
+ "nicholas", "elias", "angelsNorth", "angelsSouth",
+ "crucifixion", "resurrection", "ascensionOfPillar", "mirian",
+ "royalPrayer", "fieryPillar", "ancientOfDays", "nino"
+];
+
+export function sanctuaryArt(face) {
+ const subjects = {};
+ function register(name, location) {
+  const slot = cycle.indexOf(name);
+  if (slot < 0 || Object.hasOwn(subjects, name)) throw Error("Invalid sanctuary fresco: " + name);
+  subjects[name] = location;
+  return (u,v) => frescoUV(slot, u, v);
+ }
+ function surface(name, location, point, normal, cols = 1, rows = 1) {
+  const uv = register(name, location);
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+   const patch = quad.map(([x,y]) => [(i+x)/cols,(j+y)/rows]);
+   face("mural", patch.map(([u,v]) => point(u,v)), patch.map(([u,v]) => uv(u,v)), normal);
+  }
+ }
+ function report() {
+  if (Object.keys(subjects).length !== cycle.length) throw Error("Missing sanctuary painting");
+  return subjects;
+ }
+ return {register, surface, report};
+}
+
+export function pillarCycle(art, x, z, width) {
+ function panel(name, side, nx, nz, center, bottom, w, h) {
+  const r = width/2 + .012;
+  art.surface(name, "Pillar, " + side, (u,v) => [
+   x + nx*r + nz*(center + (u-.5)*w), bottom + h*v, z + nz*r - nx*(center + (u-.5)*w)
+  ], [nx,0,nz]);
+ }
+ // West reads from upper left, then across the lower register.
+ ["crucifixion","resurrection","ascensionOfPillar","mirian"].forEach((name,i) =>
+  panel(name, "west", 0, 1, i%2 ? .635 : -.635, i < 2 ? 1.55 : .29, 1.25, 1.24));
+ panel("royalPrayer", "south", 1, 0, 0, 1.55, 2.52, 1.24);
+ panel("fieryPillar", "south", 1, 0, 0, .29, 2.52, 1.24);
+ panel("ancientOfDays", "north", -1, 0, 0, .29, 2.52, 2.5);
+ panel("nino", "east", 0, -1, 0, .29, 2.52, 2.5);
+}
+
+// Use a local tangent and inward normal so one niche fits both the
+// semicircle of the apse and the straight returns of the chancel.
+function episcopalSeats({face}, az, radius) {
+ const seats = [];
+ function seat(x,z,nx,nz,central=false) {
+  seats.push([x,z]);
+  const p = (u,y,d) => [x+nz*u+nx*d,y,z-nx*u+nz*d];
+  const forward = [nx,0,nz], up = [0,1,0];
+  function course(k, half, low, high, back, front) {
+   face(k,[p(-half,low,front),p(half,low,front),p(half,high,front),p(-half,high,front)],null,forward);
+   face(k,[p(-half,high,back),p(half,high,back),p(half,high,front),p(-half,high,front)],null,up);
+   for (const s of [-1,1]) {
+    face(k,[p(s*half,low,back),p(s*half,low,front),p(s*half,high,front),p(s*half,high,back)],null,[s*nz,0,-s*nx]);
+   }
+  }
+  const spring = central ? 2.59 : 2.16;
+  const r = central ? .51 : .445;
+  course("stone",.608,.015,.58,-.08,.54);
+  course("trim",.625,.58,.74,-.08,.67);
+  const path = [[-r,.74]];
+  for(let i=0;i<=10;i++) path.push([-r*Math.cos(PI*i/10),spring+r*Math.sin(PI*i/10)]);
+  path.push([r,.74]);
+  const rim = path.map(([u,y])=>[u*(r+.126)/r, y+Math.max(0,y-spring)*.126/r]);
+  face("stone",path.map(([u,y])=>p(u,y,.07)),null,forward);
+  // Deep reveals and a carved cross distinguish seats from open doorways.
+  for (const [w,h,y] of [[.035,.29,1.69],[.21,.033,1.74]]) {
+   face(central?"gold":"dark",quad.map(([u,v])=>p((u-.5)*w,y+(v-.5)*h,.079)),null,forward);
+  }
+  for (let i=0;i<path.length-1;i++) {
+   const [a,b] = path.slice(i,i+2), [c,d] = rim.slice(i,i+2);
+   const inward = [-(a[0]+b[0])*nz,-Math.max(0,a[1]+b[1]-2*spring),(a[0]+b[0])*nx];
+   face("dark",[p(...a,.06),p(...b,.06),p(...b,.37),p(...a,.37)],null,inward);
+   face("trim",[p(...a,.37),p(...b,.37),p(...d,.37),p(...c,.37)],null,forward);
+   face("stone",[p(...c,.37),p(...d,.37),p(...d,-.02),p(...c,-.02)],null,inward.map(v=>-v));
+  }
+  if (central) course("gold",.6,.65,.695,.667,.68);
+ }
+ for (let i=0;i<13;i++) {
+  const t = PI*(i+.5)/13;
+  seat(radius*Math.cos(t),az-radius*Math.sin(t),-Math.cos(t),Math.sin(t),i===6);
+ }
+ for(const s of [-1,1]) for(const z of [az+.77,az+2.26]) seat(s*5.76,z,-s,0);
+ if(seats.length !== 17) throw Error("Expected seventeen sanctuary seats");
+ return seats;
+}
+
+function altarFront({box,face}, x, z, width, height) {
+ // Embroidered borders share the vine strip used on the existing icon stands.
+ for(const y of [height-.12, .42]) {
+  face("fresco",quad.map(([u,v])=>[x+width*(u-.5),y+.145*v,z]),
+   quad.map(([u,v])=>frescoUV(Fresco.ornament,u,.025+.26*v)),[0,0,1]);
+ }
+ const y = .5*(height+.4);
+ box("gold",x,y,z+.012,.061,.58,.028);
+ box("gold",x,y+.09,z+.012,.38,.056,.029);
+ for(const s of [-1,1]) {
+  box("gold",x+s*.18,y+.09,z+.012,.044,.12,.029);
+  box("gold",x,y+s*.277,z+.012,.135,.041,.028);
+ }
+}
+
+function chapel({face, box, arch, collision, art, profile, flame}, side) {
+ const north = side < 0, name = north ? "StNicholas" : "StElias";
+ const x = side*9.06, z = -21.75, radius = 2.64, spring = 6.87;
+ // An open portal preserves the walk around the south wall's zodiac.
+ for(const s of [-1,1]) {
+  box("stone", x+s*2.29, 2.16, -11.67, .83,4.32,.75,name+"Jamb"+s);
+  box("trim", x+s*2.29,.26,-11.67,.95,.52,.89);
+  box("trim", x+s*2.29,4.27,-11.67,1.0,.27,.9);
+ }
+ arch("stone",x,-11.67,4.4,1.88,.57,.72,"x",16);
+ arch("trim",x,-11.28,4.4,1.88,.15,.13,"x",16);
+ arch("trim",x,z,spring,radius-.1,.22,.29,"x",16);
+ function point(t,h,r=radius) {
+  return [x+r*Math.cos(h)*Math.cos(t),spring+r*Math.sin(h),z-r*Math.cos(h)*Math.sin(t)];
+ }
+ for(let i=0;i<16;i++) {
+  const a=i*PI/16, b=(i+1)*PI/16, mid=(a+b)/2;
+  const normal = [-Math.cos(mid),0,Math.sin(mid)];
+  const A=point(a,0), B=point(b,0);
+  face("stone", [A,B,[B[0],0,B[2]],[A[0],0,A[2]]],null,normal);
+  // A projecting string course anchors each icon to the curve of its apse.
+  for(const y of [1.97,5.76]) {
+   const ledge = (t,h,r) => [x+r*Math.cos(t),h,z-r*Math.sin(t)];
+   face("trim",[ledge(a,y,2.53),ledge(b,y,2.53),ledge(b,y+.13,2.53),ledge(a,y+.13,2.53)],null,normal);
+   face("trim",[ledge(a,y+.13,2.53),ledge(b,y+.13,2.53),ledge(b,y+.13,radius),ledge(a,y+.13,radius)],null,[0,1,0]);
+   face("trim",[ledge(a,y,2.53),ledge(b,y,2.53),ledge(b,y,radius),ledge(a,y,radius)],null,[0,-1,0]);
+  }
+  for(let j=0;j<6;j++) {
+   const h=PI*j/12, k=PI*(j+1)/12;
+   const band = [point(a,h),point(b,h),point(b,k)];
+   if(j!==5) band.push(point(a,k));
+   face("stone",band,null,[normal[0],-1,normal[2]]);
+  }
+ }
+ for(const s of [-1,1]) {
+  const cx = x + s*2.46;
+  profile("trim",cx,z,[[.19,.02],[.19,.46],[.13,.57],[.11,6.44],[.19,6.58],[.19,spring]],8);
+  box("trim",cx,6.73,z,.42,.26,.43);
+ }
+ // The well is scenery. A low stone curb leaves room to pass on either side.
+ if (!north) {
+  const wellZ = -17.2;
+  profile("stone", x, wellZ, [[.77,.01],[.77,.15],[.69,.19],[.69,.64]],16);
+  profile("trim", x, wellZ, [[.69,.64],[.78,.67],[.78,.83],[.53,.83],[.53,.09]],16);
+  face("dark",Array.from({length:16},(_,i)=>[x+.54*Math.cos(i*PI/8),.095,wellZ+.54*Math.sin(i*PI/8)]),null,[0,1,0]);
+  collision.push({name:"StEliasWell",pos:[x,.41,wellZ],size:[1.45,.84,1.45]});
+ }
+ for(let i=0;i<6;i++) {
+  const t=(i+.5)*PI/6;
+  collision.push({name:name+"Apse"+i, pos:[x+radius*Math.cos(t),3.4,z-radius*Math.sin(t)],size:[.28,6.8,1.48],yaw:t});
+ }
+ art.surface(north?"nicholas":"elias",name+" apse",(u,v)=>{
+  const t=PI/2+(0.5-u)*1.32;
+  return [x+2.59*Math.cos(t),2.14+3.58*v,z-2.59*Math.sin(t)];
+ },[0,0,1],16);
+ box("stone",x,.64,z+.05,1.32,1.27,.96,name+"Altar");
+ box("trim",x,1.33,z+.05,1.68,.15,1.13);
+ altarFront({box,face},x,z+.541,1.28,1.23);
+ for(const s of [-1,1]){
+  profile("gold",x+s*.58,z+.23,[[.115,1.41],[.042,1.5],[.05,1.67],[.09,1.72]],8);
+  flame(x+s*.58,1.72,z+.23,.10,.014,x+s);
+ }
+}
+
+function stoneThrone({box,arch,profile,face,art,collision}) {
+ const x=3.87, z=5.56;
+ collision.push({name:"CatholicosThrone",pos:[x,1.81,z],size:[2.1,3.62,2.04]});
+ box("stone",x,.115,z,2.24,.23,2.14);
+ box("trim",x,.28,z,2.04,.11,1.94);
+ box("stone",x+.29,.58,z,1.06,.56,1.36);
+ box("trim",x+.22,.85,z,1.12,.14,1.42);
+ box("stone",x+.746,1.45,z,.23,1.32,1.34);
+ box("trim",x+.746,2.15,z,.31,.096,1.44);
+ box("gold",x+.615,1.61,z,.04,.73,.065);
+ box("gold",x+.615,1.73,z,.04,.063,.46);
+ for (const s of [-1,1]) box("gold",x+.61,1.56,z+s*.526,.051,.86,.036);
+ for (const s of [-1,1]) {
+  box("trim",x+.31,1.055,z+s*.596,.88,.29,.15);
+  box("gold",x+.31,1.219,z+s*.596,.91,.041,.16);
+  for(const t of [-1,1]) {
+   const cx=x+t*.82,cz=z+s*.82;
+   profile("trim",cx,cz,[[.17,.32],[.17,.52],[.11,.63],[.102,2.46],[.153,2.54],[.18,2.65]],8);
+   box("trim",cx,2.68,cz,.36,.12,.36);
+  }
+  arch("trim",x,z+s*.82,2.73,.68,.16,.26,"x",12);
+  arch("trim",x+s*.82,z,2.73,.68,.16,.26,"z",12);
+ }
+ box("trim",x,3.60,z,2.03,.16,2.03);
+ box("gold",x,3.705,z,2.07,.055,2.07);
+ box("stone",x,3.79,z,2.14,.14,2.14);
+ profile("trim",x,z,[[.96,3.855],[.96,4],[.81,4.23],[.59,4.44],[.29,4.57],[.04,4.62]],16);
+ box("gold",x,4.78,z,.063,.44,.063);
+ box("gold",x,4.85,z,.06,.067,.29);
+ art.surface("throneCeiling","Catholicos throne, underside",(u,v)=>[x+(v-.5)*1.88,3.51,z+(u-.5)*1.88],[0,-1,0]);
+ for(const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+  face("fresco",quad.map(([u,v])=>[x+nx*1.02+nz*2*(u-.5),3.53+.15*v,z+nz*1.02-nx*2*(u-.5)]),
+   quad.map(([u,v])=>frescoUV(Fresco.ornament,u,.025+.26*v)),[nx,0,nz]);
+ }
+}
+
+function memorialSlabs({box}) {
+ // The pair recalls Mariam and Otia. The location of the third slab is
+ // conjectural. Leave space for verified epigraphy rather than invent text.
+ const slabs = [[3.65,-8.18,1.21,2.35],[2.41,-8.18,1.06,2.03],[-3.34,-10.31,1.27,2.33]];
+ for(const [x,z,w,d] of slabs) {
+  box("dark",x,.026,z,w,.025,d);
+  box("trim",x,.048,z,w-.052,.029,d-.052);
+  for(const s of [-1,1]){
+   box("dark",x+s*(w/2-.108),.064,z,.022,.005,d-.2);
+   box("dark",x,.064,z+s*(d/2-.105),w-.2,.005,.022);
+  }
+  box("dark",x,.064,z,.065,.005,1.19);
+  box("dark",x,.064,z-.24,.62,.005,.065);
+  for(const s of [-1,1]) {
+   box("dark",x+s*.29,.064,z-.24,.047,.005,.165);
+   box("dark",x,.064,z+s*.57,.17,.005,.05);
+  }
+ }
+ return slabs.length;
+}
+
+export function furnishSanctuary(ctx, az, radius) {
+ const {art,box,arch,panel} = ctx;
+ for(const s of [-1,1]){
+  box("stone",s*6.1,4.15,-19.25,.68,8.3,10.5,s<0?"NorthBema":"SouthBema");
+  box("trim",s*5.72,3.58,-16.03,.16,.22,4.06);
+  chapel(ctx,s);
+  // Each half of the bema vault bears two angels turning toward the axis.
+  art.surface(s<0?"angelsNorth":"angelsSouth","Bema vault",(u,v)=>{
+   const t = (s<0 ? .17 : .51)*PI+u*PI*.32;
+   return [-5.996*Math.cos(t),12+5.996*Math.sin(t),-17.36+3.59*v];
+  },[0,-1,0],16);
+ }
+ const seats = episcopalSeats(ctx,az,radius);
+ altarFront(ctx,0,-18.86,2.14,1.48);
+ // The closed Gospel and standing cross sit between the vigil lamps.
+ box("dark",0,1.742,-19.4,.74,.12,.59);
+ box("gold",0,1.81,-19.4,.08,.018,.41);
+ box("gold",0,1.81,-19.46,.32,.018,.064);
+ box("gold",0,1.735,-20,.47,.12,.33);
+ box("gold",0,2.29,-20,.075,1.1,.071);
+ box("gold",0,2.48,-20,.68,.079,.071);
+ stoneThrone(ctx);
+ const tombs = memorialSlabs(ctx);
+ panel("window",0,6.5,23.758,1.52,4.31,"x",[0,0,-1]);
+ arch("trim",0,23.68,10.05,.76,.21,.24,"x",14);
+ for(const s of [-1,1]) box("trim",s*.865,8.26,23.68,.21,3.61,.23);
+ box("trim",0,6.44,23.69,2.14,.16,.32);
+ art.surface("samaritan","West wall, south of window",(u,v)=>[4.98-u*3.49,4.4+v*3.46,23.751],[0,0,-1]);
+ return {seats:seats.length,memorial_slabs:tombs,paintings:art.report()};
+}
