@@ -13,6 +13,6 @@ void fragment(){
 	float radius = length(p*vec2(1.07,1.0));
 	if (radius > 0.71+sprigs.r*.41 + sprigs.g*.09) {discard;}
 	vec3 color = mix(vec3(.093,.136,.072),vec3(.345,.372,.214),.38*(1.-p.y)+.24*tone);
-	color *= .69+.57*sprigs.r;
+	color *= (.69+.57*sprigs.r) * COLOR.rgb * vec3(1.42,1.32,1.92);
 	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color,vec3(2.2));
 }

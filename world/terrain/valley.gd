@@ -115,10 +115,28 @@ func _shape_landscape() -> void:
 			heights[i] += backdrop * (72.0 + 45.0 * a + 9.0 * b)
 			if absf(p.y - 70.0) < 25.0 and absf(p.x - 400.0) < 101.0:
 				heights[i] = minf(heights[i], 54.65)
+	_soften_ridges()
 	_level_site(Vector3(289, 55, 70), Vector2(5, 5), 22.0)
 	_level_site(Vector3(511, 55, 70), Vector2(5, 5), 22.0)
 	_level_site($CathedralExterior.position, Vector2(94, 102), 65.0)
 	_level_site($Jvari.position, Vector2(12, 10), 64.0)
+
+
+# A single, light tent filter removes sharp changes across adjacent faces.
+# Leave the route, banks and lowlands at the original gameplay height.
+func _soften_ridges() -> void:
+	var source := heights.duplicate()
+	for row in range(1, rows - 1):
+		for col in range(1, cols - 1):
+			var i := row * cols + col
+			if source[i] <= 83.0:
+				continue
+			var p := Data.OFFSET + Vector2(col, row) * spacing
+			var weight := smoothstep(83.0, 132.0, source[i]) * smoothstep(17.0, 50.0, _distance_to_line(p, PATH))
+			var cross_sum := source[i-1] + source[i+1] + source[i-cols] + source[i+cols]
+			var corners := source[i-cols-1] + source[i-cols+1] + source[i+cols-1] + source[i+cols+1]
+			var smoothed := (4.0 * source[i] + 2.0 * cross_sum + corners) / 16.0
+			heights[i] = lerpf(source[i], smoothed, 0.62 * weight)
 
 
 # An edge used by just one ground triangle borders the unplayable shell.

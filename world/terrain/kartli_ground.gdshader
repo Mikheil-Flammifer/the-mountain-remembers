@@ -22,6 +22,9 @@ void fragment() {
 	float streak = fields.r * 0.64 + brush.r * 0.36;
 	float dry = smoothstep(0.19, 0.78, streak + 0.1 * incline + 0.06 * grit);
 	vec3 meadow = mix(vec3(0.217,0.259,0.153), vec3(0.445,0.374,0.217), dry);
+	float exposed = smoothstep(640.,825.,p.x)*smoothstep(70.,150.,world.y);
+	meadow = mix(meadow,vec3(.435,.354,.192)*(.76+.42*streak),exposed*.51);
+	meadow = mix(meadow,vec3(.17,.245,.13)*(.8+.43*streak),.62*(1.-smoothstep(53.,59.,world.y)));
 	float scree = smoothstep(0.057, 0.26, incline + 0.15 * (brush.g - 0.45) + 0.06 * grit);
 	vec2 strata = vec2(p.x + 0.7*p.y, world.y * 2.9 + 1.7 * fields.r);
 	float layers = texture(grain, strata / 29.0).g;

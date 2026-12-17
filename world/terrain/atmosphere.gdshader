@@ -13,7 +13,7 @@ void sky(){
 	float sun = max(0.,dot(EYEDIR,normalize(vec3(-.43,.56,.71))));
 	sky_color += vec3(.29,.195,.105)*pow(sun,12.);
 	vec4 ridge = texture(grain,uv*vec2(15.,8.));
-	uv.y += (ridge.r-.5)*.009;
+	uv.y += (ridge.r-.5)*.0055;
 	vec3 source = texture(horizon,uv).rgb;
 	#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
     source = pow(source, vec3(0.4545));

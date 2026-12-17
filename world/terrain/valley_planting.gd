@@ -1,9 +1,10 @@
 @tool
 extends RefCounted
 ## Local species batches are culled by Godot. No individual scripts or frame loop.
-enum Kind { TREE, CYPRESS, SCRUB, BOULDER, GRASS, PEBBLE }
-const TILE := [84, 84, 65, 96, 40, 38]
-const RANGE := [175, 175, 95, 246, 58, 43]
+enum Kind { OAK, JUNIPER, THORN, BOULDER, GRASS, PEBBLE, WILLOW, POPLAR, JASMINE, STEPPE, HACKBERRY, CHICORY }
+const TREES := [Kind.OAK, Kind.JUNIPER, Kind.WILLOW, Kind.POPLAR, Kind.HACKBERRY]
+const TILE := [84, 84, 65, 96, 40, 38, 84, 84, 65, 40, 84, 40]
+const RANGE := [175, 175, 95, 246, 58, 43, 175, 175, 95, 58, 175, 49]
 var rng := RandomNumberGenerator.new()
 var grouping := FastNoiseLite.new()
 var batches := {}
@@ -22,21 +23,26 @@ func plant(scene: Node3D, grain: Texture2D) -> void:
 	grouping.seed = 3819
 	grouping.frequency = 0.034
 	var yard := region.get_node("CathedralExterior/CourtyardPlanting")
-	var tree: Mesh = yard.get_node("BroadleafTrees").multimesh.mesh
-	var cypress: Mesh = yard.get_node("Cypresses").multimesh.mesh
+	var flora := preload("res://world/terrain/kartli_flora.gd").new(grain)
 	var grass: Mesh = yard.get_node("Meadow_0_1").multimesh.mesh
-	# Keep the courtyard's original shared materials intact.
-	tree = tree.duplicate()
-	cypress = cypress.duplicate()
-	var crown := ShaderMaterial.new()
-	crown.shader = preload("res://world/terrain/crowns.gdshader")
-	crown.set_shader_parameter("grain", grain)
-	tree.surface_set_material(0, crown)
-	cypress.surface_set_material(0, crown)
-	yard.get_node("Cypresses").material_override = crown
-	yard.get_node("BroadleafTrees").material_override = crown
 	var rock := _limestone(grain)
-	meshes = [tree, cypress, tree, rock, grass, rock]
+	meshes.resize(Kind.size())
+	meshes[Kind.OAK] = flora.broadleaf("Georgian oak", Color("5b702e"), 7.4, 2.52, 67)
+	meshes[Kind.HACKBERRY] = flora.broadleaf("Caucasian hackberry", Color("7f843c"), 5.4, 1.91, 32)
+	meshes[Kind.JUNIPER] = flora.juniper()
+	meshes[Kind.WILLOW] = flora.willow()
+	meshes[Kind.POPLAR] = flora.poplar()
+	meshes[Kind.THORN] = flora.scrub(false)
+	meshes[Kind.JASMINE] = flora.scrub(true)
+	meshes[Kind.STEPPE] = flora.steppe()
+	meshes[Kind.CHICORY] = flora.chicory()
+	_vines(flora.grapevine())
+	meshes[Kind.GRASS] = grass
+	meshes[Kind.PEBBLE] = rock
+	meshes[Kind.BOULDER] = rock
+	# Keep the original courtyard transforms, trunk collisions and F6 asset.
+	_orchard(yard.get_node("Cypresses"), flora.broadleaf("Willow-leaved pear", Color("96a26d"), 5.8, 1.6, 87))
+	_orchard(yard.get_node("BroadleafTrees"), flora.broadleaf("Walnut", Color("728243"), 6.7, 2.62, 25))
 	_woodland()
 	_verges()
 	_banks(region.MTKVARI, 58)
@@ -45,12 +51,16 @@ func plant(scene: Node3D, grain: Texture2D) -> void:
 	var far_cells := {}
 	for key in batches:
 		_emit_batch(key, batches[key])
-		if key.y in [Kind.TREE, Kind.CYPRESS]:
+		if key.y in TREES:
 			# Merge distant crossed cards into large cells to limit draw calls.
-			var cell := Vector3i(floori(key.x / 5.0), Kind.TREE, floori(key.z / 5.0))
+			var cell := Vector3i(floori(key.x / 5.0), Kind.OAK, floori(key.z / 5.0))
 			if not far_cells.has(cell):
 				far_cells[cell] = []
-			far_cells[cell].append_array(batches[key])
+			var bounds := meshes[key.y].get_aabb().size
+			var shape := Vector3(bounds.x, bounds.y, bounds.z) / 6.6
+			for placement: Transform3D in batches[key]:
+				var proxy := placement.scaled_local(shape)
+				far_cells[cell].append([proxy, key.y])
 	for key in far_cells:
 		_emit_batch(key, far_cells[key], distant)
 	if not solids.is_empty():
@@ -62,6 +72,30 @@ func plant(scene: Node3D, grain: Texture2D) -> void:
 		region.get_node("Ground").add_child(collision)
 	shade_map.generate_mipmaps()
 	region.get_node("Relief").material_override.set_shader_parameter("contacts", ImageTexture.create_from_image(shade_map))
+
+
+func _vines(mesh: Mesh) -> void:
+	# Two short rows by the sun-facing outer wall, away from the gates.
+	var vines := MultiMesh.new()
+	vines.transform_format = MultiMesh.TRANSFORM_3D
+	vines.mesh = mesh
+	vines.instance_count = 36
+	for i in vines.instance_count:
+		var anchor := Vector2(-31.0 + (i % 18) * 2.18, 63.0 + floorf(i / 18.0) * 3.5)
+		var basis := Basis(Vector3.UP, 0.08 * sin(i * 3.2)).scaled(Vector3.ONE * (1.0 + 0.09 * sin(i * 7.1)))
+		var point: Vector3 = region.surface(anchor)
+		vines.set_instance_transform(i, Transform3D(basis, point))
+		_obstacle(point, 0.21, 1.4)
+	var row := MultiMeshInstance3D.new()
+	row.multimesh = vines
+	row.visibility_range_end = 148
+	region.add_child(row)
+
+
+func _orchard(group: MultiMeshInstance3D, mesh: Mesh) -> void:
+	var local := group.multimesh.duplicate() as MultiMesh
+	local.mesh = mesh
+	group.multimesh = local
 
 
 func _distant_canopy(grain: Texture2D) -> ArrayMesh:
@@ -113,9 +147,9 @@ func _excluded(p: Vector2) -> bool:
 
 func _scatter(kind: int, pos: Vector3, scale: Vector3) -> void:
 	var tile := float(TILE[kind])
-	if kind in [Kind.TREE, Kind.CYPRESS, Kind.BOULDER, Kind.SCRUB]:
+	if kind in TREES or kind in [Kind.BOULDER, Kind.THORN, Kind.JASMINE]:
 		var center := Vector2(pos.x+512, pos.z+512)
-		var radius := clampf(scale.x * (3.9 if kind == Kind.TREE else 2.05), 1.35, 9.0)
+		var radius := clampf(scale.x * (3.9 if kind in [Kind.OAK, Kind.WILLOW] else 2.05), 1.35, 9.0)
 		for y in range(int(center.y - radius), ceili(center.y + radius)):
 			for x in range(int(center.x - radius), ceili(center.x + radius)):
 				if x < 0 or y < 0 or x >= 2048 or y >= 1280:
@@ -123,7 +157,7 @@ func _scatter(kind: int, pos: Vector3, scale: Vector3) -> void:
 				var f := 1.0 - smoothstep(0.0, radius, center.distance_to(Vector2(x+0.5,y+0.5)))
 				if f > shade_map.get_pixel(x,y).r:
 					shade_map.set_pixel(x,y,Color(f,0,0))
-	if kind in [Kind.TREE, Kind.CYPRESS, Kind.BOULDER]:
+	if kind in TREES or kind == Kind.BOULDER:
 		var p := Vector2(pos.x,pos.z)
 		var grid: Vector2 = (p - region.Data.OFFSET) / region.spacing
 		var index: int = roundi(grid.y) * region.cols + roundi(grid.x)
@@ -153,6 +187,21 @@ func _obstacle(pos: Vector3, radius: float, height: float) -> void:
 		previous = next
 
 
+# Prefer open steppe and juniper on Jvari's exposed spur. Keep the main
+# river terraces distinct from both the dry woods and the higher oak belt.
+func _dry(p: Vector2, y: float) -> bool:
+	return (p.x > 640.0 and p.y > 25.0 and y > 74.0) or (y > 89.0 and grouping.get_noise_2dv(p * 0.24) > 0.13)
+
+
+func _tree_kind(p: Vector2, y: float) -> int:
+	if y < 60.0 and minf(region._distance_to_line(p,region.MTKVARI) - 58.0,
+			region._distance_to_line(p,region.ARAGVI) - 39.0) < 41.0:
+		return Kind.WILLOW if y < 55.0 else Kind.POPLAR
+	if _dry(p, y):
+		return Kind.JUNIPER
+	return Kind.OAK if y > 115 or grouping.get_noise_2dv(p*0.4) > 0.0 else Kind.HACKBERRY
+
+
 func _woodland() -> void:
 	# Seed groves, leaving clear sightlines across the valley and both gates.
 	for i in 500:
@@ -166,11 +215,13 @@ func _woodland() -> void:
 			var ground: Vector3 = region.surface(p)
 			if ground.y < 51.9:
 				continue
-			var size := rng.randf_range(0.82, 1.83)
+			var size := rng.randf_range(0.78, 1.41)
 			if ground.y > 130 and rng.randf() < 0.35:
 				_scatter(Kind.BOULDER, ground, (Vector3(4.5, 6.9, 5.0) if ground.y > 152.0 else Vector3(1.2,0.83,1.15)) * size)
 			else:
-				var kind := Kind.CYPRESS if rng.randf() < 0.22 else Kind.TREE
+				var kind := _tree_kind(p, ground.y)
+				if kind == Kind.JUNIPER and rng.randf() < 0.52:
+					continue
 				_scatter(kind, ground - Vector3.UP * 0.33, Vector3(1, rng.randf_range(0.83,1.4), 1) * size)
 
 
@@ -191,14 +242,18 @@ func _verges() -> void:
 				continue
 			var size := rng.randf_range(0.48, 1.28)
 			var cover := grouping.get_noise_2dv(p)
-			if distance > 9 and j % 24 == 0 and cover > -0.05:
-				_scatter(Kind.TREE, ground - Vector3.UP * 0.28, Vector3.ONE * size)
+			var dry := _dry(p, ground.y)
+			if distance > 9 and j % 24 == 0 and cover > (0.14 if dry else -0.05):
+				_scatter(_tree_kind(p,ground.y), ground - Vector3.UP * 0.16, Vector3.ONE * size)
 			elif distance > 4 and j % 7 == 0:
 				_scatter(Kind.BOULDER, ground, Vector3(1.18,0.62,0.87) * size)
 			elif distance > 3 and j % 6 == 0 and cover > -0.12:
-				_scatter(Kind.SCRUB, ground - Vector3.UP * size * 0.38, Vector3(0.43,0.23,0.43) * size)
+				var shrub := Kind.JASMINE if j % 24 == 0 else Kind.THORN
+				_scatter(shrub, ground, Vector3.ONE * size)
 			elif cover > -0.21:
-				_scatter(Kind.GRASS, ground - Vector3.UP * 0.035, Vector3(1.85,1.5,1.85) * size)
+				_scatter(Kind.STEPPE if dry else Kind.GRASS, ground - Vector3.UP * 0.035, Vector3(1.8,1.25,1.8) * size)
+			if j % 29 == 0 and distance < 6 and cover > -0.3:
+				_scatter(Kind.CHICORY, ground, Vector3.ONE * size)
 			if j % 3 == 0:
 				var q: Vector2 = center + across * sign_side * rng.randf_range(0.45, 3.7)
 				_scatter(Kind.PEBBLE, region.surface(q), Vector3(0.115,0.063,0.09) * size)
@@ -220,10 +275,11 @@ func _banks(line: Array, width: float) -> void:
 			var size := rng.randf_range(0.3, 1.47)
 			if ground.y < 52.3 or j % 8 == 0:
 				_scatter(Kind.BOULDER, ground, Vector3(1.35,0.78,1.0) * size)
-			elif j % 15 == 0:
-				_scatter(Kind.TREE, ground - Vector3.UP * 0.29, Vector3(0.94,1.43,0.94) * size)
+			elif j % 10 == 0:
+				var kind := Kind.WILLOW if ground.y < 54.0 else Kind.POPLAR
+				_scatter(kind, ground - Vector3.UP * 0.19, Vector3.ONE * maxf(size, 0.69))
 			elif j % 5 == 0:
-				_scatter(Kind.SCRUB, ground - Vector3.UP * size * 0.4, Vector3(0.55,0.31,0.55) * size)
+				_scatter(Kind.GRASS, ground - Vector3.UP * 0.08, Vector3(2.6,3.0,2.6) * size)
 			else:
 				_scatter(Kind.GRASS, ground - Vector3.UP * 0.08, Vector3(1.9,2.6,1.9) * size)
 
@@ -233,7 +289,7 @@ func _emit_batch(key: Vector3i, items: Array, proxy: Mesh = null) -> void:
 	var tile := float(TILE[kind]) * (5.0 if proxy else 1.0)
 	var origin := Vector3((key.x + 0.5) * tile, 0, (key.z + 0.5) * tile)
 	for item in items:
-		origin.y += item.origin.y
+		origin.y += item[0].origin.y if proxy else item.origin.y
 	origin.y /= items.size()
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -241,11 +297,19 @@ func _emit_batch(key: Vector3i, items: Array, proxy: Mesh = null) -> void:
 	batch.mesh = proxy if proxy else meshes[kind]
 	batch.instance_count = items.size()
 	for i in items.size():
-		var placement: Transform3D = items[i]
+		var placement: Transform3D = items[i][0] if proxy else items[i]
 		placement.origin -= origin
 		batch.set_instance_transform(i, placement)
-		var shade := rng.randf_range(0.53, 0.92)
-		batch.set_instance_color(i, Color(shade, shade * rng.randf_range(0.75,1.0), shade * 0.85))
+		if proxy:
+			var tint := Color.WHITE
+			match items[i][1]:
+				Kind.WILLOW: tint = Color(0.93, 1, 0.92)
+				Kind.JUNIPER: tint = Color(0.37,0.46,0.42)
+				_: tint = Color(0.63,0.70,0.41)
+			batch.set_instance_color(i, tint)
+			continue
+		var shade := rng.randf_range(0.66, 0.96)
+		batch.set_instance_color(i, Color(shade, shade * rng.randf_range(0.91,1.04), shade * 0.94))
 	var cluster := MultiMeshInstance3D.new()
 	cluster.multimesh = batch
 	cluster.position = origin
@@ -255,6 +319,6 @@ func _emit_batch(key: Vector3i, items: Array, proxy: Mesh = null) -> void:
 		cluster.visibility_range_begin = 0.0
 		cluster.visibility_range_end = 1340.0
 		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if kind in [Kind.GRASS, Kind.PEBBLE, Kind.SCRUB]:
+	if kind in [Kind.GRASS, Kind.PEBBLE, Kind.THORN, Kind.JASMINE, Kind.STEPPE, Kind.CHICORY]:
 		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	region.add_child(cluster)
