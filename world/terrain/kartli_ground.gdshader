@@ -1,0 +1,57 @@
+shader_type spatial;
+render_mode specular_disabled;
+
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D courtyard : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
+uniform sampler2D contacts : repeat_disable, filter_linear_mipmap;
+uniform sampler2D trail : repeat_disable, filter_linear_mipmap;
+varying vec3 world;
+varying float incline;
+
+void vertex() {
+	world = VERTEX;
+	incline = 1.0 - NORMAL.y;
+}
+
+void fragment() {
+	vec2 p = world.xz;
+	vec4 fields = texture(grain, p / 247.0);
+	vec4 brush = texture(grain, (p + fields.rg * 2.2) / 36.0);
+	vec4 soil = texture(grain, p / 7.6);
+	float grit = (soil.a - 0.5) + (soil.b - 0.5) * 0.65;
+	float streak = fields.r * 0.64 + brush.r * 0.36;
+	float dry = smoothstep(0.19, 0.78, streak + 0.1 * incline + 0.06 * grit);
+	vec3 meadow = mix(vec3(0.217,0.259,0.153), vec3(0.445,0.374,0.217), dry);
+	float scree = smoothstep(0.057, 0.26, incline + 0.15 * (brush.g - 0.45) + 0.06 * grit);
+	vec2 strata = vec2(p.x + 0.7*p.y, world.y * 2.9 + 1.7 * fields.r);
+	float layers = texture(grain, strata / 29.0).g;
+	vec3 shale = mix(vec3(0.245,0.208,0.169),vec3(0.476,0.441,0.357),layers);
+	vec3 base = mix(meadow, shale, scree);
+	float gravel = 1.0 - smoothstep(52.0, 54.2, world.y + brush.r + 0.4 * grit);
+	base = mix(base, mix(vec3(0.235,0.21,0.17),vec3(0.59,0.53,0.435),soil.b),gravel);
+	base *= mix(0.57, 1.0, smoothstep(50.98,51.84,world.y));
+	float road = texture(trail,(p+vec2(256.,128.))/vec2(1536.,640.)).r;
+	float wear = smoothstep(0.47,0.73,road + (brush.r-0.5)*0.38 + grit*0.11);
+	vec3 sand = mix(vec3(0.395,0.288,0.185), vec3(0.68,0.552,0.391), 0.55 * soil.b + 0.45 * brush.g);
+	base = mix(base, sand, wear);
+	base *= 0.66 + 0.32 * fields.g + 0.22 * soil.r + 0.31 * grit;
+	// Erode the edges of the existing courtyard atlas into the meadow.
+	vec2 yard = (vec2(3.7662,-5.8704) - p)/vec2(177.,168.);
+	float perimeter = max(abs(yard.x),abs(yard.y));
+	float inside = 1. - smoothstep(.37,.495,perimeter + (brush.r-.5)*.061);
+	vec3 tile = texture(courtyard, yard+.5).rgb * (.54+.23*soil.r+.22*grit);
+	// Foot traffic between the western gate and the porch.
+	vec2 direction = vec2(34.,15.6);
+	float progress = clamp(dot(p-vec2(-55.,-5.),direction)/dot(direction,direction),0.,1.);
+	float approach = distance(p,vec2(-55.,-5.) + direction*progress);
+	float footway = 1.-smoothstep(1.1,3.4,approach + (brush.r-.5)*1.5 + grit*.45);
+	vec3 dust = sand * (.77+.26*soil.g+.28*grit);
+	tile = mix(tile,OUTPUT_IS_SRGB ? dust : pow(dust,vec3(2.2)),footway*.75);
+	tile *= .9+.19*brush.g;
+	NORMAL = normalize(NORMAL + vec3(soil.gb - .5,0.) * .21);
+	float shade = texture(contacts,(p+vec2(512.))/vec2(2048.,1280.)).r;
+	base *= 1.0 - .53*shade;
+	base *= mix(1.,.65,smoothstep(240.,910.,length(VERTEX)));
+	ALBEDO = mix(OUTPUT_IS_SRGB ? base : pow(base, vec3(2.2)),tile,inside);
+	ROUGHNESS = 0.95;
+}

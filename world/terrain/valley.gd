@@ -9,9 +9,11 @@ const ARAGVI := [Vector2(319, -900), Vector2(364, -544), Vector2(320, -295),
 	Vector2(400, -62), Vector2(400, 218)]
 const WATER := 51.0
 const PATH := [Vector2(-57, -5), Vector2(-102, -5), Vector2(-113, 18),
-	Vector2(-102, 73), Vector2(-77, 91), Vector2(54, 108), Vector2(193, 89),
-	Vector2(285, 70), Vector2(515, 70), Vector2(625, 128), Vector2(706, 148),
-	Vector2(843, 260), Vector2(952, 345), Vector2(1022, 394), Vector2(1052, 394)]
+	Vector2(-102, 73), Vector2(-77, 91), Vector2(-18, 97), Vector2(54, 108), Vector2(91, 109),
+	Vector2(155, 91), Vector2(193, 89),
+	Vector2(285, 70), Vector2(515, 70), Vector2(550, 78), Vector2(603, 114),
+	Vector2(625, 128), Vector2(706, 148), Vector2(751, 174), Vector2(788, 224),
+	Vector2(843, 260), Vector2(891, 312), Vector2(952, 345), Vector2(984, 380), Vector2(1022, 394), Vector2(1052, 394)]
 var _safe_bank := Vector3.ZERO
 
 
@@ -19,7 +21,7 @@ func _ready() -> void:
 	super()
 	_close_mask_edges()
 	_build_water()
-	_build_trail()
+	_dress_landscape()
 	_build_bridge()
 	_safe_bank = $Xizane.position
 	set_physics_process(not Engine.is_editor_hint())
@@ -44,19 +46,79 @@ func _distance_to_line(point: Vector2, line: Array) -> float:
 	return sqrt(best)
 
 
+# Keep the survey grid untouched. Refine the working grid for the playable
+# scene only, retaining the original UInt16 source and mask at grid knots.
+func _refine_grid(factor: int) -> void:
+	var width := (cols - 1) * factor + 1
+	var depth := (rows - 1) * factor + 1
+	var refined := PackedFloat32Array()
+	var coverage := PackedFloat32Array()
+	refined.resize(width * depth)
+	coverage.resize(width * depth)
+	for row in depth:
+		var y := float(row) / factor
+		var j := mini(int(y), rows - 2)
+		for col in width:
+			var x := float(col) / factor
+			var i := mini(int(x), cols - 2)
+			var k := j * cols + i
+			var a := lerpf(heights[k], heights[k + 1], x - i)
+			var b := lerpf(heights[k + cols], heights[k + cols + 1], x - i)
+			refined[row * width + col] = lerpf(a, b, y - j)
+			var nearest := roundi(y) * cols + roundi(x)
+			coverage[row * width + col] = weights[nearest]
+	cols = width
+	rows = depth
+	spacing /= factor
+	heights = refined
+	weights = coverage
+
+
 func _shape_landscape() -> void:
-	for row in D:
-		for col in W:
-			var p := Data.OFFSET + Vector2(col, row) * Data.SPACING
-			var i := row * W + col
+	_refine_grid(3)
+	var rock := FastNoiseLite.new()
+	rock.seed = 728
+	rock.frequency = 0.009
+	rock.fractal_octaves = 4
+	var detail := FastNoiseLite.new()
+	detail.seed = 1271
+	detail.frequency = 0.033
+	for row in rows:
+		for col in cols:
+			var p := Data.OFFSET + Vector2(col, row) * spacing
+			var i := row * cols + col
+			var a := rock.get_noise_2dv(p)
+			var b := detail.get_noise_2dv(p)
+			var trail := _distance_to_line(p, PATH)
+			var wild := smoothstep(12.0, 98.0, trail)
 			var bank := minf(_distance_to_line(p, MTKVARI) - 58.0, _distance_to_line(p, ARAGVI) - 39.0)
-			var channel := WATER - 3.0 + 6.0 * smoothstep(-24.0, 24.0, bank)
-			heights[i] = lerpf(channel, maxf(heights[i], WATER + 2.0), smoothstep(20.0, 100.0, bank))
-	# Bridge abutments, well clear of the confluence.
-	_level_site(Vector3(296, 55, 70), Vector2(12, 8), 32.0)
-	_level_site(Vector3(504, 55, 70), Vector2(12, 8), 32.0)
+			bank += 15.0 * a + 5.0 * b
+			var channel := WATER - 3.0 + 5.1 * smoothstep(-18.0, 13.0, bank)
+			var base := maxf(heights[i], WATER + 3.0)
+			var rugged := smoothstep(60.0, 140.0, base)
+			base += wild * (a * (6.0 + 27.0 * rugged) + b * (1.2 + 4.8 * rugged))
+			# A folded spur running NE beyond Jvari, with a steep west face.
+			var spine := p.y - 380.0 + 0.68 * (p.x - 1069.0)
+			var ridge := 1.0 - smoothstep(35.0, 345.0, absf(spine + 59.0 * a))
+			var uplift := smoothstep(795.0, 1045.0, p.x) * ridge
+			var crest := 252.0 + (p.x - 1069.0) * 0.13 + a * 32.0 + b * 4.0
+			base = lerpf(base, maxf(base, crest), uplift)
+			# Keep the ascent below the character's walkable grade.
+			var approach := smoothstep(578.0, 1043.0, p.x)
+			var grade := lerpf(55.0, 256.0, approach)
+			if p.x > 490.0:
+				base = lerpf(grade, base, smoothstep(13.0, 104.0, trail))
+			heights[i] = lerpf(channel, maxf(base, WATER + 1.5), smoothstep(13.0, 72.0, bank))
+			# Blend into the distant backdrop beyond the playable corridor.
+			var rim := minf(minf(p.x + 835.0, 1576.0 - p.x), minf(p.y + 825.0, 887.0 - p.y))
+			var backdrop := smoothstep(25.0, 220.0, 235.0 - rim) * smoothstep(60.0, 190.0, trail)
+			heights[i] += backdrop * (72.0 + 45.0 * a + 9.0 * b)
+			if absf(p.y - 70.0) < 25.0 and absf(p.x - 400.0) < 101.0:
+				heights[i] = minf(heights[i], 54.65)
+	_level_site(Vector3(289, 55, 70), Vector2(5, 5), 22.0)
+	_level_site(Vector3(511, 55, 70), Vector2(5, 5), 22.0)
 	_level_site($CathedralExterior.position, Vector2(94, 102), 65.0)
-	_level_site($Jvari.position, Vector2(12, 10), 365.0)
+	_level_site($Jvari.position, Vector2(12, 10), 64.0)
 
 
 # An edge used by just one ground triangle borders the unplayable shell.
@@ -83,50 +145,32 @@ func _build_water() -> void:
 	# clips the banks and joins the two rivers without overlapping surfaces.
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for row in D - 1:
-		for col in W - 1:
-			var i := row * W + col
-			if minf(minf(heights[i], heights[i+1]), minf(heights[i+W], heights[i+W+1])) >= WATER:
+	for row in rows - 1:
+		for col in cols - 1:
+			var i := row * cols + col
+			if minf(minf(heights[i], heights[i+1]), minf(heights[i+cols], heights[i+cols+1])) >= WATER:
 				continue
 			for corner in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
-				var p: Vector2 = Data.OFFSET + (Vector2(col, row) + corner) * Data.SPACING
+				var p: Vector2 = Data.OFFSET + (Vector2(col, row) + corner) * spacing
+				var bed := heights[i + int(corner.x) + int(corner.y) * cols]
+				mesh.surface_set_color(Color(clampf(0.5 + (WATER - bed) / 12.0, 0.0, 1.0), 0, 0))
 				mesh.surface_set_normal(Vector3.UP)
 				mesh.surface_add_vertex(Vector3(p.x, WATER, p.y))
 	mesh.surface_end()
 	$MtkvariAndAragvi.mesh = mesh
 
 
-func _build_trail() -> void:
-	var trail := ImmediateMesh.new()
-	var earth := StandardMaterial3D.new()
-	earth.albedo_color = Color("b39468")
-	earth.roughness = 1.0
-	earth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var curve := Curve2D.new()
-	for p in PATH:
-		curve.add_point(p)
-	var length := curve.get_baked_length()
-	for span in [Vector2(0, curve.get_closest_offset(Vector2(300, 70))),
-			Vector2(curve.get_closest_offset(Vector2(500, 70)), length)]:
-		trail.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, earth)
-		var count := ceili(span.y - span.x)
-		for i in count + 1:
-			var s := lerpf(span.x, span.y, float(i) / count)
-			var tangent := curve.sample_baked(minf(s + 3, length)) - curve.sample_baked(maxf(s - 3, 0))
-			var across := tangent.normalized().orthogonal() * (1.75 + 0.12 * sin(s * 0.26))
-			for side in [-1, 1]:
-				var point := surface(curve.sample_baked(s) + across * side)
-				trail.surface_set_normal(Vector3.UP)
-				trail.surface_add_vertex(point + Vector3.UP * 0.045)
-		trail.surface_end()
-	$Trail.mesh = trail
+func _dress_landscape() -> void:
+	var materials := preload("res://world/terrain/ground_cover.gd").new()
+	materials.apply(self)
+	preload("res://world/terrain/valley_planting.gd").new().plant(self, $Relief.material_override.get_shader_parameter("grain"))
 
 
 func _build_bridge() -> void:
 	# One instanced timber batch for the deck, supports and rails.
 	var pieces: Array[Transform3D] = []
 	for i in 400:
-		pieces.append(Transform3D(Basis.from_scale(Vector3(0.49, 0.26, 5)), Vector3(i * 0.5 - 99.75, -0.13, 0)))
+		pieces.append(Transform3D(Basis.from_scale(Vector3(0.499, 0.26, 5)), Vector3(i * 0.5 - 99.75, -0.13, 0)))
 	for side in [-1, 1]:
 		for x in range(-100, 101, 5):
 			pieces.append(Transform3D(Basis.from_scale(Vector3(0.27, 9.4, 0.27)), Vector3(x, -3.55, side * 2.31)))
@@ -134,9 +178,9 @@ func _build_bridge() -> void:
 			pieces.append(Transform3D(Basis.from_scale(Vector3(200, 0.18, 0.22)), Vector3(0, y, side * 2.31)))
 		_box(Vector3(0, 0.55, side * 2.31), Vector3(200, 1.1, 0.26))
 	_box(Vector3(0, -0.25, 0), Vector3(200, 0.5, 5))
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color("80593b")
-	wood.roughness = 0.94
+	var wood := ShaderMaterial.new()
+	wood.shader = preload("res://world/terrain/oak.gdshader")
+	wood.set_shader_parameter("grain", $Relief.material_override.get_shader_parameter("grain"))
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = BoxMesh.new()
