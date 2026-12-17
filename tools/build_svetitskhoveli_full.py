@@ -15,6 +15,7 @@ from scipy.ndimage import median_filter, gaussian_filter1d
 import style_svetitskhoveli as src
 import build_svetitskhoveli_enclosure as old
 from svetitskhoveli_rubble import rubble_tile
+from svetitskhoveli_chapel import build_chapel
 
 # Calibrated cathedral-local coordinates (metres), manually traced against
 # the supplied top and side projections. Positive X is a game axis, not a
@@ -28,9 +29,9 @@ THICK=2.1
 # The scan clearly shows five round towers; the sixth, obscured by later
 # building fabric, is a documented-count-inspired approximate north projection.
 TOWERS=[('RoundNorthWest',[-50.8,-46.2],3.45,9.7),('RoundWest',[-56.0,5.4],3.35,9.9),('RoundSouthWest',[-60.3,65.4],3.65,10.2),('RoundSouth', [11.3,81.0],2.8,10.7),('RoundSouthEast',[66.0,78.0],4.0,13.0),('RoundNorthApprox',[-18.5,-44.9],2.65,9.25)]
-# Source-aligned gate openings on the long positive-X side. The tall modern
-# belfry is never copied. The second gateway is its lower masonry interpretation.
-GATES=[dict(name='MedievalGatehouse',z=16.1,width=5.8,outer=13.0,spring=3.1,depth=5.4,top=10.0,roof=True),dict(name='LowerMasonryGate',z=39.0,width=4.8,outer=9.6,spring=2.85,depth=3.9,top=7.65,roof=False)]
+# Both interrupt the wall, only the gatehouse has a through passage.
+GATE = dict(name='MedievalGatehouse',z=16.1,width=5.8,outer=13.0,spring=3.1,depth=5.4,top=10.0,roof=True)
+CHAPEL = dict(name='WallChapel', z=39.0, outer=9.6, depth=10.8, top=8.0)
 
 def norm(a):return np.asarray(a,float)/max(1e-9,np.linalg.norm(a))
 def xyz(p,y):return np.array([p[0],y,p[1]],float)
@@ -117,14 +118,14 @@ def measured_profile(points, i, a,b):
     return nodes,hs,offs,counts
 
 def make_geometry(points, profiles=None):
-    stone=Mesh();roof=Mesh();dark=Mesh();shapes=[];records=[];gate_records=[]
+    stone=Mesh();roof=Mesh();dark=Mesh();shapes=[];records=[];bays=[]
     def add_box(name,c,d,w,t,h,base=0.):
         shapes.append(dict(name=name,kind='box',center=[float(c[0]),float(base+h/2),float(c[1])],size=[float(w),float(h),float(t)],yaw=float(math.atan2(-d[1],d[0]))))
     def add_cyl(name,c,r,h):shapes.append(dict(name=name,kind='cylinder',center=[float(c[0]),h/2,float(c[1])],radius=float(r),height=float(h)))
     # Gate centers measured along the positive-X wall's line.
     ga,gb=RING[2],RING[3];gd=norm(gb-ga);gn=right(gd)
-    for gate in GATES:
-        g=gate.copy();g['center']=ga+(gb-ga)*((g['z']-ga[1])/(gb[1]-ga[1]));g['along']=float((g['center']-ga)@gd);gate_records.append(g)
+    for gate in (GATE, CHAPEL):
+        g=gate.copy();g['center']=ga+(gb-ga)*((g['z']-ga[1])/(gb[1]-ga[1]));g['along']=float((g['center']-ga)@gd);bays.append(g)
     for i,a in enumerate(RING):
         b=RING[(i+1)%len(RING)];d=norm(b-a);n=right(d);L=float(np.linalg.norm(b-a))
         if profiles is None:
@@ -140,7 +141,7 @@ def make_geometry(points, profiles=None):
         ranges=[(0,L)]
         if i==2:
             ranges=[];start=0
-            for g in gate_records:
+            for g in bays:
                 ranges.append((start,g['along']-g['outer']/2));start=g['along']+g['outer']/2
             ranges.append((start,L))
         for j,(lo,hi) in enumerate(ranges):
@@ -164,7 +165,7 @@ def make_geometry(points, profiles=None):
             # plain and reserve stronger parapets for the approaches to the gates.
             if i == 2:
                 for t in np.arange(lo+.84,hi-.3,1.72):
-                    if min(abs(t-g["along"]) for g in gate_records) < 15:
+                    if min(abs(t-g["along"]) for g in bays) < 15:
                         merlon(stone,pt(t),d,n,.91,.68,crest(t)-.70,.61,THICK/2-.28)
             # A small number of collision boxes over the straight wall runs.
             # Inset from stone exterior, do not cap the gate opening.
@@ -206,7 +207,7 @@ def make_geometry(points, profiles=None):
             count=max(3,int(L/1.25));step=L/count
             for k in range(count):merlon(stone,c+d0*(-L/2+(k+.5)*step),d0,n0,step*.62,.67,h-.73,.73,W/2-.2)
         add_box(name,c,d,w,t,h)
-    # Gatehouses: two true arch openings; only masonry, timber/terracotta
+    # Main gatehouse with an open arch; only masonry, timber/terracotta
     # appearance. Upper niches and archivolts are restrained and Georgian
     # in rhythm. No modern belfry, doors, scaffolding or power equipment.
     def arch_house(g):
@@ -245,22 +246,20 @@ def make_geometry(points, profiles=None):
         add_box(g['name']+'Top',c,d,g['width'],2*dep,max(.2,H-spring-r),spring+r)
         box(stone,c,d,n,2*outer+.23,2*dep+.25,H-.22,H+.10)
         # Upper niches are shallow recess indications, not playable rooms.
-        if g['roof']:
-            for s in [-1,1]:
-                for u in [-2.2,0,2.2]:
-                    base=spring+r+.6;w=.78;rh=.60;sh=1.02;depth=s*(dep+.013)
-                    poly=[gp(u-w/2,base,depth),gp(u+w/2,base,depth),gp(u+w/2,base+sh,depth)]
-                    for a in np.linspace(0,np.pi,9)[1:]:poly.append(gp(u+(w/2)*math.cos(a),base+sh+(w/2)*math.sin(a),depth))
-                    dark.face(poly,xyz(n*s,0),xyz(d,0))
-            hip_roof(roof,c,d,n,outer*2+.65,2*dep+.7,H+.10,2.10)
-        else:
-            count=max(4,int(2*outer/1.3));step=2*outer/count
-            for j in range(count):merlon(stone,c+d*(-outer+(j+.5)*step),d,n,.62*step,.67,H+.1,.65,dep-.27)
+        for s in [-1,1]:
+            for u in [-2.2,0,2.2]:
+                base=spring+r+.6;w=.78;rh=.60;sh=1.02;depth=s*(dep+.013)
+                poly=[gp(u-w/2,base,depth),gp(u+w/2,base,depth),gp(u+w/2,base+sh,depth)]
+                for a in np.linspace(0,np.pi,9)[1:]:poly.append(gp(u+(w/2)*math.cos(a),base+sh+(w/2)*math.sin(a),depth))
+                dark.face(poly,xyz(n*s,0),xyz(d,0))
+        hip_roof(roof,c,d,n,outer*2+.65,2*dep+.7,H+.10,2.10)
     def hip_roof(mesh,c,d,n,w,t,y,h):
         a=c-d*w/2+n*t/2;b=c+d*w/2+n*t/2;cc=c+d*w/2-n*t/2;e=c-d*w/2-n*t/2;r1=c-d*max(.15,(w-t)/2);r2=c+d*max(.15,(w-t)/2)
         for pp,normv in [([xyz(a,y),xyz(b,y),xyz(r2,y+h),xyz(r1,y+h)],xyz(n,0)+np.array([0,1,0])),([xyz(b,y),xyz(cc,y),xyz(r2,y+h)],xyz(d,0)+np.array([0,1,0])),([xyz(cc,y),xyz(e,y),xyz(r1,y+h),xyz(r2,y+h)],xyz(-n,0)+np.array([0,1,0])),([xyz(e,y),xyz(a,y),xyz(r1,y+h)],xyz(-d,0)+np.array([0,1,0]))]:
             mesh.face(pp,normv,scale=3.)
-    for g in gate_records:arch_house(g)
+    gate, chapel = bays
+    arch_house(gate)
+    add_box(chapel['name'], chapel['center'], gd, chapel['outer'], chapel['depth'], chapel['top'])
     # Documented medieval palace remains (Melchizedek I). The low trace is
     # based on the visible masonry lines in the supplied courtyard. The
     # roofed range is an OPTIONAL historical-interpretation massing, not the
@@ -282,7 +281,7 @@ def make_geometry(points, profiles=None):
         for ang in np.linspace(0,np.pi,9)[1:]:pp.append(xyz(q+range_d*rad*np.cos(ang),spring+rad*np.sin(ang)))
         dark.face(pp,xyz(range_n,0),xyz(range_d,0))
     add_box('PalaceRange',range_c,range_d,rw,rt,rh)
-    report={'footprint_cathedral_local_xz_m':RING.tolist(),'source_base_normalization_m':SOURCE_BASE,'wall_width_m':THICK,'wall_profile_records':records,'round_towers':[{'name':n,'center':c,'radius':r,'source_top_y':h,'inferred_position':n.endswith('Approx')} for n,c,r,h in TOWERS],'rectangular_projections':2,'gateways':[{**g,'center':g['center'].tolist()} for g in gate_records],'palace_remains_segments':[[a,b,t,h] for a,b,t,h in ruin_segments],'palace_range_interpretation':{'center':range_c.tolist(),'size':[rw,rt,rh]},'collision_proxies':len(shapes),'historical_scope':'The earlier enclosure, medieval gate and Melchizedek palace remains are documented. The game uses long plain curtain walls, fortified gateways and an interpretive roofed range. The footprint and tower positions reference the surviving, principally 1787 circuit. No modern source buildings, bell tower, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.'}
+    report={'footprint_cathedral_local_xz_m':RING.tolist(),'source_base_normalization_m':SOURCE_BASE,'wall_width_m':THICK,'wall_profile_records':records,'round_towers':[{'name':n,'center':c,'radius':r,'source_top_y':h,'inferred_position':n.endswith('Approx')} for n,c,r,h in TOWERS],'rectangular_projections':2,'gateways':[{**gate,'center':gate['center'].tolist()}],'wall_chapel':{**chapel,'center':chapel['center'].tolist()},'palace_remains_segments':[[a,b,t,h] for a,b,t,h in ruin_segments],'palace_range_interpretation':{'center':range_c.tolist(),'size':[rw,rt,rh]},'collision_proxies':len(shapes),'historical_scope':'The earlier enclosure, medieval gate and Melchizedek palace remains are documented. The game uses long plain curtain walls, one gatehouse, an interpretive wall chapel and an interpretive roofed range. The footprint and tower positions reference the surviving, principally 1787 circuit. No modern source buildings, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.'}
     return stone,roof,dark,shapes,report
 
 # The enclosure and clay roof use two tiled textures baked offline.
@@ -295,7 +294,7 @@ def textures(out):
     return {'stone_texture':[1024,1024],'roof_texture':[512,512],'stone_method':'Offline periodic rubble courses, lime mortar and baked bevels.'}
 
 def scene(shapes):
-    r=['[gd_scene load_steps='+str(7+len(shapes))+' format=3]','','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/fortifications.obj" id="1_stone_mesh"]','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/roof_tiles.obj" id="2_roof_mesh"]','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/recesses.obj" id="3_recess_mesh"]','[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_stone.tres" id="4_stone"]','[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_roof.tres" id="5_roof"]','','[sub_resource type="StandardMaterial3D" id="Recess"]','albedo_color = Color(0.17, 0.115, 0.07, 1)','roughness = 1.0','']
+    r=['[gd_scene load_steps='+str(9+len(shapes))+' format=3]','','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/fortifications.obj" id="1_stone_mesh"]','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/roof_tiles.obj" id="2_roof_mesh"]','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/recesses.obj" id="3_recess_mesh"]','[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_stone.tres" id="4_stone"]','[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_roof.tres" id="5_roof"]','[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/wall_chapel.obj" id="6_chapel"]','[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/chapel_sandstone.tres" id="7_sandstone"]','', '[sub_resource type="StandardMaterial3D" id="Recess"]','albedo_color = Color(0.17, 0.115, 0.07, 1)','roughness = 1.0','']
     for i,s in enumerate(shapes):
         if s['kind']=='box':r+=['[sub_resource type="BoxShape3D" id="Shape'+str(i)+'"]','size = '+vec(s['size']),'']
         else:r+=['[sub_resource type="CylinderShape3D" id="Shape'+str(i)+'"]','height = '+fmt(s['height']),'radius = '+fmt(s['radius']),'']
@@ -304,6 +303,8 @@ def scene(shapes):
         r+=['[node name="'+s['name']+'" type="CollisionShape3D" parent="Collision"]','position = '+vec(s['center'])]
         if s['kind']=='box':r+=['rotation = '+vec([0,s['yaw'],0])]
         r+=['shape = SubResource("Shape'+str(i)+'")','']
+    r += ['[node name="WallChapel" type="MeshInstance3D" parent="."]',
+          'mesh = ExtResource("6_chapel")', 'material_override = ExtResource("7_sandstone")']
     return '\n'.join(r)+'\n'
 
 def main():
@@ -324,7 +325,9 @@ def main():
     report['source_glb_sha256']=src.SOURCE_SHA
     report['textures']=textures(out)
     report['meshes']={}
-    for name,mesh in [('fortifications',stone),('roof_tiles',roof),('recesses',dark)]:
+    chapel = Mesh()
+    build_chapel(chapel, report['wall_chapel'], norm(RING[3]-RING[2]))
+    for name,mesh in [('fortifications',stone),('roof_tiles',roof),('recesses',dark),('wall_chapel',chapel)]:
         q,n,uvv,faces=mesh.arrays();assert np.isfinite(q).all() and np.isfinite(n).all() and np.isfinite(uvv).all();assert np.allclose(np.linalg.norm(n,axis=1),1,atol=1e-4);assert faces.min()>=0 and faces.max()<len(q)
         area=np.linalg.norm(np.cross(q[faces[:,1]]-q[faces[:,0]],q[faces[:,2]]-q[faces[:,0]]),axis=1);assert area.min()>1e-8,(name,area.min())
         count,vertices,size=export_obj(mesh,out/(name+'.obj'));report['meshes'][name]={'triangles':count,'unique_positions':vertices,'bytes':size,'bounds':[q.min(0).tolist(),q.max(0).tolist()]};print(name,report['meshes'][name],flush=True)

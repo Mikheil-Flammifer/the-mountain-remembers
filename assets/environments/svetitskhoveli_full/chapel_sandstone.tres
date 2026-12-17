@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli/living_fresco.webp" id="1_atlas"]
+[ext_resource type="Shader" path="res://assets/environments/svetitskhoveli/limestone_bounce.gdshader" id="2_bounce"]
+
+[resource]
+resource_name = "Svetitskhoveli - Living Fresco / Wall chapel sandstone"
+shader = ExtResource("2_bounce")
+shader_parameter/limestone_atlas = ExtResource("1_atlas")
+shader_parameter/bounce_strength = 0.49
+shader_parameter/sandstone = true

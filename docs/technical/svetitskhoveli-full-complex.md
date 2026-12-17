@@ -6,10 +6,18 @@ The playable complex uses the **late 17th century** as its visual reference. The
 
 ## Scenes
 
-- Reusable full complex: `res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn`. Its `Cathedral` child directly instances the existing `res://assets/environments/svetitskhoveli/svetitskhoveli.tscn` at its established ground-fit offset, Y=-1.2. The new `Fortifications` child provides the enclosure, towers, gates, roofed range, and remains.
+- Reusable full complex: `res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn`. Its `Cathedral` child directly instances the existing `res://assets/environments/svetitskhoveli/svetitskhoveli.tscn` at its established ground-fit offset, Y=-1.2. The new `Fortifications` child provides the enclosure, towers, main gate, wall chapel, roofed range, and remains.
 - Active exterior: `res://world/mtskheta/svetitskhoveli_full_exterior.tscn`. This contains only world geometry, paths, boundaries and the reusable full complex. The main scene directly instances it.
-- Standalone walkable review: `res://world/mtskheta/svetitskhoveli_full_preview.tscn`. Open it and press F6. Xizane starts outside the larger gate, with the usual controls and F9 source credit. Both gates lead into the courtyard. The preview closes the approach opening with a safety boundary.
-- F5 runs the original course, player, camera, story and HUD with the shared courtyard lighting. The full exterior is rotated -90 degrees around Y and positioned at (22.1, 0, -116.9). Its local +X approach faces the original course; the gate center at local Z=16.1 maps to world X=6. The two flat grounds overlap by 0.1 m at Y=0, and the 6 m opening in the exterior boundary aligns with the original course north-gate opening. The main gatehouse is approximately at world Z=-53.2. The second gate remains accessible by walking around the compound. The older `svetitskhoveli_exterior.tscn` provides a simpler enclosure around the shared cathedral.
+- Standalone walkable review: `res://world/mtskheta/svetitskhoveli_full_preview.tscn`. Open it and press F6. Xizane starts outside the main gate, with the usual controls and F9 source credit. The gatehouse leads into the courtyard. The chapel beside it has a closed door. The preview closes the approach opening with a safety boundary.
+- F5 runs `scenes/main/mtskheta.tscn` with the cathedral and Jvari in the valley. From the courtyard, follow the worn path west to the gatehouse. The original course scene still connects to the same exterior through its north gate.
+
+## Wall chapel and sandstone
+
+![Godot views of the wall chapel, gateway, sanctuary and cathedral](../previews/svetitskhoveli_wall_chapel.webp)
+
+The tall structure in the supplied model aligns with the second wall bay at local Z=39 m. The small church here is a period-inspired interpretation for the game. Its hall, bell chamber and roof were modeled by hand. The scanned structure provided a location and approximate silhouette. The door and steps are exterior details. The only walking route through this wall is the gatehouse at Z=16.1 m. The cathedral’s western porch still leads to the playable interior.
+
+The chapel uses the existing Living Fresco texture for dressed sandstone, recesses and tile. The main cathedral keeps the same three levels of detail. Its shader warms the pale masonry and shades the sanctuary frame dark red in the eastern elevation of the 2464-pixel atlas. If the atlas is repacked, update the frame coordinates in `limestone_surface.gdshaderinc` and swatches in `tools/svetitskhoveli_chapel.py`.
 
 ## Courtyard lighting and planting
 
@@ -17,7 +25,7 @@ The playable complex uses the **late 17th century** as its visual reference. The
 
 The full exterior used by F5 and F6 shares a painted courtyard texture with worn paths and soft contact shading. Twelve cypresses and eight broadleaf trees frame the walkways. Grass tufts are grouped into 12 short-range MultiMesh batches. The grass uses opaque blade geometry with a small vertex wind shader and skips the shadow pass. Each type of tree uses one instanced mesh with painted vertex colors, and only trunks get simple cylinder collision. The worn approach to the western porch stays clear of tree trunks and grass clumps.
 
-A 300-triangle cathedral shell casts the sun shadow through every visible cathedral LOD. The photographed exterior uses its baked masonry shading with direct sun and ambient fill to avoid repeated shadow-map stripes on grazing surfaces. The courtyard, planting and fortifications still receive the sun shadows. The visual meshes use Godot visibility dependencies so each missing coarser level reveals its finer fallback, including when a camera starts inside a transition band. Low recessed masonry backs the scan at ground level. The eastern blind niches now form part of the rebuilt façade. The shared limestone shader remaps steep ground-level fragments that sampled roof tiles, and adds a restrained olive tint near the ground to suggest color reflected from the courtyard. The shared atlas adds subtle chalk, stone grain and weathering at the wall bases. All three LODs share one western entrance profile with three roof levels, a recessed porch and dressed stone mouldings. The shared atlas carries the porch’s limestone courses and muted clay finish around the cathedral. The sixteen-sided drum and conical roof use dimensions measured from the scan. Rebuilt rakes and wall returns connect the eastern and transept roofs to the rest of the model. Contact shading and the hand-finished east window and fan relief share the cathedral atlas. A two-triangle oak inset behind the north opening uses the existing recess mesh. [Exterior material comparison](../previews/svetitskhoveli_masonry.webp) Two sun shadow splits with blending and tailored bias, a warm direct light, and a softer outdoor ambient fill are used in both entry points.
+A 300-triangle cathedral shell casts the sun shadow through every visible cathedral LOD. The photographed exterior uses its baked masonry shading with direct sun and ambient fill to avoid repeated shadow-map stripes on grazing surfaces. The courtyard, planting and fortifications still receive the sun shadows. The visual meshes use Godot visibility dependencies so each missing coarser level reveals its finer fallback, including when a camera starts inside a transition band. Low recessed masonry backs the scan at ground level. The eastern blind niches now form part of the rebuilt façade. The shared masonry shader remaps steep ground-level fragments that sampled roof tiles, and adds a restrained olive tint near the ground to suggest color reflected from the courtyard. The shared atlas adds subtle chalk, stone grain and weathering at the wall bases. All three LODs share one western entrance profile with three roof levels, a recessed porch and dressed stone mouldings. The shared atlas carries the porch’s sandstone courses and muted clay finish around the cathedral. The sixteen-sided drum and conical roof use dimensions measured from the scan. Rebuilt rakes and wall returns connect the eastern and transept roofs to the rest of the model. Contact shading and the hand-finished east window and fan relief share the cathedral atlas. A two-triangle oak inset behind the north opening uses the existing recess mesh. [Exterior material comparison](../previews/svetitskhoveli_masonry.webp) Two sun shadow splits with blending and tailored bias, a warm direct light, and a softer outdoor ambient fill are used in both entry points.
 
 The saved ground and plants require no mesh generation during play. To rebuild the ground and backing meshes, run `python tools/build_svetitskhoveli_courtyard_surfaces.py` with Pillow and NumPy. To rebuild the instanced vegetation, run `godot --path . --rendering-method gl_compatibility --script res://tools/build_svetitskhoveli_courtyard.gd` with a display. The headless dummy renderer cannot save MultiMesh transforms.
 
@@ -44,12 +52,13 @@ Historical references:
 | Cathedral near LOD | 14,975 |
 | Cathedral mid LOD | 6,838 |
 | Cathedral far LOD | 3,200 |
-| New masonry and battlements | 10,944 |
+| New masonry and battlements | 10,416 |
 | Clay roofs | 12 |
 | Dark architectural recesses | 138 |
-| Total added geometry | 11,094 |
+| Wall chapel with bell chamber | 2,248 |
+| Enclosure total | 12,814 |
 
-The enclosure is static. Three merged mesh instances use two small repeating textures (1024px stone and 512px clay), and the masonry uses the courtyard's height-based tint. Geometry is saved in the project, with simple collision proxies and no dynamic simulation. There are 29 explicit box/cylinder collision proxies, with separate gate piers and overhead collision leaving the openings clear. Collision and wall top access are approximate; only ground-level exterior traversal is intended. The palace remains exterior geometry. The church interior loads at the timber door at the back of the western porch. The prototype ground and paths are authored for the standalone scene, not modern roads extracted from the scan.
+The enclosure is static. Three merged mesh instances use two small repeating textures (1024px stone and 512px clay), and the masonry uses the courtyard's height-based tint. Geometry is saved in the project, with simple collision proxies and no dynamic simulation. A fourth mesh draws the chapel in one surface. There are 27 box or cylinder collision shapes, including a single solid chapel box and separate piers and lintel around the gate. Collision and wall top access are approximate; only ground-level exterior traversal is intended. The palace remains exterior geometry. The church interior loads at the timber door at the back of the western porch. The prototype ground and paths are authored for the standalone scene, not modern roads extracted from the scan.
 
 The main tower, eastern roof wings and east gable use newly authored geometry. The dome’s windows have modeled recesses at near and mid distances. The far mesh uses texture shading for those recesses. [Dome and eastern elevation comparison](../previews/svetitskhoveli_exterior_rebuild.webp)
 
@@ -104,16 +113,17 @@ python tools/build_svetitskhoveli_full.py path/to/svet-gltf.glb assets/environme
 
 The saved profile is sufficient to regenerate the enclosure geometry and textures. Use `assets/environments/svetitskhoveli_full/full_complex_report.json` in place of the GLB argument.
 
-The builder uses NumPy, SciPy, OpenCV, Pillow, Numba and the existing two offline cathedral/enclosure tools. It verifies the source hash and records sampled profiles, measurements, triangle counts and collision shapes in `full_complex_report.json`. Generated *_preview.npz files are offline intermediates; do not commit them. The report also records the offline capsule-clearance checks performed after building.
+The builder uses NumPy, SciPy, OpenCV, Pillow, Numba and the existing two offline cathedral/enclosure tools. It verifies the source hash and records sampled profiles, measurements, triangle counts and collision shapes in `full_complex_report.json`. Generated *_preview.npz files are offline intermediates; do not commit them.
 
-The builder checks the two gateway corridors against a 0.35 m radius, 1.7 m tall capsule. Godot 4.7.2 Compatibility rendered the corrected exterior from five camera angles. The compound smoke test checks porch clearance, solid piers and the setbacks beyond the aisle ends. Blender separately imported all three glTF meshes. Run the Godot checks after import.
+The compound test checks the main gate, the wall chapel from both sides, the path around it, the shared sandstone texture, porch clearance, solid piers and the setbacks beyond the aisle ends. Run the Godot checks after import.
 
 ```powershell
 godot_console --headless --path . --script res://tests/svetitskhoveli_full_smoke.gd
 godot_console --headless --path . --script res://tests/svetitskhoveli_smoke.gd
+godot_console --headless --path . --fixed-fps 10 --script res://tests/valley_walk.gd
 ```
 
-The integration smoke check follows the actual main route, checks the floor seam and both gateway corridors, drives Xizane through the larger gate, and uses the original cathedral's local coordinates for facade collision and camera tests. The source credits, story save isolation and original reset behavior are retained. The full-complex, interior and story tests passed. The wider integration test passed the gate crossing and still reports the pre-existing overlap between Georgian credits and the bottom control hints.
+The integration test walks Xizane through the main gate from the original course. It checks collision, camera clearance, source credits with the debug controls visible, story save isolation and reset behavior. The valley test covers the F5 spawn, water recovery and walk to Jvari.
 
 Both F5 and the separate F6 full preview use the western porch doorway to enter the [cathedral interior](svetitskhoveli-interior.md). The inside exit faces the same arched door on the nave axis.
 

@@ -2,6 +2,8 @@ uniform sampler2D limestone_atlas : source_color, filter_linear_mipmap_anisotrop
 uniform vec3 ground_tint : source_color = vec3(0.82, 0.96, 0.79);
 uniform float bounce_height = 7.0;
 uniform float bounce_strength = 0.44;
+uniform bool sandstone = false;
+uniform bool sanctuary_frame = false;
 uniform bool correct_scan_apron = false;
 
 varying float ground_bounce;
@@ -25,12 +27,35 @@ void vertex() {
 	}
 }
 
+// Retain the painted block joints and carving. Warm the pale ashlar without
+// washing out the dark apertures or turning the terracotta roofs orange.
+vec3 dressed_sandstone(vec3 color, vec2 uv) {
+	float value = dot(color, vec3(0.30, 0.59, 0.11));
+	float warm = smoothstep(0.15, 0.39, value) * smoothstep(0.63, 0.83, color.g / max(color.r, 0.001));
+	vec3 honey = vec3(1.10, 1.035, 0.92);
+	color *= mix(vec3(1.0), honey, warm);
+
+	if (!sanctuary_frame) {
+		return color;
+	}
+	// Carved sanctuary surround in the 2464px Living Fresco elevation.
+	// Follow both jambs, sill and lintel while keeping the inset window dark.
+	vec2 p = abs(uv * 2464.0 - vec2(872.0, 1650.0));
+	float outside = max(p.x - 24.5, p.y - 51.0);
+	float inside = max(p.x - 13.0, p.y - 40.0);
+	float frame = (1.0 - smoothstep(-0.8, 0.8, outside)) * smoothstep(-0.8, 0.8, inside);
+	return mix(color, color * vec3(0.76, 0.40, 0.38), frame);
+}
+
 void fragment() {
 	vec2 atlas_uv = UV;
 	if (correct_scan_apron && scan_height < 3.4 && UV.x > 0.5 && UV.y > 0.376 && UV.y < 0.645) {
 		atlas_uv = apron_uv;
 	}
 	vec3 stone = texture(limestone_atlas, atlas_uv).rgb;
+	if (sandstone) {
+		stone = dressed_sandstone(stone, atlas_uv);
+	}
 	ALBEDO = stone * mix(vec3(1.0), ground_tint, ground_bounce);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.22;

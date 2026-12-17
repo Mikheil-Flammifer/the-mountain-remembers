@@ -5,6 +5,8 @@
 [ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/recesses.obj" id="3_recess_mesh"]
 [ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_stone.tres" id="4_stone"]
 [ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/fortress_roof.tres" id="5_roof"]
+[ext_resource type="Mesh" path="res://assets/environments/svetitskhoveli_full/wall_chapel.obj" id="6_chapel"]
+[ext_resource type="Material" path="res://assets/environments/svetitskhoveli_full/chapel_sandstone.tres" id="7_sandstone"]
 
 [sub_resource type="StandardMaterial3D" id="Recess"]
 albedo_color = Color(0.17, 0.115, 0.07, 1)
@@ -77,30 +79,24 @@ size = Vector3(3.6, 10, 5.4)
 size = Vector3(5.8, 4, 5.4)
 
 [sub_resource type="BoxShape3D" id="Shape20"]
-size = Vector3(2.4, 7.65, 3.9)
+size = Vector3(9.6, 8, 10.8)
 
 [sub_resource type="BoxShape3D" id="Shape21"]
-size = Vector3(2.4, 7.65, 3.9)
-
-[sub_resource type="BoxShape3D" id="Shape22"]
-size = Vector3(4.8, 2.4, 3.9)
-
-[sub_resource type="BoxShape3D" id="Shape23"]
 size = Vector3(10.656923, 1.25, 1)
 
-[sub_resource type="BoxShape3D" id="Shape24"]
+[sub_resource type="BoxShape3D" id="Shape22"]
 size = Vector3(28.210991, 1.4, 1.05)
 
-[sub_resource type="BoxShape3D" id="Shape25"]
+[sub_resource type="BoxShape3D" id="Shape23"]
 size = Vector3(6.503076, 1.1, 0.95)
 
-[sub_resource type="BoxShape3D" id="Shape26"]
+[sub_resource type="BoxShape3D" id="Shape24"]
 size = Vector3(19.024721, 0.95, 0.92)
 
-[sub_resource type="BoxShape3D" id="Shape27"]
+[sub_resource type="BoxShape3D" id="Shape25"]
 size = Vector3(6.511528, 0.85, 0.85)
 
-[sub_resource type="BoxShape3D" id="Shape28"]
+[sub_resource type="BoxShape3D" id="Shape26"]
 size = Vector3(17.5, 4.4, 5.6)
 
 [node name="Fortifications" type="Node3D"]
@@ -217,48 +213,41 @@ position = Vector3(63.70028, 8, 16.1)
 rotation = Vector3(0, -1.533052, 0)
 shape = SubResource("Shape19")
 
-[node name="LowerMasonryGatePierA" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.429188, 3.825, 35.402564)
+[node name="WallChapel" type="CollisionShape3D" parent="Collision"]
+position = Vector3(64.565035, 4, 39)
 rotation = Vector3(0, -1.533052, 0)
 shape = SubResource("Shape20")
-
-[node name="LowerMasonryGatePierB" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.700882, 3.825, 42.597436)
-rotation = Vector3(0, -1.533052, 0)
-shape = SubResource("Shape21")
-
-[node name="LowerMasonryGateTop" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.565035, 6.45, 39)
-rotation = Vector3(0, -1.533052, 0)
-shape = SubResource("Shape22")
 
 [node name="PalaceRemains1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-47.5, 0.625, 29.25)
 rotation = Vector3(0, -0.103403, 0)
-shape = SubResource("Shape23")
+shape = SubResource("Shape21")
 
 [node name="PalaceRemains2" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-43.45, 0.7, 43.85)
 rotation = Vector3(0, -1.659531, 0)
-shape = SubResource("Shape24")
+shape = SubResource("Shape22")
 
 [node name="PalaceRemains3" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-47.95, 0.55, 58)
 rotation = Vector3(0, -3.110833, 0)
-shape = SubResource("Shape25")
+shape = SubResource("Shape23")
 
 [node name="PalaceRemains4" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-35.35, 0.475, 59.65)
 rotation = Vector3(0, -0.185025, 0)
-shape = SubResource("Shape26")
+shape = SubResource("Shape24")
 
 [node name="PalaceRemains5" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-47.1, 0.425, 48.6)
 rotation = Vector3(0, -0.185348, 0)
-shape = SubResource("Shape27")
+shape = SubResource("Shape25")
 
 [node name="PalaceRange" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-54, 2.2, 40.4)
 rotation = Vector3(0, -1.660555, 0)
-shape = SubResource("Shape28")
+shape = SubResource("Shape26")
 
+[node name="WallChapel" type="MeshInstance3D" parent="."]
+mesh = ExtResource("6_chapel")
+material_override = ExtResource("7_sandstone")

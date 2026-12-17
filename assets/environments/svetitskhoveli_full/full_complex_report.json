@@ -1374,23 +1374,20 @@
         16.1
       ],
       "along": 10.60755503659855
-    },
-    {
-      "name": "LowerMasonryGate",
-      "z": 39.0,
-      "width": 4.8,
-      "outer": 9.6,
-      "spring": 2.85,
-      "depth": 3.9,
-      "top": 7.65,
-      "roof": false,
-      "center": [
-        64.56503496503497,
-        39.0
-      ],
-      "along": 33.523876766608616
     }
   ],
+  "wall_chapel": {
+    "name": "WallChapel",
+    "z": 39.0,
+    "outer": 9.6,
+    "depth": 10.8,
+    "top": 8.0,
+    "center": [
+      64.56503496503497,
+      39.0
+    ],
+    "along": 33.523876766608616
+  },
   "palace_remains_segments": [
     [
       [
@@ -1464,8 +1461,8 @@
       4.4
     ]
   },
-  "collision_proxies": 29,
-  "historical_scope": "The earlier enclosure, medieval gate and Melchizedek palace remains are documented. The game uses long plain curtain walls, fortified gateways and an interpretive roofed range. The footprint and tower positions reference the surviving, principally 1787 circuit. No modern source buildings, bell tower, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.",
+  "collision_proxies": 27,
+  "historical_scope": "The earlier enclosure, medieval gate and Melchizedek palace remains are documented. The game uses long plain curtain walls, one gatehouse, an interpretive wall chapel and an interpretive roofed range. The footprint and tower positions reference the surviving, principally 1787 circuit. No modern source buildings, cars, roads, trees or scaffolding included. The castle perimeter uses sampled scan crest profiles and reconstructed clean geometry, not raw unfiltered scan triangles.",
   "source_glb_sha256": "ce8b34d974988b62b3dad61d48d1218c02d685d06c803579a74effa4dd06698e",
   "textures": {
     "stone_texture": [
@@ -1480,9 +1477,9 @@
   },
   "meshes": {
     "fortifications": {
-      "triangles": 10944,
-      "unique_positions": 7346,
-      "bytes": 985181,
+      "triangles": 10416,
+      "unique_positions": 6840,
+      "bytes": 940144,
       "bounds": [
         [
           -64.1305923461914,
@@ -1527,6 +1524,23 @@
           69.97745513916016,
           8.15999984741211,
           83.79886627197266
+        ]
+      ]
+    },
+    "wall_chapel": {
+      "triangles": 2248,
+      "unique_positions": 1478,
+      "bytes": 152175,
+      "bounds": [
+        [
+          57.96554183959961,
+          -0.1599999964237213,
+          33.61632537841797
+        ],
+        [
+          70.51602172851562,
+          21.8799991607666,
+          44.38367462158203
         ]
       ]
     }
@@ -1809,47 +1823,17 @@
       "yaw": -1.5330520231725402
     },
     {
-      "name": "LowerMasonryGatePierA",
-      "kind": "box",
-      "center": [
-        64.4291877327524,
-        3.825,
-        35.402564033998495
-      ],
-      "size": [
-        2.4,
-        7.65,
-        3.9
-      ],
-      "yaw": -1.5330520231725402
-    },
-    {
-      "name": "LowerMasonryGatePierB",
-      "kind": "box",
-      "center": [
-        64.70088219731754,
-        3.825,
-        42.597435966001505
-      ],
-      "size": [
-        2.4,
-        7.65,
-        3.9
-      ],
-      "yaw": -1.5330520231725402
-    },
-    {
-      "name": "LowerMasonryGateTop",
+      "name": "WallChapel",
       "kind": "box",
       "center": [
         64.56503496503497,
-        6.45,
+        4.0,
         39.0
       ],
       "size": [
-        4.8,
-        2.400000000000001,
-        3.9
+        9.6,
+        8.0,
+        10.8
       ],
       "yaw": -1.5330520231725402
     },

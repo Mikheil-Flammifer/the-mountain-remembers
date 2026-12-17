@@ -4,8 +4,10 @@
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli/cathedral_limestone.gdshader" id="2_bounce"]
 
 [resource]
-resource_name = "Svetitskhoveli - Living Fresco / Golden Kartli"
+resource_name = "Svetitskhoveli - Living Fresco / Golden Kartli sandstone"
 shader = ExtResource("2_bounce")
 shader_parameter/limestone_atlas = ExtResource("1_atlas")
 shader_parameter/bounce_strength = 0.49
 shader_parameter/correct_scan_apron = true
+shader_parameter/sandstone = true
+shader_parameter/sanctuary_frame = true

@@ -206,16 +206,17 @@ func _check_enclosure() -> void:
 	if enclosure == null:
 		return
 	_check(enclosure.scene_file_path == "res://assets/environments/svetitskhoveli_full/fortifications.tscn", "Fortifications reuse the authored full asset.")
-	_check(enclosure.get_node("Collision").get_child_count() == 29, "The enclosure uses its 29 static collision proxies.")
-	for part in ["Stone", "Roofs", "Recesses"]:
+	_check(enclosure.get_node("Collision").get_child_count() == 27, "The enclosure uses its 27 static collision proxies.")
+	for part in ["Stone", "Roofs", "Recesses", "WallChapel"]:
 		var mesh := enclosure.get_node_or_null(part) as MeshInstance3D
 		_check(mesh != null and mesh.mesh != null and mesh.mesh.get_surface_count() == 1, "%s retains its single-surface mesh." % part)
 	_check(_ray(Vector3(6, 1, -23.0), _exterior.to_global(Vector3(53, 1, 16.1))).is_empty(), "The course and medieval gatehouse share an open approach.")
-	_check(_ray(_exterior.to_global(Vector3(80, 1, 39)), _exterior.to_global(Vector3(53, 1, 39))).is_empty(), "The second gateway remains open.")
+	var chapel_hit := _ray(_exterior.to_global(Vector3(80, 1, 39)), _exterior.to_global(Vector3(53, 1, 39)))
+	_check(chapel_hit.get("collider") == enclosure.get_node("Collision"), "The wall chapel closes the second opening.")
 	for z in [22.0, 43.0]:
 		var wall_hit := _ray(_exterior.to_global(Vector3(80, 1, z)), _exterior.to_global(Vector3(53, 1, z)))
 		var collider := wall_hit.get("collider") as Node
-		_check(collider != null and enclosure.is_ancestor_of(collider), "Gate pier is solid at local Z=%s." % z)
+		_check(collider != null and enclosure.is_ancestor_of(collider), "Wall is solid at local Z=%s." % z)
 
 
 func _check_gate_passage() -> void:
@@ -306,8 +307,12 @@ func _check_credits() -> void:
 	_check((credits.get("creator") as Label).text.contains("bumbeishvili") and (credits.get("source_url") as Label).text == SOURCE_URL, "Translation preserves creator identity and source URL.")
 	var rectangle := panel.get_global_rect()
 	_check(Rect2(Vector2.ZERO, Vector2(root.size)).encloses(rectangle), "The complete Georgian credits panel fits the 1280 x 720 viewport.")
+	# The controls only have a meaningful layout while the debug overlay is open.
+	_scene.get_node("PrototypeHUD").call("_set_debug_visible", true)
+	await _ticks(3)
 	var controls := _scene.get_node("PrototypeHUD/Screen/BottomMargin/ControlsPanel") as Control
 	_check(rectangle.end.y <= controls.get_global_rect().position.y, "Credits do not cover the bottom control hints.")
+	_scene.get_node("PrototypeHUD").call("_set_debug_visible", false)
 	print("Georgian credits rectangle: ", rectangle)
 	await _tap_key(KEY_J)
 	_check(not panel.visible and not bool(_rig.call("is_control_active")), "Opening the journal temporarily hides credits and retains the story control gate.")

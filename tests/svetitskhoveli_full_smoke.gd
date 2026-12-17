@@ -93,8 +93,8 @@ func _run() -> void:
 		push_error("Fortifications missing")
 		quit(1)
 		return
-	var counts := [11000, 12, 138]
-	var names := ["Stone", "Roofs", "Recesses"]
+	var counts := [11000, 12, 138, 2500]
+	var names := ["Stone", "Roofs", "Recesses", "WallChapel"]
 	for i in range(names.size()):
 		var part := fort.get_node_or_null(names[i]) as MeshInstance3D
 		_check(part != null and part.mesh != null, "%s is present" % names[i])
@@ -108,13 +108,23 @@ func _run() -> void:
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			triangles += int((indices.size() if not indices.is_empty() else vertices.size()) / 3.0)
 		_check(triangles > 0 and triangles <= counts[i], "%s meets geometry budget" % names[i])
+	var facade := cathedral.get_node("Visuals/LODNear").material_override as ShaderMaterial
+	var sandstone := fort.get_node("WallChapel").material_override as ShaderMaterial
+	_check(sandstone.get_shader_parameter("limestone_atlas") == facade.get_shader_parameter("limestone_atlas"), "The chapel reuses the painted cathedral texture.")
+	_check(facade.get_shader_parameter("sandstone") and sandstone.get_shader_parameter("sandstone"), "Both buildings use warm sandstone.")
+	_check(facade.get_shader_parameter("sanctuary_frame") and not sandstone.get_shader_parameter("sanctuary_frame"), "Only the cathedral has a dark red sanctuary frame.")
 	var body := fort.get_node_or_null("Collision") as StaticBody3D
-	_check(body != null and body.get_child_count() == 29 and body.collision_layer == 1, "The compound uses 29 static collision proxies.")
+	_check(body != null and body.get_child_count() == 27 and body.collision_layer == 1, "The compound uses 27 static collision proxies.")
 	var world := compound.get_world_3d()
 	_check(_ray(world, Vector3(80, 1, 16.1), Vector3(53, 1, 16.1)).is_empty(), "Main gateway is open.")
-	_check(_ray(world, Vector3(80, 1, 39), Vector3(53, 1, 39)).is_empty(), "Second gateway is open.")
+	var chapel := body.get_node("WallChapel") as CollisionShape3D
+	for z in [37.0, 39.0, 41.0]:
+		for start in [80.0, 53.0]:
+			var hit := _ray(world, Vector3(start, 1, z), Vector3(64.56, 1, z))
+			_check(hit.get("collider") == body and body.shape_owner_get_owner(body.shape_find_owner(hit.shape)) == chapel, "Chapel blocks both approaches across the former gateway.")
+	_check(_ray(world, Vector3(56, 1, 31), Vector3(56, 1, 47)).is_empty(), "The path beside the chapel is clear.")
 	_check(not _ray(world, Vector3(80, 1, 22), Vector3(53, 1, 22)).is_empty(), "Main gate pier is solid.")
-	_check(not _ray(world, Vector3(80, 1, 43), Vector3(53, 1, 43)).is_empty(), "Second gate pier is solid.")
+	_check(not _ray(world, Vector3(80, 1, 43), Vector3(53, 1, 43)).is_empty(), "Chapel corner is solid.")
 	_check(not _ray(world, Vector3(-78, 1, 65.4), Vector3(-53, 1, 65.4)).is_empty(), "Round tower is solid.")
 	var porch := _ray(world, Vector3(39, 2, 0.8), Vector3(26, 2, 0.8))
 	_check(not porch.is_empty() and absf(porch.position.x - 29.0) < .22, "The open west porch leads back to the narthex door.")
