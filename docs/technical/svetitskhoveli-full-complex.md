@@ -17,7 +17,7 @@ The playable complex uses the **late 17th century** as its visual reference. The
 
 The tall structure in the supplied model aligns with the second wall bay at local Z=39 m. The small church here is a period-inspired interpretation for the game. Its hall, bell chamber and roof were modeled by hand. The scanned structure provided a location and approximate silhouette. The door and steps are exterior details. The only walking route through this wall is the gatehouse at Z=16.1 m. The cathedral’s western porch still leads to the playable interior.
 
-The chapel uses the existing Living Fresco texture for dressed sandstone, recesses and tile. The main cathedral keeps the same three levels of detail. Its shader warms the pale masonry and shades the sanctuary frame dark red in the eastern elevation of the 2464-pixel atlas. If the atlas is repacked, update the frame coordinates in `limestone_surface.gdshaderinc` and swatches in `tools/svetitskhoveli_chapel.py`.
+The chapel keeps the dressed blocks, recesses and roof tiles from the Living Fresco texture. Its stone uses the same neutral tint and ground lighting as the enclosure. The main cathedral keeps the same three levels of detail. Its shader warms the pale masonry and shades the sanctuary frame dark red in the eastern elevation of the 2464-pixel atlas. If the atlas is repacked, update the frame coordinates in `limestone_surface.gdshaderinc` and swatches in `tools/svetitskhoveli_chapel.py`.
 
 ## Courtyard lighting and planting
 

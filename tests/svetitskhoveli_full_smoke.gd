@@ -109,10 +109,13 @@ func _run() -> void:
 			triangles += int((indices.size() if not indices.is_empty() else vertices.size()) / 3.0)
 		_check(triangles > 0 and triangles <= counts[i], "%s meets geometry budget" % names[i])
 	var facade := cathedral.get_node("Visuals/LODNear").material_override as ShaderMaterial
-	var sandstone := fort.get_node("WallChapel").material_override as ShaderMaterial
-	_check(sandstone.get_shader_parameter("limestone_atlas") == facade.get_shader_parameter("limestone_atlas"), "The chapel reuses the painted cathedral texture.")
-	_check(facade.get_shader_parameter("sandstone") and sandstone.get_shader_parameter("sandstone"), "Both buildings use warm sandstone.")
-	_check(facade.get_shader_parameter("sanctuary_frame") and not sandstone.get_shader_parameter("sanctuary_frame"), "Only the cathedral has a dark red sanctuary frame.")
+	var chapel_material := fort.get_node("WallChapel").material_override as ShaderMaterial
+	var wall_material := fort.get_node("Stone").material_override as ShaderMaterial
+	_check(chapel_material.get_shader_parameter("limestone_atlas") == facade.get_shader_parameter("limestone_atlas"), "The chapel keeps the painted stone, roof and door atlas.")
+	_check(facade.get_shader_parameter("sandstone") and not wall_material.get_shader_parameter("sandstone"), "Only the cathedral uses the warm sandstone tint.")
+	for parameter in ["sandstone", "ground_tint", "bounce_height", "bounce_strength"]:
+		_check(chapel_material.get_shader_parameter(parameter) == wall_material.get_shader_parameter(parameter), "Chapel matches enclosure for %s" % parameter)
+	_check(facade.get_shader_parameter("sanctuary_frame") and not chapel_material.get_shader_parameter("sanctuary_frame"), "Only the cathedral has a dark red sanctuary frame.")
 	var body := fort.get_node_or_null("Collision") as StaticBody3D
 	_check(body != null and body.get_child_count() == 27 and body.collision_layer == 1, "The compound uses 27 static collision proxies.")
 	var world := compound.get_world_3d()
