@@ -2,7 +2,7 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: an explorable Svetitskhoveli exterior, movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** A north gate now connects the original course to the cathedral courtyard. The supplied photographic model has been cropped, simplified into three distance versions, and given one shared texture and simple wall collision. Xizane can speak with a wayfarer, inspect a folded note, and keep discoveries in a persistent journal. The surrounding courtyard and character body remain development placeholders; the equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's Mtskheta sighting is retained only as a superseded gameplay prototype, not current canon. The updated author-facing [narrative design](docs/story/narrative-design.md) records the revised story and two endings; the new story scenes are not implemented yet.
+**Current build: an explorable Svetitskhoveli exterior, movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** F5 starts in the cathedral courtyard on the Mtskheta–Jvari terrain. The old movement course remains available with F6 in `scenes/main/main.tscn`. The supplied photographic model has been cropped, simplified into three distance versions, and given one shared texture and simple wall collision. Xizane can speak with a wayfarer, inspect a folded note, and keep discoveries in a persistent journal. The surrounding courtyard and character body remain development placeholders; the equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's Mtskheta sighting is retained only as a superseded gameplay prototype, not current canon. The updated author-facing [narrative design](docs/story/narrative-design.md) records the revised story and two endings; the new story scenes are not implemented yet.
 
 ## Open and play
 
@@ -18,6 +18,12 @@ godot --editor --path . --rendering-method gl_compatibility
 ```
 
 Close the running game and editor before pulling. If Git refuses because of local changes, preserve them and inspect the message before continuing. Press **F5** in Godot and click inside the game window if the cursor is free.
+
+## Mtskheta and Jvari
+
+F5 runs `scenes/main/mtskheta.tscn` with Xizane, the HUD, saved inventory and cathedral entrance. From the fresh spawn, turn around, leave by the west gate and follow the ochre trail left around the enclosure. The Mtkvari passes south of the cathedral. Cross the timber bridge over the Aragvi upstream of the confluence and follow the climb to Jvari. Deep water returns Xizane to his last safe footing.
+
+The rivers, bridge, bank elevations and walking trail are provisional game geometry. The [survey scene](tools/terrain/REGION.md) remains a separate F6 view of the original relief. Run `godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd` to check the game route with movement input.
 
 ## Game settings
 

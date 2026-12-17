@@ -10,6 +10,7 @@ const JVARI_CREATOR := "Mikhail Volkov"
 const JVARI_SOURCE_URL := "https://sketchfab.com/3d-models/jvari-monastery-georgia-unesco-world-heritage-6d0b08cb79d14b0a96fd152e5e272b9d"
 
 @export var jvari_preview := false
+@export var include_both_landmarks := false
 @export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"
 
 @onready var panel: PanelContainer = $Panel
@@ -79,4 +80,9 @@ func _refresh() -> void:
 	license_heading.text = tr("License: CC BY 4.0")
 	license_url.text = LICENSE_URL
 	changes.text = tr("Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized and restyled, approximate stone infill and plain cross added.") if jvari_preview else tr("Modified for The Mountain Remembers: cropped, simplified, historically cleaned and restyled; scan-traced enclosure approximated.")
+	if include_both_landmarks:
+		model_title.text += "   /   " + tr("Jvari Monastery, Mtskheta, Georgia")
+		creator.text = tr("Original model by %s") % (CREATOR + "   /   " + JVARI_CREATOR)
+		source_url.text = SOURCE_URL + "\n" + JVARI_SOURCE_URL
+		changes.text += "\n" + tr("Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized and restyled, approximate stone infill and plain cross added.")
 	hint.text = tr("F9 hides this panel")

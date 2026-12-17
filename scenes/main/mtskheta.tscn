@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/main.tscn" id="1_game"]
+[ext_resource type="Script" path="res://world/terrain/valley.gd" id="2_land"]
+[ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="3_jvari"]
+[ext_resource type="Texture2D" path="res://world/terrain/valley_sky.webp" id="4_sky"]
+[ext_resource type="Shader" path="res://world/terrain/river.gdshader" id="5_water"]
+
+[sub_resource type="PanoramaSkyMaterial" id="Panorama"]
+panorama = ExtResource("4_sky")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Panorama")
+
+[sub_resource type="Environment" id="Valley"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.88, 0.92, 0.93, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.87, 0.8, 0.68, 1)
+fog_density = 0.58
+fog_sky_affect = 0.04
+fog_depth_begin = 220.0
+fog_depth_end = 1700.0
+
+[sub_resource type="ShaderMaterial" id="Flow"]
+shader = ExtResource("5_water")
+
+[node name="Mtskheta" instance=ExtResource("1_game")]
+script = ExtResource("2_land")
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("Valley")
+
+[node name="Course" parent="." index="2"]
+process_mode = 4
+visible = false
+
+[node name="CathedralExterior" parent="." index="3"]
+position = Vector3(8.2662, 61, 11.1296)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Ground" parent="CathedralExterior" index="0"]
+position = Vector3(4.5, -0.232, 17)
+
+[node name="Boundary" parent="CathedralExterior" index="2"]
+collision_layer = 0
+
+[node name="EquipmentStand" parent="." index="4"]
+position = Vector3(-34, 61.478, 4.25)
+
+[node name="DressingStand" parent="." index="5"]
+position = Vector3(-31.65, 61.248, 6.25)
+
+[node name="PracticeTarget" parent="." index="6"]
+position = Vector3(-38, 61.018, 9)
+
+[node name="Xizane" parent="." index="7"]
+position = Vector3(-39, 61.12, -5)
+
+[node name="CameraRig" parent="Xizane" index="0"]
+rotation_degrees = Vector3(0, -112, 0)
+
+[node name="Pitch" parent="Xizane/CameraRig" index="0"]
+rotation_degrees = Vector3(2, 0, 0)
+
+[node name="Camera3D" parent="Xizane/CameraRig/Pitch/SpringArm3D" index="0"]
+far = 2600.0
+
+[node name="ShieldDrill" parent="." index="8"]
+position = Vector3(-45, 61.018, 13)
+
+[node name="RestPoint" parent="." index="9"]
+position = Vector3(-46, 61.018, 7)
+
+[node name="AssetCredits" parent="." index="12"]
+include_both_landmarks = true
+
+[node name="StoryCorner" parent="." index="14"]
+position = Vector3(-40, 61.018, -12)
+
+[node name="Jvari" parent="." instance=ExtResource("3_jvari")]
+position = Vector3(1068.9911, 256, 379.7737)
+
+[node name="Relief" type="MeshInstance3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+
+[node name="MtkvariAndAragvi" type="MeshInstance3D" parent="."]
+material_override = SubResource("Flow")
+cast_shadow = 0
+
+[node name="Trail" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="Crossing" type="StaticBody3D" parent="."]
+position = Vector3(400, 55, 70)
+
+[editable path="CathedralExterior"]
+[editable path="Xizane"]

@@ -15,8 +15,7 @@ func _ready() -> void:
 	heights.resize(W * D)
 	for i in W * D:
 		heights[i] = samples.decode_u16(i * 4) * 0.01
-	_level_site($Svetitskhoveli.position, Vector2(74, 90), 85.0)
-	_level_site($Jvari.position, Vector2(12, 10), 210.0)
+	_shape_landscape()
 	var vertices := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
@@ -56,6 +55,11 @@ func _ready() -> void:
 	var shape := ConcavePolygonShape3D.new()
 	shape.set_faces(faces)
 	$Ground/Collision.shape = shape
+
+
+func _shape_landscape() -> void:
+	_level_site($Svetitskhoveli.position, Vector2(74, 90), 85.0)
+	_level_site($Jvari.position, Vector2(12, 10), 210.0)
 
 
 func _level_site(site: Vector3, half_size: Vector2, blend: float) -> void:
