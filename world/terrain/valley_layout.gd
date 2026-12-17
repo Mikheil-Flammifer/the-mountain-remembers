@@ -1,0 +1,32 @@
+@tool
+extends RefCounted
+## Regional coordinates shared by the riverbed, planting and walking route.
+
+# Hand-authored channel centres in metres, relative to the regional origin.
+const MTKVARI := [Vector2(-900, 425), Vector2(-515, 365), Vector2(-225, 249),
+	Vector2(35, 218), Vector2(250, 233), Vector2(400, 218), Vector2(506, 311),
+	Vector2(604, 493), Vector2(777, 672), Vector2(882, 930)]
+const ARAGVI := [Vector2(319, -900), Vector2(364, -544), Vector2(320, -295),
+	Vector2(400, -62), Vector2(400, 218)]
+const WATER := 51.0
+const PATH := [Vector2(-57, -5), Vector2(-102, -5), Vector2(-113, 18),
+	Vector2(-102, 73), Vector2(-77, 91), Vector2(-18, 97), Vector2(54, 108), Vector2(91, 109),
+	Vector2(155, 91), Vector2(193, 89),
+	Vector2(285, 70), Vector2(515, 70), Vector2(550, 78), Vector2(603, 114),
+	Vector2(625, 128), Vector2(706, 148), Vector2(751, 174), Vector2(788, 224),
+	Vector2(843, 260), Vector2(891, 312), Vector2(952, 345), Vector2(984, 380), Vector2(1022, 394), Vector2(1052, 394)]
+const MTKVARI_RADIUS := 58.0
+const ARAGVI_RADIUS := 39.0
+
+
+static func bank_distance(point: Vector2) -> float:
+	return minf(distance_to_line(point, MTKVARI) - MTKVARI_RADIUS,
+		distance_to_line(point, ARAGVI) - ARAGVI_RADIUS)
+
+
+static func distance_to_line(point: Vector2, line: Array) -> float:
+	var best := INF
+	for i in range(1, line.size()):
+		var nearest := Geometry2D.get_closest_point_to_segment(point, line[i - 1], line[i])
+		best = minf(best, point.distance_squared_to(nearest))
+	return sqrt(best)

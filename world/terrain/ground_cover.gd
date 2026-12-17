@@ -44,12 +44,12 @@ func _route(points: Array) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
-func apply(region: Node3D) -> void:
+func apply(region: Node3D, route: Array) -> Texture2D:
 	var ground := ShaderMaterial.new()
 	ground.shader = preload("res://world/terrain/kartli_ground.gdshader")
 	var grain := _grain()
 	ground.set_shader_parameter("grain", grain)
-	ground.set_shader_parameter("trail", _route(region.PATH))
+	ground.set_shader_parameter("trail", _route(route))
 	var sky := ShaderMaterial.new()
 	sky.shader = preload("res://world/terrain/atmosphere.gdshader")
 	sky.set_shader_parameter("grain", grain)
@@ -60,3 +60,4 @@ func apply(region: Node3D) -> void:
 	court.hide()
 	region.get_node("Relief").material_override = ground
 	region.get_node("MtkvariAndAragvi").material_override.set_shader_parameter("grain", grain)
+	return grain

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://world/mtskheta/svetitskhoveli_full_exterior.tscn" id="1_exterior"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
@@ -8,6 +8,8 @@
 [ext_resource type="Environment" path="res://data/regions/mtskheta_courtyard.tres" id="5_outdoor"]
 [ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
 [ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
+
+[ext_resource type="Script" path="res://ui/preview_interaction.gd" id="preview_prompt"]
 
 [sub_resource type="BoxShape3D" id="ApproachClosure"]
 size = Vector3(0.6, 4, 6)
@@ -38,3 +40,17 @@ rotation_degrees = Vector3(0, 90, 0)
 [node name="PrototypeHUD" parent="." instance=ExtResource("3_hud")]
 
 [node name="AssetCredits" parent="." instance=ExtResource("4_credits")]
+
+[node name="PreviewControls" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="InteractionPrompt" type="Label" parent="PreviewControls" node_paths=PackedStringArray("interaction")]
+visible = false
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.87, 0.70, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.055, 0.045, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+script = ExtResource("preview_prompt")
+interaction = NodePath("../../Xizane/InteractionComponent")

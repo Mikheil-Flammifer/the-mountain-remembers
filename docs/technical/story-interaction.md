@@ -19,12 +19,17 @@ The courtyard is still a test course. Historical Mtskheta, architecture, costume
 | `Interactable` | Area target with ID, prompt, dialogue resource, focus point, and optional owning collision body |
 | `InteractionComponent` | Local overlap cache, target selection, and fresh validation when E is pressed |
 | `DialogueDefinition` | Shared conversation graph with typed nodes, choices, links, and discoveries |
-| `StorySession` | Active conversation/node, choice filtering, modal state, input routing, objective/UI updates |
+| `story/story_session.gd` | One independent dialogue graph, repeat entry, current line, available choices and discoveries |
+| `scenes/main/story_controller.gd` | The existing `StorySession` scene node, input routing, control lock, journal and UI bindings |
+| `gameplay/training_ledger.gd` | Award each eligible clue once, reconcile older saves and spend points |
+| `infrastructure/player_snapshot.gd` | Maintain the player fields written atomically with the journal |
 | `StoryProgress` | Per-session discovery IDs, autosave timing, and journal status |
 | `SaveService` | Journal format, validation, disk I/O, and backups |
 | `JournalCatalog` | Authored journal entries and the assigned quest definition |
 | `QuestDefinition` | Ordered objective rules and a fallback message |
 | `StoryUI` | Prompt, objective, dialogue, journal, buttons, and reset confirmation |
+
+The controller creates one dialogue session per conversation. Each step takes a copy of the current discovery IDs. The session filters choices before the controller displays the line and records its discoveries. Closing a greeting cannot award an unheard account. The journal keeps its existing save format and node name. Resetting the journal preserves training receipts, spent levels, equipment and the checkpoint.
 
 There are no new global autoloads. Main-scene instances own their runtime state. The wayfarer reuses the player's humanoid and equipment component with hat and tunic, but has no weapons. Item, rig, and material definitions remain shared; animation and loadout state are independent.
 
@@ -94,4 +99,4 @@ These are cost-conscious choices, not measured performance guarantees. The autho
 
 Headless checks verify behavior and computed UI bounds. The author should still check on Windows: prompt reach, readable text and buttons, returning to play after closing panels, tabbing away and back, and discoveries surviving a full restart.
 
-The cathedral portal adds non-dialogue Interactable targets. StorySession retains input routing and prompt presentation but does not start a dialogue for targets with no dialogue definition. A scene-local controller handles entry/exit, temporarily owning the same modal gate. No discovery is awarded by traversal. See [cathedral interior](svetitskhoveli-interior.md).
+The cathedral portal adds non-dialogue Interactable targets. In the main scene, the story controller routes input and presents prompts. Only targets with a dialogue definition start a conversation. The standalone preview uses `ui/preview_interaction.gd` for the same action and localized prompt. The portal listens to the interaction signal in either scene. A scene-local controller handles entry/exit, temporarily owning the same modal gate. No discovery is awarded by traversal. See [cathedral interior](svetitskhoveli-interior.md).

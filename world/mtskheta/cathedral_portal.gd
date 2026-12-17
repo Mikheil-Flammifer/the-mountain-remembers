@@ -5,7 +5,6 @@ extends Node3D
 signal interior_entered()
 
 const Interactable = preload("res://interaction/interactable.gd")
-const InputLabels = preload("res://settings/input_labels.gd")
 const RegionLighting = preload("res://world/lighting/region_lighting.gd")
 const SceneLoading = preload("res://infrastructure/scene_loader.gd")
 const InteriorEnvironment = preload("res://assets/environments/svetitskhoveli_interior/interior_environment.tres")
@@ -20,7 +19,6 @@ const INTERIOR_OFFSET := Vector3(1024, 0, 1024)
 var _scene: Node
 var _player: CharacterBody3D
 var _rig: Node3D
-var _interaction: Node3D
 var _camera: Camera3D
 var _sun: DirectionalLight3D
 var _old_environment: Environment
@@ -30,10 +28,7 @@ var _interior_request: SceneLoading.SceneRequest
 var _player_near_door := false
 var _settings: Node
 var _busy := false
-var _has_story := false
 var _fade: ColorRect
-var _preview_prompt: Label
-var _preview_source := ""
 
 
 func _ready() -> void:
@@ -52,10 +47,9 @@ func _resolve() -> void:
 		return
 	_rig = _player.get_node("CameraRig") as Node3D
 	_camera = _rig.get_node("Pitch/SpringArm3D/Camera3D") as Camera3D
-	_interaction = _player.get_node("InteractionComponent") as Node3D
+	var interaction := _player.get_node("InteractionComponent") as Node3D
 	_sun = _scene.get_node_or_null("Sun") as DirectionalLight3D
-	_has_story = _scene.has_node("StorySession")
-	_interaction.connect("interacted", _on_interacted)
+	interaction.connect("interacted", _on_interacted)
 	_player.connect("returned_to_spawn", _on_returned_to_spawn)
 	_settings = get_node_or_null("/root/GameSettings")
 	if _settings != null:
@@ -71,35 +65,10 @@ func _resolve() -> void:
 	_fade.hide()
 	layer.add_child(_fade)
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Main StoryUI already presents selected targets. The standalone F6
-	# preview has no StorySession, so it gets a simple localized prompt.
-	if not _has_story:
-		var prompts := CanvasLayer.new()
-		prompts.layer = 10
-		add_child(prompts)
-		_preview_prompt = Label.new()
-		_preview_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_preview_prompt.add_theme_font_size_override("font_size", 23)
-		_preview_prompt.add_theme_color_override("font_color", Color(0.94, 0.87, 0.70))
-		_preview_prompt.add_theme_color_override("font_outline_color", Color(0.06, 0.055, 0.045))
-		_preview_prompt.add_theme_constant_override("outline_size", 7)
-		_preview_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		prompts.add_child(_preview_prompt)
-		_preview_prompt.hide()
-		_interaction.connect("target_changed", _on_preview_target)
-		if _settings != null:
-			_settings.connect("bindings_changed", _refresh_preview)
 
 
 func is_inside_cathedral() -> bool:
 	return is_instance_valid(_interior)
-
-
-func _input(event: InputEvent) -> void:
-	if _has_story or not is_instance_valid(_interaction) or _busy:
-		return
-	if event.is_action_pressed("interact") and not event.is_echo() and _interaction.call("request_interaction"):
-		get_viewport().set_input_as_handled()
 
 
 func _on_interacted(target: Interactable) -> void:
@@ -231,22 +200,6 @@ func _on_returned_to_spawn() -> void:
 	_remove_interior()
 
 
-func _on_preview_target(target: Interactable) -> void:
-	_preview_source = target.prompt_text if is_instance_valid(target) else ""
-	_refresh_preview()
-
-
-func _refresh_preview() -> void:
-	if not is_instance_valid(_preview_prompt):
-		return
-	_preview_prompt.text = tr("%s  ·  %s") % [InputLabels.key_label(&"interact"), tr(_preview_source)] if not _preview_source.is_empty() else ""
-	_preview_prompt.visible = not _preview_source.is_empty()
-	_preview_prompt.reset_size()
-	_preview_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_preview_prompt.position.y += 100
-
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		entrance_sign.text = tr("Cathedral entrance")
-		_refresh_preview()

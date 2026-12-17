@@ -1,24 +1,25 @@
 @tool
 extends Node3D
+## Build the visible mesh and its playable collision from the same grid.
 
-const Data = preload("res://world/terrain/region_data.gd")
-var cols := Data.WIDTH
-var rows := Data.DEPTH
-var spacing := Data.SPACING
-var weights := PackedFloat32Array()
-var heights := PackedFloat32Array()
+const TerrainGrid = preload("res://world/terrain/terrain_grid.gd")
+var grid: TerrainGrid
 
 
 func _ready() -> void:
-	var samples := Marshalls.base64_to_raw(Data.PACKED).decompress(cols * rows * 4, FileAccess.COMPRESSION_DEFLATE)
-	assert(samples.size() == cols * rows * 4)
-	# Fit the foundations before deriving normals, collision and survey heights.
-	heights.resize(cols * rows)
-	weights.resize(cols * rows)
-	for i in cols * rows:
-		heights[i] = samples.decode_u16(i * 4) * 0.01
-		weights[i] = samples.decode_u16(i * 4 + 2) / 65535.0
-	_shape_landscape()
+	grid = TerrainGrid.new()
+	grid.level_site($Svetitskhoveli.position, Vector2(74, 90), 85.0)
+	grid.level_site($Jvari.position, Vector2(12, 10), 210.0)
+	_build_ground(false)
+
+
+func surface(point: Vector2) -> Vector3:
+	return grid.surface(point)
+
+
+func _build_ground(close_edges: bool) -> void:
+	var cols := grid.cols
+	var rows := grid.rows
 	var vertices := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
@@ -26,12 +27,12 @@ func _ready() -> void:
 	for row in rows:
 		for col in cols:
 			var i := row * cols + col
-			var p := Data.OFFSET + Vector2(col, row) * spacing
-			var y := _height(i)
+			var p := TerrainGrid.Data.OFFSET + Vector2(col, row) * grid.spacing
+			var y := grid.heights[i]
 			vertices.append(Vector3(p.x, y, p.y))
 			var tint := Color("638263").lerp(Color("c6ae7a"), smoothstep(61.0, 168.0, y))
 			tint = tint.lerp(Color("a59580"), smoothstep(160.0, 235.0, y))
-			colors.append(Color("455851").lerp(tint, 0.32 + 0.68 * _weight(i)))
+			colors.append(Color("455851").lerp(tint, 0.32 + 0.68 * grid.weights[i]))
 			if row == 0 or col == 0:
 				continue
 			var a := i - cols - 1
@@ -39,7 +40,7 @@ func _ready() -> void:
 			var c := i - 1
 			for tri in [[a,b,c], [b,i,c]]:
 				indices.append_array(PackedInt32Array(tri))
-				if _weight(tri[0]) == 1.0 and _weight(tri[1]) == 1.0 and _weight(tri[2]) == 1.0:
+				if grid.weights[tri[0]] == 1.0 and grid.weights[tri[1]] == 1.0 and grid.weights[tri[2]] == 1.0:
 					for k in tri:
 						faces.append(vertices[k])
 	var arrays := []
@@ -56,42 +57,23 @@ func _ready() -> void:
 	tool.set_material(material)
 	$Relief.mesh = tool.commit()
 	var shape := ConcavePolygonShape3D.new()
+	if close_edges:
+		_close_mask_edges(faces)
 	shape.set_faces(faces)
 	$Ground/Collision.shape = shape
 
 
-func _shape_landscape() -> void:
-	_level_site($Svetitskhoveli.position, Vector2(74, 90), 85.0)
-	_level_site($Jvari.position, Vector2(12, 10), 210.0)
-
-
-func _level_site(site: Vector3, half_size: Vector2, blend: float) -> void:
-	# Include one extra grid step so every triangle under the site is level.
-	var bounds := half_size + Vector2.ONE * spacing
-	for row in rows:
-		for col in cols:
-			var p := Data.OFFSET + Vector2(col, row) * spacing
-			var outside := ((p - Vector2(site.x, site.z)).abs() - bounds).max(Vector2.ZERO)
-			var i := row * cols + col
-			heights[i] = lerpf(site.y, heights[i], smoothstep(0.0, blend, outside.length()))
-
-
-func _weight(i: int) -> float:
-	return weights[i]
-
-
-func _height(i: int) -> float:
-	return heights[i]
-
-
-# Use the same diagonal as the visible and collision triangles.
-func surface(p: Vector2) -> Vector3:
-	var grid := (p - Data.OFFSET) / spacing
-	var i := floori(grid.y) * cols + floori(grid.x)
-	var f := grid - grid.floor()
-	var y: float
-	if f.x + f.y <= 1.0:
-		y = _height(i) * (1.0 - f.x - f.y) + _height(i + 1) * f.x + _height(i + cols) * f.y
-	else:
-		y = _height(i + cols + 1) * (f.x + f.y - 1.0) + _height(i + cols) * (1.0 - f.x) + _height(i + 1) * (1.0 - f.y)
-	return Vector3(p.x, y, p.y)
+# An edge used by just one ground triangle borders the unplayable shell.
+func _close_mask_edges(faces: PackedVector3Array) -> void:
+	var border := {}
+	for i in range(0, faces.size(), 3):
+		for k in 3:
+			var a := faces[i + k]
+			var b := faces[i + (k + 1) % 3]
+			if not border.erase([b, a]):
+				border[[a, b]] = true
+	var up := Vector3.UP * 4.0
+	for edge in border:
+		var a: Vector3 = edge[0]
+		var b: Vector3 = edge[1]
+		faces.append_array(PackedVector3Array([b, a, a + up, b, a + up, b + up]))

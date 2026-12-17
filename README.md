@@ -238,7 +238,15 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `gameplay/sword_attack.gd` | Light sword attack timing, stamina cost, reach, and hit confirmation |
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
-| `story/story_session.gd` | Conversation flow, UI coordination, and modal control state |
+| `world/terrain/valley.gd` | Assemble the playable valley and recover the player from deep water |
+| `world/terrain/terrain_grid.gd` and `region.gd` | Decode and sample the 16-bit survey, then build matching terrain and collision |
+| `world/terrain/valley_layout.gd` and `valley_relief.gd` | River and route coordinates, slopes, channels and landmark foundations |
+| `world/terrain/river_surface.gd` and `timber_bridge.gd` | Water surface and instanced bridge with solid rails and deck |
+| `world/terrain/valley_planting.gd` and `scenery_batches.gd` | Habitat placement, instancing, distant trees, contact shading and obstacles |
+| `story/story_session.gd` | Independent conversation state, repeat visits, choice requirements and line discoveries |
+| `scenes/main/story_controller.gd` | Connect the StorySession scene node to input, controls, interaction, journal and UI |
+| `gameplay/training_ledger.gd` | Training rewards, spending and previously earned points |
+| `infrastructure/player_snapshot.gd` | Validated equipment, inventory, pickup and checkpoint data saved with the journal |
 | `story/story_progress.gd` | Session discoveries, autosave timing, and journal status |
 | `story/journal_catalog.tres` | Journal wording and the assigned quest definition |
 | `ui/story_ui.tscn` | Interaction prompt, objective, dialogue, journal, and reset confirmation |
@@ -284,6 +292,9 @@ godot_console --headless --path . --script res://tests/humanoid_smoke.gd
 godot_console --headless --path . --script res://tests/khevsur_equipment_smoke.gd
 godot_console --headless --path . --script res://tests/georgian_swords_smoke.gd
 godot_console --headless --path . --script res://tests/localization_smoke.gd
+godot_console --headless --path . --script res://tests/terrain_grid_smoke.gd
+godot_console --headless --path . --script res://tests/cathedral_preview_smoke.gd
+godot_console --headless --path . --script res://tests/story_session_smoke.gd
 godot_console --headless --path . --script res://tests/story_progress_smoke.gd
 godot_console --headless --path . --script res://tests/story_smoke.gd
 ```
