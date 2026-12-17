@@ -5,11 +5,18 @@ const Data = preload("res://world/terrain/region_data.gd")
 const W := Data.WIDTH
 const D := Data.DEPTH
 var samples: PackedByteArray
+var heights := PackedFloat32Array()
 
 
 func _ready() -> void:
 	samples = Marshalls.base64_to_raw(Data.PACKED).decompress(W * D * 4, FileAccess.COMPRESSION_DEFLATE)
 	assert(samples.size() == W * D * 4)
+	# Fit the foundations before deriving normals, collision and survey heights.
+	heights.resize(W * D)
+	for i in W * D:
+		heights[i] = samples.decode_u16(i * 4) * 0.01
+	_level_site($Svetitskhoveli.position, Vector2(74, 90), 85.0)
+	_level_site($Jvari.position, Vector2(12, 10), 210.0)
 	var vertices := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
@@ -51,12 +58,23 @@ func _ready() -> void:
 	$Ground/Collision.shape = shape
 
 
+func _level_site(site: Vector3, half_size: Vector2, blend: float) -> void:
+	# Include one extra grid step so every triangle under the site is level.
+	var bounds := half_size + Vector2.ONE * Data.SPACING
+	for row in D:
+		for col in W:
+			var p := Data.OFFSET + Vector2(col, row) * Data.SPACING
+			var outside := ((p - Vector2(site.x, site.z)).abs() - bounds).max(Vector2.ZERO)
+			var i := row * W + col
+			heights[i] = lerpf(site.y, heights[i], smoothstep(0.0, blend, outside.length()))
+
+
 func _weight(i: int) -> float:
 	return samples.decode_u16(i * 4 + 2) / 65535.0
 
 
 func _height(i: int) -> float:
-	return samples.decode_u16(i * 4) * 0.01
+	return heights[i]
 
 
 # Use the same diagonal as the visible and collision triangles.

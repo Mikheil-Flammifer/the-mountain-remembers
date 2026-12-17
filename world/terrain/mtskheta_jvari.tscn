@@ -1,9 +1,12 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://world/terrain/region.gd" id="1"]
 [ext_resource type="Script" path="res://world/terrain/survey.gd" id="2"]
 
 [ext_resource type="Texture2D" path="res://world/terrain/valley_sky.webp" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/environments/svetitskhoveli_full/svetitskhoveli_full.tscn" id="4_cathedral"]
+[ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="5_jvari"]
 
 [sub_resource type="PanoramaSkyMaterial" id="Panorama"]
 panorama = ExtResource("3")
@@ -33,6 +36,13 @@ script = ExtResource("1")
 [node name="Ground" type="StaticBody3D" parent="."]
 
 [node name="Collision" type="CollisionShape3D" parent="Ground"]
+
+[node name="Svetitskhoveli" parent="." instance=ExtResource("4_cathedral")]
+position = Vector3(8.2662, 61, 11.1296)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Jvari" parent="." instance=ExtResource("5_jvari")]
+position = Vector3(1068.9911, 256, 379.7737)
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-29, -55, 0)
