@@ -463,7 +463,7 @@ function build(){
    quad.map(([u,v]) => iconUV(37,u,v)), [nx,0,nz]);
  }
  periodDecor({face, box, arch, cylinder, profile, candle, flame, panel, collision, recordFresco});
- const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art},az,ar);
+ const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art,recordFresco},az,ar);
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.
  for (let i = 0; i < 3; i++) {
   const angle = i * PI / 3;

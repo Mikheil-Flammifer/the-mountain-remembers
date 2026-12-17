@@ -33,17 +33,14 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
 
  // Mount only the painted registers. The wall mesh supplies the surrounding stone.
  const wallRegisters = [
-  ["constantine", 5.9, 9.8, -1],
-  ["teachers", 9.8, 13.9, -1],
-  ["trinity", 13.9, 18.5, -1],
-  ["healing", 18.5, 23.6, -1],
-  ["psalmsEnding", -21.69, -17.35, 1],
-  ["zodiac", -17.35, -12.63, 1],
+  ["constantine", 5.9, 9.8],
+  ["teachers", 9.8, 13.9],
+  ["trinity", 13.9, 18.5],
+  ["healing", 18.5, 23.6],
  ];
- for (const [subject, left, right, side] of wallRegisters) {
-  figure(subject, side < 0 ? "North wall, west arm" : "South wall by the sanctuary",
-   side * 11.786, (left + right) / 2, right - left - .055, 1.53,
-   side < 0 ? 3.67 : 4.76, -side, 0);
+ for (const [subject, left, right] of wallRegisters) {
+  figure(subject, "North wall, west arm",
+   -11.786, (left + right) / 2, right - left - .055, 1.53, 3.67, 1, 0);
  }
 
  // Keep the north-arch group together in a bay where the paintings can

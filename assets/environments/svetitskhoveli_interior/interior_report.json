@@ -1,18 +1,18 @@
 {
   "scope": "Late-17th-century Living Fresco interior",
   "triangles": {
-    "stone": 6291,
-    "trim": 13330,
+    "stone": 5939,
+    "trim": 12946,
     "floor": 1442,
     "dark": 5386,
     "gold": 4180,
     "paint": 518,
     "window": 332,
-    "mural": 2404,
+    "mural": 2408,
     "sand": 72,
     "wax": 2920,
     "flame": 1110,
-    "fresco": 58,
+    "fresco": 426,
     "drumglazing": 120,
     "beam": 6
   },
@@ -24,8 +24,6 @@
     "teachers": "North wall, west arm",
     "trinity": "North wall, west arm",
     "healing": "North wall, west arm",
-    "psalmsEnding": "South wall by the sanctuary",
-    "zodiac": "South wall by the sanctuary",
     "council": "North arch group, central register",
     "abraham": "North arch group, above the Council",
     "annunciation": "North arch group, upper register",
@@ -33,7 +31,9 @@
     "alexander": "Southwest pier, north face",
     "blessing": "Northwest crossing pier",
     "canopy": "Ceiling of the Life-Giving Pillar",
-    "prophets": "Three distinct figures on the Pillar canopy"
+    "prophets": "Three distinct figures on the Pillar canopy",
+    "psalmsEnding": "StElias, inner left wall",
+    "zodiac": "StElias, outer right wall"
   },
   "sanctuary": {
     "seats": 17,
@@ -49,13 +49,15 @@
       "fieryPillar": "Pillar, south",
       "ancientOfDays": "Pillar, north",
       "nino": "Pillar, east",
-      "nicholas": "StNicholas apse",
+      "innocents": "StNicholas, inner right wall",
+      "sailors": "StNicholas, outer left wall",
+      "nicholas": "StNicholas full curved apse",
       "angelsNorth": "Bema vault",
-      "elias": "StElias apse",
+      "elias": "StElias full curved apse",
       "angelsSouth": "Bema vault",
       "throneCeiling": "Catholicos throne, underside",
       "samaritan": "West wall, south of window"
     }
   },
-  "total_triangles": 38169
+  "total_triangles": 37805
 }

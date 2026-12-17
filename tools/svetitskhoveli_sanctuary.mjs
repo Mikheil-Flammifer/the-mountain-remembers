@@ -8,7 +8,8 @@ const cycle = [
  "enthroned", "pantocrator", "samaritan", "throneCeiling",
  "nicholas", "elias", "angelsNorth", "angelsSouth",
  "crucifixion", "resurrection", "ascensionOfPillar", "mirian",
- "royalPrayer", "fieryPillar", "ancientOfDays", "nino"
+ "royalPrayer", "fieryPillar", "ancientOfDays", "nino",
+ "sailors", "innocents"
 ];
 
 export function sanctuaryArt(face) {
@@ -17,7 +18,16 @@ export function sanctuaryArt(face) {
   const slot = cycle.indexOf(name);
   if (slot < 0 || Object.hasOwn(subjects, name)) throw Error("Invalid sanctuary fresco: " + name);
   subjects[name] = location;
-  return (u,v) => frescoUV(slot, u, v);
+  // The original 4 × 4 cycle occupies the left square of the packed atlas.
+  // Two landscape paintings share the remaining column, top then bottom.
+  const split = 1254 / 2258;
+  if (slot >= 16) {
+   return (u,v) => [split + (1-split)*(.005 + .99*u), (17-slot + .008 + .984*v)/2];
+  }
+  return (u,v) => {
+   const [x,y] = frescoUV(slot, u, v);
+   return [split*x,y];
+  };
  }
  function surface(name, location, point, normal, cols = 1, rows = 1) {
   const uv = register(name, location);
@@ -110,7 +120,52 @@ function altarFront({box,face}, x, z, width, height) {
  }
 }
 
-function chapel({face, box, arch, collision, art, profile, flame}, side) {
+const chapelBase = .64, chapelCornice = 6.725;
+const vine = (u,v) => frescoUV(Fresco.ornament,u,.025+.26*v);
+const stars = (u,v) => frescoUV(Fresco.ornament,u,.355+.268*v);
+
+// Looking east, the left wall of St Elias and right wall of St Nicholas
+// are the short returns of the bema. End the paint at the opening to the nave.
+function chapelWalls({face, art, recordFresco}, side, apseZ) {
+ for (const inner of [true,false]) {
+  const nx = inner ? side : -side;
+  const x = side * (inner ? 6.44 : 11.825) + nx*.012;
+  const end = inner ? -14 : -12.045;
+  const width = end-apseZ, height = chapelCornice-chapelBase;
+  const center = (end+apseZ)/2;
+  function field(material, uv, from, to, low, high) {
+   face(material,quad.map(([u,v]) => [
+    x,low+(high-low)*v,center-nx*(from+(to-from)*u)
+   ]),quad.map(([u,v]) => uv(u,v)),[nx,0,0]);
+  }
+  const half = width/2;
+  if (side < 0) {
+   const subject = inner ? "innocents" : "sailors";
+   const uv = art.register(subject, inner ? "StNicholas, inner right wall" : "StNicholas, outer left wall");
+   field("mural",uv,-half,half,chapelBase,chapelCornice);
+  } else {
+   const subject = inner ? "psalmsEnding" : "zodiac";
+   const slot = recordFresco(subject, inner ? "StElias, inner left wall" : "StElias, outer right wall");
+   // Preserve the zodiac circle. Painted vine and star bands fill the returns.
+   const edge = inner ? half : height/2;
+   field("fresco",(u,v)=>frescoUV(slot,u,v),-edge,edge,chapelBase,chapelCornice);
+   if (!inner) for (const sign of [-1,1]) {
+    for (const [from,to,pattern] of [[edge,half-.32,stars],[half-.32,half,vine]]) {
+     const low = sign>0 ? from : -to;
+     field("fresco",(u,v)=>pattern(v,u),low,low+to-from,chapelBase,chapelCornice);
+    }
+   }
+  }
+  // The longer outer wall already has a stone cornice and high windows.
+  if (inner) {
+   field("fresco",vine,-half,half,chapelCornice,7.07);
+   field("fresco",stars,-half,half,7.07,8.30);
+  }
+ }
+}
+
+function chapel(ctx, side) {
+ const {face, box, arch, collision, art, profile, flame} = ctx;
  const north = side < 0, name = north ? "StNicholas" : "StElias";
  const x = side*9.06, z = -21.75, radius = 2.64, spring = 6.87;
  // An open portal preserves the walk around the south wall's zodiac.
@@ -125,23 +180,35 @@ function chapel({face, box, arch, collision, art, profile, flame}, side) {
  function point(t,h,r=radius) {
   return [x+r*Math.cos(h)*Math.cos(t),spring+r*Math.sin(h),z-r*Math.cos(h)*Math.sin(t)];
  }
+ chapelWalls(ctx,side,z);
+ const patron = art.register(north?"nicholas":"elias",name+" full curved apse");
+ // Use the wall itself for the fresco. Blend angular and frontal projection
+ // to keep the halo round from the aisle without pinching the curved edges.
+ function paintedWall(t,y) {
+  return [x+radius*Math.cos(t),y,z-radius*Math.sin(t)];
+ }
+ function patronU(t) {
+  return .38*(1-t/PI) + .62*(.5+.5*Math.cos(t));
+ }
  for(let i=0;i<16;i++) {
   const a=i*PI/16, b=(i+1)*PI/16, mid=(a+b)/2;
   const normal = [-Math.cos(mid),0,Math.sin(mid)];
-  const A=point(a,0), B=point(b,0);
-  face("stone", [A,B,[B[0],0,B[2]],[A[0],0,A[2]]],null,normal);
-  // A projecting string course anchors each icon to the curve of its apse.
-  for(const y of [1.97,5.76]) {
-   const ledge = (t,h,r) => [x+r*Math.cos(t),h,z-r*Math.sin(t)];
-   face("trim",[ledge(a,y,2.53),ledge(b,y,2.53),ledge(b,y+.13,2.53),ledge(a,y+.13,2.53)],null,normal);
-   face("trim",[ledge(a,y+.13,2.53),ledge(b,y+.13,2.53),ledge(b,y+.13,radius),ledge(a,y+.13,radius)],null,[0,1,0]);
-   face("trim",[ledge(a,y,2.53),ledge(b,y,2.53),ledge(b,y,radius),ledge(a,y,radius)],null,[0,-1,0]);
-  }
+  const panel = (low,high) => [
+   paintedWall(a,low),paintedWall(b,low),paintedWall(b,high),paintedWall(a,high)
+  ];
+  face("stone",panel(0,chapelBase),null,normal);
+  face("mural",panel(chapelBase,spring),
+   [patron(patronU(a),0),patron(patronU(b),0),patron(patronU(b),1),patron(patronU(a),1)],normal);
+  // Follow the six rings of the half-dome, with the same stars as the returns.
   for(let j=0;j<6;j++) {
    const h=PI*j/12, k=PI*(j+1)/12;
-   const band = [point(a,h),point(b,h),point(b,k)];
-   if(j!==5) band.push(point(a,k));
-   face("stone",band,null,[normal[0],-1,normal[2]]);
+   const corners = [[a,h],[b,h],[b,k]];
+   if(j!==5) corners.push([a,k]);
+   const uv = corners.map(([t,angle])=> {
+    const r = 1-2*angle/PI;
+    return stars(.5+.5*r*Math.cos(t),r*Math.sin(t));
+   });
+   face("fresco",corners.map(([t,angle])=>point(t,angle)),uv,[normal[0],-1,normal[2]]);
   }
  }
  for(const s of [-1,1]) {
@@ -161,10 +228,6 @@ function chapel({face, box, arch, collision, art, profile, flame}, side) {
   const t=(i+.5)*PI/6;
   collision.push({name:name+"Apse"+i, pos:[x+radius*Math.cos(t),3.4,z-radius*Math.sin(t)],size:[.28,6.8,1.48],yaw:t});
  }
- art.surface(north?"nicholas":"elias",name+" apse",(u,v)=>{
-  const t=PI/2+(0.5-u)*1.32;
-  return [x+2.59*Math.cos(t),2.14+3.58*v,z-2.59*Math.sin(t)];
- },[0,0,1],16);
  box("stone",x,.64,z+.05,1.32,1.27,.96,name+"Altar");
  box("trim",x,1.33,z+.05,1.68,.15,1.13);
  altarFront({box,face},x,z+.541,1.28,1.23);

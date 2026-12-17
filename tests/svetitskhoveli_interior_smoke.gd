@@ -12,6 +12,24 @@ var _portal: Node3D
 var _dir: String
 
 
+func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh) -> void:
+	for side in [-1.0, 1.0]:
+		var x: float = side * 9.06
+		var sides := murals if side < 0 else frescoes
+		for y in [0.86, 3.5, 6.54]:
+			# Probe both shoulders as well as the center of the curved wall.
+			for dx in [-2.22, 0.0, 2.22]:
+				var origin := Vector3(x + dx, y, -21.75)
+				var hit := murals.intersect_segment(origin, origin + Vector3.FORWARD * 3.0)
+				_check(not hit.is_empty() and absf(hit.position.distance_to(Vector3(x, y, -21.75)) - 2.64) < .03,
+					"Fresco follows the chapel apse at x=%s, y=%s" % [x + dx, y])
+			for z in [-21.32, -17.1, -14.45]:
+				var start := Vector3(x, y, z)
+				for direction in [-1.0, 1.0]:
+					var wall := sides.intersect_segment(start, start + Vector3.RIGHT * direction * 3)
+					_check(not wall.is_empty(), "Chapel x=%s has paint on wall %s at %s" % [x, direction, start])
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -90,7 +108,10 @@ func _run() -> void:
 		var cycle := room.get_node("Architecture/Mural") as MeshInstance3D
 		var paintings := (cycle.material_override as StandardMaterial3D).albedo_texture
 		_check(paintings != null and paintings.resource_path.ends_with("sanctuary_cycle.webp"), "Dome and sanctuary share the new cycle")
-		var dome := cycle.mesh.generate_triangle_mesh().intersect_segment(Vector3(0.1, 24, -2), Vector3(0.1, 33, -2))
+		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "Sanctuary atlas includes both St Nicholas scenes")
+		var murals := cycle.mesh.generate_triangle_mesh()
+		_check_chapel_paint(murals, fresco.mesh.generate_triangle_mesh())
+		var dome := murals.intersect_segment(Vector3(0.1, 24, -2), Vector3(0.1, 33, -2))
 		_check(not dome.is_empty() and absf(dome.position.y - 30.8) < .1, "Painted dome meets the lowered crown")
 		var lighting := room.get_node("Lighting")
 		_check(lighting.find_children("*", "OmniLight3D").size() == 8, "Eight localized fill or candle lights")
