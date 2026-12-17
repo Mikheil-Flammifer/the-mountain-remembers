@@ -19,13 +19,35 @@ The tall structure in the supplied model aligns with the second wall bay at loca
 
 The chapel keeps the dressed blocks, recesses and roof tiles from the Living Fresco texture. Its stone uses the same neutral tint and ground lighting as the enclosure. The main cathedral keeps the same three levels of detail. Its shader warms the pale masonry and shades the sanctuary frame dark red in the eastern elevation of the 2464-pixel atlas. If the atlas is repacked, update the frame coordinates in `limestone_surface.gdshaderinc` and swatches in `tools/svetitskhoveli_chapel.py`.
 
+## Aisles, transepts and sanctuary
+
+The left column shows the previous exterior. The right shows the rebuilt sides, a closed side door and the eastern sanctuary under the same courtyard lighting.
+
+![Godot before and after views of the north aisle, side door and eastern sanctuary](../previews/svetitskhoveli_facades.webp)
+
+The long walls are planar stone courses with raised arches, capitals, jambs, sills and stepped cornices. They meet the existing western entrance and eastern sanctuary at the measured corners. The side bays and carved patterns are an interpretation for the game. The western porch remains the playable entrance.
+
+Each distance model uses one surface and the same 2464 × 2464 atlas as before. Both aisle elevations use 26 texels per metre in the former scan slots. The offline bake adds contact shading, joints, incisions, narrow lights and ironwork. The far model keeps the large transept arches and uses the bake for the smaller mouldings. The lower walls now connect directly to the courtyard. The old backing and door patch are no longer instanced.
+
+To regenerate the model, extract the asset directory at the pre-rebuild revision into a temporary directory outside the game. From the repository root, with Python, NumPy and Pillow installed, run the following commands in a POSIX shell.
+
+```sh
+source_dir=$(mktemp -d)
+git archive 517ebe5d3c06468e2c6cd39ea3f98a932be5ca63:assets/environments/svetitskhoveli | tar -x -C "$source_dir"
+python tools/svetitskhoveli_facades.py "$source_dir"
+godot --headless --import
+godot --headless --script res://tests/svetitskhoveli_full_smoke.gd
+```
+
+The builder checks the source buffer before reusing the authored sections. Always start from the specified revision to avoid recompressing the baked atlas multiple times.
+
 ## Courtyard lighting and planting
 
 ![Godot Compatibility views of the planted courtyard and the eastern sanctuary niches](../previews/svetitskhoveli_courtyard.webp)
 
 The full exterior used by F5 and F6 shares a painted courtyard texture with worn paths and soft contact shading. Twelve cypresses and eight broadleaf trees frame the walkways. Grass tufts are grouped into 12 short-range MultiMesh batches. The grass uses opaque blade geometry with a small vertex wind shader and skips the shadow pass. Each type of tree uses one instanced mesh with painted vertex colors, and only trunks get simple cylinder collision. The worn approach to the western porch stays clear of tree trunks and grass clumps.
 
-A 300-triangle cathedral shell casts the sun shadow through every visible cathedral LOD. The photographed exterior uses its baked masonry shading with direct sun and ambient fill to avoid repeated shadow-map stripes on grazing surfaces. The courtyard, planting and fortifications still receive the sun shadows. The visual meshes use Godot visibility dependencies so each missing coarser level reveals its finer fallback, including when a camera starts inside a transition band. Low recessed masonry backs the scan at ground level. The eastern blind niches now form part of the rebuilt façade. The shared masonry shader remaps steep ground-level fragments that sampled roof tiles, and adds a restrained olive tint near the ground to suggest color reflected from the courtyard. The shared atlas adds subtle chalk, stone grain and weathering at the wall bases. All three LODs share one western entrance profile with three roof levels, a recessed porch and dressed stone mouldings. The shared atlas carries the porch’s sandstone courses and muted clay finish around the cathedral. The sixteen-sided drum and conical roof use dimensions measured from the scan. Rebuilt rakes and wall returns connect the eastern and transept roofs to the rest of the model. Contact shading and the hand-finished east window and fan relief share the cathedral atlas. A two-triangle oak inset behind the north opening uses the existing recess mesh. [Exterior material comparison](../previews/svetitskhoveli_masonry.webp) Two sun shadow splits with blending and tailored bias, a warm direct light, and a softer outdoor ambient fill are used in both entry points.
+A 300-triangle shell casts the cathedral shadow across all three detail levels. The exterior combines baked masonry shading with direct sun and ambient fill. The courtyard, planting and fortifications receive the sun shadows. Godot visibility dependencies select the three models at 60 and 115 metres with a three-metre margin. The entrance, sixteen-sided drum, conical roof and carved sanctuary window retain their original profiles.
 
 The saved ground and plants require no mesh generation during play. To rebuild the ground and backing meshes, run `python tools/build_svetitskhoveli_courtyard_surfaces.py` with Pillow and NumPy. To rebuild the instanced vegetation, run `godot --path . --rendering-method gl_compatibility --script res://tools/build_svetitskhoveli_courtyard.gd` with a display. The headless dummy renderer cannot save MultiMesh transforms.
 
@@ -49,9 +71,9 @@ Historical references:
 
 | Part | Triangles |
 | --- | ---: |
-| Cathedral near LOD | 14,975 |
-| Cathedral mid LOD | 6,838 |
-| Cathedral far LOD | 3,200 |
+| Cathedral near LOD | 11,502 |
+| Cathedral mid LOD | 6,660 |
+| Cathedral far LOD | 2,378 |
 | New masonry and battlements | 10,416 |
 | Clay roofs | 12 |
 | Dark architectural recesses | 138 |

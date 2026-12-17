@@ -31,6 +31,15 @@ func _check_cathedral_shell(cathedral: Node3D) -> void:
 			_check(not pier.is_empty() and absf(pier.position.z) > 5.6, "%s keeps a solid arcade pier." % lod_name)
 			var vault := shell.intersect_segment(Vector3(13.37, 19.8, 5.55 * sign_z), Vector3(13.37, 22.1, 5.55 * sign_z))
 			_check(not vault.is_empty() and vault.position.y < 21.1, "%s closes the arcade above the opening." % lod_name)
+			# Test the visible mesh itself. The old scan needed a second backing box.
+			for x in range(-22, 19, 2):
+				for y in [1.35, 3.0, 7.0, 12.6]:
+					var side := shell.intersect_segment(Vector3(x, y, sign_z * 16.0), Vector3(x, y, sign_z * 10.0))
+					_check(not side.is_empty(), "%s closes the aisle at (%s, %s) on side %s." % [lod_name, x, y, sign_z])
+			var middle := -0.58 if sign_z < 0 else -1.165
+			var shaft := shell.intersect_segment(Vector3(middle + 3.40, 8, sign_z * 16), Vector3(middle + 3.40, 8, sign_z * 10))
+			var field := shell.intersect_segment(Vector3(middle + 2.80, 8, sign_z * 16), Vector3(middle + 2.80, 8, sign_z * 10))
+			_check(not shaft.is_empty() and not field.is_empty() and absf(shaft.position.z) > absf(field.position.z) + 0.25, "%s keeps the transept arch proud of the wall." % lod_name)
 		var sill := shell.intersect_segment(Vector3(-27, 1.36, -5), Vector3(-22.5, 1.36, -5))
 		_check(not sill.is_empty(), "%s retains foundation masonry at courtyard level." % lod_name)
 		var east := shell.intersect_segment(Vector3(-27, 21.0, -2.48), Vector3(-22.8, 21.0, -2.48))
@@ -86,8 +95,6 @@ func _run() -> void:
 		_check_cathedral_shell(cathedral)
 	var shadow := cathedral.get_node_or_null("ShadowShell") as MeshInstance3D
 	_check(shadow != null and shadow.mesh != null and shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "One solid shadow-only mesh covers all cathedral detail levels.")
-	var backing := cathedral.get_node_or_null("WallBacking") as MeshInstance3D
-	_check(backing != null and backing.mesh != null, "The lower scan has recessed masonry behind it.")
 	var fort := compound.get_node_or_null("Fortifications") as Node3D
 	if fort == null:
 		push_error("Fortifications missing")
