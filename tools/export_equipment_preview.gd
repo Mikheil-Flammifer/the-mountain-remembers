@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tools/export_equipment_preview.gd
 ## Output is ignored .godot/equipment_preview/poses.json; no player saves are used.
 
-const Equipment = preload("res://actors/components/equipment_component.gd")
+const Equipment = preload("res://components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const OUTPUT := "res://.godot/equipment_preview/poses.json"
 const PORTRAIT_ITEMS := [

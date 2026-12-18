@@ -34,6 +34,10 @@ func _run() -> void:
 	var health := first.get_node("HealthComponent") as Health
 	var other_health := other.get_node("HealthComponent") as Health
 	var equipment := first.get_node("EquipmentComponent")
+	_check(equipment is EquipmentComponent and health is HealthComponent
+		and first.get_node("CharacterMovementComponent") is CharacterMovementComponent
+		and first.get_node("BodyHurtbox") is HurtboxComponent,
+		"The enemy uses the same canonical components as the player.")
 	_check(health.current_health == 60.0 and other_health.current_health == 60.0,
 		"Both entities start with the definition's health.")
 	_check(equipment.get_equipped_item(&"head") == HAT, "The definition equips the authored starter.")

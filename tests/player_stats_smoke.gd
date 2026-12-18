@@ -1,8 +1,7 @@
 extends SceneTree
 ## Component and actual HUD/equipment integration check; no writes to saves.
-const Stats = preload("res://actors/components/player_stats.gd")
+const Stats = preload("res://components/player_stats_component.gd")
 const PlayerHUD = preload("res://ui/player_hud.gd")
-const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
 const CharacterDefinition = preload("res://data/character_definition.gd")
@@ -35,6 +34,13 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var stats := player.get_node("PlayerStats") as Stats
+	_check(stats is PlayerStatsComponent and player.get_node("EquipmentComponent") is EquipmentComponent
+		and player.get_node("InteractionComponent") is InteractionComponent,
+		"The player uses the canonical typed stats, equipment and interaction components.")
+	_check(player.get_node("CharacterMovementComponent") is CharacterMovementComponent
+		and player.get_node("BodyHurtbox") is HurtboxComponent
+		and player.get_node("SwordAttack/Hitbox") is HitboxComponent,
+		"The player uses the canonical typed movement and impact components.")
 	var player_health := stats.get_node_or_null("HealthComponent") as Health
 	_check(player_health != null and player_health.current_health == stats.health, "PlayerStats composes a reusable HealthComponent")
 	var player_stamina := stats.get_node_or_null("StaminaComponent") as Stamina

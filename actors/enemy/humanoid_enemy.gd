@@ -4,7 +4,6 @@ extends CharacterBody3D
 const EnemyDefinition = preload("res://data/enemy_definition.gd")
 const CharacterMovement = preload("res://components/character_movement_component.gd")
 const Health = preload("res://components/health_component.gd")
-const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
 const Damping = preload("res://core/damping.gd")
 const TURN_RESPONSE := 12.0

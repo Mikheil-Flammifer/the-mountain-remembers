@@ -305,11 +305,14 @@ res://
 |-- actors/
 |   |-- actor_base.tscn
 |   |-- controllers/
-|   |-- components/
 |   `-- visuals/
 |       |-- humanoid_rig.tscn
 |       |-- wardrobe/
 |       `-- animation/
+|-- components/
+|   |-- health_component.gd
+|   |-- character_movement_component.gd
+|   `-- ...
 |-- items/
 |   |-- definitions/
 |   |-- equipped_visuals/

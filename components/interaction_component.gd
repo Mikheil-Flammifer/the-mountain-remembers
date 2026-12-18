@@ -1,3 +1,4 @@
+class_name InteractionComponent
 extends Node3D
 ## Cache local Area3D overlaps, then select a visible target at a modest rate.
 ## The story coordinator owns input and calls request_interaction().

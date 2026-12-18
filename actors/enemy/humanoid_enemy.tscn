@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://actors/humanoid/humanoid_visual.tscn" id="2_visual"]
 [ext_resource type="Script" path="res://components/character_movement_component.gd" id="3_movement"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
-[ext_resource type="Script" path="res://actors/components/equipment_component.gd" id="5_equipment"]
+[ext_resource type="Script" path="res://components/equipment_component.gd" id="5_equipment"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="6_hurtbox"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]

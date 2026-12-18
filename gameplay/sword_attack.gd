@@ -4,7 +4,7 @@ extends Node3D
 const Hitbox = preload("res://components/hitbox_component.gd")
 const Hurtbox = preload("res://components/hurtbox_component.gd")
 const WeaponDefinition = preload("res://data/weapon_definition.gd")
-const PlayerStats = preload("res://actors/components/player_stats.gd")
+const PlayerStats = preload("res://components/player_stats_component.gd")
 const WINDUP_TIME := 0.15
 const ACTIVE_TIME := 0.12
 const RECOVERY_TIME := 0.23

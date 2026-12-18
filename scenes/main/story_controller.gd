@@ -6,7 +6,6 @@ const DialogueDefinition = preload("res://data/dialogue_definition.gd")
 const StoryProgress = preload("res://story/story_progress.gd")
 const StoryUI = preload("res://ui/story_ui.gd")
 const CameraRig = preload("res://actors/player/third_person_camera.gd")
-const InteractionComponent = preload("res://actors/components/interaction_component.gd")
 const Interactable = preload("res://interaction/interactable.gd")
 const JOURNAL = preload("res://story/journal_catalog.tres")
 const CHOICE_KEYS := [KEY_1, KEY_2, KEY_3]

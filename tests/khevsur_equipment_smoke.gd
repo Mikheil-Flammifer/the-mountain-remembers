@@ -6,7 +6,6 @@ extends SceneTree
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ArmorDefinition = preload("res://data/armor_definition.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
-const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const VISUAL_SCENE := preload("res://actors/humanoid/humanoid_visual.tscn")
 const PLAYER_SCENE := preload("res://actors/player/player.tscn")
 const SHARED_SKIN := preload("res://actors/humanoid/humanoid_skin.tres")

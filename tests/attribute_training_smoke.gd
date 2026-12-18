@@ -2,7 +2,7 @@ extends SceneTree
 ## Exercises training through the playable scene and an isolated journal save.
 
 const MAIN = preload("res://scenes/main/main.tscn")
-const PlayerStats = preload("res://actors/components/player_stats.gd")
+const PlayerStats = preload("res://components/player_stats_component.gd")
 const NOTE_APPROACH := Vector3(-6.65, 0.03, 5.65)
 const NPC_APPROACH := Vector3(-4.8, 0.03, 5.1)
 

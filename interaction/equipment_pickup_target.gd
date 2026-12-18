@@ -2,7 +2,6 @@ extends "res://interaction/interactable.gd"
 ## Routes an interaction to the parent pickup's item transfer.
 
 const EquipmentPickup = preload("res://items/world_pickups/equipment_pickup.gd")
-const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentInventory = preload("res://gameplay/equipment_inventory.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ItemDefinition = preload("res://data/item_definition.gd")

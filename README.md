@@ -227,8 +227,10 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `actors/player/player.gd` | Collision-aware walking, running, jumping, turning, and recovery |
 | `actors/humanoid/humanoid_visual.tscn` | Saved skeleton, body regions, sockets, and animation |
 | `actors/humanoid/humanoid_visual.gd` | Locomotion blending and garment/coverage handling |
-| `actors/components/equipment_component.gd` | Per-actor loadout and event-driven visual swaps |
-| `actors/components/interaction_component.gd` | Cached nearby targets, selection, range/facing/line-of-sight checks |
+| `components/equipment_component.gd` | Per-actor loadout and event-driven visual swaps |
+| `components/interaction_component.gd` | Cached nearby targets, selection, range/facing/line-of-sight checks |
+| `components/player_stats_component.gd` | Player-specific attribute, stamina and guard rules composed from shared vitals |
+| [`components/README.md`](components/README.md) | Component ownership, dependency rules and validation |
 | `interaction/interactable.gd` | Reusable NPC/object interaction target |
 | `actors/npc/stationary_humanoid.tscn` | Reusable stationary NPC with a shared rig, equipment, and optional interaction |
 | `actors/npc/wayfarer.tscn` | Wayfarer's outfit, label, and conversation on the stationary NPC scene |

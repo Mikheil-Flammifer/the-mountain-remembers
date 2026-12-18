@@ -5,7 +5,6 @@ extends CanvasLayer
 const Terms = preload("res://localization/weapon_terms.gd")
 const CameraController = preload("res://actors/player/third_person_camera.gd")
 const Player = preload("res://actors/player/player.gd")
-const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 
 @export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"

@@ -6,7 +6,6 @@ const CameraOverlay = preload("res://ui/camera_dead_zone_overlay.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
 const Player = preload("res://actors/player/player.gd")
 const PlayerHUD = preload("res://ui/player_hud.gd")
-const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const PerformanceMonitor = preload("res://infrastructure/performance_monitor.gd")
 
 @export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"
@@ -48,7 +47,20 @@ func _resolve_actor() -> void:
 
 
 func _refresh_equipment() -> void:
-	equipment_status.text = _equipment_component.get_summary() if is_instance_valid(_equipment_component) else tr("Equipment unavailable")
+	if not is_instance_valid(_equipment_component):
+		equipment_status.text = tr("Equipment unavailable")
+		return
+	equipment_status.text = "%s · %s\n%s · %s" % [
+		_equipped_name(&"head", tr("Headgear off")),
+		_equipped_name(&"right_hand", tr("Weapon off")),
+		_equipped_name(&"left_hand", tr("Shield off")),
+		_equipped_name(&"garment", tr("Garment off")),
+	]
+
+
+func _equipped_name(slot: StringName, empty_label: String) -> String:
+	var item := _equipment_component.get_equipped_item(slot)
+	return tr(item.display_name) if item != null else empty_label
 
 
 func _input(event: InputEvent) -> void:

@@ -4,7 +4,6 @@ extends SceneTree
 ## Pose clearance is sampled against a flat floor, not a combat collision test.
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
-const EquipmentComponent = preload("res://actors/components/equipment_component.gd")
 const WeaponDefinition = preload("res://data/weapon_definition.gd")
 const PLAYER := preload("res://actors/player/player.tscn")
 const VISUAL := preload("res://actors/humanoid/humanoid_visual.tscn")

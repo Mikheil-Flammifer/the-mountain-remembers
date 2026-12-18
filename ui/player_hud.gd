@@ -2,8 +2,8 @@ extends Control
 ## Gameplay vitals and equipped-item portraits. Animates only while values settle
 ## or a shield impact is visible.
 
-const Stats = preload("res://actors/components/player_stats.gd")
-const Equipment = preload("res://actors/components/equipment_component.gd")
+const Stats = preload("res://components/player_stats_component.gd")
+const Equipment = preload("res://components/equipment_component.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const EquipmentInventory = preload("res://gameplay/equipment_inventory.gd")
 const ConsumableDefinition = preload("res://data/consumable_definition.gd")

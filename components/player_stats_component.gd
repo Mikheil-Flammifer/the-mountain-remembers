@@ -1,3 +1,4 @@
+class_name PlayerStatsComponent
 extends Node
 ## Per-player vitals and attribute levels. StoryProgress owns earned training.
 

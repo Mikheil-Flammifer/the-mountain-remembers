@@ -1,3 +1,4 @@
+class_name EquipmentComponent
 extends Node
 ## Event-driven equipment visuals; no per-frame work or item physics bodies.
 
@@ -122,15 +123,6 @@ func restore_loadout(loadout: Dictionary, available: Array[EquipmentItem]) -> vo
 				_last_selected[slot] = item
 				unequip(slot)
 			break
-
-
-func get_summary() -> String:
-	return "%s · %s\n%s · %s" % [
-		tr(_equipped[&"head"].display_name) if _equipped.has(&"head") else tr("Headgear off"),
-		tr(_equipped[&"right_hand"].display_name) if _equipped.has(&"right_hand") else tr("Weapon off"),
-		tr(_equipped[&"left_hand"].display_name) if _equipped.has(&"left_hand") else tr("Shield off"),
-		tr(_equipped[&"garment"].display_name) if _equipped.has(&"garment") else tr("Garment off"),
-	]
 
 
 func _remove_visual(slot: StringName) -> void:

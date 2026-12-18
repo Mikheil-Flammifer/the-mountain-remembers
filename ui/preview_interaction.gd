@@ -1,7 +1,6 @@
 extends Label
 ## Standalone previews route interactions here. The game has its own controller.
 
-const InteractionComponent = preload("res://actors/components/interaction_component.gd")
 const InputLabels = preload("res://settings/input_labels.gd")
 const Interactable = preload("res://interaction/interactable.gd")
 

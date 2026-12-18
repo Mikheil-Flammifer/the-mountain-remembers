@@ -38,8 +38,8 @@ The prototype demonstrates attachment and equipment changes. A confirmed hit on 
 | `components/health_component.gd` | Per-instance health, damage, healing, and depletion |
 | `components/stamina_component.gd` | Per-instance stamina capacity, spending, and delayed recovery |
 | `components/character_movement_component.gd` | Acceleration, braking, air steering, gravity, jump timing, and collision movement |
-| `actors/components/player_stats.gd` | Xizane's attribute progression, guard and sprint rules, and vital components |
-| `actors/components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
+| `components/player_stats_component.gd` | Xizane's attribute progression, guard and sprint rules, and vital components |
+| `components/equipment_component.gd` | Per-actor equipped state, visual instances, swaps, and coverage updates |
 | `actors/humanoid/humanoid_visual.tscn` | Reusable skeleton, body regions, sockets, and saved animation resources |
 | `actors/humanoid/humanoid_visual.gd` | Animation parameters, garment compatibility, and body visibility |
 | `actors/player/player.gd` | Movement, player input, and delivery of actual travel data to the visual |

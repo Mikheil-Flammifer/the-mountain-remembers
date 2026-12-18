@@ -149,6 +149,12 @@ func _font_has_char(font: Font, codepoint: int) -> bool:
 func _check_performance_panel() -> void:
 	var hud := _scene.get_node("PrototypeHUD")
 	var panel := hud.get_node("%PerformanceDetails") as Label
+	var equipment_summary := hud.get_node("%EquipmentStatus") as Label
+	_check(equipment_summary.text.contains("Curved sword"), "The HUD formats the equipped item name in English.")
+	_equipment.call("unequip", &"head")
+	_check(equipment_summary.text.contains("Headgear off"), "Unequipping updates the UI summary through the equipment signal.")
+	_equipment.call("toggle_slot", &"head")
+	_check(not equipment_summary.text.contains("Headgear off"), "Re-equipping updates the summary without a polling loop.")
 	var camera_zone := hud.get_node("%CameraDeadZoneOverlay") as Control
 	_check(not panel.visible and not camera_zone.visible, "Performance details and the camera zone are hidden at startup.")
 	await _tap_key(KEY_F3)
@@ -158,6 +164,9 @@ func _check_performance_panel() -> void:
 			"Unavailable render times and draw counts appear as dashes in headless mode.")
 	await _tap_key(KEY_F8)
 	_check(panel.text.begins_with("კადრი ") and panel.text.contains("ვიდეომეხსიერება"), "The open performance panel translates in place.")
+	_check(equipment_summary.text.contains(TranslationServer.translate(&"Curved sword"))
+		and not equipment_summary.text.contains("Curved sword"),
+		"The UI translates equipment names in place without changing component state.")
 	_check(root.get_visible_rect().encloses(panel.get_global_rect()), "The Georgian performance details fit the gameplay viewport.")
 	await _tap_key(KEY_F3)
 	_check(not panel.visible and not camera_zone.visible, "A second F3 hides performance details and the camera zone.")
