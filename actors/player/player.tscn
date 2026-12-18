@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://actors/player/third_person_camera.gd" id="2_camera"]
-[ext_resource type="PackedScene" path="res://actors/humanoid/humanoid_visual.tscn" id="3_visual"]
+[ext_resource type="PackedScene" path="res://actors/player/appearance/xizane.tscn" id="3_visual"]
 [ext_resource type="Script" path="res://components/equipment_component.gd" id="4_equipment"]
 [ext_resource type="Script" path="res://items/equipment_item.gd" id="5_item"]
 [ext_resource type="Resource" path="res://items/definitions/traveller_hat.tres" id="6_hat"]

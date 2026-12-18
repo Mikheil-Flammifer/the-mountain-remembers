@@ -4,6 +4,12 @@ This milestone replaces the capsule-shaped visual placeholder with a small human
 
 The body remains a development mannequin with a restrained cloth/leather/metal palette. The default player now uses the [textured warrior coat and coif](khevsur-warrior-source.md), curved sword, and enlarged riveted shield. This loadout is for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress, final character art, or a confirmed outfit for the story's opening.
 
+## Xizane’s appearance
+
+The player uses `actors/player/appearance/xizane.tscn`, which inherits the shared rig and overrides the Head, Hands and Feet meshes. The head region includes a folded madder-colored collar weighted to chest and neck. Its four small lozenges echo the equipment palette. The short beard, hair and clothing details are character design choices. NPCs retain the original mannequin.
+
+Run `godot --headless --path . --script res://tools/build_xizane.gd` after changing the player mesh recipe. It reuses the shared palette, rig and bind poses. The three player meshes total 3,190 triangles versus 412 for the original three regions. The equipped player totals 5,256 triangles across the same nine visible surfaces. The comparison table below describes the original mannequin.
+
 ## Try it
 
 Run the main scene, click to capture control, and use the existing movement controls. The initial loadout includes all four demonstration items.
@@ -149,7 +155,7 @@ Measured from the saved assets (new defaults supersede the original all-palette 
 | Khevsurian men's tunic / women's dress | 596 / 636 triangles |
 | Warrior mail coat / mail coif | 626 / 256 triangles |
 | Riveted shield / dark shield | 484 / 356 triangles |
-| Current default: mail coif, curved sword, riveted shield, mail coat | 2,478 triangles across 9 visible mesh surfaces |
+| Mannequin with mail coif, curved sword, riveted shield, mail coat | 2,478 triangles across 9 visible mesh surfaces |
 | Comparison: original hat, curved sword, riveted shield, men's tunic | 2,360 triangles across 9 visible mesh surfaces |
 | Same comparison loadout with women's dress | 2,176 triangles across 7 visible mesh surfaces |
 | Shared Skin resources per rig | 1 |
