@@ -143,7 +143,7 @@ The shields, embroidered clothes, and warrior outfit are usable saved Godot 3D s
 | Dark shield | 356 | Dark iron and four curved plate shapes; **42 cm diameter** |
 | Men's tunic | 596 | Dark wool, geometric bib/cuffs/hem, knee-length side openings |
 | Women's dress | 636 | Decorated bib/cuffs/hem, ankle-length silhouette |
-| Warrior mail coat | 626 | Knee-length mail with split skirt, shared-rig sleeves, simple belt details |
+| Warrior mail coat | 1,114 | Knee-length mail with split skirt, woven cuffs and hem, leather strap and brass belt keepers |
 | Mail coif | 256 | Separate open-face head covering with a small metal skullcap |
 
 The shield faces are enlarged from the earlier 29 cm / 21 cm models at the author's request. Their original grips stay aligned with the hand, and their triangle counts and textures stay the same. The new dimensions are a gameplay choice.

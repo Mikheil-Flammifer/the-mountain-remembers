@@ -27,7 +27,9 @@ The Georgian headwear label follows the National Parliamentary Library of Georgi
 - The separate coif uses the head socket, so choosing it replaces the traveller's hat. The lower mail overlaps the coat collar. The head mesh has no Skin and does not add a new Skeleton3D.
 - The low domed cap, neck drape, and open face are deliberate visual adaptations to the current mannequin. Strong future head-turn or combat poses may need updated drape geometry or skinning.
 
-The coat is **626 triangles**; the coif is **256 triangles**. The shared source texture occupies **358,242 bytes** on disk. Each item is one MeshInstance3D and one material surface. The material is opaque and double-sided, with roughness 0.86, metallic 0.10, and linear mipmapped filtering. One shared material keeps the atlas reusable; the numerical metallic value is a restrained visual compromise across iron, leather, cloth, and dull cap metal, not a complete physically based material set. No normal, roughness, or transparency map is required.
+The burgundy cuff and hem bands echo the lozenges on Xizane’s collar. The split hem follows each thigh independently. Vertex colors tint samples from the existing atlas, keeping all trim, belt keepers and the rear strap on the same surface. This is an artistic interpretation shared by wearers of the mail coat.
+
+The coat is **1,114 triangles**; the coif is **256 triangles**. The shared source texture occupies **358,242 bytes** on disk. Each item is one MeshInstance3D and one material surface. The material is opaque and double-sided, with roughness 0.86, metallic 0.10, and linear mipmapped filtering. One shared material keeps the atlas reusable; the numerical metallic value is a restrained visual compromise across iron, leather, cloth, and dull cap metal, not a complete physically based material set. No normal, roughness, or transparency map is required.
 
 ## Atlas layout
 

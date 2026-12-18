@@ -18,7 +18,7 @@ The warrior preview renders the actual shared character and equipment geometry. 
 | `khevsur_shield_dark` | 356 | 1 | 1000 × 1000 | 0.42 m diameter, left hand |
 | `khevsur_male_tunic` | 596 | 1 | 1000 × 1000 | Torso, upper arms, forearms |
 | `khevsur_female_dress` | 636 | 1 | 1000 × 1000 | Those regions plus upper and lower legs |
-| `khevsur_warrior_mail` | 626 | 1 | 1000 × 1000, shared atlas | Torso, upper arms, forearms |
+| `khevsur_warrior_mail` | 1,114 | 1 | 1000 × 1000, shared atlas | Torso, upper arms, forearms |
 | `khevsur_mail_coif` | 256 | 1 | Same atlas as mail coat | Head socket, face remains visible |
 
 Scenes are in `actors/humanoid/equipment/`; their definitions are in `items/definitions/`. Shared materials and textures are in `assets/equipment/materials/` and `assets/equipment/textures/`.

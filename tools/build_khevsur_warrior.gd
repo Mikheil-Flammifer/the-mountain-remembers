@@ -25,6 +25,8 @@ class MailMesh extends RefCounted:
 	var weights := PackedFloat32Array()
 	var indices := PackedInt32Array()
 	var skinned: bool = true
+	var tint := Color.WHITE
+	var colors := PackedColorArray()
 
 	func triangle(a: Vector3, b: Vector3, c: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, wa: Dictionary, wb: Dictionary, wc: Dictionary) -> void:
 		var normal := (c-a).cross(b-a).normalized()
@@ -34,6 +36,8 @@ class MailMesh extends RefCounted:
 			vertices.append(data[0])
 			normals.append(normal)
 			uvs.append(data[1])
+			if skinned:
+				colors.append(tint)
 			if not skinned:
 				continue
 			var influence_map: Dictionary = data[2]
@@ -59,6 +63,7 @@ class MailMesh extends RefCounted:
 		arrays[Mesh.ARRAY_TEX_UV] = uvs
 		arrays[Mesh.ARRAY_INDEX] = indices
 		if skinned:
+			arrays[Mesh.ARRAY_COLOR] = colors
 			arrays[Mesh.ARRAY_BONES] = bones
 			arrays[Mesh.ARRAY_WEIGHTS] = weights
 		var mesh := ArrayMesh.new()
@@ -86,6 +91,7 @@ func _initialize() -> void:
 	_material.resource_name = "Shared worn mail, leather and cloth atlas"
 	_material.albedo_texture = texture
 	_material.roughness = .86
+	_material.vertex_color_use_as_albedo = true
 	_material.metallic = .10
 	_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -96,6 +102,7 @@ func _initialize() -> void:
 	_build_skirt(coat)
 	_build_sleeves(coat)
 	_build_belt_and_strap(coat)
+	_build_finishing(coat)
 	_save(coat,"khevsur_warrior_mail","KhevsurWarriorMail","MailCoatMesh",true)
 	var coif := MailMesh.new()
 	coif.skinned = false
@@ -176,7 +183,7 @@ func _skirt_weights(point: Vector3, panel_side: int) -> Dictionary:
 
 
 func _build_skirt(builder: MailMesh) -> void:
-	var rings := [[.52,.270,.180],[.62,.263,.178],[.78,.247,.168],[.89,.225,.156],[.985,.202,.143]]
+	var rings := [[.52,.270,.180],[.62,.263,.178],[.78,.244,.167],[.89,.223,.154],[.985,.202,.143]]
 	for r in rings.size()-1:
 		for side in SIDES:
 			var a0 := TAU*float(side)/SIDES
@@ -195,7 +202,9 @@ func _build_skirt(builder: MailMesh) -> void:
 				var u := float(side+(1 if corner in [1,2] else 0))/SIDES
 				uvs.append(_uv(MAIL_UV,u,inverse_lerp(.985,.52,p.y)))
 				maps.append(_skirt_weights(p,panel_side))
+			builder.tint = Color("acc5da") if side%2==0 else Color("9cb4c9")
 			builder.quad(points,uvs,maps)
+	builder.tint = Color.WHITE
 
 
 func _build_sleeves(builder: MailMesh) -> void:
@@ -232,6 +241,63 @@ func _build_sleeves(builder: MailMesh) -> void:
 			var p0: Vector3 = shoulder[0]+Vector3(cos(a0)*shoulder[1].x,0,sin(a0)*shoulder[1].y)
 			var p1: Vector3 = shoulder[0]+Vector3(cos(a1)*shoulder[1].x,0,sin(a1)*shoulder[1].y)
 			builder.triangle(center,p0,p1,_uv(MAIL_UV,.25,.25),_uv(MAIL_UV,cos(a0)*.20+.25,sin(a0)*.20+.25),_uv(MAIL_UV,cos(a1)*.20+.25,sin(a1)*.20+.25),{arm:.48,3:.52},shoulder[2],shoulder[2])
+
+
+# Bands are part of the coat surface. Match the underlying skirt split and
+# sleeve weights so the stitching travels with the cloth during a stride.
+func _woven_band(builder: MailMesh, center: Vector3, radii: Vector2, height: float, facets: int, bind: Dictionary) -> void:
+	var levels: Array[float] = [0.0,.11,.19,.81,.89,1.0]
+	var dyes := [Color("502c32"),Color("f4d798"),Color("ad4148"),Color("f4d798"),Color("502c32")]
+	for i in facets:
+		var angle := TAU*i/facets
+		var next := TAU*(i+1)/facets
+		var side := -1 if cos((angle+next)*.5)<0 else 1
+		var a := center+Vector3(cos(angle)*radii.x,0,sin(angle)*radii.y)
+		var b := center+Vector3(cos(next)*radii.x,0,sin(next)*radii.y)
+		var weights := bind
+		if bind.is_empty():
+			weights = _skirt_weights(a,side)
+			if absf(a.x)<.001:
+				a.x = side*.016
+			if absf(b.x)<.001:
+				b.x = side*.016
+		for row in dyes.size():
+			var bottom := Vector3.UP*height*levels[row]
+			var top := Vector3.UP*height*levels[row+1]
+			builder.tint = dyes[row]
+			builder.quad([a+bottom,b+bottom,b+top,a+top],
+				[_uv(METAL_UV,.2,.6),_uv(METAL_UV,.7,.6),_uv(METAL_UV,.7,.2),_uv(METAL_UV,.2,.2)],
+				[weights,weights,weights,weights])
+		var outward := Vector3(cos((angle+next)*.5),0,sin((angle+next)*.5))
+		var mid := (a+b)*.5+Vector3.UP*height*.5+outward*.0015
+		var u := (b-a).normalized()*height*.25
+		var v := Vector3.UP*height*.21
+		builder.tint = Color("ffe5ac")
+		builder.quad([mid-u,mid-v,mid+u,mid+v],
+			[_uv(METAL_UV,.15,.5),_uv(METAL_UV,.5,.7),_uv(METAL_UV,.85,.5),_uv(METAL_UV,.5,.3)],
+			[weights,weights,weights,weights])
+	builder.tint = Color.WHITE
+
+
+func _build_finishing(builder: MailMesh) -> void:
+	_woven_band(builder,Vector3(0,.518,0),Vector2(.279,.19),.066,SIDES,{})
+	for side in [-1,1]:
+		var arm := 6 if side<0 else 9
+		_woven_band(builder,Vector3(side*.341,.992,0),Vector2(.071,.074),.05,10,{arm+1:.74,arm+2:.26})
+	# Wrap the diagonal carrying strap around the back of the coat.
+	var path := [Vector3(.145,1.035,.122),Vector3(.065,1.135,.159),
+		Vector3(-.045,1.26,.159),Vector3(-.145,1.375,.125),Vector3(-.168,1.412,.085)]
+	for i in path.size()-1:
+		var a: Vector3 = path[i]
+		var b: Vector3 = path[i+1]
+		var width := Vector3(.016,.012,0)
+		builder.quad([a-width,a+width,b+width,b-width],
+			[_uv(LEATHER_UV,0,1),_uv(LEATHER_UV,1,1),_uv(LEATHER_UV,1,0),_uv(LEATHER_UV,0,0)],
+			[_torso_weights(a.y),_torso_weights(a.y),_torso_weights(b.y),_torso_weights(b.y)])
+	# Small brass belt keepers at the front and back.
+	for sign_z in [-1,1]:
+		for sign_x in [-1,1]:
+			_box(builder,Vector3(sign_x*.088,1.029,sign_z*.141),Vector3(.014,.052,.016),METAL_UV,_torso_weights(1.029))
 
 
 func _build_belt_and_strap(builder: MailMesh) -> void:
