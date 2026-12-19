@@ -25,6 +25,7 @@ var _fall_speed := 0.0
 var _impact := 0.0
 var _land_time := 0.0
 var _last_speed := 0.0
+var _blend_velocity := 0.0
 var _lean := 0.0
 var _grade := 0.0
 var _left_leads := true
@@ -51,11 +52,29 @@ func reset_motion() -> void:
 	_impact = 0.0
 	_land_time = 0.0
 	_last_speed = 0.0
+	_blend_velocity = 0.0
 	_lean = 0.0
 	_grade = 0.0
 	_left_leads = true
 	_in_air = false
 	_breath = 0.0
+
+
+## Critically damped speed blend. Keep gait phase independent of blend weight,
+## and discard momentum that would carry the pose past a changed target.
+func _blend_locomotion(delta: float) -> float:
+	var offset := locomotion_blend - current_horizontal_speed
+	var response := blend_response * 2.5
+	if _blend_velocity * offset >= 0.0:
+		_blend_velocity = 0.0
+	var slope := _blend_velocity + response * offset
+	var decay := exp(-response * delta)
+	var next := (offset + slope * delta) * decay
+	if offset * next <= 0.0:
+		_blend_velocity = 0.0
+		return current_horizontal_speed
+	_blend_velocity = (_blend_velocity - response * slope * delta) * decay
+	return current_horizontal_speed + next
 
 
 func _apply_motion_detail(delta: float) -> void:
@@ -66,8 +85,10 @@ func _apply_motion_detail(delta: float) -> void:
 	_last_yaw = rotation.y
 	var acceleration := (current_horizontal_speed - _last_speed) / delta
 	_last_speed = current_horizontal_speed
-	var pace := clampf(locomotion_blend / 3.2, 0.0, 1.0)
-	var run := clampf((locomotion_blend - 3.2) / 2.3, 0.0, 1.0)
+	# Settle the legs first while the arms and carried equipment follow through.
+	var carry := clampf(locomotion_blend / 3.2, 0.0, 1.0)
+	var pace := smoothstep(0.0, 3.2, locomotion_blend)
+	var run := smoothstep(3.2, 5.5, locomotion_blend)
 	_turn = lerpf(_turn, clampf(yaw_rate / 6.0, -1.0, 1.0) * pace, response)
 	_lean = lerpf(_lean, clampf(acceleration * .004, -.065, .09) if is_grounded else 0.0, response)
 	if not is_grounded and not _in_air:
@@ -117,7 +138,7 @@ func _apply_motion_detail(delta: float) -> void:
 	_leg(_right, _right_boot, height, descent, not _left_leads)
 
 	# Counter-swing the shoulders and keep the gaze steadier than the torso.
-	var twist := wave * pace * lerpf(.065, .105, run)
+	var twist := wave * carry * lerpf(.065, .105, run)
 	var bank := _turn * lerpf(.075, .13, run)
 	var pitch := -.035 * pace - .12 * run - _lean - .14 * land
 	pitch -= _grade * pace * (.26 if _grade > 0.0 else .14)
@@ -125,8 +146,8 @@ func _apply_motion_detail(delta: float) -> void:
 	pitch += .012 * (1.0 - pace) * sin(_breath)
 	_pose(_chest, Vector3(pitch, twist + .10 * _turn, bank), Vector3(-.10 + .08 * descent, .04, 0))
 	_pose(_head, Vector3(-pitch * .65, -.68 * twist + .12 * _turn, -.72 * bank), Vector3(.055 - .12 * descent, 0, 0))
-	var swing := cos(TAU * (_phase - .045)) * pace * lerpf(.30, .43, run)
-	var elbow := .10 + pace * .12 + run * .31 + land * .14
+	var swing := cos(TAU * (_phase - .045)) * carry * lerpf(.30, .43, run)
+	var elbow := .10 + carry * .12 + run * .31 + land * .14
 	_pose(_guard_arm, Vector3(-.035 - swing, 0, -.035 - .055 * pace), Vector3(-.22, 0, -.18))
 	_pose(_sword_arm, Vector3(-.035 + .76 * swing, 0, .035 + .085 * pace), Vector3(-.22, 0, .18))
 	_pose(_guard_forearm, Vector3(elbow - .16 * swing, 0, 0), Vector3(.54, 0, 0))

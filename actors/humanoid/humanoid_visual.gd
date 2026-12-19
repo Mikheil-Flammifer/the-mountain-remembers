@@ -52,7 +52,7 @@ func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity
 	is_grounded = grounded
 	vertical_speed = vertical_velocity
 	var blend_weight := Damping.weight(blend_response, maxf(delta, 0.0))
-	locomotion_blend = lerpf(locomotion_blend, current_horizontal_speed, blend_weight)
+	locomotion_blend = _blend_locomotion(maxf(delta, 0.0))
 	if current_horizontal_speed < 0.025 and locomotion_blend < 0.025:
 		locomotion_blend = 0.0
 	airborne_blend = lerpf(airborne_blend, 0.0 if grounded else 1.0, blend_weight)
@@ -75,6 +75,10 @@ func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity
 		_guard_blend = 0.0
 	if _guard_blend > 0.0:
 		_apply_guard_pose()
+
+
+func _blend_locomotion(delta: float) -> float:
+	return lerpf(locomotion_blend, current_horizontal_speed, Damping.weight(blend_response, delta))
 
 
 ## Actor-specific adjustments run after sampling the clips and before combat overrides.

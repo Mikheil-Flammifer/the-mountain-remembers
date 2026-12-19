@@ -4,6 +4,8 @@ extends Node
 
 @export_range(1.0, 40.0) var ground_acceleration: float = 22.0
 @export_range(1.0, 50.0) var ground_braking: float = 32.0
+## Speed range (m/s) for softer starts and stops. Zero preserves linear response.
+@export_range(0.0, 2.0, 0.05) var ground_ease_band: float = 0.0
 @export_range(0.0, 20.0) var air_acceleration: float = 6.0
 @export_range(1.0, 10.0) var jump_speed: float = 5.0
 @export_range(0.0, 0.25, 0.01) var ledge_jump_grace: float = 0.10
@@ -81,6 +83,12 @@ func _update_horizontal_velocity(direction: Vector3, speed: float, movement_enab
 	if grounded:
 		var slowing := steering.is_zero_approx() or horizontal.dot(target) < 0.0 or horizontal.length_squared() > target.length_squared()
 		var rate := ground_braking if slowing else ground_acceleration
+		if ground_ease_band > 0.0:
+			# Ease out of rest and into the requested velocity. Keep a minimum
+			# response for short taps and cross zero promptly on reversals.
+			var remaining := horizontal.distance_to(target)
+			var edge := remaining if slowing else minf(horizontal.length(), remaining)
+			rate *= lerpf(.45, 1.0, smoothstep(0.0, ground_ease_band, edge))
 		horizontal = horizontal.move_toward(target, rate * delta)
 	elif not steering.is_zero_approx():
 		# Carry takeoff speed and allow limited steering from the same momentum.

@@ -51,6 +51,7 @@ shape = SubResource("CapsuleCollision")
 
 [node name="CharacterMovementComponent" type="Node" parent="."]
 script = ExtResource("18_movement")
+ground_ease_band = 0.95
 
 [node name="EquipmentComponent" type="Node" parent="."]
 script = ExtResource("4_equipment")
