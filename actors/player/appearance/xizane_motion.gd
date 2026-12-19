@@ -4,7 +4,7 @@ extends "res://actors/humanoid/humanoid_visual.gd"
 
 const THIGH := 0.43
 const SHIN := 0.39
-const SOLE := 0.12
+const Boot = preload("res://actors/player/appearance/boot_contact.gd")
 const HIP := 0.94
 const LAND_TIME := 0.26
 
@@ -14,6 +14,10 @@ const LAND_TIME := 0.26
 @onready var _left := skeleton.find_bone(&"left_thigh")
 @onready var _right := skeleton.find_bone(&"right_thigh")
 
+@onready var _body := get_parent() as CharacterBody3D
+var _left_boot := Boot.new()
+var _right_boot := Boot.new()
+var _hip_lowering := 0.0
 var _phase := 0.0
 var _last_yaw := 0.0
 var _turn := 0.0
@@ -27,8 +31,18 @@ var _in_air := false
 var _breath := 0.0
 
 
+func _ready() -> void:
+	super._ready()
+	if _body != null:
+		_left_boot.configure(_body)
+		_right_boot.configure(_body)
+
+
 func reset_motion() -> void:
 	super.reset_motion()
+	_left_boot.reset()
+	_right_boot.reset()
+	_hip_lowering = 0.0
 	_phase = 0.0
 	_last_yaw = rotation.y
 	_turn = 0.0
@@ -61,6 +75,13 @@ func _apply_motion_detail(delta: float) -> void:
 		_phase = 0.0 if _left_leads else .5
 	_in_air = not is_grounded
 	var land := _landing(delta)
+	var space: PhysicsDirectSpaceState3D
+	var floor_normal := Vector3.UP
+	if is_grounded and _body != null and _body.is_on_floor() and Engine.is_in_physics_frame():
+		space = get_world_3d().direct_space_state
+		floor_normal = global_basis.transposed() * _body.get_floor_normal()
+	# Shorten horizontal steps on a grade to keep the downhill leg in reach.
+	var stride_scale := maxf(.65, 1.0 - floor_normal.z * floor_normal.z)
 	if is_grounded and current_horizontal_speed > .025:
 		# Distance per full cycle, shortened for the first and last steps.
 		var stride := lerpf(1.80, 2.88, run) * maxf(.24, pace)
@@ -68,17 +89,25 @@ func _apply_motion_detail(delta: float) -> void:
 	elif is_grounded and pace == 0.0:
 		_phase = 0.0
 	var wave := cos(TAU * _phase)
-	var contact := lerpf(.43, .27, run)
+	var contact := lerpf(.43, .27, run) * stride_scale
 	var support := cos(2.0 * TAU * (_phase - contact * .5))
 	var drop := lerpf(.051 - .032 * support, .077 + .046 * support, run) * pace
 	var height := HIP - drop - land * .072
 	var sway := -.022 * sin(TAU * _phase) * pace
+	_target(_left_boot, _phase, contact, pace, run, sway - .11, space, floor_normal, delta)
+	_target(_right_boot, fposmod(_phase + .5, 1.0), contact, pace, run, sway + .11, space, floor_normal, delta)
+	# Both legs share a single pelvis. Lower it before solving either leg,
+	# then recover gradually as the trailing boot leaves support.
+	var limit := minf(_left_boot.hip_limit(THIGH + SHIN), _right_boot.hip_limit(THIGH + SHIN))
+	var required := clampf(height - limit, 0.0, .28) if space != null else 0.0
+	_hip_lowering = maxf(required, lerpf(_hip_lowering, required, response))
+	height -= _hip_lowering
 	var ground_hips := Vector3(sway, height, 0.0)
 	skeleton.set_bone_pose_position(_hips, ground_hips.lerp(Vector3.UP * HIP, _air_weight()))
 	skeleton.set_bone_pose_rotation(_hips, Quaternion.IDENTITY)
 	var descent := 1.0 - smoothstep(-4.0, 2.0, vertical_speed)
-	_leg(_left, _phase, contact, height, pace, run, descent, _left_leads)
-	_leg(_right, fposmod(_phase + .5, 1.0), contact, height, pace, run, descent, not _left_leads)
+	_leg(_left, _left_boot, height, descent, _left_leads)
+	_leg(_right, _right_boot, height, descent, not _left_leads)
 
 	# Counter-swing the shoulders and keep the gaze steadier than the torso.
 	var twist := wave * pace * lerpf(.065, .105, run)
@@ -117,7 +146,8 @@ func _landing(delta: float) -> float:
 	return _impact * smoothstep(0.0, .28, t) * (1.0 - smoothstep(.28, 1.0, t))
 
 
-func _leg(thigh: int, phase: float, contact: float, height: float, pace: float, run: float, descent: float, leads: bool) -> void:
+func _target(boot: Boot, phase: float, contact: float, pace: float, run: float, x: float,
+		space: PhysicsDirectSpaceState3D, floor_normal: Vector3, delta: float) -> void:
 	# The boot moves back at travel speed during support. Ease the return
 	# through toe-off, knee lift and heel strike with a short flight in a run.
 	var span := contact * lerpf(1.80, 2.88, run)
@@ -136,10 +166,18 @@ func _leg(thigh: int, phase: float, contact: float, height: float, pace: float, 
 		lift = arc * arc * lerpf(.095, .227, run) * (1.0 + .42 * cos(PI * t))
 	z *= pace
 	pitch *= pace
-	var ankle := SOLE * cos(pitch) + maxf(.088 * sin(pitch), -.20 * sin(pitch)) + lift * pace
+	if space != null:
+		boot.sample(space, global_transform, floor_normal, cos(_body.floor_max_angle) - .001, delta, x, z)
+	elif is_grounded or airborne_blend > .95:
+		boot.reset()
+	boot.place(z, pitch, lift * pace)
+
+
+func _leg(thigh: int, boot: Boot, height: float, descent: float, leads: bool) -> void:
 	# Two-link solve in the sagittal plane. Rig v1 stores shin and foot
 	# immediately after each thigh. The ankle compensates for both joints.
-	var down := height - ankle
+	var z := boot.ankle.x
+	var down := height - boot.ankle.y
 	var reach := clampf(Vector2(z, down).length(), absf(THIGH - SHIN) + .001, THIGH + SHIN)
 	var hip_cos := (THIGH * THIGH + reach * reach - SHIN * SHIN) / (2.0 * THIGH * reach)
 	var hip_angle := atan2(-z, down) + acos(clampf(hip_cos, -1.0, 1.0))
@@ -149,7 +187,9 @@ func _leg(thigh: int, phase: float, contact: float, height: float, pace: float, 
 	var air_knee := lerpf(-.98, -.35, descent) if leads else lerpf(-.66, -.43, descent)
 	_pitch(thigh, hip_angle, air_hip)
 	_pitch(thigh + 1, knee, air_knee)
-	_pitch(thigh + 2, pitch - hip_angle - knee, lerpf(.08, .16, descent))
+	var foot := Quaternion(Vector3.RIGHT, -hip_angle - knee) * boot.orientation
+	var airborne := Quaternion(Vector3.RIGHT, lerpf(.08, .16, descent))
+	skeleton.set_bone_pose_rotation(thigh + 2, foot.normalized().slerp(airborne, _air_weight()))
 
 
 func _pitch(bone: int, ground: float, air: float) -> void:
