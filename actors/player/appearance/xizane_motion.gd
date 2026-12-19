@@ -26,6 +26,7 @@ var _impact := 0.0
 var _land_time := 0.0
 var _last_speed := 0.0
 var _lean := 0.0
+var _grade := 0.0
 var _left_leads := true
 var _in_air := false
 var _breath := 0.0
@@ -51,6 +52,7 @@ func reset_motion() -> void:
 	_land_time = 0.0
 	_last_speed = 0.0
 	_lean = 0.0
+	_grade = 0.0
 	_left_leads = true
 	_in_air = false
 	_breath = 0.0
@@ -80,6 +82,9 @@ func _apply_motion_detail(delta: float) -> void:
 	if is_grounded and _body != null and _body.is_on_floor() and Engine.is_in_physics_frame():
 		space = get_world_3d().direct_space_state
 		floor_normal = global_basis.transposed() * _body.get_floor_normal()
+	# Positive grade rises toward local -Z. Filter triangle seams before
+	# asking the torso to lean, independently of the instant boot solve.
+	_grade = lerpf(_grade, clampf(floor_normal.z, -.65, .65), Damping.weight(8.0, delta))
 	# Shorten horizontal steps on a grade to keep the downhill leg in reach.
 	var stride_scale := maxf(.65, 1.0 - floor_normal.z * floor_normal.z)
 	if is_grounded and current_horizontal_speed > .025:
@@ -98,7 +103,9 @@ func _apply_motion_detail(delta: float) -> void:
 	_target(_right_boot, fposmod(_phase + .5, 1.0), contact, pace, run, sway + .11, space, floor_normal, delta)
 	# Both legs share a single pelvis. Lower it before solving either leg,
 	# then recover gradually as the trailing boot leaves support.
-	var limit := minf(_left_boot.hip_limit(THIGH + SHIN), _right_boot.hip_limit(THIGH + SHIN))
+	# A small bend keeps the knee away from full extension during support.
+	var reach := THIGH + SHIN - .006 * pace
+	var limit := minf(_left_boot.hip_limit(reach), _right_boot.hip_limit(reach))
 	var required := clampf(height - limit, 0.0, .28) if space != null else 0.0
 	_hip_lowering = maxf(required, lerpf(_hip_lowering, required, response))
 	height -= _hip_lowering
@@ -113,6 +120,7 @@ func _apply_motion_detail(delta: float) -> void:
 	var twist := wave * pace * lerpf(.065, .105, run)
 	var bank := _turn * lerpf(.075, .13, run)
 	var pitch := -.035 * pace - .12 * run - _lean - .14 * land
+	pitch -= _grade * pace * (.26 if _grade > 0.0 else .14)
 	_breath = fposmod(_breath + delta * TAU / 2.4, TAU)
 	pitch += .012 * (1.0 - pace) * sin(_breath)
 	_pose(_chest, Vector3(pitch, twist + .10 * _turn, bank), Vector3(-.10 + .08 * descent, .04, 0))
@@ -129,7 +137,7 @@ func _apply_motion_detail(delta: float) -> void:
 
 func _air_weight() -> float:
 	# Recover foot contact faster than the upper body settles.
-	return airborne_blend * airborne_blend if is_grounded else airborne_blend
+	return 0.0 if is_grounded else airborne_blend
 
 
 func _landing(delta: float) -> float:
@@ -167,17 +175,23 @@ func _target(boot: Boot, phase: float, contact: float, pace: float, run: float, 
 	z *= pace
 	pitch *= pace
 	if space != null:
-		boot.sample(space, global_transform, floor_normal, cos(_body.floor_max_angle) - .001, delta, x, z)
-	elif is_grounded or airborne_blend > .95:
-		boot.reset()
+		z = boot.plant(global_transform, x, z, phase, contact, pace)
+		boot.sample(space, global_transform, floor_normal, cos(_body.floor_max_angle) - .001, delta, x + boot.lateral, z)
+		lift *= 1.0 + .55 * maxf(0.0, _grade)
+	else:
+		boot.release()
+		if is_grounded or airborne_blend > .95:
+			boot.reset()
 	boot.place(z, pitch, lift * pace)
 
 
 func _leg(thigh: int, boot: Boot, height: float, descent: float, leads: bool) -> void:
-	# Two-link solve in the sagittal plane. Rig v1 stores shin and foot
-	# immediately after each thigh. The ankle compensates for both joints.
+	# Rotate the knee's bending plane toward the planted ankle. Cancel
+	# that rotation at the ankle to preserve the sampled sole orientation.
 	var z := boot.ankle.x
-	var down := height - boot.ankle.y
+	var vertical := height - boot.ankle.y
+	var roll := atan2(boot.lateral, vertical)
+	var down := Vector2(vertical, boot.lateral).length()
 	var reach := clampf(Vector2(z, down).length(), absf(THIGH - SHIN) + .001, THIGH + SHIN)
 	var hip_cos := (THIGH * THIGH + reach * reach - SHIN * SHIN) / (2.0 * THIGH * reach)
 	var hip_angle := atan2(-z, down) + acos(clampf(hip_cos, -1.0, 1.0))
@@ -185,9 +199,11 @@ func _leg(thigh: int, boot: Boot, height: float, descent: float, leads: bool) ->
 	var knee := -acos(clampf(knee_cos, -1.0, 1.0))
 	var air_hip := lerpf(.66, .22, descent) if leads else lerpf(.04, .32, descent)
 	var air_knee := lerpf(-.98, -.35, descent) if leads else lerpf(-.66, -.43, descent)
-	_pitch(thigh, hip_angle, air_hip)
+	var plane := Quaternion(Vector3.BACK, roll)
+	var hip := plane * Quaternion(Vector3.RIGHT, hip_angle)
+	skeleton.set_bone_pose_rotation(thigh, hip.slerp(Quaternion(Vector3.RIGHT, air_hip), _air_weight()))
 	_pitch(thigh + 1, knee, air_knee)
-	var foot := Quaternion(Vector3.RIGHT, -hip_angle - knee) * boot.orientation
+	var foot := Quaternion(Vector3.RIGHT, -hip_angle - knee) * plane.inverse() * boot.orientation
 	var airborne := Quaternion(Vector3.RIGHT, lerpf(.08, .16, descent))
 	skeleton.set_bone_pose_rotation(thigh + 2, foot.normalized().slerp(airborne, _air_weight()))
 

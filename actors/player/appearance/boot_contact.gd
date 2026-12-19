@@ -8,6 +8,10 @@ const MAX_STEP := .22
 const Damping = preload("res://core/damping.gd")
 
 var ankle := Vector2.ZERO # Longitudinal Z and height above the player's origin.
+var lateral := 0.0 # Sideways displacement from the hip socket.
+var _anchor := Vector3.ZERO
+var _planted := false
+var _offset := Vector2.ZERO
 var orientation := Quaternion.IDENTITY
 var _normal := Vector3.UP
 var _ground := 0.0
@@ -22,16 +26,39 @@ func configure(body: CharacterBody3D) -> void:
 
 
 func reset() -> void:
+	release()
 	_normal = Vector3.UP
 	_ground = 0.0
 	_has_support = false
+
+
+func release() -> void:
+	_planted = false
+	_offset = Vector2.ZERO
+	lateral = 0.0
+
+
+## Hold the supporting ankle in world XZ while the pelvis sways. Fade
+## the correction through toe-off and limit it on reversals and braking.
+func plant(frame: Transform3D, x: float, z: float, phase: float, contact: float, pace: float) -> float:
+	if phase < contact and pace > .1:
+		if not _planted:
+			_anchor = frame * Vector3(x, 0, z)
+			_planted = true
+		var local := frame.affine_inverse() * _anchor
+		_offset = Vector2(clampf(local.x - x, -.065, .065), clampf(local.z - z, -.105, .105))
+	else:
+		_planted = false
+	var weight := (1.0 - smoothstep(contact * .70, contact + .14, phase)) * smoothstep(.1, .45, pace)
+	lateral = _offset.x * weight
+	return z + _offset.y * weight
 
 
 func _probe(space: PhysicsDirectSpaceState3D, origin: Vector3, floor_y: float) -> Dictionary:
 	_query.from = origin + Vector3.UP * .55
 	_query.to = origin - Vector3.UP * .55
 	var hit := space.intersect_ray(_query)
-	if hit.is_empty() or hit.normal.y < floor_y:
+	if hit.is_empty() or hit.normal.y < floor_y or absf(hit.position.y - origin.y) > MAX_STEP:
 		return {}
 	return hit
 
@@ -41,16 +68,22 @@ func sample(space: PhysicsDirectSpaceState3D, frame: Transform3D, floor_normal: 
 	# Project the probes onto the expected pitch of the boot. The height
 	# check below rejects unrelated tops of obstacles and deep ledges.
 	var origin := frame * Vector3(x, 0, z)
-	var forward_pitch := atan2(floor_normal.z, floor_normal.y)
+	var expected := -(floor_normal.x * x + floor_normal.z * z) / floor_normal.y
+	var grade_z := floor_normal.z / floor_normal.y
+	var forward_pitch := atan(grade_z)
 	var toe_z := TOE * cos(forward_pitch) - SOLE * sin(forward_pitch)
 	var heel_z := HEEL * cos(forward_pitch) - SOLE * sin(forward_pitch)
-	var toe := _probe(space, origin + frame.basis.z * toe_z, floor_y)
-	var heel := _probe(space, origin + frame.basis.z * heel_z, floor_y)
+	var middle_z := (toe_z + heel_z) * .5
+	var center := origin + Vector3.UP * expected
+	var along := frame.basis.z - Vector3.UP * grade_z
+	var toe := _probe(space, center + along * toe_z, floor_y)
+	var heel := _probe(space, center + along * heel_z, floor_y)
+	var middle := _probe(space, center + along * middle_z, floor_y)
 	var normal := Vector3.UP
 	var ground := 0.0
-	var supported := not toe.is_empty() or not heel.is_empty()
+	var supported := not toe.is_empty() or not heel.is_empty() or not middle.is_empty()
 	if supported:
-		var hit := heel if toe.is_empty() else toe
+		var hit := toe if not toe.is_empty() else (heel if not heel.is_empty() else middle)
 		normal = frame.basis.transposed() * Vector3(hit.normal)
 		if not toe.is_empty() and not heel.is_empty():
 			var other := frame.basis.transposed() * Vector3(heel.normal)
@@ -70,7 +103,8 @@ func sample(space: PhysicsDirectSpaceState3D, frame: Transform3D, floor_normal: 
 			ground = toe.position.y - origin.y + toe_z * normal.z / normal.y
 		if not heel.is_empty():
 			ground = maxf(ground, heel.position.y - origin.y + heel_z * normal.z / normal.y)
-		var expected := -(floor_normal.x * x + floor_normal.z * z) / floor_normal.y
+		if not middle.is_empty():
+			ground = maxf(ground, middle.position.y - origin.y + middle_z * normal.z / normal.y)
 		supported = absf(ground - expected) <= MAX_STEP
 	if not supported:
 		normal = Vector3.UP
@@ -94,4 +128,4 @@ func place(z: float, pitch: float, lift: float) -> void:
 
 
 func hip_limit(length: float) -> float:
-	return ankle.y + sqrt(maxf(0.0, length * length - ankle.x * ankle.x))
+	return ankle.y + sqrt(maxf(0.0, length * length - ankle.x * ankle.x - lateral * lateral))
