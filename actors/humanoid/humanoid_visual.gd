@@ -69,11 +69,17 @@ func set_motion_state(horizontal_speed: float, grounded: bool, vertical_velocity
 	# The owner calls once after its collision-aware move. Manual processing
 	# avoids a second automatic animation tick and keeps this reusable by NPCs.
 	animation_tree.advance(maxf(delta, 0.0))
+	_apply_motion_detail(maxf(delta, 0.0))
 	_guard_blend = lerpf(_guard_blend, 1.0 if guarding else 0.0, blend_weight)
 	if not guarding and _guard_blend < 0.01:
 		_guard_blend = 0.0
 	if _guard_blend > 0.0:
 		_apply_guard_pose()
+
+
+## Actor-specific adjustments run after sampling the clips and before combat overrides.
+func _apply_motion_detail(_delta: float) -> void:
+	pass
 
 
 ## Blend a left-arm guard over the existing locomotion tracks; the shared

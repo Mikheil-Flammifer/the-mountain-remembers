@@ -1,11 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://actors/humanoid/humanoid_visual.tscn" id="1_rig"]
 [ext_resource type="ArrayMesh" path="res://actors/player/appearance/head.tres" id="2_head"]
 [ext_resource type="ArrayMesh" path="res://actors/player/appearance/hands.tres" id="3_hands"]
 [ext_resource type="ArrayMesh" path="res://actors/player/appearance/feet.tres" id="4_feet"]
+[ext_resource type="Script" path="res://actors/player/appearance/xizane_motion.gd" id="5_motion"]
 
 [node name="XizaneVisual" instance=ExtResource("1_rig")]
+script = ExtResource("5_motion")
 
 [node name="Head" parent="Skeleton3D/BodyRegions" index="0"]
 mesh = ExtResource("2_head")

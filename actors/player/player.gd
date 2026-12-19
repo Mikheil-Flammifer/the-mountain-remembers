@@ -118,13 +118,26 @@ func _physics_process(delta: float) -> void:
 	var travel_speed := real_motion.length()
 	if not jumped and not started_attack:
 		stats.update_stamina(delta, sprinting and travel_speed > 0.1, sprint_requested)
+	if movement_enabled:
+		_turn_toward_travel(real_motion, travel_speed, direction, delta)
 	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, guarding)
 	if sword_attack.is_attacking():
 		visual_root.apply_sword_attack_pose(sword_attack.get_pose())
-	elif movement_enabled:
-		var facing := real_motion if travel_speed > 0.15 else direction
-		if not facing.is_zero_approx():
-			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, _facing_yaw(facing), Damping.weight(turn_speed, delta))
+
+
+func _turn_toward_travel(travel: Vector3, speed: float, intent: Vector3, delta: float) -> void:
+	var facing := travel if speed > 0.15 else intent
+	if facing.is_zero_approx():
+		return
+	# Lead a reversal while braking, before velocity crosses zero.
+	if movement.is_grounded() and intent.dot(travel) < -0.5 * speed:
+		facing = intent
+	var yaw := visual_root.rotation.y
+	var error := angle_difference(yaw, _facing_yaw(facing))
+	var step := error * Damping.weight(turn_speed, delta)
+	# Limit the first frame of a sharp pivot. Keep small steering corrections responsive.
+	var limit := deg_to_rad(720.0) * delta
+	visual_root.rotation.y = wrapf(yaw + clampf(step, -limit, limit), -PI, PI)
 
 
 func _start_sword_attack() -> bool:

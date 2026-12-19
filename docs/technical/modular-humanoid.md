@@ -108,7 +108,9 @@ The saved rig includes basic idle, walk, run, and airborne animation. AnimationT
 
 The player supplies real horizontal speed, floor state, vertical speed, and the physics step duration after `move_and_slide()`. The visual advances the tree manually once for that update. This keeps the visual's motion tied to gameplay movement while allowing the same rig to be driven by another controller.
 
-These are simple prototype keyframes. Ground-aware foot placement, polished starts/stops/turns, facial animation, combat poses, cloth, hair simulation, and procedural secondary motion remain later work. Clothing deforms through the skeleton; it has no independent cloth simulation.
+Xizane’s inherited visual adds a player-only pose pass in `actors/player/appearance/xizane_motion.gd` after clip sampling and before guard and attack poses. Stride phase follows actual distance. A two-link leg solve uses the v1 thigh, shin and boot dimensions to maintain support on level ground. The solver uses the character’s local floor plane, so individual boots can still intersect uneven steps or slopes. There are no additional physics queries.
+
+Acceleration and turning drive torso lean. The leading leg follows the stride at takeoff, downward velocity changes the airborne pose, and landing compression scales with fall speed. Reset and teleport clear these values. NPCs use their existing clips. Run `godot --headless --path . --script res://tests/xizane_motion_smoke.gd` to check stride contact, boot clearance, landing recovery and pivot speed.
 
 ## Authoring convention
 
