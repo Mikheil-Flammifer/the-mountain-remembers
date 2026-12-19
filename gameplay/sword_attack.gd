@@ -5,9 +5,6 @@ const Hitbox = preload("res://components/hitbox_component.gd")
 const Hurtbox = preload("res://components/hurtbox_component.gd")
 const WeaponDefinition = preload("res://data/weapon_definition.gd")
 const PlayerStats = preload("res://components/player_stats_component.gd")
-const WINDUP_TIME := 0.15
-const ACTIVE_TIME := 0.12
-const RECOVERY_TIME := 0.23
 const GRIP_FORWARD := 0.30
 const GRIP_HEIGHT := 1.05
 const SWEEP_WIDTH := 0.78
@@ -42,7 +39,7 @@ func is_recovering() -> bool:
 
 
 func try_start(source: CharacterBody3D, weapon: WeaponDefinition, stats: PlayerStats, direction: Vector3) -> bool:
-	if is_attacking() or weapon == null or weapon.damage <= 0.0 or stats.health <= 0.0:
+	if is_attacking() or weapon == null or not weapon.has_valid_timing() or weapon.damage <= 0.0 or stats.health <= 0.0:
 		return false
 	var damage := weapon.damage * stats.strength_multiplier()
 	var strike_size := Vector3(SWEEP_WIDTH, SWEEP_HEIGHT, weapon.reach_m)
@@ -74,7 +71,7 @@ func advance(delta: float) -> void:
 	_elapsed += delta
 	match _phase:
 		Phase.WINDUP:
-			if _elapsed >= WINDUP_TIME and _hitbox.monitoring:
+			if _elapsed >= _weapon.windup_time and _hitbox.monitoring:
 				if not _hitbox.begin_window(_source, _damage):
 					cancel()
 					return
@@ -82,7 +79,7 @@ func advance(delta: float) -> void:
 				_elapsed = 0.0
 				_hitbox.sample_hits(_has_clear_swing)
 		Phase.ACTIVE:
-			if _elapsed >= ACTIVE_TIME:
+			if _elapsed >= _weapon.active_time:
 				_hitbox.end_window()
 				_hitbox.set_deferred("monitoring", false)
 				_phase = Phase.RECOVERY
@@ -90,7 +87,7 @@ func advance(delta: float) -> void:
 			else:
 				_hitbox.sample_hits(_has_clear_swing)
 		Phase.RECOVERY:
-			if _elapsed >= RECOVERY_TIME:
+			if _elapsed >= _weapon.recovery_time:
 				cancel()
 
 
@@ -98,11 +95,11 @@ func advance(delta: float) -> void:
 func get_pose() -> Vector2:
 	match _phase:
 		Phase.WINDUP:
-			return Vector2(0.0, minf(_elapsed / WINDUP_TIME, 1.0))
+			return Vector2(0.0, minf(_elapsed / _weapon.windup_time, 1.0))
 		Phase.ACTIVE:
-			return Vector2(_elapsed / ACTIVE_TIME, 1.0)
+			return Vector2(_elapsed / _weapon.active_time, 1.0)
 		Phase.RECOVERY:
-			return Vector2(1.0, 1.0 - _elapsed / RECOVERY_TIME)
+			return Vector2(1.0, 1.0 - _elapsed / _weapon.recovery_time)
 	return Vector2.ZERO
 
 

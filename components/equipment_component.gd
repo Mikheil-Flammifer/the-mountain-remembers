@@ -3,15 +3,20 @@ extends Node
 ## Event-driven equipment visuals; no per-frame work or item physics bodies.
 
 signal equipment_changed
+signal slot_changed(slot: StringName, previous: EquipmentItem, current: EquipmentItem)
+
+const Catalog = preload("res://data/equipment_catalog.gd")
 
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const CharacterDefinition = preload("res://data/character_definition.gd")
 const SLOTS: Array[StringName] = [&"head", &"right_hand", &"left_hand", &"garment"]
 
 @export_node_path("Node3D") var visual_root_path: NodePath = ^"../VisualRoot"
+@export var catalog: Catalog
 @export var definition: CharacterDefinition
 @export var starting_items: Array[EquipmentItem] = []
 
+var _variants: Array[EquipmentItem] = []
 var _visual_root: Node3D
 var _equipped: Dictionary[StringName, EquipmentItem] = {}
 var _visuals: Dictionary[StringName, Node3D] = {}
@@ -23,6 +28,12 @@ func _ready() -> void:
 	if _visual_root == null or not _visual_root.has_method("get_equipment_socket"):
 		push_error("EquipmentComponent needs a humanoid visual with equipment sockets.")
 		return
+	if catalog != null:
+		var errors := catalog.validation_errors(SLOTS, get_starting_items())
+		if errors.is_empty():
+			_variants = catalog.variants.duplicate()
+		else:
+			push_error("Equipment catalog disabled: " + ", ".join(errors))
 	for item in get_starting_items():
 		if item != null and SLOTS.has(item.slot):
 			equip(item)
@@ -33,12 +44,26 @@ func get_starting_items() -> Array[EquipmentItem]:
 	return items.duplicate()
 
 
+func get_definitions() -> Array[EquipmentItem]:
+	var items := get_starting_items()
+	for item in _variants:
+		if not items.has(item):
+			items.append(item)
+	return items
+
+
+func cycle_variant(slot: StringName) -> bool:
+	# cycle_slot skips other slots and preserves catalog order.
+	return cycle_slot(slot, _variants)
+
+
 func equip(item: EquipmentItem) -> bool:
 	if item == null or not SLOTS.has(item.slot) or item.visual_scene == null:
 		return false
 	if not is_instance_valid(_visual_root):
 		return false
-	if _equipped.get(item.slot) == item:
+	var previous := get_equipped_item(item.slot)
+	if previous == item:
 		return true
 	var socket := _visual_root.call("get_equipment_socket", item.slot) as Node3D
 	if socket == null:
@@ -60,6 +85,7 @@ func equip(item: EquipmentItem) -> bool:
 	_last_selected[item.slot] = item
 	_visuals[item.slot] = instance
 	_refresh_coverage()
+	slot_changed.emit(item.slot, previous, item)
 	equipment_changed.emit()
 	return true
 
@@ -67,9 +93,11 @@ func equip(item: EquipmentItem) -> bool:
 func unequip(slot: StringName) -> bool:
 	if not _equipped.has(slot):
 		return false
+	var previous := get_equipped_item(slot)
 	_remove_visual(slot)
 	_equipped.erase(slot)
 	_refresh_coverage()
+	slot_changed.emit(slot, previous, null)
 	equipment_changed.emit()
 	return true
 

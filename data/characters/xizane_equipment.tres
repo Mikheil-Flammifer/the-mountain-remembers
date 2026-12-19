@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://data/equipment_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://items/equipment_item.gd" id="5_item"]
+[ext_resource type="Resource" path="res://items/definitions/traveller_hat.tres" id="6_hat"]
+[ext_resource type="Resource" path="res://items/definitions/georgian_curved_sword.tres" id="7_sword"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_shield_riveted.tres" id="8_shield"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_male_tunic.tres" id="9_tunic"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_shield_dark.tres" id="11_shield_dark"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_female_dress.tres" id="12_dress"]
+[ext_resource type="Resource" path="res://items/definitions/georgian_straight_sword.tres" id="13_sword_straight"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_warrior_mail.tres" id="14_mail"]
+[ext_resource type="Resource" path="res://items/definitions/khevsur_mail_coif.tres" id="15_coif"]
+
+[resource]
+script = ExtResource("1_catalog")
+variants = Array[ExtResource("5_item")]([ExtResource("6_hat"), ExtResource("15_coif"), ExtResource("7_sword"), ExtResource("13_sword_straight"), ExtResource("8_shield"), ExtResource("11_shield_dark"), ExtResource("9_tunic"), ExtResource("12_dress"), ExtResource("14_mail")])

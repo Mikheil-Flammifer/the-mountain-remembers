@@ -2,6 +2,7 @@ extends RefCounted
 ## Per-player action rules. The sword owns its hit window and recovery clock.
 const SwordAttack = preload("res://gameplay/sword_attack.gd")
 const Weapon = preload("res://data/weapon_definition.gd")
+const EquipmentItem = preload("res://items/equipment_item.gd")
 const Stats = preload("res://components/player_stats_component.gd")
 
 enum State { FREE, BLOCKING, ATTACKING, RECOVERY, STAGGERED }
@@ -25,6 +26,7 @@ func _init(stats: Stats, sword: SwordAttack) -> void:
 	_stats = stats
 	_sword = sword
 	_stats.health_depleted.connect(reset)
+	_stats.damage_taken.connect(_on_damage_taken)
 	_stats.shield_impact.connect(_on_shield_impact)
 
 
@@ -59,7 +61,16 @@ func _on_shield_impact(blocked: bool) -> void:
 		_stagger()
 
 
-func interrupt_strike() -> void:
+func on_slot_changed(slot: StringName, _previous: EquipmentItem, current: EquipmentItem) -> void:
+	match slot:
+		&"right_hand":
+			_sword.cancel_if_weapon_changed(current as Weapon)
+		&"left_hand":
+			if current == null:
+				request_guard(false)
+
+
+func _on_damage_taken(_amount: float) -> void:
 	if state == State.ATTACKING:
 		_stagger()
 

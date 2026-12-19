@@ -23,14 +23,17 @@ const EQUIPMENT_ACTIONS := {
 	&"toggle_tunic": &"garment",
 }
 
+const CYCLE_ACTIONS := {
+	&"cycle_shield": &"left_hand",
+	&"cycle_garment": &"garment",
+	&"cycle_sword": &"right_hand",
+	&"cycle_head": &"head",
+}
+
 @export_range(0.5, 8.0) var walk_speed: float = 3.2
 @export_range(1.0, 12.0) var sprint_speed: float = 5.5
 @export_range(1.0, 25.0) var turn_speed: float = 12.0
 @export var recovery_height: float = -20.0
-@export var shield_variants: Array[EquipmentItem] = []
-@export var garment_variants: Array[EquipmentItem] = []
-@export var sword_variants: Array[EquipmentItem] = []
-@export var head_variants: Array[EquipmentItem] = []
 
 @onready var visual_root: HumanoidVisual = $VisualRoot
 @onready var camera_rig: CameraController = $CameraRig
@@ -59,11 +62,11 @@ func _ready() -> void:
 	if not interaction.interacted.is_connected(_on_interacted):
 		interaction.interacted.connect(_on_interacted)
 	camera_rig.control_state_changed.connect(_on_attack_controls_changed)
-	equipment.equipment_changed.connect(_on_attack_equipment_changed)
+	equipment.slot_changed.connect(combat.on_slot_changed)
 
 
 func get_equipment_definitions() -> Array[EquipmentItem]:
-	return equipment.get_starting_items() + head_variants + sword_variants + shield_variants + garment_variants
+	return equipment.get_definitions()
 
 
 func _physics_process(delta: float) -> void:
@@ -79,14 +82,9 @@ func _physics_process(delta: float) -> void:
 		for action: StringName in EQUIPMENT_ACTIONS:
 			if Input.is_action_just_pressed(action):
 				equipment.toggle_slot(EQUIPMENT_ACTIONS[action])
-		if Input.is_action_just_pressed(&"cycle_shield"):
-			equipment.cycle_slot(&"left_hand", shield_variants)
-		if Input.is_action_just_pressed(&"cycle_garment"):
-			equipment.cycle_slot(&"garment", garment_variants)
-		if Input.is_action_just_pressed(&"cycle_sword"):
-			equipment.cycle_slot(&"right_hand", sword_variants)
-		if Input.is_action_just_pressed(&"cycle_head"):
-			equipment.cycle_slot(&"head", head_variants)
+		for action: StringName in CYCLE_ACTIONS:
+			if Input.is_action_just_pressed(action):
+				equipment.cycle_variant(CYCLE_ACTIONS[action])
 
 	combat.request_guard(controls_active and Input.is_action_pressed(&"guard_shield")
 			and equipment.get_equipped_item(&"left_hand") != null)
@@ -154,12 +152,6 @@ func _on_attack_controls_changed(active: bool) -> void:
 		combat.cancel_actions()
 
 
-func _on_attack_equipment_changed() -> void:
-	if equipment.get_equipped_item(&"left_hand") == null:
-		combat.request_guard(false)
-	sword_attack.cancel_if_weapon_changed(equipment.get_equipped_item(&"right_hand") as WeaponDefinition)
-
-
 func _reset_movement() -> void:
 	combat.reset()
 	movement.reset_motion()
@@ -215,7 +207,6 @@ func receive_hit(damage: float, shield_contact: bool = false, guard_cost: Varian
 		var shield := equipment.get_equipped_item(&"left_hand")
 		if shield != null and stats.try_block_hit(_guard_stamina_cost(shield, guard_cost)):
 			return true
-	combat.interrupt_strike()
 	stats.apply_damage(damage)
 	return false
 

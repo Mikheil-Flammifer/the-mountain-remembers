@@ -4,6 +4,7 @@ extends Node
 
 signal changed
 signal health_depleted
+signal damage_taken(amount: float)
 signal shield_impact(blocked: bool)
 
 const CharacterDefinition = preload("res://data/character_definition.gd")
@@ -87,7 +88,10 @@ func strength_multiplier() -> float:
 
 
 func apply_damage(amount: float) -> void:
+	var before := health
 	_health_component.apply_damage(amount)
+	if health < before:
+		damage_taken.emit(before - health)
 
 
 func heal(amount: float) -> void:
