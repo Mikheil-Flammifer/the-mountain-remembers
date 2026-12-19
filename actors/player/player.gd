@@ -11,6 +11,7 @@ const CharacterMovement = preload("res://components/character_movement_component
 const Hurtbox = preload("res://components/hurtbox_component.gd")
 const Interactable = preload("res://interaction/interactable.gd")
 const EquipmentPickupTarget = preload("res://interaction/equipment_pickup_target.gd")
+const Combat = preload("res://gameplay/player_combat.gd")
 const SwordAttack = preload("res://gameplay/sword_attack.gd")
 const EquipmentInventory = preload("res://gameplay/equipment_inventory.gd")
 const Damping = preload("res://core/damping.gd")
@@ -39,6 +40,7 @@ const EQUIPMENT_ACTIONS := {
 @onready var body_hurtbox: Hurtbox = $BodyHurtbox
 @onready var interaction: InteractionComponent = $InteractionComponent
 @onready var sword_attack: SwordAttack = $SwordAttack
+@onready var combat := Combat.new(stats, sword_attack)
 @onready var inventory: EquipmentInventory = $EquipmentInventory
 
 signal returned_to_spawn
@@ -58,7 +60,6 @@ func _ready() -> void:
 		interaction.interacted.connect(_on_interacted)
 	camera_rig.control_state_changed.connect(_on_attack_controls_changed)
 	equipment.equipment_changed.connect(_on_attack_equipment_changed)
-	stats.health_depleted.connect(sword_attack.cancel)
 
 
 func get_equipment_definitions() -> Array[EquipmentItem]:
@@ -87,40 +88,33 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed(&"cycle_head"):
 			equipment.cycle_slot(&"head", head_variants)
 
-	var guard_requested := controls_active and Input.is_action_pressed(&"guard_shield") and equipment.get_equipped_item(&"left_hand") != null
-	var started_attack := controls_active and not guard_requested and movement.is_grounded() \
-		and Input.is_action_just_pressed(&"light_attack") and _start_sword_attack()
-	var attacking := sword_attack.is_attacking()
-	if controls_active and not attacking and Input.is_action_just_pressed(&"use_quick_item"):
+	combat.request_guard(controls_active and Input.is_action_pressed(&"guard_shield")
+			and equipment.get_equipped_item(&"left_hand") != null)
+	var started_attack := controls_active and Input.is_action_just_pressed(&"light_attack") and _start_sword_attack()
+	if controls_active and Input.is_action_just_pressed(&"use_quick_item"):
 		use_quick_item()
-	var movement_enabled := controls_active and not attacking
-	var guarding := guard_requested and not attacking
-	stats.set_guarding(guarding)
+	var movement_enabled := controls_active and combat.can_move()
 	var input_vector := Vector2.ZERO
 	if movement_enabled:
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction := camera_rig.movement_direction(input_vector)
 	var sprint_requested := not input_vector.is_zero_approx() and Input.is_action_pressed("sprint")
-	var sprinting := movement.is_grounded() and sprint_requested and not guarding and stats.can_sprint()
+	var sprinting := movement.is_grounded() and sprint_requested and combat.state == Combat.State.FREE and stats.can_sprint()
 	var speed := sprint_speed if sprinting else walk_speed
 	var jump_pressed := movement_enabled and Input.is_action_just_pressed(&"jump")
 	var jump_held := movement_enabled and Input.is_action_pressed(&"jump")
-	var jumped := movement.step(delta, direction, speed, movement_enabled, jump_pressed, jump_held, stats.try_jump)
-	if attacking and not started_attack:
-		if controls_active and movement.is_grounded():
-			sword_attack.advance(delta)
-		else:
-			sword_attack.cancel()
+	var jumped := movement.step(delta, direction, speed, movement_enabled, jump_pressed, jump_held, stats.try_jump, sprinting)
+	combat.advance(delta, movement.is_grounded(), started_attack)
 
 	# Animation follows travel after collision, including sliding along walls.
 	var real_motion := get_real_velocity()
 	real_motion.y = 0.0
 	var travel_speed := real_motion.length()
 	if not jumped and not started_attack:
-		stats.update_stamina(delta, sprinting and travel_speed > 0.1, sprint_requested)
+		stats.update_stamina(delta, movement.state == CharacterMovement.State.RUNNING, sprint_requested)
 	if movement_enabled:
 		_turn_toward_travel(real_motion, travel_speed, direction, delta)
-	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, guarding)
+	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, stats.guarding)
 	if sword_attack.is_attacking():
 		visual_root.apply_sword_attack_pose(sword_attack.get_pose())
 
@@ -143,7 +137,7 @@ func _turn_toward_travel(travel: Vector3, speed: float, intent: Vector3, delta: 
 func _start_sword_attack() -> bool:
 	var weapon := equipment.get_equipped_item(&"right_hand") as WeaponDefinition
 	var forward := camera_rig.movement_direction(Vector2(0.0, -1.0))
-	if not sword_attack.try_start(self, weapon, stats, forward):
+	if not combat.try_attack(self, movement.is_grounded(), weapon, forward):
 		return false
 	if sword_attack.is_attacking():
 		visual_root.rotation.y = _facing_yaw(forward)
@@ -157,16 +151,17 @@ func _facing_yaw(direction: Vector3) -> float:
 
 func _on_attack_controls_changed(active: bool) -> void:
 	if not active:
-		sword_attack.cancel()
+		combat.cancel_actions()
 
 
 func _on_attack_equipment_changed() -> void:
+	if equipment.get_equipped_item(&"left_hand") == null:
+		combat.request_guard(false)
 	sword_attack.cancel_if_weapon_changed(equipment.get_equipped_item(&"right_hand") as WeaponDefinition)
 
 
 func _reset_movement() -> void:
-	stats.set_guarding(false)
-	sword_attack.cancel()
+	combat.reset()
 	movement.reset_motion()
 	visual_root.reset_motion()
 
@@ -177,7 +172,7 @@ func _on_interacted(target: Interactable) -> void:
 
 
 func use_quick_item() -> bool:
-	if not is_node_ready() or not camera_rig.is_control_active() or sword_attack.is_attacking():
+	if not is_node_ready() or not camera_rig.is_control_active() or not combat.can_move():
 		return false
 	if stats.health <= 0.0 or stats.health >= stats.max_health():
 		return false
@@ -220,6 +215,7 @@ func receive_hit(damage: float, shield_contact: bool = false, guard_cost: Varian
 		var shield := equipment.get_equipped_item(&"left_hand")
 		if shield != null and stats.try_block_hit(_guard_stamina_cost(shield, guard_cost)):
 			return true
+	combat.interrupt_strike()
 	stats.apply_damage(damage)
 	return false
 

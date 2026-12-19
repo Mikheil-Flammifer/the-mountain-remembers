@@ -4,7 +4,7 @@ All component scripts live here. Actors compose them as child nodes; actor contr
 
 | Component | Responsibility |
 | --- | --- |
-| CharacterMovementComponent | Acceleration, collision-aware travel and jump timing for a CharacterBody3D |
+| CharacterMovementComponent | Locomotion state, acceleration, collision-aware travel and jump timing for a CharacterBody3D |
 | HealthComponent | Per-instance health, capacity, damage, healing and depletion |
 | StaminaComponent | Per-instance stamina, spending and delayed recovery |
 | HitboxComponent | Explicit impact windows and one hit per recipient per window |
@@ -29,3 +29,11 @@ After importing in Godot, run these headless tests from the project root (use an
 - `tests/enemy_entity_smoke.gd`: shared components and independent live actors.
 - `tests/movement_smoke.gd`, `tests/hitbox_smoke.gd`, `tests/sword_attack_smoke.gd`: movement and impacts.
 - `tests/story_smoke.gd`, `tests/localization_smoke.gd`: interaction and presentation integration.
+
+## Movement and combat states
+
+The shared movement component resolves its state after each slide. Ground contact starts with one tick of LANDING, then IDLE, WALKING or RUNNING according to actual travel and the caller's sprint intent. JUMPING and FALLING use vertical velocity. Resets invalidate contact until the next slide. Jump buffering and ledge grace remain local to movement.
+
+Xizane composes a separate per-actor `gameplay/player_combat.gd` with his stats and sword. Guard takes priority over a new strike. A successful grounded strike takes priority over jumping. BLOCKING allows walking, while ATTACKING, RECOVERY and STAGGERED lock movement and quick items. The sword owns the strike phases and stats own guard and stamina. A broken guard or damage during windup or active frames causes 0.25 seconds of stagger. Opening a modal drops guard and cancels a strike. Teleporting resets both machines.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/player_fsm_smoke.gd` from the project root to check transitions and input conflicts.

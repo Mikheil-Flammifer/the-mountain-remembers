@@ -37,6 +37,10 @@ func is_attacking() -> bool:
 	return _phase != Phase.IDLE
 
 
+func is_recovering() -> bool:
+	return _phase == Phase.RECOVERY
+
+
 func try_start(source: CharacterBody3D, weapon: WeaponDefinition, stats: PlayerStats, direction: Vector3) -> bool:
 	if is_attacking() or weapon == null or weapon.damage <= 0.0 or stats.health <= 0.0:
 		return false

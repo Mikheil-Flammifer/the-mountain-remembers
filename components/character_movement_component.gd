@@ -15,11 +15,12 @@ extends Node
 
 var _ledge_grace_left: float = 0.0
 var _jump_buffer_left: float = 0.0
-var _floor_contact_valid := false
+enum State { IDLE, WALKING, RUNNING, JUMPING, FALLING, LANDING }
+var state := State.FALLING
 
 
 func is_grounded() -> bool:
-	return _floor_contact_valid and _body.is_on_floor()
+	return state != State.JUMPING and state != State.FALLING
 
 
 ## Reports whether this tick launched a jump. An optional callback can deny an eligible takeoff.
@@ -30,7 +31,8 @@ func step(
 	movement_enabled: bool = true,
 	jump_pressed: bool = false,
 	jump_held: bool = false,
-	allow_jump: Callable = Callable()
+	allow_jump: Callable = Callable(),
+	running: bool = false
 ) -> bool:
 	if _body == null:
 		return false
@@ -38,10 +40,24 @@ func step(
 	_update_horizontal_velocity(direction, speed, movement_enabled, was_grounded, delta)
 	var jumped := _update_jump(movement_enabled, was_grounded, jump_pressed, jump_held, allow_jump, delta)
 	_body.move_and_slide()
-	_floor_contact_valid = true
+	_resolve_state(was_grounded, running)
 	if movement_enabled and was_grounded and not is_grounded() and not jumped:
 		_ledge_grace_left = ledge_jump_grace
 	return jumped
+
+
+## Resolve after collision so pushing against a wall never counts as running.
+func _resolve_state(was_grounded: bool, running: bool) -> void:
+	if not _body.is_on_floor():
+		state = State.JUMPING if _body.velocity.y > 0.0 else State.FALLING
+	elif not was_grounded:
+		state = State.LANDING
+	else:
+		var travel := _body.get_real_velocity()
+		if Vector2(travel.x, travel.z).length_squared() <= 0.01:
+			state = State.IDLE
+		else:
+			state = State.RUNNING if running else State.WALKING
 
 
 func reset_motion() -> void:
@@ -50,7 +66,7 @@ func reset_motion() -> void:
 	_ledge_grace_left = 0.0
 	_jump_buffer_left = 0.0
 	# A teleport can leave the last slide's floor result cached on the body.
-	_floor_contact_valid = false
+	state = State.FALLING
 
 
 func _update_horizontal_velocity(direction: Vector3, speed: float, movement_enabled: bool, grounded: bool, delta: float) -> void:
