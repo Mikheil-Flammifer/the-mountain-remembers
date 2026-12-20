@@ -14,6 +14,7 @@ const MTKVARI := Layout.MTKVARI
 const ARAGVI := Layout.ARAGVI
 
 var _safe_bank := Vector3.ZERO
+var _overlook_weight := 0.0
 
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var actor := $Xizane as CharacterBody3D
+	_update_overlook($Jvari.position - actor.position)
 	if $CathedralExterior/InteriorPortal.is_inside_cathedral():
 		return
 	# No swimming yet. Recover from deep water or walking off the mask edge.
@@ -38,3 +40,16 @@ func _physics_process(_delta: float) -> void:
 		actor.place_at(_safe_bank + Vector3.UP * 0.1, $Xizane/CameraRig.rotation.y)
 	elif actor.is_on_floor() and actor.position.y > WATER + 1.0:
 		_safe_bank = actor.position
+
+
+func _update_overlook(to_church: Vector3) -> void:
+	# Blend spatially on the open western slope. Orbiting in place never
+	# changes the lens, and the normal wide view returns beside the church.
+	var weight := smoothstep(0.0, 18.0, to_church.x) * (1.0 - smoothstep(60.0, 180.0, to_church.length()))
+	if is_equal_approx(weight, _overlook_weight):
+		return
+	_overlook_weight = weight
+	$Xizane/CameraRig.set_lens_scale(1.0 + 0.5 * weight)
+	var air: Environment = $WorldEnvironment.environment
+	air.fog_depth_end = lerpf(1400.0, 1640.0, weight)
+	air.fog_depth_curve = lerpf(1.0, 2.5, weight)

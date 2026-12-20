@@ -39,6 +39,9 @@ var _resume_capture_frame: int = -1
 var _initial_yaw: float
 var _initial_pitch: float
 var _initial_distance: float
+var _initial_fov: float
+var _zoom_distance: float
+var _lens_scale := 1.0
 var _follow_target: Node3D
 var _focus_offset: Vector3
 var _previous_focus: Vector3
@@ -59,6 +62,8 @@ func _ready() -> void:
 	_initial_yaw = rotation.y
 	_initial_pitch = pitch_pivot.rotation.x
 	_initial_distance = spring_arm.spring_length
+	_initial_fov = camera.fov
+	_zoom_distance = _initial_distance
 	_previous_focus = get_focus_position()
 	# Move the character, update its follow pivot, then sweep the spring arm.
 	process_physics_priority = _follow_target.process_physics_priority + 1
@@ -164,6 +169,14 @@ func _safe_anchor(focus: Vector3, candidate: Vector3) -> Vector3:
 	return candidate
 
 
+## A longer lens brings distant scenery closer. Extend the boom by the same
+## factor to preserve the actor's framing and leave the user's zoom independent.
+func set_lens_scale(factor: float) -> void:
+	_lens_scale = maxf(1.0, factor)
+	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(_initial_fov) * 0.5) / _lens_scale))
+	spring_arm.spring_length = _zoom_distance * _lens_scale
+
+
 func _input(event: InputEvent) -> void:
 	if is_modal_blocked():
 		return
@@ -183,11 +196,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if is_control_active():
 			var zoom_multiplier: float = _settings.call("camera_zoom_scale") if is_instance_valid(_settings) else 1.0
-			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-				spring_arm.spring_length = maxf(minimum_distance, spring_arm.spring_length - zoom_step * zoom_multiplier)
-				get_viewport().set_input_as_handled()
-			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				spring_arm.spring_length = minf(maximum_distance, spring_arm.spring_length + zoom_step * zoom_multiplier)
+			if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+				var direction := -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
+				var step := direction * zoom_step * zoom_multiplier
+				_zoom_distance = clampf(_zoom_distance + step, minimum_distance, maximum_distance)
+				spring_arm.spring_length = _zoom_distance * _lens_scale
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and is_control_active():
 		# screen_relative avoids sensitivity changing with viewport/UI stretch.
@@ -267,7 +280,8 @@ func movement_direction(input_vector: Vector2) -> Vector3:
 func reset_view() -> void:
 	rotation.y = _initial_yaw
 	pitch_pivot.rotation.x = _initial_pitch
-	spring_arm.spring_length = _initial_distance
+	_zoom_distance = _initial_distance
+	spring_arm.spring_length = _zoom_distance * _lens_scale
 	global_position = get_focus_position()
 	_previous_focus = global_position
 	reset_physics_interpolation()

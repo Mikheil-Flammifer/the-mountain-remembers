@@ -32,11 +32,13 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 			var spine := p.y - 380.0 + 0.68 * (p.x - 1069.0)
 			var ridge := 1.0 - smoothstep(35.0, 345.0, absf(spine + 59.0 * a))
 			var uplift := smoothstep(795.0, 1045.0, p.x) * ridge
-			var crest := 252.0 + (p.x - 1069.0) * 0.13 + a * 32.0 + b * 4.0
+			var crest := jvari.y - 4.0 + (p.x - 1069.0) * 0.13 + a * 32.0 + b * 4.0
 			base = lerpf(base, maxf(base, crest), uplift)
-			# Keep the ascent below the character's walkable grade.
-			var approach := smoothstep(578.0, 1043.0, p.x)
-			var grade := lerpf(55.0, 256.0, approach)
+			# Ease out of the river flat, retaining a slope up to the west
+			# edge of the terrace so it does not obscure the town below.
+			var t := clampf(inverse_lerp(578.0, jvari.x - 21.0, p.x), 0.0, 1.0)
+			var approach := smoothstep(0.0, 1.0, t) - 0.8 * t * t * t * t * (1.0 - t)
+			var grade := lerpf(55.0, jvari.y, approach)
 			if p.x > 490.0:
 				base = lerpf(grade, base, smoothstep(13.0, 104.0, trail))
 			heights[i] = lerpf(channel, maxf(base, Layout.WATER + 1.5), smoothstep(13.0, 72.0, bank))
@@ -50,7 +52,7 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 	level_site(Vector3(289, 55, 70), Vector2(5, 5), 22.0)
 	level_site(Vector3(511, 55, 70), Vector2(5, 5), 22.0)
 	level_site(cathedral, Vector2(94, 102), 65.0)
-	level_site(jvari, Vector2(12, 10), 64.0)
+	level_site(jvari, Vector2(12, 10), 9.0)
 
 
 # A single, light tent filter removes sharp changes across adjacent faces.

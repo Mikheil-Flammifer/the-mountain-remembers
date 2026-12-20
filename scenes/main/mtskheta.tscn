@@ -15,6 +15,7 @@ panorama = ExtResource("4_sky")
 sky_material = SubResource("Panorama")
 
 [sub_resource type="Environment" id="Valley"]
+resource_local_to_scene = true
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
@@ -85,7 +86,7 @@ include_both_landmarks = true
 position = Vector3(-40, 61.018, -12)
 
 [node name="Jvari" parent="." instance=ExtResource("3_jvari")]
-position = Vector3(1068.9911, 256, 379.7737)
+position = Vector3(1068.9911, 257, 379.7737)
 
 [node name="Relief" type="MeshInstance3D" parent="."]
 cast_shadow = 0

@@ -126,13 +126,16 @@ func _woodland() -> void:
 			continue
 		for j in 14:
 			var p := center + Vector2(rng.randfn(0, 22), rng.randfn(0, 18))
-			if _excluded(p) or Layout.distance_to_line(p, PATH) < 6.5:
+			var trail := Layout.distance_to_line(p, PATH)
+			if _excluded(p) or trail < 6.5:
 				continue
 			var ground: Vector3 = grid.surface(p)
 			if ground.y < 51.9:
 				continue
 			var size := rng.randf_range(0.78, 1.41)
 			if ground.y > 130 and rng.randf() < 0.35:
+				# Keep the large outcrops off the sightline at the west lip.
+				size *= 1.0 - 0.76 * smoothstep(190.0, 235.0, ground.y) * (1.0 - smoothstep(15.0, 58.0, trail))
 				scenery.scatter(Kind.BOULDER, ground, (Vector3(4.5, 6.9, 5.0) if ground.y > 152.0 else Vector3(1.2,0.83,1.15)) * size)
 			else:
 				var kind := _tree_kind(p, ground.y)
@@ -157,6 +160,8 @@ func _verges() -> void:
 			if ground.y < 51.25:
 				continue
 			var size := rng.randf_range(0.48, 1.28)
+			# Low wind-pruned scrub keeps the view open on the summit trail.
+			size *= 1.0 - 0.48 * smoothstep(185.0, 235.0, ground.y)
 			var cover := grouping.get_noise_2dv(p)
 			var dry := _dry(p, ground.y)
 			if distance > 9 and j % 24 == 0 and cover > (0.14 if dry else -0.05):

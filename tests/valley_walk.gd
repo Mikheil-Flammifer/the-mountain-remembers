@@ -24,6 +24,21 @@ func _run() -> void:
 		_fail("Expected grounded player and active third-person camera")
 		return
 	var spawn := actor.position
+	var camera := root.get_camera_3d()
+	var normal_fov := camera.fov
+	var air: Environment = game.get_node("WorldEnvironment").environment
+	var normal_haze := Vector2(air.fog_depth_end, air.fog_depth_curve)
+	var arm := rig.get_node("Pitch/SpringArm3D") as SpringArm3D
+	var normal_length := arm.spring_length
+	var cathedral: Vector3 = game.get_node("CathedralExterior").position
+	var jvari: Vector3 = game.get_node("Jvari").position
+	if not is_equal_approx(jvari.y - cathedral.y, 196.0):
+		_fail("Expected a 196 m rise from Svetitskhoveli to Jvari")
+		return
+	for site: Vector3 in [cathedral, jvari]:
+		if absf(game.surface(Vector2(site.x, site.z)).y - site.y) > 0.01:
+			_fail("Foundation off the terrain at %s" % site)
+			return
 	for point in [Vector2(35, 218), Vector2(400, 70), Vector2(604, 493)]:
 		if game.surface(point).y >= game.WATER:
 			_fail("Missing riverbed at %s" % point)
@@ -49,11 +64,44 @@ func _run() -> void:
 			rig.rotation.y = atan2(-offset.x, -offset.y)
 			await physics_frame
 	Input.action_release("move_forward")
-	if actor.position.distance_to(game.get_node("Jvari").position) > 25.0:
+	if actor.position.distance_to(jvari) > 25.0:
 		_fail("Trail missed Jvari")
 		return
+	# Check the actual terrain, including the unplayable, non-colliding shell.
+	var eye := actor.position + Vector3.UP * 1.65
+	for target: Vector3 in [cathedral + Vector3.UP * 8, Vector3(400, game.WATER, 218)]:
+		for metre in range(1, int(eye.distance_to(target))):
+			var ray_point := eye.move_toward(target, metre)
+			if game.surface(Vector2(ray_point.x, ray_point.z)).y >= ray_point.y:
+				_fail("Ridge blocks view toward %s at %s" % [target, ray_point])
+				return
+	var framing := normal_length * tan(deg_to_rad(normal_fov) * 0.5)
+	if camera.fov >= normal_fov or not is_equal_approx(framing, arm.spring_length * tan(deg_to_rad(camera.fov) * 0.5)):
+		_fail("Expected a longer lens with matching player framing")
+		return
+	var overlook_fov := camera.fov
+	var overlook_length := arm.spring_length
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	rig._unhandled_input(wheel)
+	rig.rotation.y += PI
+	for i in 3:
+		await physics_frame
+	if arm.spring_length >= overlook_length or absf(camera.fov - overlook_fov) > 0.1:
+		_fail("Zoom or free orbit failed at Jvari")
+		return
+	actor.place_at(spawn, 0.0)
+	for i in 3:
+		await physics_frame
+	if not is_equal_approx(camera.fov, normal_fov) or not is_equal_approx(arm.spring_length, normal_length):
+		_fail("Normal lens did not return in Mtskheta")
+		return
+	if not normal_haze.is_equal_approx(Vector2(air.fog_depth_end, air.fog_depth_curve)):
+		_fail("Normal haze did not return in Mtskheta")
+		return
 	await preload("res://tests/valley_test_cleanup.gd").unload(game)
-	print("Verified F5 spawn, deep water recovery and traversal from Svetitskhoveli to Jvari.")
+	print("Verified F5 spawn, river recovery, traversal, 196 m rise, sightlines and camera framing.")
 	quit(0)
 
 

@@ -25,6 +25,15 @@ directional_shadow_max_distance = 60.0
 [node name="RecessedChurchThreshold" parent="JvariGrounds" index="5"]
 visible = false
 
+[node name="KartliValley" parent="JvariGrounds" index="9"]
+position = Vector3(0, 21, 0)
+
+[node name="MtkvariAndAragvi" parent="JvariGrounds" index="10"]
+position = Vector3(0, 21, 0)
+
+[node name="DistantMtskheta" parent="JvariGrounds" index="11"]
+position = Vector3(0, 21, 0)
+
 [node name="Jvari" parent="." instance=ExtResource("1_jvari")]
 
 [node name="Xizane" parent="." instance=ExtResource("2_player")]
