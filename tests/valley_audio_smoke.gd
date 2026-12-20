@@ -29,6 +29,8 @@ func _run() -> void:
 	await _ticks(90)
 	_check(_contacts.is_empty(), "Silent idle spawn")
 	_check(mix._wind.playing and not mix._room.playing, "Outdoor ambience")
+	var valley_wind := mix._wind.volume_linear
+	_check(valley_wind > .04 and valley_wind < .06, "Subtle valley breeze")
 	_check(mix._wind.bus == &"Ambience" and mix._aragvi.bus == &"Ambience", "Ambience routing")
 	_check(mix._wind.stream.loop and mix._room.stream.loop and mix._aragvi.stream.loop and mix._mtkvari.stream.loop, "Looping ambience")
 	for pair in Steps.CLIPS.values():
@@ -67,7 +69,8 @@ func _run() -> void:
 	_check(mix._mtkvari.volume_linear > .22 and not mix._aragvi.playing, "Mtkvari at bank")
 	_actor.place_at(game.surface(Vector2(1022,394)) + Vector3.UP * .1, 0)
 	await _ticks(150)
-	_check(not mix._mtkvari.playing and not mix._aragvi.playing and mix._wind.volume_linear > .18, "High ridge")
+	_check(not mix._mtkvari.playing and not mix._aragvi.playing, "High ridge beyond river range")
+	_check(mix._wind.volume_linear > valley_wind and mix._wind.volume_linear < .09, "Gentle ridge wind")
 	_actor.reset_to_spawn()
 	await _ticks(10)
 	await mix._portal._enter()
@@ -97,9 +100,9 @@ func _on_contact(point: Vector3, collider: Object, normal: Vector3, _strength: f
 	var last := _steps._voices[_steps._next - 1]
 	_check(last.bus == &"SFX" and last.stream in Steps.CLIPS[material], "Contact routed to SFX")
 	_check(last.global_position.distance_to(point) < .01, "Contact at boot")
-	_check(last.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and last.max_db <= -10.0,
+	_check(last.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and last.max_db <= -18.0,
 		"Retracting the camera cannot boost the player's footfalls")
-	_check(last.volume_linear > .0 and last.volume_linear <= .301, "Quiet steps including hard landings")
+	_check(last.volume_linear > .0 and last.volume_linear <= .126, "Quiet steps including hard landings")
 
 
 func _ticks(count: int) -> void:

@@ -58,50 +58,52 @@ def step(folder, kind, variant):
     boot = boot[max(0, first - int(.004 * RATE)):]
     t = np.arange(int(.32 * RATE)) / RATE
     soft = kind in ("earth", "grass", "water")
-    cutoff = 2600 if soft else 4900
+    cutoff = 1850 if soft else 3050
     x = np.zeros_like(t)
     x[:len(boot)] = signal.sosfilt(signal.butter(3, (235, cutoff), fs=RATE, btype="bandpass",
                                                output="sos"), boot)
+    # Ease the first few milliseconds of the heel strike, keeping the contact timing.
+    x *= np.sin(.5 * np.pi * np.minimum(t / .013, 1))**2
     x /= rms(x[:int(.15 * RATE)])
 
     # Dry friction and brief scuffs follow the sole rolling onto the ground.
     if kind in ("grass", "earth", "gravel"):
         count, low, high, width, level = {
-            "grass": (84, 1150, 5800, .008, .78),
-            "earth": (54, 540, 3200, .005, .56),
-            "gravel": (30, 950, 4900, .003, .69),
+            "grass": (84, 920, 3400, .007, .29),
+            "earth": (54, 540, 2250, .005, .18),
+            "gravel": (30, 870, 3450, .003, .29),
         }[kind]
         scuff = np.zeros_like(x)
         grain = np.arange(int(.036 * RATE)) / RATE
         for _ in range(count):
-            i = int(RATE * (.008 + .18 * rng.beta(1.5, 2.4)))
+            i = int(RATE * (.008 + .14 * rng.beta(1.5, 2.4)))
             snap = band(len(grain), low, high * rand(.66, 1.12))
             scuff[i:i+len(grain)] += snap * envelope(grain, 0, .0008, width * rand(.4, 1.3))
         x += level * scuff / rms(scuff[:int(.15 * RATE)])
     elif kind == "timber":
         # A short board resonance, with no sustained bass note.
         for freq in (365, 742, 1170):
-            x += 1.5 * np.sin(2*np.pi*freq*rand(.97, 1.03)*t) * envelope(t, .005, .002, .023)
+            x += .95 * np.sin(2*np.pi*freq*rand(.97, 1.03)*t) * envelope(t, .005, .002, .023)
     elif kind == "water":
-        x += 1.9 * band(len(t), 660, 4200) * envelope(t, .008, .015, .056)
+        x += 1.05 * band(len(t), 660, 3100) * envelope(t, .008, .015, .056)
         drops = np.zeros_like(t)
         droplets(drops, 40, lambda: .009 + .24*rng.beta(1.25, 3))
-        x += 3.5 * drops
+        x += 2.1 * drops
     elif kind == "nave":
         # Diffuse, quiet stone reflections that decay before the next stride.
         tail = np.arange(int(.63 * RATE)) / RATE
         ir = band(len(tail), 440, 3000) * envelope(tail, .024, .035, .114)
-        ir *= .27 / np.linalg.norm(ir)
+        ir *= .22 / np.linalg.norm(ir)
         ir[0] = 1
         ir[int(.051 * RATE)] = .11
         x = signal.fftconvolve(x, ir)
 
     # Match energy over the contact, independent of silence and reverb length.
     # Soften isolated clicks and remove any low end introduced by saturation.
-    x = np.tanh(x * .24)
-    x = signal.sosfilt(signal.butter(4, 225, btype="highpass", fs=RATE, output="sos"), x)
+    x = np.tanh(x * .30)
+    x = signal.sosfilt(signal.butter(4, (235, cutoff), btype="bandpass", fs=RATE, output="sos"), x)
     target = {"grass": .059, "earth": .074, "nave": .068}.get(kind, .082)
-    return x * min(target / rms(x[:int(.18 * RATE)]), .46 / np.max(np.abs(x)))
+    return x * min(target / rms(x[:int(.18 * RATE)]), .335 / np.max(np.abs(x)))
 
 
 def loop(kind, length):
@@ -109,19 +111,21 @@ def loop(kind, length):
     overlap = 2*RATE
     n = RATE*length + overlap
 
-    def gust(period):
+    def gust(period, depth=.31):
         control = band(n, .45/period, 1.6/period)
-        return .76 + .31*np.tanh(control)
+        return .76 + depth*np.tanh(control)
 
     def air():
         if kind == "nave_air":
             return band(n, 59, 159)*.75 + .32*band(n, 200, 534) + .067*band(n, 880, 2500)
-        return band(n, 72, 245) + .42*band(n, 280, 750)*gust(3) + .21*band(n, 950, 4800)*gust(1.6)
+        # Keep the breeze soft and steady, with only a little leaf noise.
+        return (band(n, 100, 280) + .37*band(n, 280, 740)*gust(3, .18)
+                + .095*band(n, 900, 3050)*gust(1.6, .16))
 
     if kind in ("wind", "nave_air"):
         common = air()
         x = np.stack([common + .53*air() for _ in range(2)], axis=1)
-        x *= gust(6)[:, None]
+        x *= gust(6, .17 if kind == "wind" else .31)[:, None]
     else:
         quick = kind == "aragvi"
         x = band(n, 64, 310) * (.62 if quick else 1)

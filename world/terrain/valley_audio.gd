@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 	var here := _actor.global_position
 	var inside := _portal.is_inside_cathedral()
 	var blend := Damping.weight(3.4, delta)
-	var breeze := lerpf(.103, .21, smoothstep(80, 245, here.y))
+	var breeze := lerpf(.055, .088, smoothstep(80, 245, here.y))
 	_fade(_wind, 0.0 if inside else breeze, blend)
 	_fade(_room, .068 if inside else 0.0, blend)
 	var main := 0.0

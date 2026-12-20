@@ -36,7 +36,7 @@ func _ready() -> void:
 		# Retain 3D panning and gentle distance falloff without near-field boost.
 		voice.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 		voice.max_distance = 24.0
-		voice.max_db = -10.0
+		voice.max_db = -18.0
 		add_child(voice)
 		_voices.append(voice)
 	_motion.foot_planted.connect(_play)
@@ -72,6 +72,6 @@ func _play(point: Vector3, collider: Object, normal: Vector3, strength: float) -
 	voice.global_position = point
 	voice.stream = CLIPS[surface][_next % 2]
 	voice.pitch_scale = _random.randf_range(.97, 1.045)
-	voice.volume_linear = lerpf(.13, .30, clampf(strength, 0.0, 1.0)) * _random.randf_range(.9, 1.0)
+	voice.volume_linear = lerpf(.055, .125, clampf(strength, 0.0, 1.0)) * _random.randf_range(.9, 1.0)
 	voice.play()
 	_next = (_next + 1) % _voices.size()
