@@ -97,6 +97,9 @@ func _on_contact(point: Vector3, collider: Object, normal: Vector3, _strength: f
 	var last := _steps._voices[_steps._next - 1]
 	_check(last.bus == &"SFX" and last.stream in Steps.CLIPS[material], "Contact routed to SFX")
 	_check(last.global_position.distance_to(point) < .01, "Contact at boot")
+	_check(last.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and last.max_db <= -10.0,
+		"Retracting the camera cannot boost the player's footfalls")
+	_check(last.volume_linear > .0 and last.volume_linear <= .301, "Quiet steps including hard landings")
 
 
 func _ticks(count: int) -> void:

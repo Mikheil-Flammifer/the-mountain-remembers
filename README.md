@@ -31,7 +31,9 @@ In F5, walk from the courtyard path over the limestone gate, then follow the dir
 
 **Ambience** controls both rivers, wind and the cathedral room tone. The Mtkvari has a lower wash and the Aragvi a brighter rush. The camera controls stereo direction while Xizane's distance and elevation control the level. Try orbiting on the bridge, then climbing toward Jvari.
 
-Run `godot --headless --fixed-fps 60 --script res://tests/valley_audio_smoke.gd` to check contacts and transitions. The original synthesized sounds are shipped as compressed Godot resources. To regenerate them offline, run `python tools/build_valley_audio.py` with NumPy, SciPy, FFmpeg and Godot available.
+Run `godot --headless --fixed-fps 60 --script res://tests/valley_audio_smoke.gd` to check contacts and transitions. The game ships with compressed Godot resources. No audio tools are needed to play.
+
+For offline authoring, install NumPy, SciPy, FFmpeg and Godot. Run `python tools/build_valley_audio.py` for ambience only. For the footsteps, put the [Kenney RPG Audio source clips](THIRD_PARTY_NOTICES.md#footsteps) in a directory outside the project and run `python tools/build_valley_audio.py --footsteps "path/to/kenney rpg audio"`. Rebuilding one set leaves the other unchanged.
 
 ## Game settings
 

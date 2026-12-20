@@ -37,3 +37,9 @@ See [the localization guide](localization/README.md) for the font provenance and
 The original creator does not endorse this adaptation. The model is a period-inspired exterior, not an exact historical reconstruction. Preserve this attribution on redistribution. The Jvari preview's F9 panel also includes the source, license and modification notice. See [source metadata](assets/environments/jvari/source_metadata.json).
 
 The separate full fortified Svetitskhoveli complex also uses measured profiles and a clean masonry color sample from the same CC BY 4.0 scan. Its new modeled fortifications and interpretive palace/gate features are adaptations, not a historical survey; the original cathedral is instanced unchanged. Attribution remains available in the full-complex preview's F9 panel. See [full complex notes](docs/technical/svetitskhoveli-full-complex.md).
+
+## Footsteps
+
+The valley footsteps use **RPG Audio** by [Kenney](https://kenney.nl/assets/rpg-audio), released under [CC0 1.0](https://github.com/Boyquotes/kenney-rpg-audio-for-godot/blob/22eb79bb843bbcadcaa6ed119353a33265ffad11/LICENSE).
+
+The [source folder](https://github.com/Boyquotes/kenney-rpg-audio-for-godot/tree/22eb79bb843bbcadcaa6ed119353a33265ffad11/addons/kenney%20rpg%20audio) contains `footstep_0.ogg`, `footstep_1.ogg`, `footstep_2.ogg`, `footstep_5.ogg`, `footstep_6.ogg` and `footstep_7.ogg`. The offline build trims and filters these clips, adds surface texture and indoor reflections, and balances playback levels.
