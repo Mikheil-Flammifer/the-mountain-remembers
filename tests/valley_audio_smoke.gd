@@ -33,6 +33,10 @@ func _run() -> void:
 	_check(valley_wind > .04 and valley_wind < .06, "Subtle valley breeze")
 	_check(mix._wind.bus == &"Ambience" and mix._aragvi.bus == &"Ambience", "Ambience routing")
 	_check(mix._wind.stream.loop and mix._room.stream.loop and mix._aragvi.stream.loop and mix._mtkvari.stream.loop, "Looping ambience")
+	var aragvi_length := mix._aragvi.stream.get_length()
+	var mtkvari_length := mix._mtkvari.stream.get_length()
+	_check(minf(aragvi_length, mtkvari_length) > 25.0 and not is_equal_approx(aragvi_length, mtkvari_length),
+		"Long river loops with staggered repeats at the confluence")
 	for pair in Steps.CLIPS.values():
 		for clip in pair:
 			_check(not clip.loop and clip.get_length() > .2, "One-shot footstep")

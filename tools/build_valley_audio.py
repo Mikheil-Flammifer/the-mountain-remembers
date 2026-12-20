@@ -2,12 +2,13 @@
 Run from the project root. Only native compressed streams ship with the game.
 """
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
 
 import numpy as np
-from scipy import signal
+from scipy import ndimage, signal
 
 RATE = 32000
 rng = np.random.default_rng(1678)
@@ -106,7 +107,7 @@ def step(folder, kind, variant):
     return x * min(target / rms(x[:int(.18 * RATE)]), .335 / np.max(np.abs(x)))
 
 
-def loop(kind, length):
+def air_loop(kind, length):
     # Equal-power overlap of two seconds at the seam, including stereo channels.
     overlap = 2*RATE
     n = RATE*length + overlap
@@ -122,34 +123,77 @@ def loop(kind, length):
         return (band(n, 100, 280) + .37*band(n, 280, 740)*gust(3, .18)
                 + .095*band(n, 900, 3050)*gust(1.6, .16))
 
-    if kind in ("wind", "nave_air"):
-        common = air()
-        x = np.stack([common + .53*air() for _ in range(2)], axis=1)
-        x *= gust(6, .17 if kind == "wind" else .31)[:, None]
-    else:
-        quick = kind == "aragvi"
-        x = band(n, 64, 310) * (.62 if quick else 1)
-        x += .73*band(n, 310, 1170) * gust(2.5)
-        x += (.60 if quick else .35)*band(n, 1150, 6100)*gust(.48)
-        x += .19*band(n, 4400, 9300)*gust(.12)
-        bubbles = np.zeros(n)
-        droplets(bubbles, length*(130 if quick else 86), lambda: rand(0, n/RATE-.05))
-        x += (1.75 if quick else 1.24)*bubbles
+    common = air()
+    x = np.stack([common + .53*air() for _ in range(2)], axis=1)
+    x *= gust(6, .17 if kind == "wind" else .31)[:, None]
+    x = crossfade(x, overlap)
+    return .139*x/rms(x)
+
+
+def crossfade(x, overlap):
+    """Join independent head and tail material without a dip at the wrap."""
     phase = np.linspace(0, np.pi/2, overlap)
     if x.ndim == 2:
         phase = phase[:, None]
     x[:overlap] = x[:overlap]*np.sin(phase) + x[-overlap:]*np.cos(phase)
-    x = x[:-overlap]
-    return .139*x/rms(x)
+    return x[:-overlap]
 
 
-def encode(folder, name, x):
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(RATE),
-                    "-ac", str(x.ndim), "-i", "-", "-c:a", "libvorbis", "-q:a", "3",
+# gluckose, stream2 (CC0). Keep the recording's native rate until encoding.
+RIVER_RATE = 44100
+
+
+def river_source(path):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != "ce372c5db561168636647dd7d4aac39ef1785ae5d415ad0e589186ce1b7c5796":
+        raise ValueError("Use the pinned stream.ogg in THIRD_PARTY_NOTICES.md")
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path),
+                                   "-ar", str(RIVER_RATE), "-ac", "1", "-f", "f32le", "-"])
+    return np.frombuffer(raw, dtype="<f4")
+
+
+def river_loop(source, name):
+    # Independent stretches of water at different scales. Slower layers give
+    # the channel depth while the surface retains the detail of real ripples.
+    quick = name == "aragvi"
+    duration = 29 if quick else 31
+    overlap = 3 * RIVER_RATE
+    n = duration * RIVER_RATE + overlap
+    mix = np.zeros(n)
+    # Start second, playback speed (%), passband (Hz), relative level.
+    layers = [
+        (71, 14, 100, 470, .77), (78, 24, 155, 920, .86),
+        (88, 42, 340, 2300, .84), (104, 76, 820, 5500, .67),
+        (109, 100, 1500, 11400, .61),
+    ] if quick else [
+        (2, 10, 82, 345, 1.0), (7, 17, 115, 620, .91),
+        (14, 28, 210, 1280, .75), (25, 51, 435, 3050, .59),
+        (36, 90, 1050, 9300, .44),
+    ]
+    for start, speed, low, high, level in layers:
+        begin = start * RIVER_RATE
+        segment = source[begin:begin + n * speed // 100]
+        current = signal.resample_poly(segment, 100, speed)
+        filt = signal.butter(2, (low, high), btype="bandpass", fs=RIVER_RATE, output="sos")
+        layer = signal.sosfilt(filt, current)
+        # A close splash should never dominate the whole river. Smooth each
+        # channel separately so the quieter ripples remain audible under it.
+        power = ndimage.uniform_filter1d(layer**2, int(.12 * RIVER_RATE))
+        layer /= np.sqrt(.25 * np.mean(power) + .75 * power)
+        mix += level * np.tanh(layer / 4)
+
+    mix = crossfade(mix, overlap)
+    # Match the previous mono loops, measured after decoding in Godot.
+    target = .1385 if quick else .1375
+    return mix * target / rms(mix)
+
+
+def encode(folder, name, x, rate=RATE, quality=3):
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(rate),
+                    "-ac", str(x.ndim), "-i", "-", "-c:a", "libvorbis", "-q:a", str(quality),
                     str(folder/f"{name}.ogg")], input=x.astype("<f4").tobytes(), check=True)
 
 
-def build(footsteps):
+def build(footsteps, rivers):
     OUT.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory() as scratch:
         folder = Path(scratch)
@@ -157,13 +201,17 @@ def build(footsteps):
             for surface in SOURCES:
                 for i in range(2):
                     encode(folder, f"{surface}_{i}", step(footsteps, surface, i))
+        elif rivers:
+            source = river_source(rivers)
+            for name in ("mtkvari", "aragvi"):
+                encode(folder, name, river_loop(source, name), RIVER_RATE, 5)
         else:
-            # Preserve the original ambience generator's starting state independently of steps.
+            # Retain the wind and room tone exactly when rebuilding them alone.
             state = rng.bit_generator.state
-            state["state"]["state"] = 251567607787932719279090949228093344061
+            state["state"]["state"] = 93526715254487591572479167133272528215
             rng.bit_generator.state = state
-            for name, seconds in [("mtkvari", 13), ("aragvi", 11), ("wind", 19), ("nave_air", 15)]:
-                encode(folder, name, loop(name, seconds))
+            for name, seconds in [("wind", 19), ("nave_air", 15)]:
+                encode(folder, name, air_loop(name, seconds))
         # Embed Vorbis packets in portable native resources, without import-time dependencies.
         script = folder/"pack.gd"
         script.write_text('''extends SceneTree
@@ -186,5 +234,8 @@ func _initialize():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--footsteps", type=Path, help="Build only steps from the Kenney RPG Audio directory")
-    build(parser.parse_args().footsteps)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--footsteps", type=Path, help="Build only steps from the Kenney RPG Audio directory")
+    group.add_argument("--rivers", type=Path, help="Build only the rivers from the CC0 stream.ogg recording")
+    args = parser.parse_args()
+    build(args.footsteps, args.rivers)

@@ -33,7 +33,7 @@ In F5, walk from the courtyard path over the limestone gate, then follow the dir
 
 Run `godot --headless --fixed-fps 60 --script res://tests/valley_audio_smoke.gd` to check contacts and transitions. The game ships with compressed Godot resources. No audio tools are needed to play.
 
-For offline authoring, install NumPy, SciPy, FFmpeg and Godot. Run `python tools/build_valley_audio.py` for ambience only. For the footsteps, put the [Kenney RPG Audio source clips](THIRD_PARTY_NOTICES.md#footsteps) in a directory outside the project and run `python tools/build_valley_audio.py --footsteps "path/to/kenney rpg audio"`. Rebuilding one set leaves the other unchanged.
+For offline authoring, install NumPy, SciPy, FFmpeg and Godot. Run `python tools/build_valley_audio.py` for wind and cathedral room tone. To rebuild only the river loops, download the [credited stream recording](THIRD_PARTY_NOTICES.md#river-water) and run `python tools/build_valley_audio.py --rivers "path/to/stream.ogg"`. For the footsteps, put the [Kenney RPG Audio source clips](THIRD_PARTY_NOTICES.md#footsteps) in a directory outside the project and run `python tools/build_valley_audio.py --footsteps "path/to/kenney rpg audio"`. Each command leaves the other sounds unchanged.
 
 ## Game settings
 

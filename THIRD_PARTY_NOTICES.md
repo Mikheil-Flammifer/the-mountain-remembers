@@ -43,3 +43,9 @@ The separate full fortified Svetitskhoveli complex also uses measured profiles a
 The valley footsteps use **RPG Audio** by [Kenney](https://kenney.nl/assets/rpg-audio), released under [CC0 1.0](https://github.com/Boyquotes/kenney-rpg-audio-for-godot/blob/22eb79bb843bbcadcaa6ed119353a33265ffad11/LICENSE).
 
 The [source folder](https://github.com/Boyquotes/kenney-rpg-audio-for-godot/tree/22eb79bb843bbcadcaa6ed119353a33265ffad11/addons/kenney%20rpg%20audio) contains `footstep_0.ogg`, `footstep_1.ogg`, `footstep_2.ogg`, `footstep_5.ogg`, `footstep_6.ogg` and `footstep_7.ogg`. The offline build trims and filters these clips, adds surface texture and indoor reflections, and balances playback levels.
+
+## River water
+
+The Mtkvari and Aragvi loops use [stream2.wav by gluckose](https://freesound.org/people/gluckose/sounds/333987/), recorded in France and released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The sounds represent the two rivers artistically.
+
+The offline build uses Blanket’s [stream.ogg](https://github.com/rafaelmardojai/blanket/raw/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/stream.ogg) ([source credits](https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/SOUNDS_LICENSING.md)). It combines different sections at several playback speeds, filters them, matches loudness and crossfades the loop ends.
