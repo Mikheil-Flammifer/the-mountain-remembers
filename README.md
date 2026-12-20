@@ -25,6 +25,14 @@ F5 runs `scenes/main/mtskheta.tscn` with Xizane, the HUD, saved inventory and ca
 
 The rivers, bridge, bank elevations and walking trail are provisional game geometry. The [survey scene](tools/terrain/REGION.md) remains a separate F6 view of the original relief. Run `godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd` to check the game route with movement input.
 
+### Valley audio
+
+In F5, walk from the courtyard path over the limestone gate, then follow the dirt road to the timber bridge. Boot contacts trigger spatial sounds on **Effects**, with softer steps on grass and a longer stone echo in Svetitskhoveli. The paths, gravel and grass use approximate material boundaries on the shared terrain mesh.
+
+**Ambience** controls both rivers, wind and the cathedral room tone. The Mtkvari has a lower wash and the Aragvi a brighter rush. The camera controls stereo direction while Xizane's distance and elevation control the level. Try orbiting on the bridge, then climbing toward Jvari.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/valley_audio_smoke.gd` to check contacts and transitions. The original synthesized sounds are shipped as compressed Godot resources. To regenerate them offline, run `python tools/build_valley_audio.py` with NumPy, SciPy, FFmpeg and Godot available.
+
 ## Game settings
 
 Press **F1** in exploration (main scene or standalone Jvari/Svetitskhoveli preview). The menu includes window/fullscreen, VSync, FPS cap, separate camera X/Y inversion, camera and zoom sensitivity, master/music/effects/ambience volume, and physical-key reassignment for gameplay actions. Apply & save stores preferences in `user://game_settings.cfg`. Escape or Cancel discards unapplied changes; Reset to defaults is staged until applied. Existing dialogue and journal panels must be closed before opening settings. Fixed F1/Esc/F3/F7/F8/F9 shortcuts remain available as before outside settings. Dialogue choices stay on 1–3 independently of equipment keys. See [settings behavior and testing](docs/technical/game-settings.md).

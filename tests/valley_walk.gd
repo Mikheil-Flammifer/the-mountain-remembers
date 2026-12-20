@@ -52,6 +52,7 @@ func _run() -> void:
 	if actor.position.distance_to(game.get_node("Jvari").position) > 25.0:
 		_fail("Trail missed Jvari")
 		return
+	await preload("res://tests/valley_test_cleanup.gd").unload(game)
 	print("Verified F5 spawn, deep water recovery and traversal from Svetitskhoveli to Jvari.")
 	quit(0)
 

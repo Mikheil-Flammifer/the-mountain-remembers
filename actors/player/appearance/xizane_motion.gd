@@ -2,6 +2,8 @@ extends "res://actors/humanoid/humanoid_visual.gd"
 ## Player-only gait on the shared rig. All distances are in local metres.
 ## The collision body drives the pose, never the reverse.
 
+signal foot_planted(point: Vector3, collider: Object, normal: Vector3, strength: float)
+
 const THIGH := 0.43
 const SHIN := 0.39
 const Boot = preload("res://actors/player/appearance/boot_contact.gd")
@@ -34,6 +36,7 @@ var _grade := 0.0
 var _cross_grade := 0.0
 var _left_leads := true
 var _in_air := false
+var _has_landed := false
 var _breath := 0.0
 
 
@@ -63,6 +66,7 @@ func reset_motion() -> void:
 	_cross_grade = 0.0
 	_left_leads = true
 	_in_air = false
+	_has_landed = false
 	_breath = 0.0
 
 
@@ -99,7 +103,8 @@ func _apply_motion_detail(delta: float) -> void:
 	_lean = lerpf(_lean, clampf(acceleration * .004, -.065, .09) if is_grounded else 0.0, response)
 	if not is_grounded and not _in_air:
 		_left_leads = cos(TAU * _phase) >= 0.0
-	if is_grounded and _in_air and _fall_speed > 1.4:
+	var landing := is_grounded and _in_air and _fall_speed > 1.4
+	if landing:
 		# Start support on landing instead of resuming halfway through a swing.
 		_phase = 0.0 if _left_leads else .5
 	_in_air = not is_grounded
@@ -118,7 +123,9 @@ func _apply_motion_detail(delta: float) -> void:
 	var downhill := maxf(-_grade, 0.0)
 	# Shorten horizontal steps on a grade to keep the downhill leg in reach.
 	var stride_scale := maxf(.65, 1.0 - floor_normal.z * floor_normal.z)
-	if is_grounded and current_horizontal_speed > .025:
+	var previous_phase := _phase
+	var advancing := is_grounded and current_horizontal_speed > .025
+	if advancing:
 		# Distance per full cycle, shortened for the first and last steps.
 		var stride := lerpf(1.80, 2.88, run) * maxf(.24, pace)
 		_phase = fposmod(_phase + minf(current_horizontal_speed / stride, 2.25) * delta, 1.0)
@@ -138,6 +145,14 @@ func _apply_motion_detail(delta: float) -> void:
 	var height := HIP - drop - land * .072 - flex
 	_target(_left_boot, _phase, contact, pace, run, -.11, space, floor_normal, delta)
 	_target(_right_boot, fposmod(_phase + .5, 1.0), contact, pace, run, .11, space, floor_normal, delta)
+	# A landing starts a new support phase. Never count an idle reset as a step.
+	if space != null:
+		if landing and _has_landed:
+			_report_contact(_left_boot if _left_leads else _right_boot, .68 + .32 * _impact)
+		elif advancing and (_phase < previous_phase or (previous_phase < .5 and _phase >= .5)):
+			_report_contact(_left_boot if _phase < .5 else _right_boot, .35 + .23 * pace + .20 * run)
+		# Spawn and door placement can start slightly above the floor.
+		_has_landed = true
 	# Foot targets are in rig space. Translate to each moving hip socket.
 	_left_boot.lateral -= sway
 	_right_boot.lateral -= sway
@@ -186,6 +201,12 @@ func _apply_motion_detail(delta: float) -> void:
 	_add_rotation(_sword_hand, upper_body.sword * .68)
 	_add_rotation(_guard_forearm, upper_body.shield * .65)
 	_add_rotation(_guard_hand, upper_body.shield * .35)
+
+
+func _report_contact(boot: Boot, strength: float) -> void:
+	var hit := boot.support_hit
+	if not hit.is_empty():
+		foot_planted.emit(hit.position, hit.collider, hit.normal, strength)
 
 
 func _add_rotation(bone: int, angles: Vector3) -> void:

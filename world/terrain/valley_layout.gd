@@ -25,8 +25,16 @@ static func bank_distance(point: Vector2) -> float:
 
 
 static func distance_to_line(point: Vector2, line: Array) -> float:
+	return point.distance_to(closest_point(point, line))
+
+
+static func closest_point(point: Vector2, line: Array) -> Vector2:
 	var best := INF
+	var closest: Vector2 = line[0]
 	for i in range(1, line.size()):
 		var nearest := Geometry2D.get_closest_point_to_segment(point, line[i - 1], line[i])
-		best = minf(best, point.distance_squared_to(nearest))
-	return sqrt(best)
+		var distance := point.distance_squared_to(nearest)
+		if distance < best:
+			best = distance
+			closest = nearest
+	return closest

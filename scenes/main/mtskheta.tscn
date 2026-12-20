@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="3_jvari"]
 [ext_resource type="Texture2D" path="res://world/terrain/valley_sky.webp" id="4_sky"]
 [ext_resource type="Shader" path="res://world/terrain/river.gdshader" id="5_water"]
+[ext_resource type="Script" path="res://world/terrain/valley_audio.gd" id="6_audio"]
+[ext_resource type="Script" path="res://world/terrain/valley_footsteps.gd" id="7_steps"]
 
 [sub_resource type="PanoramaSkyMaterial" id="Panorama"]
 panorama = ExtResource("4_sky")
@@ -98,6 +100,12 @@ cast_shadow = 0
 
 [node name="Crossing" type="StaticBody3D" parent="."]
 position = Vector3(400, 55, 70)
+
+[node name="ValleyAudio" type="Node" parent="."]
+script = ExtResource("6_audio")
+
+[node name="Footsteps" type="Node" parent="."]
+script = ExtResource("7_steps")
 
 [editable path="CathedralExterior"]
 [editable path="Xizane"]

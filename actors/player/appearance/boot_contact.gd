@@ -7,6 +7,8 @@ const SOLE := .12
 const MAX_STEP := .22
 const Damping = preload("res://core/damping.gd")
 
+# Keep the existing probe result for contact events. No extra physics query.
+var support_hit := {}
 var ankle := Vector2.ZERO # Longitudinal Z and height above the player's origin.
 var lateral := 0.0 # Sideways displacement from the hip socket.
 var _anchor := Vector3.ZERO
@@ -34,6 +36,8 @@ func reset() -> void:
 
 
 func release() -> void:
+	if not support_hit.is_empty():
+		support_hit = {}
 	_planted = false
 	_offset = Vector2.ZERO
 	lateral = 0.0
@@ -85,6 +89,7 @@ func sample(space: PhysicsDirectSpaceState3D, frame: Transform3D, floor_normal: 
 	var supported := not toe.is_empty() or not heel.is_empty() or not middle.is_empty()
 	if supported:
 		var hit := toe if not toe.is_empty() else (heel if not heel.is_empty() else middle)
+		support_hit = hit
 		normal = frame.basis.transposed() * Vector3(hit.normal)
 		if not toe.is_empty() and not heel.is_empty():
 			var other := frame.basis.transposed() * Vector3(heel.normal)
@@ -96,6 +101,7 @@ func sample(space: PhysicsDirectSpaceState3D, frame: Transform3D, floor_normal: 
 			if absf(grade - mean.z / mean.y) < .24:
 				normal = Vector3(mean.x, mean.y, grade * mean.y).normalized()
 			elif rise < 0.0:
+				support_hit = heel
 				normal = other
 		var smooth := Damping.weight(32.0, delta) if _has_support else 1.0
 		# Filter in a common frame as the boots change heading independently.
@@ -110,6 +116,7 @@ func sample(space: PhysicsDirectSpaceState3D, frame: Transform3D, floor_normal: 
 			ground = maxf(ground, middle.position.y - origin.y + middle_z * normal.z / normal.y)
 		supported = absf(ground - expected) <= MAX_STEP
 	if not supported:
+		support_hit = {}
 		normal = Vector3.UP
 		ground = 0.0
 	# Allow a rising surface to lift the boot immediately. Ease down over
