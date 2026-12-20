@@ -24,11 +24,11 @@ The swatches are a guide, not a limit on natural material variations. Use contro
 - Georgian cultural character comes from authentic stone forms, restrained ornament, textile patterns and architectural details. Treat historical reconstructions and uncertain scan repairs as approximations.
 - Review the actual exported 3D asset at close, medium and far distances; confirm color transitions and performance locally. No offline rendering establishes target-machine FPS.
 
-## First style implementation: Jvari
+## Jvari on the ridge
 
-![Offline comparison of the unchanged Jvari geometry](../previews/jvari_fresco.webp)
+![Reconstructed exterior in the valley scene](../previews/jvari_exterior.webp)
 
-The digitally painted color treatment is implemented in the actual reusable Jvari asset, not a concept-image substitute. See [the asset documentation](../technical/jvari.md) for mesh invariants, source, rebuilding, and limitations. Svetitskhoveli, the characters, and other regions are not restyled by this commit.
+The main church follows the measured outline of the original scan crop. Coursed stone, dark recessed windows, carved surrounds and clay pan tiles share one baked material. Keep small-scale grain secondary to the outline of the four arms and the drum. See the [Jvari model notes](../technical/jvari.md) for the reconstruction and the [earlier surface comparison](../previews/jvari_fresco.webp) for the previous scan treatment.
 
 ## Second style implementation: Svetitskhoveli — Golden Kartli
 

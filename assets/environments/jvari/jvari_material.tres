@@ -7,4 +7,5 @@ resource_name = "Jvari - Living Fresco / Sacred Hill"
 albedo_texture = ExtResource("1_atlas")
 vertex_color_use_as_albedo = true
 roughness = 1.0
+texture_filter = 5
 cull_mode = 2

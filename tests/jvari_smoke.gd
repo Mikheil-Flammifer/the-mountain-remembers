@@ -20,7 +20,7 @@ func _run() -> void:
 	root.add_child(landmark)
 	await process_frame
 	var names := ["LODNear", "LODMid", "LODFar"]
-	var limits := [29025, 8474, 2334]
+	var limits := [16000, 4000, 800]
 	var begins := [0.0, 50.0, 95.0]
 	var ends := [50.0, 95.0, 0.0]
 	for i in range(names.size()):
@@ -35,11 +35,20 @@ func _run() -> void:
 			if mesh == null:
 				_check(false, "%s missing mesh" % names[i])
 				continue
+			_check(instance.custom_aabb.encloses(mesh.get_aabb()), "%s outside shared visibility bounds" % names[i])
+			_check(mesh.get_aabb().position.y < 0.0 and mesh.get_aabb().end.y > 19.8,
+				"%s missing foundation or roof cross" % names[i])
 			var triangles := 0
 			for surface in range(mesh.get_surface_count()):
 				var arrays := mesh.surface_get_arrays(surface)
 				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+				_check(uv.size() == vertices.size(), "%s incomplete atlas mapping" % names[i])
+				for coord in uv:
+					if coord.x < 0 or coord.x > 1 or coord.y < 0 or coord.y > 1:
+						_check(false, "%s has UVs outside the sheet" % names[i])
+						break
 				triangles += int((indices.size() if not indices.is_empty() else vertices.size()) / 3.0)
 			_check(triangles > 0 and triangles <= limits[i], "%s triangle budget exceeded: %d" % [names[i], triangles])
 			_check(mesh.get_surface_count() == 1, "%s should use one surface" % names[i])
@@ -66,6 +75,7 @@ func _check_exterior() -> void:
 	var exterior := scene.instantiate()
 	root.add_child(exterior)
 	current_scene = exterior
+	_check(not exterior.get_node("JvariGrounds/RecessedChurchThreshold").visible, "Legacy scan repair hidden")
 	var player := exterior.get_node("Xizane") as CharacterBody3D
 	var camera_rig := player.get_node("CameraRig")
 	var camera := camera_rig.get_node("Pitch/SpringArm3D/Camera3D") as Camera3D

@@ -79,10 +79,10 @@ func _refresh() -> void:
 	source_url.text = JVARI_SOURCE_URL if jvari_preview else SOURCE_URL
 	license_heading.text = tr("License: CC BY 4.0")
 	license_url.text = LICENSE_URL
-	changes.text = tr("Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized and restyled, approximate stone infill and plain cross added.") if jvari_preview else tr("Modified for The Mountain Remembers: cropped, simplified, historically cleaned and restyled; scan-traced enclosure approximated.")
+	changes.text = tr("Jvari exterior rebuilt from scan proportions for The Mountain Remembers. Stonework, roofs, doors and reliefs are artistic interpretations.") if jvari_preview else tr("Modified for The Mountain Remembers: cropped, simplified, historically cleaned and restyled; scan-traced enclosure approximated.")
 	if include_both_landmarks:
 		model_title.text += "   /   " + tr("Jvari Monastery, Mtskheta, Georgia")
 		creator.text = tr("Original model by %s") % (CREATOR + "   /   " + JVARI_CREATOR)
 		source_url.text = SOURCE_URL + "\n" + JVARI_SOURCE_URL
-		changes.text += "\n" + tr("Modified for The Mountain Remembers: exterior cropped, meshes simplified, atlas optimized and restyled, approximate stone infill and plain cross added.")
+		changes.text += "\n" + tr("Jvari exterior rebuilt from scan proportions for The Mountain Remembers. Stonework, roofs, doors and reliefs are artistic interpretations.")
 	hint.text = tr("F9 hides this panel")

@@ -22,6 +22,9 @@ directional_shadow_max_distance = 60.0
 
 [node name="JvariGrounds" parent="." instance=ExtResource("5_grounds")]
 
+[node name="RecessedChurchThreshold" parent="JvariGrounds" index="5"]
+visible = false
+
 [node name="Jvari" parent="." instance=ExtResource("1_jvari")]
 
 [node name="Xizane" parent="." instance=ExtResource("2_player")]
@@ -36,4 +39,5 @@ far = 570.0
 [node name="AssetCredits" parent="." instance=ExtResource("4_credits")]
 jvari_preview = true
 
+[editable path="JvariGrounds"]
 [editable path="Xizane"]
