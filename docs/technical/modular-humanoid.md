@@ -120,6 +120,16 @@ The probes reject steep faces and surfaces more than 22 cm from the expected slo
 
 Acceleration and turning drive torso lean. The leading leg follows the stride at takeoff, downward velocity changes the airborne pose, and landing compression scales with fall speed. Reset and teleport clear these values. NPCs use their existing clips. Run `godot --headless --path . --script res://tests/xizane_motion_smoke.gd` to check stride contact, boot clearance, landing recovery and pivot speed.
 
+### Standing turns and balance
+
+With movement controls active, stop and orbit the camera at least 55° away from Xizane’s facing. His head leads, his shoulders follow and each boot takes a short step. Small camera corrections leave the feet still. Set `pivot_threshold_degrees` on Xizane’s VisualRoot to zero for unrestricted idle orbit. A change of view while stationary triggers the turn, so stopping after walking backward does not turn him around automatically.
+
+`actors/player/appearance/standing_turn.gd` splits large rotations into pairs of steps of at most 60° per pair. Each boot samples along its own heading. The support foot holds its position as the hips move over it. Starting to walk interrupts the turn immediately, with an 80 ms fade of the remaining pose. Teleporting clears the turn.
+
+On a slope, hip position and knee bend respond to the filtered incline. The hips move forward uphill and back downhill. The upper body leans into climbs and the head angles toward the descending path. The contact solver still uses six rays and the collision body keeps its original movement rules.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/xizane_balance_smoke.gd` to check turns in both directions, support contact, posture, weight transfer and interruption.
+
 ## Authoring convention
 
 - One Godot unit represents one meter. Feet start at local Y = 0, up is +Y, and the character faces -Z.

@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Player input, actions, and presentation around the movement component.
 
 const CameraController = preload("res://actors/player/third_person_camera.gd")
-const HumanoidVisual = preload("res://actors/humanoid/humanoid_visual.gd")
+const XizaneMotion = preload("res://actors/player/appearance/xizane_motion.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
 const ShieldDefinition = preload("res://data/shield_definition.gd")
 const WeaponDefinition = preload("res://data/weapon_definition.gd")
@@ -35,7 +35,7 @@ const CYCLE_ACTIONS := {
 @export_range(1.0, 25.0) var turn_speed: float = 12.0
 @export var recovery_height: float = -20.0
 
-@onready var visual_root: HumanoidVisual = $VisualRoot
+@onready var visual_root: XizaneMotion = $VisualRoot
 @onready var camera_rig: CameraController = $CameraRig
 @onready var equipment: EquipmentComponent = $EquipmentComponent
 @onready var stats: PlayerStats = $PlayerStats
@@ -112,6 +112,9 @@ func _physics_process(delta: float) -> void:
 		stats.update_stamina(delta, movement.state == CharacterMovement.State.RUNNING, sprint_requested)
 	if movement_enabled:
 		_turn_toward_travel(real_motion, travel_speed, direction, delta)
+	var can_pivot := movement_enabled and movement.is_grounded() and direction.is_zero_approx() \
+			and travel_speed < .025 and stats.health > 0.0
+	visual_root.update_standing_turn(camera_rig.global_rotation.y - global_rotation.y, can_pivot, delta)
 	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, stats.guarding)
 	if sword_attack.is_attacking():
 		visual_root.apply_sword_attack_pose(sword_attack.get_pose())

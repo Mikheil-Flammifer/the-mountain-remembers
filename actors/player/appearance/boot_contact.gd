@@ -14,6 +14,7 @@ var _planted := false
 var _offset := Vector2.ZERO
 var orientation := Quaternion.IDENTITY
 var _normal := Vector3.UP
+var _world_normal := Vector3.UP
 var _ground := 0.0
 var _has_support := false
 var _query := PhysicsRayQueryParameters3D.new()
@@ -97,7 +98,9 @@ func sample(space: PhysicsDirectSpaceState3D, frame: Transform3D, floor_normal: 
 			elif rise < 0.0:
 				normal = other
 		var smooth := Damping.weight(32.0, delta) if _has_support else 1.0
-		normal = _normal.lerp(normal, smooth).normalized()
+		# Filter in a common frame as the boots change heading independently.
+		var previous := frame.basis.transposed() * _world_normal
+		normal = previous.lerp(normal, smooth).normalized()
 		ground = -INF
 		if not toe.is_empty():
 			ground = toe.position.y - origin.y + toe_z * normal.z / normal.y
@@ -114,6 +117,7 @@ func sample(space: PhysicsDirectSpaceState3D, frame: Transform3D, floor_normal: 
 	if _ground - ground > .055:
 		ground = maxf(ground, _ground - 3.5 * delta)
 	_normal = normal
+	_world_normal = frame.basis * normal
 	_ground = ground
 	_has_support = supported
 
