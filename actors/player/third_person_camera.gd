@@ -255,10 +255,6 @@ func _on_modal_gate_released() -> void:
 	events.modal_controls_changed.emit(false)
 
 
-func look_pitch_offset() -> float:
-	return pitch_pivot.rotation.x - _initial_pitch
-
-
 func movement_direction(input_vector: Vector2) -> Vector3:
 	# Camera pitch must not reduce movement speed or push the actor into the floor.
 	var forward := -global_basis.z

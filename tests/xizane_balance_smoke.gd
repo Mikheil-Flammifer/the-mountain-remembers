@@ -25,64 +25,35 @@ func _run() -> void:
 		root.add_child(actor)
 		actor.camera_rig.capture_mouse()
 		await _ticks(48)
-		await _pivot(actor, ground.global_basis.y, 1.0)
-		await _pivot(actor, ground.global_basis.y, -1.0)
+		await _orbit(actor, ground.global_basis.y, 1.0)
+		await _orbit(actor, ground.global_basis.y, -1.0)
 		await _walk(actor, slope)
 		if slope == 0.0:
-			await _interrupt(actor)
+			await _movement_turn(actor)
 		actor.queue_free()
 		ground.queue_free()
 		await physics_frame
 	if not _failed:
-		print("PASS: standing steps, head lead, weight transfer and grade response")
+		print("PASS: free camera orbit, movement-only facing, weight transfer and grade response")
 	quit(1 if _failed else 0)
 
 
-func _pivot(actor: Player, normal: Vector3, sign_yaw: float) -> void:
+func _orbit(actor: Player, normal: Vector3, sign_yaw: float) -> void:
 	var start := actor.position
 	var rig := actor.visual_root.skeleton
 	var yaw := actor.visual_root.rotation.y
-	actor.camera_rig.rotation.y = yaw + sign_yaw * .5
-	await _ticks(10)
-	_check(absf(angle_difference(yaw, actor.visual_root.rotation.y)) < .001, "Small camera movement rotated the player")
-	actor.camera_rig.rotation.y = yaw + sign_yaw * PI * .5
-	var peak := [0.0, 0.0]
-	var support_gap := 0.0
-	var slide := 0.0
-	var previous := [Vector3.ZERO, Vector3.ZERO]
-	var planted := [false, false]
-	var weighted := [false, false]
-	var led := false
-	for tick in 64:
+	var feet := [_bone(rig, &"left_foot"), _bone(rig, &"right_foot")]
+	var worst := 0.0
+	for tick in 96:
+		actor.camera_rig.rotation.y = yaw + sign_yaw * TAU * minf(1.0, tick / 72.0)
 		await physics_frame
-		var chest := _bone(rig, &"chest").basis.get_euler().y
-		var head := _bone(rig, &"head").basis.get_euler().y
-		var hips := _bone(rig, &"pelvis")
-		if sign_yaw * angle_difference(chest, head) > .04 and sign_yaw * angle_difference(hips.basis.get_euler().y, chest) > .035:
-			led = true
-		var nearest := INF
+		_check(absf(angle_difference(yaw, actor.visual_root.rotation.y)) < .001, "Camera orbit changed idle facing")
 		for side in 2:
 			var pose := _bone(rig, &"left_foot" if side == 0 else &"right_foot")
+			worst = maxf(worst, pose.origin.distance_to(feet[side].origin))
 			var center := pose * Vector3(0, -.12, -.056)
-			var gap := normal.dot(center)
-			nearest = minf(nearest, gap)
-			peak[side] = maxf(peak[side], gap)
-			var loaded := absf(gap) < .001
-			if loaded and planted[side]:
-				slide = maxf(slide, center.distance_to(previous[side]))
-			previous[side] = center
-			planted[side] = loaded
-			var shift := rig.get_bone_global_pose(rig.find_bone(&"pelvis")).origin.x
-			if gap > .035 and shift * (1.0 if side == 0 else -1.0) > .022:
-				weighted[side] = true
-		support_gap = maxf(support_gap, absf(nearest))
-	print("Turn ", sign_yaw, " lift ", peak, " worst support gap ", support_gap, " slide ", slide)
-	_check(led, "Head and shoulders must lead hip rotation")
-	_check(weighted[0] and weighted[1], "Weight must move off the swinging leg")
-	_check(peak[0] > .04 and peak[1] > .04 and support_gap < .004, "Alternate feet with one boot grounded")
-	_check(slide < .004, "Support foot slips during pivot")
-	_check(actor.position.distance_to(start) < .003, "Stationary turn displaced collision body")
-	_check(absf(angle_difference(actor.visual_root.rotation.y, actor.camera_rig.rotation.y)) < .01, "Turn did not finish")
+			_check(absf(normal.dot(center)) < .004, "Camera orbit lifted a boot")
+	_check(worst < .002 and actor.position.distance_to(start) < .002, "Camera orbit moved the stance")
 
 
 func _walk(actor: Player, slope: float) -> void:
@@ -110,32 +81,29 @@ func _walk(actor: Player, slope: float) -> void:
 	Input.action_release("move_forward")
 
 
-func _interrupt(actor: Player) -> void:
+func _movement_turn(actor: Player) -> void:
 	actor.place_at(Vector3.UP * .02, 0.0)
 	await _ticks(25)
-	actor.camera_rig.rotation.y = 1.5
-	await _ticks(8)
-	var partial := actor.visual_root.rotation.y
-	_check(partial > .01, "Turn should be in progress")
-	actor.camera_rig.release_mouse()
-	await _ticks(16)
-	_check(absf(actor.visual_root.rotation.y - partial) < .001, "Released controls continued turning")
-	actor.camera_rig.capture_mouse()
-	await _ticks(16)
-	_check(absf(actor.visual_root.rotation.y - partial) < .001, "Old turn resumed on recapture")
-	actor.camera_rig.rotation.y = -1.4
-	await _ticks(8)
-	var origin := actor.position
+	actor.camera_rig.rotation.y = PI * .5
+	await _ticks(65)
+	_check(absf(actor.visual_root.rotation.y) < .001, "Idle camera turn changed facing")
 	Input.action_press("move_forward")
-	await _ticks(12)
+	var last := 0.0
+	for tick in 32:
+		await physics_frame
+		var yaw := actor.visual_root.rotation.y
+		_check(absf(angle_difference(last, yaw)) < deg_to_rad(10.01), "Movement turn snapped")
+		last = yaw
+	_check(absf(angle_difference(last, PI * .5)) < .02, "Player did not face actual travel")
 	Input.action_release("move_forward")
-	_check(actor.position.distance_to(origin) > .1, "Turn blocked new movement")
-	await _ticks(36)
-	actor.camera_rig.rotation.y = .6
-	await _ticks(8)
+	actor.camera_rig.rotation.y = -1.4
+	await _ticks(52)
+	_check(absf(angle_difference(last, actor.visual_root.rotation.y)) < .001, "Facing changed after release")
+	actor._turn_toward_travel(Vector3.ZERO, 0.0, Vector3.BACK, 1.0 / 60.0)
+	_check(absf(angle_difference(last, actor.visual_root.rotation.y)) < .001, "Blocked movement turned the player")
 	actor.place_at(Vector3.UP * .02, -2.2)
 	await _ticks(30)
-	_check(absf(angle_difference(actor.visual_root.rotation.y, -2.2)) < .001, "Turn persisted after teleport")
+	_check(absf(angle_difference(actor.visual_root.rotation.y, -2.2)) < .001, "Teleport facing was lost")
 
 
 func _bone(rig: Skeleton3D, bone: StringName) -> Transform3D:

@@ -6,12 +6,8 @@ const THIGH := 0.43
 const SHIN := 0.39
 const Boot = preload("res://actors/player/appearance/boot_contact.gd")
 const UpperBodyMotion = preload("res://actors/player/appearance/upper_body_motion.gd")
-const StandingTurn = preload("res://actors/player/appearance/standing_turn.gd")
 const HIP := 0.94
 const LAND_TIME := 0.26
-
-## Set to zero to retain unrestricted idle camera orbit.
-@export_range(0.0, 180.0, 1.0) var pivot_threshold_degrees := 55.0
 
 @onready var _hips := skeleton.find_bone(&"pelvis")
 @onready var _chest := skeleton.find_bone(&"chest")
@@ -22,7 +18,6 @@ const LAND_TIME := 0.26
 
 @onready var _body := get_parent() as CharacterBody3D
 var upper_body := UpperBodyMotion.new()
-var _pivot := StandingTurn.new()
 var _left_boot := Boot.new()
 var _right_boot := Boot.new()
 var _hip_lowering := 0.0
@@ -66,17 +61,9 @@ func reset_motion() -> void:
 	_lean = 0.0
 	_grade = 0.0
 	_cross_grade = 0.0
-	_pivot.reset()
 	_left_leads = true
 	_in_air = false
 	_breath = 0.0
-
-
-func update_standing_turn(view_yaw: float, allowed: bool, delta: float) -> void:
-	if not allowed or pivot_threshold_degrees <= 0.0 or locomotion_blend > .12:
-		_pivot.settle(delta)
-		return
-	rotation.y = _pivot.advance(rotation.y, view_yaw, deg_to_rad(pivot_threshold_degrees), delta)
 
 
 ## Critically damped speed blend. Keep gait phase independent of blend weight,
@@ -144,22 +131,18 @@ func _apply_motion_detail(delta: float) -> void:
 	# Movement along local -Z is forward. Bring the hips over the uphill
 	# leg and sit farther back on descents, flexing the loaded knee.
 	var load := -cos(TAU * (_phase - contact * .5))
-	var sway := load * lerpf(.037, .023, run) * pace + _pivot.shift
+	var sway := load * lerpf(.037, .023, run) * pace
 	sway -= _cross_grade * .032
 	var fore_aft := (downhill * .065 - climb * .045) * pace
 	var flex := (climb * .025 + downhill * (.060 + .024 * support)) * pace
-	var height := HIP - drop - land * .072 - flex - absf(_pivot.shift) * .40
-	if _pivot.active and space != null:
-		_pivot_foot(_left_boot, -.11, sway, floor_normal, space, delta)
-		_pivot_foot(_right_boot, .11, sway, floor_normal, space, delta)
-	else:
-		_target(_left_boot, _phase, contact, pace, run, -.11, space, floor_normal, delta)
-		_target(_right_boot, fposmod(_phase + .5, 1.0), contact, pace, run, .11, space, floor_normal, delta)
-		# Foot targets are in rig space. Translate to each moving hip socket.
-		_left_boot.lateral -= sway
-		_right_boot.lateral -= sway
-		_left_boot.ankle.x -= fore_aft
-		_right_boot.ankle.x -= fore_aft
+	var height := HIP - drop - land * .072 - flex
+	_target(_left_boot, _phase, contact, pace, run, -.11, space, floor_normal, delta)
+	_target(_right_boot, fposmod(_phase + .5, 1.0), contact, pace, run, .11, space, floor_normal, delta)
+	# Foot targets are in rig space. Translate to each moving hip socket.
+	_left_boot.lateral -= sway
+	_right_boot.lateral -= sway
+	_left_boot.ankle.x -= fore_aft
+	_right_boot.ankle.x -= fore_aft
 	# Both legs share a single pelvis. Lower it before solving either leg,
 	# then recover gradually as the trailing boot leaves support.
 	# A small bend keeps the knee away from full extension during support.
@@ -183,8 +166,8 @@ func _apply_motion_detail(delta: float) -> void:
 	pitch += downhill * (.045 + .15 * pace)
 	_breath = fposmod(_breath + delta * TAU / 2.4, TAU)
 	pitch += .012 * (1.0 - pace) * sin(_breath)
-	_pose(_chest, Vector3(pitch, twist + .10 * _turn + _pivot.chest, bank), Vector3(-.10 + .08 * descent, .04, 0))
-	_pose(_head, Vector3(-pitch * .65 - .16 * downhill * pace, -.68 * twist + .12 * _turn + _pivot.head, -.72 * bank), Vector3(.055 - .12 * descent, 0, 0))
+	_pose(_chest, Vector3(pitch, twist + .10 * _turn, bank), Vector3(-.10 + .08 * descent, .04, 0))
+	_pose(_head, Vector3(-pitch * .65 - .16 * downhill * pace, -.68 * twist + .12 * _turn, -.72 * bank), Vector3(.055 - .12 * descent, 0, 0))
 	# Distribute attention over the neck and head, retaining the turn lead.
 	_add_rotation(_neck, upper_body.gaze * .30)
 	_add_rotation(_head, upper_body.gaze * .70)
@@ -227,21 +210,6 @@ func _landing(delta: float) -> float:
 	_land_time = minf(_land_time + delta, LAND_TIME)
 	var t := _land_time / LAND_TIME
 	return _impact * smoothstep(0.0, .28, t) * (1.0 - smoothstep(.28, 1.0, t))
-
-
-func _pivot_foot(boot: Boot, side: float, sway: float, normal: Vector3,
-		space: PhysicsDirectSpaceState3D, delta: float) -> void:
-	var step := _pivot.foot(side < 0.0)
-	var turn := Basis(Vector3.UP, step.x)
-	var frame := Transform3D(global_basis * turn, global_position)
-	# Probe along this boot's heading, including when the body has already
-	# turned away from the planted foot. Reuse the normal gait's six rays.
-	boot.release()
-	boot.sample(space, frame, turn.transposed() * normal, cos(_body.floor_max_angle) - .001, delta, side, 0.0)
-	var ankle := turn.x * side
-	boot.lateral = ankle.x - side - sway
-	boot.place(ankle.z, 0.0, step.y)
-	boot.orientation = turn.get_rotation_quaternion() * boot.orientation
 
 
 func _target(boot: Boot, phase: float, contact: float, pace: float, run: float, x: float,

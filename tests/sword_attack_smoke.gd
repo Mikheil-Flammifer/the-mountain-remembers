@@ -61,6 +61,8 @@ func _run() -> void:
 	await _ticks(4)
 
 	_stats.stamina = 100.0
+	# Looking to the side must not redirect a strike away from the target.
+	_player.get_node("CameraRig").rotation.y = PI * .5
 	_set_attack(true)
 	await _ticks(3)
 	_check(is_equal_approx(_stats.stamina, 100.0 - CURVED.stamina_cost), "Starting a swing spends the equipped sword's stamina cost.")

@@ -113,55 +113,43 @@ func _physics_process(delta: float) -> void:
 	var travel_speed := real_motion.length()
 	if not jumped and not started_attack:
 		stats.update_stamina(delta, movement.state == CharacterMovement.State.RUNNING, sprint_requested)
+	var turn_lead := 0.0
 	if movement_enabled:
-		_turn_toward_travel(real_motion, travel_speed, direction, delta)
-	var can_pivot := movement_enabled and movement.is_grounded() and direction.is_zero_approx() \
-			and travel_speed < .025 and stats.health > 0.0
-	visual_root.update_standing_turn(camera_rig.global_rotation.y - global_rotation.y, can_pivot, delta)
-	_update_attention(delta, controls_active and stats.health > 0.0)
+		turn_lead = _turn_toward_travel(real_motion, travel_speed, direction, delta)
+	_update_attention(delta, controls_active and stats.health > 0.0, turn_lead)
 	visual_root.upper_body.set_combat(stats.guarding, sword_attack.is_attacking())
 	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, stats.guarding)
 	if sword_attack.is_attacking():
 		visual_root.apply_sword_attack_pose(sword_attack.get_pose())
 
 
-func _update_attention(delta: float, active: bool) -> void:
+func _update_attention(delta: float, active: bool, turn_lead: float) -> void:
 	var focus := Vector3.ZERO
-	var look_yaw := 0.0
-	var look_pitch := 0.0
-	if active and not sword_attack.is_attacking():
-		look_yaw = angle_difference(visual_root.global_rotation.y, camera_rig.global_rotation.y)
-		look_pitch = camera_rig.look_pitch_offset()
+	if active and combat.state == Combat.State.FREE:
 		var target := interaction.get_current_target()
-		if not stats.guarding and target != null and target.is_available():
+		if target != null and target.is_available():
 			var point := target.get_focus_position() + target.global_basis * target.gaze_offset
 			focus = visual_root.to_local(point) - Vector3.UP * 1.65
-	visual_root.upper_body.look(look_yaw, look_pitch, focus, clampf(visual_root.locomotion_blend / walk_speed, 0.0, 1.0), delta)
+	var pace := clampf(visual_root.locomotion_blend / walk_speed, 0.0, 1.0)
+	visual_root.upper_body.look(turn_lead, focus, pace, delta)
 
 
-func _turn_toward_travel(travel: Vector3, speed: float, intent: Vector3, delta: float) -> void:
-	var facing := travel if speed > 0.15 else intent
-	if facing.is_zero_approx():
-		return
-	# Lead a reversal while braking, before velocity crosses zero.
-	if movement.is_grounded() and intent.dot(travel) < -0.5 * speed:
-		facing = intent
+## Only deliberate, collision-resolved travel changes facing. Return the
+## remaining angle so the gaze can lead a moving turn by a few degrees.
+func _turn_toward_travel(travel: Vector3, speed: float, intent: Vector3, delta: float) -> float:
+	if intent.is_zero_approx() or speed < .025:
+		return 0.0
 	var yaw := visual_root.rotation.y
-	var error := angle_difference(yaw, _facing_yaw(facing))
-	var step := error * Damping.weight(turn_speed, delta)
-	# Limit the first frame of a sharp pivot. Keep small steering corrections responsive.
-	var limit := deg_to_rad(720.0) * delta
-	visual_root.rotation.y = wrapf(yaw + clampf(step, -limit, limit), -PI, PI)
+	var error := angle_difference(yaw, _facing_yaw(travel))
+	var limit := deg_to_rad(600.0) * lerpf(.35, 1.0, smoothstep(0.0, 1.6, speed)) * delta
+	var step := clampf(error * Damping.weight(turn_speed, delta), -limit, limit)
+	visual_root.rotation.y = wrapf(yaw + step, -PI, PI)
+	return error - step
 
 
 func _start_sword_attack() -> bool:
 	var weapon := equipment.get_equipped_item(&"right_hand") as WeaponDefinition
-	var forward := camera_rig.movement_direction(Vector2(0.0, -1.0))
-	if not combat.try_attack(self, movement.is_grounded(), weapon, forward):
-		return false
-	if sword_attack.is_attacking():
-		visual_root.rotation.y = _facing_yaw(forward)
-	return true
+	return combat.try_attack(self, movement.is_grounded(), weapon, -visual_root.global_basis.z)
 
 
 func _facing_yaw(direction: Vector3) -> float:

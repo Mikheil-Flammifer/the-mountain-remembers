@@ -120,19 +120,17 @@ The probes reject steep faces and surfaces more than 22 cm from the expected slo
 
 Acceleration and turning drive torso lean. The leading leg follows the stride at takeoff, downward velocity changes the airborne pose, and landing compression scales with fall speed. Reset and teleport clear these values. NPCs use their existing clips. Run `godot --headless --path . --script res://tests/xizane_motion_smoke.gd` to check stride contact, boot clearance, landing recovery and pivot speed.
 
-### Standing turns and balance
+### Free camera orbit and movement turns
 
-With movement controls active, stop and orbit the camera at least 55° away from Xizane’s facing. His head leads, his shoulders follow and each boot takes a short step. Small camera corrections leave the feet still. Set `pivot_threshold_degrees` on Xizane’s VisualRoot to zero for unrestricted idle orbit. A change of view while stationary triggers the turn, so stopping after walking backward does not turn him around automatically.
-
-`actors/player/appearance/standing_turn.gd` splits large rotations into pairs of steps of at most 60° per pair. Each boot samples along its own heading. The support foot holds its position as the hips move over it. Starting to walk interrupts the turn immediately, with an 80 ms fade of the remaining pose. Teleporting clears the turn.
+Orbiting the camera while standing leaves Xizane's facing and feet unchanged. Movement input remains camera-relative. He turns smoothly toward the actual direction of travel after collision, with a slower turn on the first steps. Releasing movement or pushing into an obstacle without travelling leaves his facing alone. Sword strikes follow his visible facing even when the camera is off to one side.
 
 On a slope, hip position and knee bend respond to the filtered incline. The hips move forward uphill and back downhill. The upper body leans into climbs and the head angles toward the descending path. The contact solver still uses six rays and the collision body keeps its original movement rules.
 
-Run `godot --headless --fixed-fps 60 --script res://tests/xizane_balance_smoke.gd` to check turns in both directions, support contact, posture, weight transfer and interruption.
+Run `godot --headless --fixed-fps 60 --script res://tests/xizane_balance_smoke.gd` to check full camera orbits in both directions, movement turns, foot contact, posture and weight transfer.
 
 ### Head direction and carried equipment
 
-Xizane's visual owns `actors/player/appearance/upper_body_motion.gd`. Small camera orbits steer the neck and head together. The neutral camera pitch is the reference, and rear-facing camera angles fade the glance out. While moving slowly Xizane can glance at the current visible interaction target. Set its local `gaze_offset` to aim above a prompt, for example at an NPC's face. This uses the existing target selection without additional visibility rays. The rig has fixed eyes.
+Xizane's visual owns `actors/player/appearance/upper_body_motion.gd`. The neck and head lead a movement turn by up to six degrees. Camera angles do not steer the head. While moving slowly Xizane can glance at the current visible interaction target. Set its local `gaze_offset` to aim above a prompt, for example at an NPC's face. This uses the existing target selection without additional visibility rays. The rig has fixed eyes.
 
 The arm and wrist offsets follow changes in swing, speed, facing and landing compression. The upper body reads weapon and shield weight when equipment changes. Grip sockets remain attached to the hands. Guard takes priority over shield motion, and sword attacks take priority over sword motion. Reset and teleport clear the offsets. These adjustments leave stamina costs and combat collision unchanged.
 

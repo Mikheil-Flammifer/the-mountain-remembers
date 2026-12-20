@@ -38,12 +38,11 @@ func _load_factor(mass: float, reference: float) -> float:
 	return clampf(sqrt(mass / reference), .75, 1.25) if is_finite(mass) and mass > 0.0 else 1.0
 
 
-## Follow nearby objects only in the forward cone. Fade out on rear views
-## so crossing the camera's +/-PI seam never whips the head around.
-func look(view_yaw: float, view_pitch: float, focus: Vector3, pace: float, delta: float) -> void:
-	var forward := 1.0 - smoothstep(1.05, 1.85, absf(view_yaw))
-	var yaw := view_yaw * .29 * forward * (1.0 - .60 * pace)
-	var pitch := view_pitch * .14 * forward
+## A short glance into a moving turn. Idle attention comes from nearby
+## interaction targets, independent of the camera's orbit angles.
+func look(turn_lead: float, focus: Vector3, pace: float, delta: float) -> void:
+	var yaw := clampf(turn_lead * .18, -.105, .105)
+	var pitch := 0.0
 	if focus.z < -.25:
 		var bearing := atan2(-focus.x, -focus.z)
 		var interest := (1.0 - pace) * (1.0 - smoothstep(.55, 1.15, absf(bearing)))
