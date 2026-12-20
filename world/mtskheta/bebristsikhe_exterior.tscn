@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environments/bebristsikhe/bebristsikhe.tscn" id="1_fort"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="3_sun"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Day"]
+sky_top_color = Color(0.24, 0.44, 0.64, 1)
+sky_horizon_color = Color(0.84, 0.83, 0.74, 1)
+ground_horizon_color = Color(0.84, 0.83, 0.74, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Day")
+
+[sub_resource type="Environment" id="Light"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.94, 0.94, 1, 1)
+ambient_light_energy = 0.46
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+frequency = 0.025
+
+[sub_resource type="Gradient" id="Soil"]
+colors = PackedColorArray(0.32, 0.31, 0.19, 1, 0.67, 0.56, 0.38, 1)
+
+[sub_resource type="NoiseTexture2D" id="Earth"]
+seamless = true
+noise = SubResource("Noise")
+color_ramp = SubResource("Soil")
+
+[sub_resource type="StandardMaterial3D" id="Surface"]
+albedo_texture = SubResource("Earth")
+uv1_scale = Vector3(22, 22, 1)
+
+[sub_resource type="PlaneMesh" id="Plane"]
+material = SubResource("Surface")
+size = Vector2(500, 500)
+
+[sub_resource type="WorldBoundaryShape3D" id="Floor"]
+
+[node name="BebristsikheExterior" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Light")
+
+[node name="Sun" parent="." instance=ExtResource("3_sun")]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Surface" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Plane")
+cast_shadow = 0
+
+[node name="Floor" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Floor")
+
+[node name="Bebristsikhe" parent="." instance=ExtResource("1_fort")]
+
+[node name="Xizane" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 0.12, 48)
+
+[node name="Pitch" parent="Xizane/CameraRig" index="0"]
+rotation_degrees = Vector3(5, 0, 0)
+
+[editable path="Xizane"]

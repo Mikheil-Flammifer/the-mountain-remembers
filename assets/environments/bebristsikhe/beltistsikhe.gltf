@@ -1,0 +1,216 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "The Mountain Remembers / Beltistsikhe",
+    "copyright": "Adapted from Bebristsikhe by bumbeishvili, CC BY 4.0"
+  },
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Citadel"
+    },
+    {
+      "mesh": 1,
+      "name": "Skyline"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Citadel",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "COLOR_0": 3
+          },
+          "indices": 4
+        }
+      ]
+    },
+    {
+      "name": "Skyline",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TEXCOORD_0": 7,
+            "COLOR_0": 8
+          },
+          "indices": 9
+        }
+      ]
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0,
+        1
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "beltistsikhe.bin",
+      "byteLength": 1793760
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 378072
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 378072,
+      "byteLength": 378072
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 756144,
+      "byteLength": 252048
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1008192,
+      "byteLength": 504096
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1512288,
+      "byteLength": 94560
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1606848,
+      "byteLength": 43992
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1650840,
+      "byteLength": 43992
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1694832,
+      "byteLength": 29328
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1724160,
+      "byteLength": 58656
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1782816,
+      "byteLength": 10944
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "count": 31506,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -27.37656593322754,
+        -1.2000000476837158,
+        -26.37246322631836
+      ],
+      "max": [
+        25.763202667236328,
+        18.1299991607666,
+        31.423952102661133
+      ]
+    },
+    {
+      "bufferView": 1,
+      "count": 31506,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "count": 31506,
+      "type": "VEC2",
+      "componentType": 5126
+    },
+    {
+      "bufferView": 3,
+      "count": 31506,
+      "type": "VEC4",
+      "componentType": 5126
+    },
+    {
+      "bufferView": 4,
+      "count": 47280,
+      "type": "SCALAR",
+      "componentType": 5123
+    },
+    {
+      "bufferView": 5,
+      "count": 3666,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -27.262100219726562,
+        -1.2000000476837158,
+        -26.2584171295166
+      ],
+      "max": [
+        25.701017379760742,
+        18.1299991607666,
+        31.31024932861328
+      ]
+    },
+    {
+      "bufferView": 6,
+      "count": 3666,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 7,
+      "count": 3666,
+      "type": "VEC2",
+      "componentType": 5126
+    },
+    {
+      "bufferView": 8,
+      "count": 3666,
+      "type": "VEC4",
+      "componentType": 5126
+    },
+    {
+      "bufferView": 9,
+      "count": 5472,
+      "type": "SCALAR",
+      "componentType": 5123
+    }
+  ]
+}
