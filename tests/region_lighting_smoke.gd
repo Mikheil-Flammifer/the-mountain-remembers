@@ -57,8 +57,13 @@ func _check_sun_render_profiles() -> void:
 func _check_profile(region: RegionDefinition, ambient_color: Color, ambient_energy: float, fog_color: Color,
 		fog_depth: Vector2, ssil_intensity: float, mountain_fog: bool = false) -> void:
 	var label := region.resource_path.get_file()
-	_check(region.sky != null and region.sky.resource_path == "res://world/lighting/kartli_sky.tres",
-		"%s uses the Kartli panorama." % label)
+	var expected_sky := "res://world/lighting/jvari_sky.tres" if region == JVARI_REGION else "res://world/lighting/kartli_sky.tres"
+	_check(region.sky != null and region.sky.resource_path == expected_sky, "%s has its assigned sky." % label)
+	if region == JVARI_REGION and region.sky != null:
+		var material := region.sky.sky_material as ShaderMaterial
+		_check(material != null and material.get_shader_parameter("show_jvari_horizon") == true
+			and material.get_shader_parameter("horizon") == preload("res://world/terrain/jvari_ridges.webp"),
+			"Jvari preview draws the same mountain range as the playable valley.")
 	_check(region.ambient_light_color.is_equal_approx(ambient_color) and is_equal_approx(region.ambient_light_energy, ambient_energy),
 		"%s retains its ambient palette and energy." % label)
 	_check(region.fog_enabled and region.fog_mode == Environment.FOG_MODE_DEPTH and region.fog_light_color.is_equal_approx(fog_color)

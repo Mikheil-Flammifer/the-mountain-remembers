@@ -1,6 +1,6 @@
 [gd_resource type="Environment" load_steps=3 format=3]
 
-[ext_resource type="Sky" path="res://world/lighting/kartli_sky.tres" id="1"]
+[ext_resource type="Sky" path="res://world/lighting/jvari_sky.tres" id="1"]
 [ext_resource type="Script" path="res://data/region_definition.gd" id="2_region"]
 
 [resource]

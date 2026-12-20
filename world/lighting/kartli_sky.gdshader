@@ -1,4 +1,6 @@
 shader_type sky;
+#include "res://world/lighting/jvari_horizon.gdshaderinc"
+uniform bool show_jvari_horizon = false;
 
 uniform sampler2D cloud_panorama : source_color, filter_linear_mipmap, repeat_enable;
 
@@ -10,5 +12,5 @@ void sky() {
 		float halo = pow(max(alignment, 0.0), 180.0) * 0.18;
 		daylight += LIGHT0_COLOR * (disc * 2.75 + halo);
 	}
-	COLOR = daylight;
+	COLOR = show_jvari_horizon ? jvari_horizon(daylight, EYEDIR, SKY_COORDS.y) : daylight;
 }

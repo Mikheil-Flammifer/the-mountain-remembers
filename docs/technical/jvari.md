@@ -8,13 +8,26 @@
 
 ## View toward Mtskheta
 
-![Two positions on the trail, before on the left and after on the right](../previews/jvari_overlook.webp)
+![Two views toward Mtskheta. Previous skyline on the left, revised ranges on the right](../previews/jvari_skyline.webp)
 
 In F5, the church foundations sit at Y = 257 m and Y = 61 m, about 1,123 m apart horizontally. The requested 196 m rise puts Svetitskhoveli about 9.9° below the horizontal from Jvari. This adjustment belongs to the playable route. The original 16-bit terrain survey is unchanged.
 
 The west slope starts descending at the edge of the terrace. As Xizane approaches the overlook, the camera uses up to 1.5× the normal focal length and moves back proportionally, subject to collision. Turning in place leaves the lens alone. Haze recedes over the valley and returns to its usual settings on the way down.
 
 F6 uses a miniature valley. Its town sits roughly 184 preview units from the parapet, so the three backdrop meshes rise together by 21 units for a drop of about 32 units. This approximates the same viewing angle.
+
+### Distant ridges
+
+F5 and the Jvari preview share a 4096 × 384 transparent panorama. It uses the original JAXA AW3D30 v4.1 export described in the [terrain notes](../../tools/terrain/README.md). The bake projects terrain from an eye height of 659 m, sampling outward to the tile boundary or 52 km. The panorama wraps clockwise from north. The horizontal line through its middle represents eye level.
+
+The game exaggerates the apparent relief to make the mountains read clearly from the trail. The bake multiplies elevation angles by 1.58, lifts the far layers by up to 4.2° and adds small folds and atmospheric shading. These are artistic choices. The background stays fixed as the player moves. Only the nearer hills have parallax. The survey scene keeps its original panorama.
+
+To rebuild, put GDAL's `gdal_translate` on PATH and run these commands from the project root with the original elevation tile.
+
+```powershell
+godot_console --headless --path . --script res://tools/terrain/bake_horizon.gd -- "D:\Terrain\V4_1_45.18_42.26.tif"
+godot_console --headless --path . --import
+```
 
 ## Reconstruction
 

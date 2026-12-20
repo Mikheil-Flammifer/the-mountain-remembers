@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="1_jvari"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
@@ -8,6 +8,20 @@
 [ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
 [ext_resource type="Environment" path="res://data/regions/jvari.tres" id="lighting_environment"]
 [ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari_grounds.scn" id="5_grounds"]
+[ext_resource type="Shader" path="res://world/mtskheta/jvari_foothills.gdshader" id="6_foothills"]
+
+[sub_resource type="FastNoiseLite" id="Brush"]
+frequency = 0.026
+
+[sub_resource type="NoiseTexture2D" id="Grain"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("Brush")
+
+[sub_resource type="ShaderMaterial" id="Foothills"]
+shader = ExtResource("6_foothills")
+shader_parameter/grain = SubResource("Grain")
 
 [node name="JvariExterior" type="Node3D"]
 
@@ -26,6 +40,7 @@ directional_shadow_max_distance = 60.0
 visible = false
 
 [node name="KartliValley" parent="JvariGrounds" index="9"]
+material_override = SubResource("Foothills")
 position = Vector3(0, 21, 0)
 
 [node name="MtkvariAndAragvi" parent="JvariGrounds" index="10"]

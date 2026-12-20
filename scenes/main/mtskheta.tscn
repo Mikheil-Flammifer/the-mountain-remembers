@@ -3,13 +3,15 @@
 [ext_resource type="PackedScene" path="res://scenes/main/main.tscn" id="1_game"]
 [ext_resource type="Script" path="res://world/terrain/valley.gd" id="2_land"]
 [ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="3_jvari"]
-[ext_resource type="Texture2D" path="res://world/terrain/valley_sky.webp" id="4_sky"]
+[ext_resource type="Texture2D" path="res://world/terrain/jvari_ridges.webp" id="4_sky"]
+[ext_resource type="Shader" path="res://world/terrain/atmosphere.gdshader" id="4_air"]
 [ext_resource type="Shader" path="res://world/terrain/river.gdshader" id="5_water"]
 [ext_resource type="Script" path="res://world/terrain/valley_audio.gd" id="6_audio"]
 [ext_resource type="Script" path="res://world/terrain/valley_footsteps.gd" id="7_steps"]
 
-[sub_resource type="PanoramaSkyMaterial" id="Panorama"]
-panorama = ExtResource("4_sky")
+[sub_resource type="ShaderMaterial" id="Panorama"]
+shader = ExtResource("4_air")
+shader_parameter/horizon = ExtResource("4_sky")
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("Panorama")

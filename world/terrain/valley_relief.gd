@@ -45,7 +45,12 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 			# Blend into the distant backdrop beyond the playable corridor.
 			var rim := minf(minf(p.x + 835.0, 1576.0 - p.x), minf(p.y + 825.0, 887.0 - p.y))
 			var backdrop := smoothstep(25.0, 220.0, 235.0 - rim) * smoothstep(60.0, 190.0, trail)
-			heights[i] += backdrop * (72.0 + 45.0 * a + 9.0 * b)
+			var crest_noise := 45.0 * a + 9.0 * b
+			if backdrop > 0.0 and weights[i] < 1.0:
+				# Broad folds at the map edge blend into the painted ranges.
+				var folds := rock.get_noise_2dv(p * 0.25)
+				crest_noise = lerpf(crest_noise, 54.0 * folds - 23.0 * a, backdrop * _outer_weight(col, row))
+			heights[i] += backdrop * (72.0 + crest_noise)
 			if absf(p.y - 70.0) < 25.0 and absf(p.x - 400.0) < 101.0:
 				heights[i] = minf(heights[i], 54.65)
 	_soften_ridges()
@@ -53,6 +58,15 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 	level_site(Vector3(511, 55, 70), Vector2(5, 5), 22.0)
 	level_site(cathedral, Vector2(94, 102), 65.0)
 	level_site(jvari, Vector2(12, 10), 9.0)
+
+
+# Leave a one-cell margin so the tent filter cannot move playable vertices.
+func _outer_weight(col: int, row: int) -> float:
+	var coverage := 0.0
+	for z in range(maxi(0, row - 1), mini(rows, row + 2)):
+		for x in range(maxi(0, col - 1), mini(cols, col + 2)):
+			coverage = maxf(coverage, weights[z * cols + x])
+	return 1.0 - coverage
 
 
 # A single, light tent filter removes sharp changes across adjacent faces.

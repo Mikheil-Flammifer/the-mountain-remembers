@@ -1,0 +1,16 @@
+[gd_resource type="Sky" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://world/lighting/kartli_sky.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://world/lighting/kartli_clouds.webp" id="2"]
+[ext_resource type="Texture2D" path="res://world/terrain/jvari_ridges.webp" id="3"]
+
+[sub_resource type="ShaderMaterial" id="CloudPanorama"]
+shader = ExtResource("1")
+shader_parameter/cloud_panorama = ExtResource("2")
+shader_parameter/show_jvari_horizon = true
+shader_parameter/horizon = ExtResource("3")
+
+[resource]
+radiance_size = 1
+process_mode = 1
+sky_material = SubResource("CloudPanorama")

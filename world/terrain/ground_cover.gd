@@ -50,11 +50,8 @@ func apply(region: Node3D, route: Array) -> Texture2D:
 	var grain := _grain()
 	ground.set_shader_parameter("grain", grain)
 	ground.set_shader_parameter("trail", _route(route))
-	var sky := ShaderMaterial.new()
-	sky.shader = preload("res://world/terrain/atmosphere.gdshader")
+	var sky: ShaderMaterial = region.get_node("WorldEnvironment").environment.sky.sky_material
 	sky.set_shader_parameter("grain", grain)
-	sky.set_shader_parameter("horizon", preload("res://world/terrain/valley_sky.webp"))
-	region.get_node("WorldEnvironment").environment.sky.sky_material = sky
 	var court := region.get_node("CathedralExterior/Ground/Mesh") as MeshInstance3D
 	ground.set_shader_parameter("courtyard", court.material_override.albedo_texture)
 	court.hide()

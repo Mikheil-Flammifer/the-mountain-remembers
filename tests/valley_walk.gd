@@ -32,6 +32,9 @@ func _run() -> void:
 	var normal_length := arm.spring_length
 	var cathedral: Vector3 = game.get_node("CathedralExterior").position
 	var jvari: Vector3 = game.get_node("Jvari").position
+	if not _has_skyline(air, cathedral - jvari):
+		_fail("Missing elevated ranges across the Jvari overlook")
+		return
 	if not is_equal_approx(jvari.y - cathedral.y, 196.0):
 		_fail("Expected a 196 m rise from Svetitskhoveli to Jvari")
 		return
@@ -103,6 +106,23 @@ func _run() -> void:
 	await preload("res://tests/valley_test_cleanup.gd").unload(game)
 	print("Verified F5 spawn, river recovery, traversal, 196 m rise, sightlines and camera framing.")
 	quit(0)
+
+
+func _has_skyline(air: Environment, toward_town: Vector3) -> bool:
+	var sky := air.sky.sky_material as ShaderMaterial
+	var strip := sky.get_shader_parameter("horizon") as Texture2D if sky else null
+	if strip == null:
+		return false
+	var image := strip.get_image()
+	var pixels := image.get_width() / 360.0
+	var bearing := fposmod(rad_to_deg(atan2(toward_town.x, -toward_town.z)), 360.0)
+	# Check the high flanks, the river saddle and the line through the cathedral.
+	for sample in [Vector2(235, 7), Vector2(270, 2), Vector2(bearing, 4), Vector2(310, 7)]:
+		var x := roundi(sample.x * pixels)
+		var y := roundi(image.get_height() * 0.5 - sample.y * pixels)
+		if image.get_pixel(x, y).a < 0.5 or image.get_pixel(x, 0).a > 0.5:
+			return false
+	return true
 
 
 func _fail(message: String) -> void:
