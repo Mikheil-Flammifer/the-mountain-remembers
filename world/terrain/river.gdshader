@@ -15,8 +15,8 @@ void vertex() {
 void fragment() {
 	// Follow the two outgoing segments in valley_layout.gd. Switching at
 	// the angle bisector keeps both coordinates continuous around the bend.
-	vec2 join = vec2(400.0, 218.0);
-	vec2 elbow = vec2(506.0, 311.0);
+	vec2 join = vec2(400.0, 250.0);
+	vec2 elbow = vec2(506.0, 321.0);
 	vec2 first = normalize(elbow - join);
 	vec2 second = normalize(vec2(604.0, 493.0) - elbow);
 	float turn = dot(ground - elbow, first + second);
@@ -56,10 +56,13 @@ void fragment() {
 	float close_up = 1.0 - smoothstep(60.0, 290.0, length(VERTEX));
 	float foam = (1.0 - smoothstep(0.0, 0.62, depth)) * smoothstep(-0.08, 0.26, ripple.y);
 	float glint = smoothstep(0.22, 0.38, ripple.y + ripple.x * 0.42);
+	// From the terrace the broad reaches reflect the muted hillside.
+	vec3 far_water = mix(vec3(0.325, 0.284, 0.248), vec3(0.222, 0.369, 0.390), tributary);
+	water = mix(far_water, water, close_up);
 	water *= 0.86 + 0.18 * eddy;
 	water += (0.10 * ripple.x + 0.055 * ripple.y + 0.11 * glint) * close_up + 0.105 * foam;
 	water = max(water, vec3(0.02));
 	ALBEDO = OUTPUT_IS_SRGB ? water : pow(water, vec3(2.2));
 	NORMAL = normalize(NORMAL + vec3(ripple, 0.0) * 0.22 * close_up);
-	ROUGHNESS = 0.30;
+	ROUGHNESS = mix(0.78, 0.30, close_up);
 }

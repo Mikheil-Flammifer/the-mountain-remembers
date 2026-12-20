@@ -10,11 +10,17 @@ For the standalone gate, chapel and ruins, open `world/mtskheta/jvari_grounds_pr
 
 ## View toward Mtskheta
 
-![Two views toward Mtskheta. Previous skyline on the left, revised ranges on the right](../previews/jvari_skyline.webp)
+![The valley before and after reframing, captured in Godot Compatibility](../previews/jvari_valley.webp)
+
+The right column shows the current valley. The top row shows the actual F6 start with the HUD hidden. The lower row uses an elevated inspection camera, adjusted in the new capture to approximate the supplied photograph. That camera is only for comparison.
 
 In F5, the church foundations sit at Y = 257 m and Y = 61 m, about 1,123 m apart horizontally. The requested 196 m rise puts Svetitskhoveli about 9.9° below the horizontal from Jvari. This adjustment belongs to the playable route. The original 16-bit terrain survey is unchanged.
 
-The west slope starts descending at the edge of the terrace. As Xizane approaches the overlook, the camera uses up to 1.5× the normal focal length and moves back proportionally, subject to collision. Turning in place leaves the lens alone. Haze recedes over the valley and returns to its usual settings on the way down.
+F6 opens across the confluence with the cathedral left of Xizane and the opposite slope behind it. On the open western lip the camera uses up to 2.12× the normal focal length (about 33.5° vertical field of view) and moves back proportionally, subject to collision. The change depends only on position. Turning in place leaves the lens alone. The usual view returns beside the church and on the descent.
+
+The game uses hand-shaped river bends and a wider pool at the meeting of the currents. The shared channel layout also places the sound sources and bank planting. The background hill, fields and clusters of small houses are visual interpretations of the reference. Their positions are approximate. The houses are closed exteriors with a shared mesh of 14 triangles, a single MultiMesh and collision in the existing scenery body. The 53 placements in the test capture leave the main trail clear.
+
+[Earlier skyline comparison](../previews/jvari_skyline.webp)
 
 The standalone grounds preview uses a miniature valley. Its town sits roughly 184 preview units from the parapet, so the three backdrop meshes rise together by 21 units for a drop of about 32 units. This approximates the same viewing angle.
 

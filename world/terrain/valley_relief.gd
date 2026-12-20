@@ -49,8 +49,12 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 			if backdrop > 0.0 and weights[i] < 1.0:
 				# Broad folds at the map edge blend into the painted ranges.
 				var folds := rock.get_noise_2dv(p * 0.25)
-				crest_noise = lerpf(crest_noise, 54.0 * folds - 23.0 * a, backdrop * _outer_weight(col, row))
-			heights[i] += backdrop * (72.0 + crest_noise)
+				var shoulder := 1.0 - smoothstep(110.0, 775.0, p.distance_to(Vector2(-640, -555)))
+				var rise := 66.0 * shoulder * (1.0 - smoothstep(40.0, 205.0, rim))
+				crest_noise = lerpf(crest_noise, rise + 54.0 * folds - 23.0 * a, backdrop * _outer_weight(col, row))
+			# Let the upstream reaches turn behind a spur before the rim rises.
+			var gorge := smoothstep(8.0, 115.0, bank)
+			heights[i] += backdrop * (72.0 + crest_noise) * maxf(gorge, 1.0 - smoothstep(25.0, 106.0, rim))
 			if absf(p.y - 70.0) < 25.0 and absf(p.x - 400.0) < 101.0:
 				heights[i] = minf(heights[i], 54.65)
 	_soften_ridges()

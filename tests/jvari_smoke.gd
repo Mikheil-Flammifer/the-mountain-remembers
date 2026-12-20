@@ -90,6 +90,16 @@ func _check_valley_start() -> void:
 		"F6 should start on the Jvari terrace even with a cathedral checkpoint")
 	_check(camera.is_position_in_frustum(town.position) and game.has_node("MtkvariAndAragvi"),
 		"The full valley and Svetitskhoveli should be in the opening view")
+	var join: Vector2 = game.Layout.CONFLUENCE
+	var viewport := camera.get_viewport().get_visible_rect().size
+	var meeting := camera.unproject_position(Vector3(join.x, game.WATER, join.y)) / viewport
+	var cathedral := camera.unproject_position(town.position) / viewport
+	_check(meeting.x > 0.0 and meeting.x < cathedral.x and cathedral.x < 0.48
+		and cathedral.y > 0.16 and cathedral.y < meeting.y and meeting.y < 0.72,
+		"The two rivers should meet below and left of the cathedral, clear of Xizane")
+	_check(camera.fov > 30.0 and camera.fov < 37.0, "Keep the opposite ridge in the opening frame")
+	var houses := game.get_node("MtskhetaRoofs") as MultiMeshInstance3D
+	_check(houses.multimesh.instance_count > 0, "Expected a visible town around Svetitskhoveli")
 	rig.capture_mouse()
 	Input.action_press("move_forward")
 	await _physics_ticks(60)

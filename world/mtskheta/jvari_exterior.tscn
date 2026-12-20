@@ -8,13 +8,13 @@
 position = Vector3(1045, 256.26, 394)
 
 [node name="VisualRoot" parent="Xizane" index="2"]
-rotation_degrees = Vector3(0, 82, 0)
+rotation_degrees = Vector3(0, 60, 0)
 
 [node name="CameraRig" parent="Xizane" index="0"]
-rotation_degrees = Vector3(0, 82, 0)
+rotation_degrees = Vector3(0, 60, 0)
 
 [node name="Pitch" parent="Xizane/CameraRig" index="0"]
-rotation_degrees = Vector3(-10, 0, 0)
+rotation_degrees = Vector3(-14, 0, 0)
 
 [node name="PlayerSave" parent="." index="17"]
 resume_checkpoint = false

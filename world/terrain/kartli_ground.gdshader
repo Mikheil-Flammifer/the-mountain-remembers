@@ -25,6 +25,15 @@ void fragment() {
 	float exposed = smoothstep(640.,825.,p.x)*smoothstep(70.,150.,world.y);
 	meadow = mix(meadow,vec3(.435,.354,.192)*(.76+.42*streak),exposed*.51);
 	meadow = mix(meadow,vec3(.17,.245,.13)*(.8+.43*streak),.62*(1.-smoothstep(53.,59.,world.y)));
+	// Broken strips of stubble along the low terrace north of town.
+	float flatness = 1.0 - smoothstep(0.004, 0.032, incline);
+	float plots = flatness * smoothstep(52.0, 55.0, world.y) * (1.0 - smoothstep(69.0, 84.0, world.y));
+	plots *= 1.0 - smoothstep(278.0, 411.0, length(p - vec2(70.0, -240.0)));
+	vec2 rows = mat2(vec2(.96,.28), vec2(-.28,.96)) * (p + 5.0 * fields.rg) / vec2(86.0, 31.0);
+	vec2 edge = abs(fract(rows) - 0.5);
+	float strip = 1.0 - smoothstep(.40,.49,max(edge.x,edge.y));
+	float crop = fract(dot(floor(rows), vec2(.738, .381)));
+	meadow = mix(meadow, mix(vec3(.31,.32,.20), vec3(.60,.46,.28),crop), plots * strip * .83);
 	float scree = smoothstep(0.057, 0.26, incline + 0.15 * (brush.g - 0.45) + 0.06 * grit);
 	vec2 strata = vec2(p.x + 0.7*p.y, world.y * 2.9 + 1.7 * fields.r);
 	float layers = texture(grain, strata / 29.0).g;
@@ -36,7 +45,13 @@ void fragment() {
 	float road = texture(trail,(p+vec2(256.,128.))/vec2(1536.,640.)).r;
 	float wear = smoothstep(0.47,0.73,road + (brush.r-0.5)*0.38 + grit*0.11);
 	vec3 sand = mix(vec3(0.395,0.288,0.185), vec3(0.68,0.552,0.391), 0.55 * soil.b + 0.45 * brush.g);
+	// Foot-worn earth around the church joins the summit trail.
+	vec2 court = abs(p - vec2(1069.0,380.0)) - vec2(8.0,7.0);
+	float rim = length(max(court, vec2(0.0))) + (brush.r - .5) * 2.8 + .5 * grit;
+	float apron = 1.0 - smoothstep(6.0, 8.0, rim);
 	base = mix(base, sand, wear);
+	base = mix(base, mix(sand, vec3(.45,.405,.342),.54), apron);
+	base *= .68 + .32 * smoothstep(1.0, 4.0, rim);
 	base *= 0.66 + 0.32 * fields.g + 0.22 * soil.r + 0.31 * grit;
 	// Erode the edges of the existing courtyard atlas into the meadow.
 	vec2 yard = (vec2(3.7662,-5.8704) - p)/vec2(177.,168.);

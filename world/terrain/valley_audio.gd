@@ -55,7 +55,7 @@ func _river_gain(source: AudioStreamPlayer3D, line: Array, radius: float, here: 
 	var point := Vector2(here.x, here.z)
 	var centre := Layout.closest_point(point, line)
 	# Aim a few metres into the channel, directly beneath the deck when crossing.
-	var bank := centre + (point - centre).limit_length(radius - 4.0)
+	var bank := centre + (point - centre).limit_length(Layout.mouth_width(point, radius) - 4.0)
 	var water := Vector3(bank.x, Layout.WATER, bank.y)
 	var distance := here.distance_to(water)
 	if distance >= RIVER_RANGE:

@@ -27,6 +27,7 @@ func _run() -> void:
 	var camera := root.get_camera_3d()
 	var normal_fov := camera.fov
 	var air: Environment = game.get_node("WorldEnvironment").environment
+	var normal_color := air.fog_light_color
 	var normal_haze := Vector2(air.fog_depth_end, air.fog_depth_curve)
 	var arm := rig.get_node("Pitch/SpringArm3D") as SpringArm3D
 	var normal_length := arm.spring_length
@@ -42,7 +43,8 @@ func _run() -> void:
 		if absf(game.surface(Vector2(site.x, site.z)).y - site.y) > 0.01:
 			_fail("Foundation off the terrain at %s" % site)
 			return
-	for point in [Vector2(35, 218), Vector2(400, 70), Vector2(604, 493)]:
+	var join: Vector2 = game.Layout.CONFLUENCE
+	for point in [Vector2(35, 218), Vector2(400, 70), Vector2(604, 493), join, Vector2(470, -490)]:
 		if game.surface(point).y >= game.WATER:
 			_fail("Missing riverbed at %s" % point)
 			return
@@ -72,7 +74,7 @@ func _run() -> void:
 		return
 	# Check the actual terrain, including the unplayable, non-colliding shell.
 	var eye := actor.position + Vector3.UP * 1.65
-	for target: Vector3 in [cathedral + Vector3.UP * 8, Vector3(400, game.WATER, 218)]:
+	for target: Vector3 in [cathedral + Vector3.UP * 8, Vector3(join.x, game.WATER, join.y)]:
 		for metre in range(1, int(eye.distance_to(target))):
 			var ray_point := eye.move_toward(target, metre)
 			if game.surface(Vector2(ray_point.x, ray_point.z)).y >= ray_point.y:
@@ -100,7 +102,7 @@ func _run() -> void:
 	if not is_equal_approx(camera.fov, normal_fov) or not is_equal_approx(arm.spring_length, normal_length):
 		_fail("Normal lens did not return in Mtskheta")
 		return
-	if not normal_haze.is_equal_approx(Vector2(air.fog_depth_end, air.fog_depth_curve)):
+	if not normal_haze.is_equal_approx(Vector2(air.fog_depth_end, air.fog_depth_curve)) or not air.fog_light_color.is_equal_approx(normal_color):
 		_fail("Normal haze did not return in Mtskheta")
 		return
 	await preload("res://tests/valley_test_cleanup.gd").unload(game)

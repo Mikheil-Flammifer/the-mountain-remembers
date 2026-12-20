@@ -44,6 +44,7 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	_verges()
 	_banks(Layout.MTKVARI, Layout.MTKVARI_RADIUS)
 	_banks(Layout.ARAGVI, Layout.ARAGVI_RADIUS)
+	preload("res://world/terrain/mtskheta_roofs.gd").build(region, scenery, grain)
 	scenery.commit(region, grain)
 
 
@@ -135,7 +136,9 @@ func _woodland() -> void:
 			var size := rng.randf_range(0.78, 1.41)
 			if ground.y > 130 and rng.randf() < 0.35:
 				# Keep the large outcrops off the sightline at the west lip.
-				size *= 1.0 - 0.76 * smoothstep(190.0, 235.0, ground.y) * (1.0 - smoothstep(15.0, 58.0, trail))
+				var lip := 1.0 - smoothstep(15.0, 58.0, trail)
+				var terrace := 1.0 - smoothstep(38.0, 85.0, p.distance_to(Vector2(1069, 380)))
+				size *= 1.0 - 0.84 * smoothstep(190.0, 235.0, ground.y) * maxf(lip, terrace)
 				scenery.scatter(Kind.BOULDER, ground, (Vector3(4.5, 6.9, 5.0) if ground.y > 152.0 else Vector3(1.2,0.83,1.15)) * size)
 			else:
 				var kind := _tree_kind(p, ground.y)
@@ -187,7 +190,9 @@ func _banks(line: Array, width: float) -> void:
 		var across := (b-a).normalized().orthogonal()
 		for j in ceili(a.distance_to(b) * 4.2):
 			var side := 1 if j % 2 == 0 else -1
-			var p := a.lerp(b, rng.randf()) + across * side * rng.randf_range(width-12, width+29)
+			var center := a.lerp(b, rng.randf())
+			var radius := Layout.mouth_width(center, width)
+			var p := center + across * side * rng.randf_range(radius - 12, radius + 29)
 			if p.x < -440 or p.y < -330 or p.y > 755 or _excluded(p) or Layout.distance_to_line(p, PATH) < 4:
 				continue
 			var ground: Vector3 = grid.surface(p)

@@ -13,6 +13,8 @@ const PATH := Layout.PATH
 const MTKVARI := Layout.MTKVARI
 const ARAGVI := Layout.ARAGVI
 
+@onready var _valley_fog: Color = $WorldEnvironment.environment.fog_light_color
+
 var _safe_bank := Vector3.ZERO
 var _overlook_weight := 0.0
 
@@ -45,11 +47,14 @@ func _physics_process(_delta: float) -> void:
 func _update_overlook(to_church: Vector3) -> void:
 	# Blend spatially on the open western slope. Orbiting in place never
 	# changes the lens, and the normal wide view returns beside the church.
-	var weight := smoothstep(0.0, 18.0, to_church.x) * (1.0 - smoothstep(60.0, 180.0, to_church.length()))
+	var distance := to_church.length()
+	var lip := smoothstep(0.0, 15.0, to_church.x)
+	var weight := lip * (1.0 - smoothstep(30.0, 155.0, distance))
 	if is_equal_approx(weight, _overlook_weight):
 		return
 	_overlook_weight = weight
-	$Xizane/CameraRig.set_lens_scale(1.0 + 0.5 * weight)
+	$Xizane/CameraRig.set_lens_scale(1.0 + 1.12 * weight)
 	var air: Environment = $WorldEnvironment.environment
-	air.fog_depth_end = lerpf(1400.0, 1640.0, weight)
-	air.fog_depth_curve = lerpf(1.0, 2.5, weight)
+	air.fog_depth_end = lerpf(1400.0, 1780.0, weight)
+	air.fog_depth_curve = lerpf(1.0, 2.1, weight)
+	air.fog_light_color = _valley_fog.lerp(Color(0.46, 0.52, 0.61), weight)
