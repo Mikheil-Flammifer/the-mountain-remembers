@@ -6,6 +6,8 @@ extends Area3D
 @export var prompt_text: String = "Inspect"
 @export var dialogue: Resource
 @export var enabled: bool = true
+## Local visual aim offset from the prompt. Does not affect selection or visibility.
+@export var gaze_offset := Vector3.ZERO
 ## The owning solid body must not occlude its own interaction point.
 @export_node_path("CollisionObject3D") var collision_body_path: NodePath
 

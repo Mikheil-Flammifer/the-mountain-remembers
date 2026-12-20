@@ -32,6 +32,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_interactable")
+gaze_offset = Vector3(0, 0.5, 0)
 enabled = false
 collision_body_path = NodePath("..")
 

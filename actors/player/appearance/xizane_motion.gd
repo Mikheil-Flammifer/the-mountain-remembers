@@ -5,6 +5,7 @@ extends "res://actors/humanoid/humanoid_visual.gd"
 const THIGH := 0.43
 const SHIN := 0.39
 const Boot = preload("res://actors/player/appearance/boot_contact.gd")
+const UpperBodyMotion = preload("res://actors/player/appearance/upper_body_motion.gd")
 const StandingTurn = preload("res://actors/player/appearance/standing_turn.gd")
 const HIP := 0.94
 const LAND_TIME := 0.26
@@ -14,11 +15,13 @@ const LAND_TIME := 0.26
 
 @onready var _hips := skeleton.find_bone(&"pelvis")
 @onready var _chest := skeleton.find_bone(&"chest")
+@onready var _neck := skeleton.find_bone(&"neck")
 @onready var _head := skeleton.find_bone(&"head")
 @onready var _left := skeleton.find_bone(&"left_thigh")
 @onready var _right := skeleton.find_bone(&"right_thigh")
 
 @onready var _body := get_parent() as CharacterBody3D
+var upper_body := UpperBodyMotion.new()
 var _pivot := StandingTurn.new()
 var _left_boot := Boot.new()
 var _right_boot := Boot.new()
@@ -48,6 +51,7 @@ func _ready() -> void:
 
 func reset_motion() -> void:
 	super.reset_motion()
+	upper_body.reset()
 	_left_boot.reset()
 	_right_boot.reset()
 	_hip_lowering = 0.0
@@ -181,6 +185,9 @@ func _apply_motion_detail(delta: float) -> void:
 	pitch += .012 * (1.0 - pace) * sin(_breath)
 	_pose(_chest, Vector3(pitch, twist + .10 * _turn + _pivot.chest, bank), Vector3(-.10 + .08 * descent, .04, 0))
 	_pose(_head, Vector3(-pitch * .65 - .16 * downhill * pace, -.68 * twist + .12 * _turn + _pivot.head, -.72 * bank), Vector3(.055 - .12 * descent, 0, 0))
+	# Distribute attention over the neck and head, retaining the turn lead.
+	_add_rotation(_neck, upper_body.gaze * .30)
+	_add_rotation(_head, upper_body.gaze * .70)
 	var swing := cos(TAU * (_phase - .045)) * carry * lerpf(.30, .43, run)
 	var elbow := .10 + carry * .12 + run * .31 + land * .14
 	_pose(_guard_arm, Vector3(-.035 - swing, 0, -.035 - .055 * pace), Vector3(-.22, 0, -.18))
@@ -189,6 +196,18 @@ func _apply_motion_detail(delta: float) -> void:
 	_pose(_sword_forearm, Vector3(elbow + .08 * swing, 0, 0), Vector3(.54, 0, 0))
 	# Counter the carrying arm at the wrist so the blade stays clear of the stride.
 	_pose(_sword_hand, Vector3(-.48 * swing, 0, .14 * pace), Vector3(.05, 0, .11))
+
+	# Hand sockets inherit the grip. The guard and strike overlays run last.
+	upper_body.advance(swing, acceleration, yaw_rate, land, delta)
+	_add_rotation(_sword_forearm, upper_body.sword * .32)
+	_add_rotation(_sword_hand, upper_body.sword * .68)
+	_add_rotation(_guard_forearm, upper_body.shield * .65)
+	_add_rotation(_guard_hand, upper_body.shield * .35)
+
+
+func _add_rotation(bone: int, angles: Vector3) -> void:
+	var base := skeleton.get_bone_pose_rotation(bone)
+	skeleton.set_bone_pose_rotation(bone, (base * Quaternion.from_euler(angles)).normalized())
 
 
 func _air_weight() -> float:

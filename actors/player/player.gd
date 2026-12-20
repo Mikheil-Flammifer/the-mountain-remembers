@@ -63,6 +63,9 @@ func _ready() -> void:
 		interaction.interacted.connect(_on_interacted)
 	camera_rig.control_state_changed.connect(_on_attack_controls_changed)
 	equipment.slot_changed.connect(combat.on_slot_changed)
+	equipment.slot_changed.connect(visual_root.upper_body.on_slot_changed)
+	for slot: StringName in [&"right_hand", &"left_hand"]:
+		visual_root.upper_body.on_slot_changed(slot, null, equipment.get_equipped_item(slot))
 
 
 func get_equipment_definitions() -> Array[EquipmentItem]:
@@ -115,9 +118,25 @@ func _physics_process(delta: float) -> void:
 	var can_pivot := movement_enabled and movement.is_grounded() and direction.is_zero_approx() \
 			and travel_speed < .025 and stats.health > 0.0
 	visual_root.update_standing_turn(camera_rig.global_rotation.y - global_rotation.y, can_pivot, delta)
+	_update_attention(delta, controls_active and stats.health > 0.0)
+	visual_root.upper_body.set_combat(stats.guarding, sword_attack.is_attacking())
 	visual_root.set_motion_state(travel_speed, movement.is_grounded(), velocity.y, delta, stats.guarding)
 	if sword_attack.is_attacking():
 		visual_root.apply_sword_attack_pose(sword_attack.get_pose())
+
+
+func _update_attention(delta: float, active: bool) -> void:
+	var focus := Vector3.ZERO
+	var look_yaw := 0.0
+	var look_pitch := 0.0
+	if active and not sword_attack.is_attacking():
+		look_yaw = angle_difference(visual_root.global_rotation.y, camera_rig.global_rotation.y)
+		look_pitch = camera_rig.look_pitch_offset()
+		var target := interaction.get_current_target()
+		if not stats.guarding and target != null and target.is_available():
+			var point := target.get_focus_position() + target.global_basis * target.gaze_offset
+			focus = visual_root.to_local(point) - Vector3.UP * 1.65
+	visual_root.upper_body.look(look_yaw, look_pitch, focus, clampf(visual_root.locomotion_blend / walk_speed, 0.0, 1.0), delta)
 
 
 func _turn_toward_travel(travel: Vector3, speed: float, intent: Vector3, delta: float) -> void:

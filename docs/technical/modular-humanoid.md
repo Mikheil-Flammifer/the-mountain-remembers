@@ -130,6 +130,14 @@ On a slope, hip position and knee bend respond to the filtered incline. The hips
 
 Run `godot --headless --fixed-fps 60 --script res://tests/xizane_balance_smoke.gd` to check turns in both directions, support contact, posture, weight transfer and interruption.
 
+### Head direction and carried equipment
+
+Xizane's visual owns `actors/player/appearance/upper_body_motion.gd`. Small camera orbits steer the neck and head together. The neutral camera pitch is the reference, and rear-facing camera angles fade the glance out. While moving slowly Xizane can glance at the current visible interaction target. Set its local `gaze_offset` to aim above a prompt, for example at an NPC's face. This uses the existing target selection without additional visibility rays. The rig has fixed eyes.
+
+The arm and wrist offsets follow changes in swing, speed, facing and landing compression. The upper body reads weapon and shield weight when equipment changes. Grip sockets remain attached to the hands. Guard takes priority over shield motion, and sword attacks take priority over sword motion. Reset and teleport clear the offsets. These adjustments leave stamina costs and combat collision unchanged.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/xizane_upper_body_smoke.gd` to check gaze, equipment response, settling, guard, strikes and slot changes.
+
 ## Authoring convention
 
 - One Godot unit represents one meter. Feet start at local Y = 0, up is +Y, and the character faces -Z.
