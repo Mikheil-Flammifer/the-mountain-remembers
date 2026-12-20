@@ -80,7 +80,7 @@ The normal F5 launch uses Compatibility and the Kartli cloud panorama. **F1 → 
 
 ## Jvari Monastery exterior
 
-Open `world/mtskheta/jvari_exterior.tscn` and press **F6**. Walk up the hillside through the stone gate to the main church and northern chapel. Follow the left-hand path from the forecourt to the overlook above the Mtkvari and Aragvi. **R** returns Xizane to the approach. See [the Jvari scene guide](docs/technical/jvari.md).
+Open `world/mtskheta/jvari_exterior.tscn` and press **F6** to start on the Jvari overlook in the full valley. **R** returns you to the overlook. **F5** keeps the normal Svetitskhoveli start and checkpoint. To inspect the standalone gate, chapel and grounds, run `world/mtskheta/jvari_grounds_preview.tscn` with **F6**. See [the Jvari scene guide](docs/technical/jvari.md).
 
 ## Svetitskhoveli exterior and interior
 
@@ -335,7 +335,7 @@ The seven small 1000-pixel WebP source textures are committed directly in Git an
 
 ## Jvari Monastery exterior
 
-A separate, period-inspired exterior landmark is available in `res://world/mtskheta/jvari_exterior.tscn`. Open it in Godot and press F6 to explore with Xizane, or instance `res://assets/environments/jvari/jvari.tscn` in another scene. The main game route remains unchanged. The model uses three distance meshes (15,415 / 3,634 / 631 triangles), a shared 2048-pixel atlas, and simple static collision. Press F9 for the original scan credit. See [Jvari model notes](docs/technical/jvari.md) for source, historical limitations and the local smoke check.
+A separate, period-inspired exterior landmark is available in `res://world/mtskheta/jvari_grounds_preview.tscn`. Open it in Godot and press F6 to explore with Xizane, or instance `res://assets/environments/jvari/jvari.tscn` in another scene. The main game route remains unchanged. The model uses three distance meshes (15,415 / 3,634 / 631 triangles), a shared 2048-pixel atlas, and simple static collision. Press F9 for the original scan credit. See [Jvari model notes](docs/technical/jvari.md) for source, historical limitations and the local smoke check.
 
 Jvari’s reconstructed walls, roof, octagonal drum and entrance follow the proportions of the supplied scan. [In-game views](docs/previews/jvari_exterior.webp) · [Regional art direction](docs/art/living-fresco.md).
 

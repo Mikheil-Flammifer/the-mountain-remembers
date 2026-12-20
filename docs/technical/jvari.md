@@ -4,7 +4,9 @@
 
 ## Inspect the church
 
-**F5** loads the valley. Follow the ochre trail from Svetitskhoveli, cross the Aragvi and climb to Jvari. For a shorter walk, open `world/mtskheta/jvari_exterior.tscn` and press **F6**. This preview has its own terrain, gate, smaller northern chapel, ruins and overlook. Both scenes instance `assets/environments/jvari/jvari.tscn`. **F9** shows the source credit.
+Open `world/mtskheta/jvari_exterior.tscn` and press **F6**. Xizane starts on the upper trail looking toward Svetitskhoveli. Turn around to see Jvari or walk downhill to Mtskheta. **R** returns to the overlook. This scene inherits the full playable valley and uses the normal journal, equipment and autosaves. It skips checkpoint placement on launch. **F5** still starts at Svetitskhoveli or resumes the saved checkpoint.
+
+For the standalone gate, chapel and ruins, open `world/mtskheta/jvari_grounds_preview.tscn` and press **F6**. **F9** shows the source credit.
 
 ## View toward Mtskheta
 
@@ -14,11 +16,11 @@ In F5, the church foundations sit at Y = 257 m and Y = 61 m, about 1,123 m apart
 
 The west slope starts descending at the edge of the terrace. As Xizane approaches the overlook, the camera uses up to 1.5× the normal focal length and moves back proportionally, subject to collision. Turning in place leaves the lens alone. Haze recedes over the valley and returns to its usual settings on the way down.
 
-F6 uses a miniature valley. Its town sits roughly 184 preview units from the parapet, so the three backdrop meshes rise together by 21 units for a drop of about 32 units. This approximates the same viewing angle.
+The standalone grounds preview uses a miniature valley. Its town sits roughly 184 preview units from the parapet, so the three backdrop meshes rise together by 21 units for a drop of about 32 units. This approximates the same viewing angle.
 
 ### Distant ridges
 
-F5 and the Jvari preview share a 4096 × 384 transparent panorama. It uses the original JAXA AW3D30 v4.1 export described in the [terrain notes](../../tools/terrain/README.md). The bake projects terrain from an eye height of 659 m, sampling outward to the tile boundary or 52 km. The panorama wraps clockwise from north. The horizontal line through its middle represents eye level.
+The playable valley and standalone grounds preview share a 4096 × 384 transparent panorama. It uses the original JAXA AW3D30 v4.1 export described in the [terrain notes](../../tools/terrain/README.md). The bake projects terrain from an eye height of 659 m, sampling outward to the tile boundary or 52 km. The panorama wraps clockwise from north. The horizontal line through its middle represents eye level.
 
 The game exaggerates the apparent relief to make the mountains read clearly from the trail. The bake multiplies elevation angles by 1.58, lifts the far layers by up to 4.2° and adds small folds and atmospheric shading. These are artistic choices. The background stays fixed as the player moves. Only the nearer hills have parallax. The survey scene keeps its original panorama.
 

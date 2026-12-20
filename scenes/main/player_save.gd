@@ -7,6 +7,9 @@ const CathedralPortal = preload("res://world/mtskheta/cathedral_portal.gd")
 const EquipmentPickup = preload("res://items/world_pickups/equipment_pickup.gd")
 const CATHEDRAL_CHECKPOINT := &"svetitskhoveli_west_porch"
 
+## Scene-specific starts can keep saved gear and progress at their own spawn.
+@export var resume_checkpoint := true
+
 @onready var _player: Player = $"../Xizane"
 @onready var _progress: StoryProgress = $"../StoryProgress"
 @onready var _cathedral: CathedralPortal = $"../CathedralExterior/InteriorPortal"
@@ -20,7 +23,7 @@ func _ready() -> void:
 	_register_scene_pickups()
 	_restore_player_state()
 	_apply_training_levels()
-	if _progress.get_saved_checkpoint() == CATHEDRAL_CHECKPOINT:
+	if resume_checkpoint and _progress.get_saved_checkpoint() == CATHEDRAL_CHECKPOINT:
 		_cathedral.place_at_outside_return(_player)
 	_progress.snapshot_loaded.connect(_restore_player_state)
 	_progress.training_changed.connect(_apply_training_levels)

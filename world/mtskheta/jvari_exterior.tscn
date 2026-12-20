@@ -1,67 +1,22 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="1_jvari"]
-[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://ui/prototype_hud.tscn" id="3_hud"]
-[ext_resource type="PackedScene" path="res://ui/asset_credits.tscn" id="4_credits"]
-[ext_resource type="PackedScene" path="res://world/lighting/kartli_sun.tscn" id="lighting_sun"]
-[ext_resource type="Script" path="res://world/lighting/region_lighting.gd" id="lighting_profile"]
-[ext_resource type="Environment" path="res://data/regions/jvari.tres" id="lighting_environment"]
-[ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari_grounds.scn" id="5_grounds"]
-[ext_resource type="Shader" path="res://world/mtskheta/jvari_foothills.gdshader" id="6_foothills"]
+[ext_resource type="PackedScene" path="res://scenes/main/mtskheta.tscn" id="1_valley"]
 
-[sub_resource type="FastNoiseLite" id="Brush"]
-frequency = 0.026
+[node name="JvariExterior" instance=ExtResource("1_valley")]
 
-[sub_resource type="NoiseTexture2D" id="Grain"]
-width = 256
-height = 256
-seamless = true
-noise = SubResource("Brush")
+[node name="Xizane" parent="." index="7"]
+position = Vector3(1045, 256.26, 394)
 
-[sub_resource type="ShaderMaterial" id="Foothills"]
-shader = ExtResource("6_foothills")
-shader_parameter/grain = SubResource("Grain")
+[node name="VisualRoot" parent="Xizane" index="2"]
+rotation_degrees = Vector3(0, 82, 0)
 
-[node name="JvariExterior" type="Node3D"]
+[node name="CameraRig" parent="Xizane" index="0"]
+rotation_degrees = Vector3(0, 82, 0)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = ExtResource("lighting_environment")
-script = ExtResource("lighting_profile")
+[node name="Pitch" parent="Xizane/CameraRig" index="0"]
+rotation_degrees = Vector3(-10, 0, 0)
 
-[node name="Sun" parent="." instance=ExtResource("lighting_sun")]
-light_color = Color(1, 0.95, 0.83, 1)
-light_energy = 0.78
-directional_shadow_max_distance = 60.0
+[node name="PlayerSave" parent="." index="17"]
+resume_checkpoint = false
 
-[node name="JvariGrounds" parent="." instance=ExtResource("5_grounds")]
-
-[node name="RecessedChurchThreshold" parent="JvariGrounds" index="5"]
-visible = false
-
-[node name="KartliValley" parent="JvariGrounds" index="9"]
-material_override = SubResource("Foothills")
-position = Vector3(0, 21, 0)
-
-[node name="MtkvariAndAragvi" parent="JvariGrounds" index="10"]
-position = Vector3(0, 21, 0)
-
-[node name="DistantMtskheta" parent="JvariGrounds" index="11"]
-position = Vector3(0, 21, 0)
-
-[node name="Jvari" parent="." instance=ExtResource("1_jvari")]
-
-[node name="Xizane" parent="." instance=ExtResource("2_player")]
-position = Vector3(7.6, -3.75, 44)
-rotation_degrees = Vector3(0, 10.8, 0)
-
-[node name="Camera3D" parent="Xizane/CameraRig/Pitch/SpringArm3D" index="0"]
-far = 570.0
-
-[node name="PrototypeHUD" parent="." instance=ExtResource("3_hud")]
-
-[node name="AssetCredits" parent="." instance=ExtResource("4_credits")]
-jvari_preview = true
-
-[editable path="JvariGrounds"]
 [editable path="Xizane"]

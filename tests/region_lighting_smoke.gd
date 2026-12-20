@@ -4,7 +4,7 @@ extends SceneTree
 const RegionDefinition = preload("res://data/region_definition.gd")
 const MAIN = preload("res://scenes/main/main.tscn")
 const CATHEDRAL = preload("res://world/mtskheta/svetitskhoveli_full_preview.tscn")
-const JVARI = preload("res://world/mtskheta/jvari_exterior.tscn")
+const JVARI = preload("res://world/mtskheta/jvari_grounds_preview.tscn")
 const MOUNTAIN = preload("res://world/mountains/high_mountain_lighting.tscn")
 const MTSKHETA_REGION = preload("res://data/regions/mtskheta_courtyard.tres")
 const JVARI_REGION = preload("res://data/regions/jvari.tres")

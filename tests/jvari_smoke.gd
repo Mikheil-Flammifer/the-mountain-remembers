@@ -61,14 +61,54 @@ func _run() -> void:
 	_check(landmark.get_node("Collision").get_child_count() == 3, "Expected three collision proxies")
 	landmark.queue_free()
 	await process_frame
-	await _check_exterior()
+	await _check_grounds_preview()
+	await process_frame
+	await _check_valley_start()
 	if not _failed:
 		print("Jvari smoke checks passed")
 	quit(1 if _failed else 0)
 
 
-func _check_exterior() -> void:
-	var scene := load("res://world/mtskheta/jvari_exterior.tscn") as PackedScene
+func _check_valley_start() -> void:
+	var game := (load("res://world/mtskheta/jvari_exterior.tscn") as PackedScene).instantiate()
+	var progress := game.get_node("StoryProgress")
+	var checkpoint := &"svetitskhoveli_west_porch"
+	var path := "user://jvari_start_%s_%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	progress.save_path = path
+	progress.record_checkpoint(checkpoint)
+	var original := FileAccess.get_sha256(path)
+	root.add_child(game)
+	current_scene = game
+	await _physics_ticks(20)
+	var actor := game.get_node("Xizane") as CharacterBody3D
+	var rig := actor.get_node("CameraRig")
+	var spawn := actor.position
+	var church := game.get_node("Jvari") as Node3D
+	var town := game.get_node("CathedralExterior") as Node3D
+	var camera := root.get_camera_3d()
+	_check(actor.is_on_floor() and spawn.distance_to(church.position) < 32.0,
+		"F6 should start on the Jvari terrace even with a cathedral checkpoint")
+	_check(camera.is_position_in_frustum(town.position) and game.has_node("MtkvariAndAragvi"),
+		"The full valley and Svetitskhoveli should be in the opening view")
+	rig.capture_mouse()
+	Input.action_press("move_forward")
+	await _physics_ticks(60)
+	Input.action_release("move_forward")
+	_check(actor.position.distance_to(spawn) > 1.0, "The downhill route should be open")
+	Input.action_press("reset_player")
+	await _physics_ticks(2)
+	Input.action_release("reset_player")
+	await _physics_ticks(15)
+	_check(actor.is_on_floor() and actor.position.distance_to(spawn) < 0.2,
+		"Reset should return to the overlook")
+	_check(progress.get_saved_checkpoint() == checkpoint and not original.is_empty()
+		and FileAccess.get_sha256(path) == original, "The shortcut should preserve the saved checkpoint")
+	await preload("res://tests/valley_test_cleanup.gd").unload(game)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _check_grounds_preview() -> void:
+	var scene := load("res://world/mtskheta/jvari_grounds_preview.tscn") as PackedScene
 	_check(scene != null, "Jvari exterior failed to load")
 	if scene == null:
 		return
