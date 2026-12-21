@@ -6,14 +6,14 @@ Created December 7, 2026. These are original, simplified game adaptations of Khe
 
 | Asset | Item / scene stem | Triangles | Covered body regions |
 |---|---|---:|---|
-| Men's long-sleeved knee-length tunic | `khevsur_male_tunic` | 596 | torso, upper arms, forearms |
-| Women's long-sleeved ankle-length dress | `khevsur_female_dress` | 636 | torso, upper arms, forearms, upper legs, lower legs |
+| Men's long-sleeved knee-length tunic | `khevsur_male_tunic` | 1,072 | torso, upper arms, forearms |
+| Women's long-sleeved ankle-length dress | `khevsur_female_dress` | 1,144 | torso, upper arms, forearms, upper legs, lower legs |
 
 Scenes are in `actors/humanoid/equipment/`; definitions are in `items/definitions/`. Each garment is one opaque, double-sided mesh surface, one material, and one **1000 × 1000** color atlas. Both reference the existing external 18-bone Skin. There are no new bones, runtime mesh builders, cloth solvers, particle stitches, or decoration nodes. Covered body regions are hidden by the existing equipment system. The men's side openings retain the underlying trousers. Hands, head, and feet remain visible for both garments.
 
 The torso, sleeve with closed shoulder cap, skirt, stand collar, and narrow woven waist band are authoring parts assembled into one mesh. Collar/cuff/hem embroidery shares the same atlas as the bib. Maximum influences are four per vertex, normalized; the body uses the original rest coordinates, +Y up and front −Z. Skirts use pelvis/thigh weights, and the lower dress hem blends in shin motion. This gives inexpensive first-pass deformation; it is not simulated cloth. Inspect deep strides and airborne poses in the game before treating the long dress as final animation-ready clothing.
 
-The 3D recipe is `tools/build_khevsur_garments.gd`. Normal regeneration only uses committed art:
+The 3D recipe is `tools/build_khevsur_garments.gd`. It uses `tools/garment_fit.gd` for shared sleeve geometry, torso weights and smoothing. Additional skirt sections carry shallow folds through the stride. Normal regeneration only uses committed art:
 
 ```powershell
 godot_console --headless --path . --script res://tools/build_khevsur_garments.gd

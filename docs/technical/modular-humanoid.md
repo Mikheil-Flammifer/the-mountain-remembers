@@ -2,13 +2,15 @@
 
 This milestone replaces the capsule-shaped visual placeholder with a small humanoid rig, movement animation, and interchangeable equipment. The existing player controller, camera, and course remain the playable test environment.
 
-The body remains a development mannequin with a restrained cloth/leather/metal palette. The default player now uses the [textured warrior coat and coif](khevsur-warrior-source.md), curved sword, and enlarged riveted shield. This loadout is for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress, final character art, or a confirmed outfit for the story's opening.
+Xizane and the development mannequin share a skeleton and a restrained cloth, leather and metal palette. The default player now uses the [textured warrior coat and coif](khevsur-warrior-source.md), curved sword, and enlarged riveted shield. This loadout is for testing silhouette, deformation, and composition; it is not a researched reconstruction of Georgian historical dress, final character art, or a confirmed outfit for the story's opening.
 
 ## Xizane’s appearance
 
-The player uses `actors/player/appearance/xizane.tscn`, which inherits the shared rig and overrides the Head, Hands and Feet meshes. The head region includes a folded madder-colored collar weighted to chest and neck. Its four small lozenges echo the equipment palette. The short beard, hair and clothing details are character design choices. NPCs retain the original mannequin.
+The player uses `actors/player/appearance/xizane.tscn`, which inherits the shared rig and overrides all eight body regions. The cheekbones, eye sockets, eyelids, nose, lips, short beard and swept hair use geometry and vertex colors. The head region includes a folded madder-colored collar weighted to chest and neck. Its four small lozenges echo the equipment palette. The short beard, hair and clothing details are character design choices. NPCs retain the original mannequin.
 
-Run `godot --headless --path . --script res://tools/build_xizane.gd` after changing the player mesh recipe. It reuses the shared palette, rig and bind poses. The three player meshes total 3,190 triangles versus 412 for the original three regions. The equipped player totals 5,744 triangles across the same nine visible surfaces. The comparison table below describes the original mannequin.
+Run `godot --headless --path . --script res://tools/build_xizane.gd` after changing the player mesh recipe. It reuses the shared palette, rig and bind poses. The eight body regions total 9,844 triangles. The default equipped player has 11,210 visible triangles across nine surfaces, including the coif, sword, shield and coat. The comparison table below describes the shared mannequin.
+
+The hands use a closed grip at rest and two independent relative blend shapes, `RelaxLeft` and `RelaxRight`. Equipment slot changes set the blend weights on each player's Hands instance. The sword and shield still follow the same sockets. Check the fit of new handle shapes against the curled fingers.
 
 ## Try it
 
@@ -178,12 +180,12 @@ Measured from the saved assets (new defaults supersede the original all-palette 
 | Original tunic / original shield, retained | 340 / 200 triangles |
 | Hat / original retained sword | 168 / 100 triangles |
 | Curved sword / straight sword | 476 / 446 triangles |
-| Khevsurian men's tunic / women's dress | 596 / 636 triangles |
-| Warrior mail coat / mail coif | 1,114 / 256 triangles |
+| Khevsurian men's tunic / women's dress | 1,072 / 1,144 triangles |
+| Warrior mail coat / mail coif | 1,702 / 256 triangles |
 | Riveted shield / dark shield | 484 / 356 triangles |
-| Mannequin with mail coif, curved sword, riveted shield, mail coat | 2,966 triangles across 9 visible mesh surfaces |
-| Comparison: original hat, curved sword, riveted shield, men's tunic | 2,360 triangles across 9 visible mesh surfaces |
-| Same comparison loadout with women's dress | 2,176 triangles across 7 visible mesh surfaces |
+| Mannequin with mail coif, curved sword, riveted shield, mail coat | 3,554 triangles across 9 visible mesh surfaces |
+| Comparison: original hat, curved sword, riveted shield, men's tunic | 2,836 triangles across 9 visible mesh surfaces |
+| Same comparison loadout with women's dress | 2,684 triangles across 7 visible mesh surfaces |
 | Shared Skin resources per rig | 1 |
 
 The visible surface count is not a measured draw-call or frame-rate result; render passes and the rest of the scene also contribute. The palette, item materials, textures, and Skin are external resources so saved scenes reuse the same loaded objects instead of embedding separate copies in each item.

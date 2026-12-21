@@ -16,9 +16,9 @@ The warrior preview renders the actual shared character and equipment geometry. 
 |---|---:|---:|---|---|
 | `khevsur_shield_riveted` | 484 | 1 | 1000 × 1000 | 0.50 m diameter, left hand |
 | `khevsur_shield_dark` | 356 | 1 | 1000 × 1000 | 0.42 m diameter, left hand |
-| `khevsur_male_tunic` | 596 | 1 | 1000 × 1000 | Torso, upper arms, forearms |
-| `khevsur_female_dress` | 636 | 1 | 1000 × 1000 | Those regions plus upper and lower legs |
-| `khevsur_warrior_mail` | 1,114 | 1 | 1000 × 1000, shared atlas | Torso, upper arms, forearms |
+| `khevsur_male_tunic` | 1,072 | 1 | 1000 × 1000 | Torso, upper arms, forearms |
+| `khevsur_female_dress` | 1,144 | 1 | 1000 × 1000 | Those regions plus upper and lower legs |
+| `khevsur_warrior_mail` | 1,702 | 1 | 1000 × 1000, shared atlas | Torso, upper arms, forearms |
 | `khevsur_mail_coif` | 256 | 1 | Same atlas as mail coat | Head socket, face remains visible |
 
 Scenes are in `actors/humanoid/equipment/`; their definitions are in `items/definitions/`. Shared materials and textures are in `assets/equipment/materials/` and `assets/equipment/textures/`.
@@ -26,6 +26,8 @@ Scenes are in `actors/humanoid/equipment/`; their definitions are in `items/defi
 The six shield/clothing items use five source textures totaling **1,237,080 bytes**: the coat and coif share one **358,242-byte** atlas. Including the swords, all eight textured items use seven source images totaling **1,353,720 bytes**. Each is an opaque RGB WebP imported with mipmaps, VRAM compression, and a 1000-pixel limit. Source-file sizes are not GPU memory measurements. No normal, height, transparency, or layered detail maps are needed in this first pass.
 
 Each item combines its authored parts into one mesh surface. Rivets, embroidery, and mail links use texture detail; the silhouettes, shield thickness, grip, and boss use geometry. The garments share the body's existing 18-bone Skin, with at most four normalized influences per vertex. They have no separate skeleton, cloth solver, per-frame equipment script, or extra physics body. Cloth uses an opaque double-sided material so the open hems remain visible.
+
+The three garments share the offline sleeve and torso fit in `tools/garment_fit.gd`. Inner shoulders stay closer to the chest, outer shoulders follow the arm, and extra sections distribute bending around the elbows. The cuff follows the forearm so the wrist can rotate inside it. The bodice and skirt share weights at their waist seam. The garment smoke test samples this seam during walking, running and jumping. Deep bends and unusual strides can still cause clipping.
 
 The women's long dress is a garment for the shared development mannequin, not a completed female character. Both clothes deform through existing body bones. The dress flares with the legs during running; further cloth weights and animation polish can follow local visual feedback.
 
@@ -41,7 +43,7 @@ In the main courtyard, click to capture control:
 - **1 / 3 / 4** remove or restore headgear / shield / garment, preserving the selected style.
 - Walk, run, jump, and orbit the camera to inspect placement and deformation.
 
-The default player starts with the mail coat, mail coif, riveted shield, and curved sword. The wayfarer keeps the earlier prototype outfit. Equipment variants are a development preview, not a narrative choice or a completed inventory. In particular, the selected warrior outfit does not establish Xizane's clothing in the monastic opening. Scene restart restores defaults; the journal save does not store equipment.
+The default player starts with the mail coat, mail coif, riveted shield, and curved sword. The wayfarer keeps the earlier prototype outfit. Equipment variants are a development preview, not a narrative choice or a completed inventory. In particular, the selected warrior outfit does not establish Xizane's clothing in the monastic opening. The main game restores saved equipment selections.
 
 Changes are event-driven, and item definitions remain immutable shared data. Each actor owns its equipped scene instances and last selected variants. Cycling is blocked while control is released or a story panel is open. Invalid replacements still preserve the previously equipped visual.
 

@@ -63,9 +63,9 @@ func _ready() -> void:
 		interaction.interacted.connect(_on_interacted)
 	camera_rig.control_state_changed.connect(_on_attack_controls_changed)
 	equipment.slot_changed.connect(combat.on_slot_changed)
-	equipment.slot_changed.connect(visual_root.upper_body.on_slot_changed)
+	equipment.slot_changed.connect(visual_root.on_slot_changed)
 	for slot: StringName in [&"right_hand", &"left_hand"]:
-		visual_root.upper_body.on_slot_changed(slot, null, equipment.get_equipped_item(slot))
+		visual_root.on_slot_changed(slot, null, equipment.get_equipped_item(slot))
 
 
 func get_equipment_definitions() -> Array[EquipmentItem]:

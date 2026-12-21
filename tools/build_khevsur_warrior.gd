@@ -11,6 +11,7 @@ const MAIL_UV := Rect2(.018, .016, .964, .713)
 const CLOTH_UV := Rect2(.025, .785, .350, .185)
 const LEATHER_UV := Rect2(.425, .785, .290, .185)
 const METAL_UV := Rect2(.770, .785, .205, .185)
+const Fit = preload("res://tools/garment_fit.gd")
 const SIDES := 16
 
 var _skin: Skin
@@ -100,7 +101,8 @@ func _initialize() -> void:
 	var coat := MailMesh.new()
 	_build_torso(coat)
 	_build_skirt(coat)
-	_build_sleeves(coat)
+	Fit.sleeves(coat,MAIL_UV,CLOTH_UV,true)
+	Fit.soften(coat)
 	_build_belt_and_strap(coat)
 	_build_finishing(coat)
 	_save(coat,"khevsur_warrior_mail","KhevsurWarriorMail","MailCoatMesh",true)
@@ -143,20 +145,8 @@ func _point(ring: Array, angle: float) -> Vector3:
 	return Vector3(cos(angle)*ring[1],ring[0],sin(angle)*ring[2])
 
 
-func _torso_weights(y: float) -> Dictionary:
-	if y <= 1.04:
-		return {1:.62,2:.38}
-	if y <= 1.16:
-		return {2:.78,3:.22}
-	if y <= 1.35:
-		return {2:.28,3:.72}
-	if y < 1.44:
-		return {3:.92,4:.08}
-	return {3:.40,4:.60}
-
-
 func _build_torso(builder: MailMesh) -> void:
-	var rings := [[.985,.202,.143],[1.06,.205,.149],[1.16,.224,.153],[1.30,.244,.149],[1.38,.243,.138],[1.435,.105,.099],[1.495,.093,.089]]
+	var rings := [[.985,.202,.143],[1.06,.195,.140],[1.10,.204,.146],[1.16,.212,.148],[1.30,.235,.151],[1.36,.228,.136],[1.398,.195,.116],[1.435,.105,.099],[1.495,.093,.089]]
 	for r in rings.size()-1:
 		for side in SIDES:
 			var a0 := TAU*float(side)/SIDES
@@ -168,14 +158,17 @@ func _build_torso(builder: MailMesh) -> void:
 				var p := points[corner]
 				var u := float(side+(1 if corner in [1,2] else 0))/SIDES
 				uvs.append(_uv(CLOTH_UV if r == rings.size()-2 else MAIL_UV,u,inverse_lerp(1.495,.985,p.y)))
-				maps.append(_torso_weights(p.y))
+				maps.append(Fit.torso(p.y))
 			builder.quad(points,uvs,maps)
 
 
 func _skirt_weights(point: Vector3, panel_side: int) -> Dictionary:
-	var leg_weight := clampf(inverse_lerp(.985,.80,point.y),0.0,1.0)
-	if leg_weight <= .001:
-		return {1:1.0}
+	if point.y >= .984:
+		return Fit.torso(.985)
+	var leg_weight := 1.0-smoothstep(.76,.967,point.y)
+	# Carry the centre line together down to the start of the split.
+	if point.y >= .889 and absf(point.x) < .001:
+		return {1:1.0-leg_weight,12:leg_weight*.5,15:leg_weight*.5}
 	var thigh := 12 if panel_side < 0 else 15
 	if leg_weight >= .999:
 		return {thigh:1.0}
@@ -183,7 +176,7 @@ func _skirt_weights(point: Vector3, panel_side: int) -> Dictionary:
 
 
 func _build_skirt(builder: MailMesh) -> void:
-	var rings := [[.52,.270,.180],[.62,.263,.178],[.78,.244,.167],[.89,.223,.154],[.985,.202,.143]]
+	var rings := [[.52,.270,.180],[.62,.263,.178],[.71,.253,.173],[.78,.244,.167],[.84,.234,.162],[.89,.223,.154],[.94,.214,.15],[.985,.202,.143]]
 	for r in rings.size()-1:
 		for side in SIDES:
 			var a0 := TAU*float(side)/SIDES
@@ -196,7 +189,7 @@ func _build_skirt(builder: MailMesh) -> void:
 				var p := points[corner]
 				# Duplicated front/back seams form narrow physical splits. Each
 				# half follows its own thigh instead of cancelling opposite strides.
-				if absf(p.x) < .001 and p.y < .89:
+				if absf(p.x) < .001 and p.y < .889:
 					p.x = panel_side*.016*clampf(inverse_lerp(.89,.52,p.y),0.0,1.0)
 					points[corner] = p
 				var u := float(side+(1 if corner in [1,2] else 0))/SIDES
@@ -205,42 +198,6 @@ func _build_skirt(builder: MailMesh) -> void:
 			builder.tint = Color("acc5da") if side%2==0 else Color("9cb4c9")
 			builder.quad(points,uvs,maps)
 	builder.tint = Color.WHITE
-
-
-func _build_sleeves(builder: MailMesh) -> void:
-	for side in [-1,1]:
-		var arm := 6 if side == -1 else 9
-		var rings := [
-			[Vector3(side*.344,.995,0),Vector2(.059,.060),{arm+1:.55,arm+2:.45}],
-			[Vector3(side*.337,1.050,0),Vector2(.068,.070),{arm+1:.92,arm+2:.08}],
-			[Vector3(side*.315,1.130,0),Vector2(.081,.081),{arm:.12,arm+1:.88}],
-			[Vector3(side*.290,1.220,0),Vector2(.090,.087),{arm:.65,arm+1:.35}],
-			[Vector3(side*.250,1.320,0),Vector2(.098,.096),{arm:.92,3:.08}],
-			[Vector3(side*.215,1.398,0),Vector2(.103,.102),{arm:.74,3:.26}],
-		]
-		for r in rings.size()-1:
-			for facet in 10:
-				var points: Array[Vector3] = []
-				var uvs: Array[Vector2] = []
-				var maps: Array[Dictionary] = []
-				for corner in 4:
-					var ring: Array = rings[r if corner < 2 else r+1]
-					var f := facet+(1 if corner in [1,2] else 0)
-					var angle := TAU*float(f)/10.0
-					var p: Vector3 = ring[0]+Vector3(cos(angle)*ring[1].x,0,sin(angle)*ring[1].y)
-					points.append(p)
-					uvs.append(_uv(MAIL_UV,float(f)/10.0*.45,inverse_lerp(1.398,.995,p.y)))
-					maps.append(ring[2])
-				builder.quad(points,uvs,maps)
-		# Close each shoulder so raised arms do not expose a hollow sleeve top.
-		var shoulder: Array = rings[-1]
-		var center := Vector3(side*.198,1.429,0)
-		for facet in 10:
-			var a0 := TAU*float(facet)/10.0
-			var a1 := TAU*float(facet+1)/10.0
-			var p0: Vector3 = shoulder[0]+Vector3(cos(a0)*shoulder[1].x,0,sin(a0)*shoulder[1].y)
-			var p1: Vector3 = shoulder[0]+Vector3(cos(a1)*shoulder[1].x,0,sin(a1)*shoulder[1].y)
-			builder.triangle(center,p0,p1,_uv(MAIL_UV,.25,.25),_uv(MAIL_UV,cos(a0)*.20+.25,sin(a0)*.20+.25),_uv(MAIL_UV,cos(a1)*.20+.25,sin(a1)*.20+.25),{arm:.48,3:.52},shoulder[2],shoulder[2])
 
 
 # Bands are part of the coat surface. Match the underlying skirt split and
@@ -283,7 +240,7 @@ func _build_finishing(builder: MailMesh) -> void:
 	_woven_band(builder,Vector3(0,.518,0),Vector2(.279,.19),.066,SIDES,{})
 	for side in [-1,1]:
 		var arm := 6 if side<0 else 9
-		_woven_band(builder,Vector3(side*.341,.992,0),Vector2(.071,.074),.05,10,{arm+1:.74,arm+2:.26})
+		_woven_band(builder,Vector3(side*.331,1.021,0),Vector2(.062,.063),.05,12,{arm+1:1.0})
 	# Wrap the diagonal carrying strap around the back of the coat.
 	var path := [Vector3(.145,1.035,.122),Vector3(.065,1.135,.159),
 		Vector3(-.045,1.26,.159),Vector3(-.145,1.375,.125),Vector3(-.168,1.412,.085)]
@@ -293,11 +250,11 @@ func _build_finishing(builder: MailMesh) -> void:
 		var width := Vector3(.016,.012,0)
 		builder.quad([a-width,a+width,b+width,b-width],
 			[_uv(LEATHER_UV,0,1),_uv(LEATHER_UV,1,1),_uv(LEATHER_UV,1,0),_uv(LEATHER_UV,0,0)],
-			[_torso_weights(a.y),_torso_weights(a.y),_torso_weights(b.y),_torso_weights(b.y)])
+			[Fit.torso(a.y),Fit.torso(a.y),Fit.torso(b.y),Fit.torso(b.y)])
 	# Small brass belt keepers at the front and back.
 	for sign_z in [-1,1]:
 		for sign_x in [-1,1]:
-			_box(builder,Vector3(sign_x*.088,1.029,sign_z*.141),Vector3(.014,.052,.016),METAL_UV,_torso_weights(1.029))
+			_box(builder,Vector3(sign_x*.088,1.029,sign_z*.141),Vector3(.014,.052,.016),METAL_UV,Fit.torso(1.029))
 
 
 func _build_belt_and_strap(builder: MailMesh) -> void:
@@ -312,7 +269,7 @@ func _build_belt_and_strap(builder: MailMesh) -> void:
 			var p := Vector3(cos(angle)*.210,1.005 if corner < 2 else 1.052,sin(angle)*.155)
 			points.append(p)
 			uvs.append(_uv(LEATHER_UV,float(side+(1 if corner in [1,2] else 0))/SIDES,1.0 if corner < 2 else 0.0))
-			maps.append(_torso_weights(p.y))
+			maps.append(Fit.torso(p.y))
 		builder.quad(points,uvs,maps)
 	# Raised leather shoulder strap, split into spine/chest-weighted segments.
 	var strap: Array[Vector3] = [Vector3(.145,1.052,-.125),Vector3(.060,1.15,-.157),Vector3(-.060,1.28,-.156),Vector3(-.170,1.39,-.108)]
@@ -324,11 +281,11 @@ func _build_belt_and_strap(builder: MailMesh) -> void:
 		var uvs: Array[Vector2] = [_uv(LEATHER_UV,0,1),_uv(LEATHER_UV,1,1),_uv(LEATHER_UV,1,0),_uv(LEATHER_UV,0,0)]
 		var maps: Array[Dictionary] = []
 		for point in points:
-			maps.append(_torso_weights(point.y))
+			maps.append(Fit.torso(point.y))
 		builder.quad(points,uvs,maps)
 	# Small rectangular buckle frame, joined to the same skinned surface.
 	for block in [[Vector3(-.026,1.029,-.162),Vector3(.009,.041,.012)], [Vector3(.026,1.029,-.162),Vector3(.009,.041,.012)], [Vector3(0,1.049,-.162),Vector3(.052,.009,.012)], [Vector3(0,1.009,-.162),Vector3(.052,.009,.012)]]:
-		_box(builder,block[0],block[1],METAL_UV,_torso_weights(1.029))
+		_box(builder,block[0],block[1],METAL_UV,Fit.torso(1.029))
 
 
 func _box(builder: MailMesh, center: Vector3, size: Vector3, rect: Rect2, weights: Dictionary) -> void:

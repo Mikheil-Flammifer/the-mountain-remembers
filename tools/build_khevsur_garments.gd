@@ -9,6 +9,7 @@ const OUTPUT := "res://actors/humanoid/equipment/"
 const TEXTURES := "res://assets/equipment/textures/"
 const MATERIALS := "res://assets/equipment/materials/"
 const RIG_ID := &"mountain_humanoid_v1"
+const Fit = preload("res://tools/garment_fit.gd")
 const SIDES := 16
 const CLOTH_UV := Rect2(.03, .89, .92, .09)
 const MALE_FRONT_UV := Rect2(.025, .060, .533, .450)
@@ -110,7 +111,8 @@ func _build(female: bool) -> void:
 	var builder := GarmentMesh.new()
 	_build_torso(builder,female)
 	_build_skirt(builder,female)
-	_build_sleeves(builder,female)
+	Fit.sleeves(builder,CLOTH_UV,FEMALE_TRIM_UV if female else MALE_TRIM_UV,false)
+	Fit.soften(builder)
 	_build_bands(builder,female)
 	var root := Node3D.new()
 	root.name = "KhevsurFemaleDress" if female else "KhevsurMaleTunic"
@@ -143,24 +145,12 @@ func _rect_uv(rect: Rect2, u: float, v: float) -> Vector2:
 	return rect.position + rect.size * Vector2(clampf(u,0.0,1.0),clampf(v,0.0,1.0))
 
 
-func _torso_weights(y: float) -> Dictionary:
-	if y <= 1.04:
-		return {1:.62,2:.38}
-	if y <= 1.16:
-		return {2:.78,3:.22}
-	if y <= 1.35:
-		return {2:.28,3:.72}
-	if y < 1.44:
-		return {3:.92,4:.08}
-	return {3:.40,4:.60}
-
-
 func _build_torso(builder: GarmentMesh, female: bool) -> void:
 	var waist := .181 if female else .199
-	var chest := .226 if female else .238
+	var chest := .213 if female else .224
 	var rings := [
-		[.985,waist,.139], [1.06,waist,.143], [1.14,waist+.018,.149],
-		[1.30,chest,.145], [1.38,chest,.133], [1.435,.100,.092], [1.49,.091,.084],
+		[.985,waist,.139], [1.06,waist-.009,.133], [1.14,waist+.005,.138],
+		[1.30,chest,.145], [1.38,chest-.016,.125], [1.435,.100,.092], [1.49,.091,.084],
 	]
 	for r in rings.size()-1:
 		for side in SIDES:
@@ -175,43 +165,44 @@ func _build_torso(builder: GarmentMesh, female: bool) -> void:
 			for p in points:
 				var u := (p.x/chest+1.0)*.5
 				uvs.append(_rect_uv(rect,u,inverse_lerp(1.38,1.06,p.y)) if panel else _plain_uv(u,inverse_lerp(1.49,.985,p.y)))
-				maps.append(_torso_weights(p.y))
+				maps.append(Fit.torso(p.y))
 			builder.quad(points,uvs,maps)
 
 
 func _skirt_weights(point: Vector3, female: bool) -> Dictionary:
 	if point.y > .96:
-		return {1:.82,2:.18}
-	var leg_weight := clampf(inverse_lerp(.97,.64,point.y),0.0,1.0) if female else clampf(inverse_lerp(.985,.82,point.y),0.0,1.0)
+		return Fit.torso(.985)
+	var leg_weight := 1.0-smoothstep(.65 if female else .78,.978,point.y)
 	# Front/back center cloth blends smoothly across both thighs; side cloth
 	# follows the nearer leg. The long lower hem also blends in the shin.
-	var right := clampf(.5+point.x/.15,0.0,1.0)
-	var shin := clampf(inverse_lerp(.64,.18,point.y),0.0,1.0)*.65 if female else 0.0
+	var spread := .125 if female else .093
+	var right := smoothstep(-spread,spread,point.x)
+	var shin := .84*(1.0-smoothstep(.18,.58,point.y)) if female else 0.0
 	var result: Dictionary = {}
-	if leg_weight < .999:
+	if leg_weight < 1.0:
 		result[1] = 1.0-leg_weight
-	if shin > .001:
-		if right < .999:
+	if shin > 0.0:
+		if right < 1.0:
 			result[12] = leg_weight*(1.0-right)*(1.0-shin)
 			result[13] = leg_weight*(1.0-right)*shin
-		if right > .001:
+		if right > 0.0:
 			result[15] = leg_weight*right*(1.0-shin)
 			result[16] = leg_weight*right*shin
 	else:
-		if right < .999:
+		if right < 1.0:
 			result[12] = leg_weight*(1.0-right)
-		if right > .001:
+		if right > 0.0:
 			result[15] = leg_weight*right
 	return result
 
 
 func _build_skirt(builder: GarmentMesh, female: bool) -> void:
 	var rings := [
-		[.18,.348,.233], [.26,.343,.231], [.46,.323,.218],
-		[.65,.293,.191], [.82,.242,.167], [.985,.181,.139],
+		[.18,.348,.233], [.26,.343,.231], [.36,.336,.227], [.46,.323,.218], [.55,.312,.209],
+		[.65,.293,.191], [.74,.269,.18], [.82,.242,.167], [.91,.211,.155], [.985,.181,.139],
 	] if female else [
-		[.54,.270,.174], [.63,.263,.172], [.76,.249,.166],
-		[.88,.228,.155], [.985,.199,.139],
+		[.54,.270,.174], [.63,.263,.172], [.70,.255,.169], [.76,.249,.166], [.82,.238,.161],
+		[.88,.228,.155], [.94,.215,.149], [.985,.199,.139],
 	]
 	for r in rings.size()-1:
 		for side in SIDES:
@@ -227,6 +218,10 @@ func _build_skirt(builder: GarmentMesh, female: bool) -> void:
 			var maps: Array[Dictionary] = []
 			for index in 4:
 				var p := points[index]
+				var fold := cos(8.0*atan2(p.x,p.z))*(1.0-smoothstep(.60,.97,p.y))
+				p.z *= 1.0+.052*fold
+				p.x *= 1.0+.037*fold
+				points[index] = p
 				var u := float(side+(1 if index in [1,2] else 0))/SIDES
 				if r == 0:
 					uvs.append(_rect_uv(FEMALE_TRIM_UV if female else MALE_TRIM_UV,u,1.0 if index < 2 else 0.0))
@@ -234,44 +229,6 @@ func _build_skirt(builder: GarmentMesh, female: bool) -> void:
 					uvs.append(_plain_uv(u,inverse_lerp(.985,.26 if female else .63,p.y)))
 				maps.append(_skirt_weights(p,female))
 			builder.quad(points,uvs,maps)
-
-
-func _build_sleeves(builder: GarmentMesh, female: bool) -> void:
-	for side in [-1,1]:
-		var arm := 6 if side == -1 else 9
-		var rings := [
-			[Vector3(side*.344,.995,0),Vector2(.057,.057),{arm+1:.55,arm+2:.45}],
-			[Vector3(side*.337,1.050,0),Vector2(.065,.066),{arm+1:.92,arm+2:.08}],
-			[Vector3(side*.315,1.130,0),Vector2(.077,.077),{arm:.12,arm+1:.88}],
-			[Vector3(side*.290,1.220,0),Vector2(.085,.083),{arm:.65,arm+1:.35}],
-			[Vector3(side*.250,1.320,0),Vector2(.092,.091),{arm:.92,3:.08}],
-			[Vector3(side*.215,1.398,0),Vector2(.097,.097),{arm:.74,3:.26}],
-		]
-		for r in rings.size()-1:
-			for facet in 10:
-				var a0 := TAU*float(facet)/10.0
-				var a1 := TAU*float(facet+1)/10.0
-				var points: Array[Vector3] = []
-				var uvs: Array[Vector2] = []
-				var maps: Array[Dictionary] = []
-				for corner in 4:
-					var ring: Array = rings[r if corner < 2 else r+1]
-					var angle := a1 if corner in [1,2] else a0
-					points.append(ring[0]+Vector3(cos(angle)*ring[1].x,0,sin(angle)*ring[1].y))
-					var u := float(facet+(1 if corner in [1,2] else 0))/10.0
-					uvs.append(_rect_uv(FEMALE_TRIM_UV if female else MALE_TRIM_UV,u,1.0 if corner < 2 else 0.0) if r == 0 else _plain_uv(u,float(r)/5.0))
-					maps.append(ring[2])
-				builder.quad(points,uvs,maps)
-		# Close the upper sleeve ring: leaving it open exposes a shoulder hole
-		# when the arm separates from the torso during gait or an airborne pose.
-		var shoulder: Array = rings[-1]
-		var center := Vector3(side*.198,1.426,0)
-		for facet in 10:
-			var a0 := TAU*float(facet)/10.0
-			var a1 := TAU*float(facet+1)/10.0
-			var p0: Vector3 = shoulder[0]+Vector3(cos(a0)*shoulder[1].x,0,sin(a0)*shoulder[1].y)
-			var p1: Vector3 = shoulder[0]+Vector3(cos(a1)*shoulder[1].x,0,sin(a1)*shoulder[1].y)
-			builder.triangle(center,p0,p1,_plain_uv(.5,.5),_plain_uv(cos(a0)*.45+.5,sin(a0)*.45+.5),_plain_uv(cos(a1)*.45+.5,sin(a1)*.45+.5),{arm:.48,3:.52},shoulder[2],shoulder[2])
 
 
 func _build_bands(builder: GarmentMesh, female: bool) -> void:
@@ -289,5 +246,5 @@ func _build_bands(builder: GarmentMesh, female: bool) -> void:
 				var p := Vector3(cos(angle)*band[2],band[0] if corner < 2 else band[1],sin(angle)*band[3])
 				points.append(p)
 				uvs.append(_rect_uv(FEMALE_FINE_UV if female else MALE_FINE_UV,float(side+(1 if corner in [1,2] else 0))/SIDES,1.0 if corner < 2 else 0.0))
-				maps.append(_torso_weights(p.y))
+				maps.append(Fit.torso(p.y))
 			builder.quad(points,uvs,maps)

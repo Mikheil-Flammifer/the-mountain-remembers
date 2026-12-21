@@ -264,6 +264,18 @@ func _check_deformation(mesh: MeshInstance3D, name_label: String) -> void:
 		return
 	_visual.call("reset_motion")
 	var rest := _skin_positions(mesh)
+	# Each UV island has its own vertices along the waist. The skirt and
+	# torso must still meet after the spine and pelvis rotate separately.
+	var vertices: PackedVector3Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var waist := {}
+	for i in vertices.size():
+		if absf(vertices[i].y - .985) < .00001:
+			var key := vertices[i].snapped(Vector3.ONE * .00001)
+			if not waist.has(key):
+				waist[key] = []
+			waist[key].append(i)
+	_check(waist.size() >= 16, "%s samples the full waist seam." % name_label)
+	var widest_gap := 0.0
 	var maximum_displacement := 0.0
 	var finite := true
 	for tick in 128:
@@ -273,10 +285,14 @@ func _check_deformation(mesh: MeshInstance3D, name_label: String) -> void:
 			continue
 		_skeleton.force_update_all_bone_transforms()
 		var posed := _skin_positions(mesh)
+		for group: Array in waist.values():
+			for i in group:
+				widest_gap = maxf(widest_gap, posed[i].distance_to(posed[group[0]]))
 		for vertex in posed.size():
 			finite = finite and posed[vertex].is_finite() and posed[vertex].length() < 3.0
 			maximum_displacement = maxf(maximum_displacement, rest[vertex].distance_to(posed[vertex]))
 	_check(finite, "%s stays finite and bounded through walking, running, and airborne poses." % name_label)
+	_check(widest_gap < .0001, "%s waist stays joined through all sampled poses." % name_label)
 	_check(maximum_displacement > 0.025, "%s actually deforms with the character's movement." % name_label)
 	_visual.call("reset_motion")
 	await process_frame

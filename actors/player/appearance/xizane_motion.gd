@@ -8,6 +8,7 @@ const THIGH := 0.43
 const SHIN := 0.39
 const Boot = preload("res://actors/player/appearance/boot_contact.gd")
 const UpperBodyMotion = preload("res://actors/player/appearance/upper_body_motion.gd")
+const EquipmentItem = preload("res://items/equipment_item.gd")
 const HIP := 0.94
 const LAND_TIME := 0.26
 
@@ -19,6 +20,7 @@ const LAND_TIME := 0.26
 @onready var _right := skeleton.find_bone(&"right_thigh")
 
 @onready var _body := get_parent() as CharacterBody3D
+@onready var _hands: MeshInstance3D = $Skeleton3D/BodyRegions/Hands
 var upper_body := UpperBodyMotion.new()
 var _left_boot := Boot.new()
 var _right_boot := Boot.new()
@@ -45,6 +47,13 @@ func _ready() -> void:
 	if _body != null:
 		_left_boot.configure(_body)
 		_right_boot.configure(_body)
+
+
+func on_slot_changed(slot: StringName, previous: EquipmentItem, item: EquipmentItem) -> void:
+	upper_body.on_slot_changed(slot, previous, item)
+	if slot == &"left_hand" or slot == &"right_hand":
+		var shape := &"RelaxLeft" if slot == &"left_hand" else &"RelaxRight"
+		_hands.set_blend_shape_value(_hands.find_blend_shape_by_name(shape), 1.0 if item == null else 0.0)
 
 
 func reset_motion() -> void:

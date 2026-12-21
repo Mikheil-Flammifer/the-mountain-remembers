@@ -242,6 +242,7 @@ func _check_animation_integration() -> void:
 
 
 func _check_equipment_lifecycle() -> void:
+	_check_grips(_visual, false, false)
 	var baseline_nodes := _count_nodes(_player)
 	var baseline_bodies := _count_type(_player, "PhysicsBody3D")
 	_check(baseline_bodies == 1, "Equipped clothing and weapons add no separate physics bodies.")
@@ -252,12 +253,14 @@ func _check_equipment_lifecycle() -> void:
 			var previous_reference: WeakRef = weakref(previous)
 			await _tap_action(SLOT_ACTIONS[slot])
 			_check(_equipment.call("get_equipped_item", slot) == null, "Input removes %s on toggle cycle %d." % [slot, cycle])
+			_check_grips(_visual, slot == &"left_hand", slot == &"right_hand")
 			_check(_equipment.call("get_equipped_visual", slot) == null and previous_reference.get_ref() == null, "Removing %s releases its scene instance." % slot)
 			if slot == &"garment":
 				_check_coverage(_visual, false)
 			await _tap_action(SLOT_ACTIONS[slot])
 			var equipped := _equipment.call("get_equipped_visual", slot) as Node3D
 			_check(equipped != null, "Input restores %s on toggle cycle %d." % [slot, cycle])
+			_check_grips(_visual, false, false)
 			var socket := _visual.call("get_equipment_socket", slot) as Node3D
 			_check(socket.get_child_count() == 1, "The %s socket contains exactly one equipped visual." % slot)
 			_check(not _has_per_frame_script(equipped), "%s adds no per-item processing loop." % slot)
@@ -270,6 +273,16 @@ func _check_equipment_lifecycle() -> void:
 	await _tap_action(&"toggle_hat")
 	_check(_equipment.call("get_equipped_visual", &"head") == kept_hat, "Equipment input is ignored while the cursor is released.")
 	_camera_rig.call("capture_mouse")
+
+
+func _check_grips(visual: Node3D, left_free: bool, right_free: bool) -> void:
+	var hands := visual.get_node("Skeleton3D/BodyRegions/Hands") as MeshInstance3D
+	var left := hands.find_blend_shape_by_name(&"RelaxLeft")
+	var right := hands.find_blend_shape_by_name(&"RelaxRight")
+	_check(left >= 0 and right >= 0, "Both hand poses exist on the player mesh.")
+	if left >= 0 and right >= 0:
+		_check(hands.get_blend_shape_value(left) == float(left_free), "Only an empty left hand relaxes.")
+		_check(hands.get_blend_shape_value(right) == float(right_free), "Only an empty right hand relaxes.")
 
 
 func _check_rejected_replacement() -> void:
@@ -308,6 +321,10 @@ func _check_actor_independence() -> void:
 	(_player.get_node("CameraRig/Pitch/SpringArm3D/Camera3D") as Camera3D).current = true
 	var second_visual := second.get_node("VisualRoot") as Node3D
 	var second_equipment := second.get_node("EquipmentComponent")
+	second_equipment.call("unequip", &"right_hand")
+	second_equipment.call("unequip", &"left_hand")
+	_check_grips(second_visual, true, true)
+	_check_grips(_visual, false, false)
 	var first_definition: Resource = _equipment.call("get_equipped_item", &"garment")
 	var second_definition: Resource = second_equipment.call("get_equipped_item", &"garment")
 	var saved_coverage: PackedStringArray = first_definition.get("covered_regions").duplicate()

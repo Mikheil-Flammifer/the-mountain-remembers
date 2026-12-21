@@ -22,14 +22,14 @@ The Georgian headwear label follows the National Parliamentary Library of Georgi
 - The mail coat shares the existing `mountain_humanoid_v1` Skin and 18-bone rig. Vertices have at most four normalized bone influences.
 - Covered regions are `torso`, `upper_arms`, and `forearms`. Trousers remain visible behind the front/back hem splits. Hands, face, and boots remain visible.
 - The knee-length skirt has two halves, each following its own thigh. This avoids averaging opposite leg rotations at the hem. It is skeletal deformation, not cloth simulation.
-- Sleeve tops are capped so raised arms do not expose hollow shoulder openings.
+- The coat uses `tools/garment_fit.gd` for rounded, closed shoulders, elbow sections, torso weights and smoothing. The waist follows the same bones on both sides of the seam.
 - A leather waist belt, small buckle, and a diagonal strap are joined into the coat's single skinned surface. Their source geometry remains separately authored in the generator.
 - The separate coif uses the head socket, so choosing it replaces the traveller's hat. The lower mail overlaps the coat collar. The head mesh has no Skin and does not add a new Skeleton3D.
 - The low domed cap, neck drape, and open face are deliberate visual adaptations to the current mannequin. Strong future head-turn or combat poses may need updated drape geometry or skinning.
 
 The burgundy cuff and hem bands echo the lozenges on Xizane’s collar. The split hem follows each thigh independently. Vertex colors tint samples from the existing atlas, keeping all trim, belt keepers and the rear strap on the same surface. This is an artistic interpretation shared by wearers of the mail coat.
 
-The coat is **1,114 triangles**; the coif is **256 triangles**. The shared source texture occupies **358,242 bytes** on disk. Each item is one MeshInstance3D and one material surface. The material is opaque and double-sided, with roughness 0.86, metallic 0.10, and linear mipmapped filtering. One shared material keeps the atlas reusable; the numerical metallic value is a restrained visual compromise across iron, leather, cloth, and dull cap metal, not a complete physically based material set. No normal, roughness, or transparency map is required.
+The coat is **1,702 triangles**; the coif is **256 triangles**. The shared source texture occupies **358,242 bytes** on disk. Each item is one MeshInstance3D and one material surface. The material is opaque and double-sided, with roughness 0.86, metallic 0.10, and linear mipmapped filtering. One shared material keeps the atlas reusable; the numerical metallic value is a restrained visual compromise across iron, leather, cloth, and dull cap metal, not a complete physically based material set. No normal, roughness, or transparency map is required.
 
 ## Atlas layout
 

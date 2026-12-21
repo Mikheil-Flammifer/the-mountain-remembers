@@ -1,10 +1,15 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://actors/humanoid/humanoid_visual.tscn" id="1_rig"]
 [ext_resource type="ArrayMesh" path="res://actors/player/appearance/head.tres" id="2_head"]
 [ext_resource type="ArrayMesh" path="res://actors/player/appearance/hands.tres" id="3_hands"]
 [ext_resource type="ArrayMesh" path="res://actors/player/appearance/feet.tres" id="4_feet"]
 [ext_resource type="Script" path="res://actors/player/appearance/xizane_motion.gd" id="5_motion"]
+[ext_resource type="ArrayMesh" path="res://actors/player/appearance/torso.tres" id="6_torso"]
+[ext_resource type="ArrayMesh" path="res://actors/player/appearance/upper_arms.tres" id="7_upper_arms"]
+[ext_resource type="ArrayMesh" path="res://actors/player/appearance/forearms.tres" id="8_forearms"]
+[ext_resource type="ArrayMesh" path="res://actors/player/appearance/upper_legs.tres" id="9_upper_legs"]
+[ext_resource type="ArrayMesh" path="res://actors/player/appearance/lower_legs.tres" id="10_lower_legs"]
 
 [node name="XizaneVisual" instance=ExtResource("1_rig")]
 script = ExtResource("5_motion")
@@ -12,8 +17,23 @@ script = ExtResource("5_motion")
 [node name="Head" parent="Skeleton3D/BodyRegions" index="0"]
 mesh = ExtResource("2_head")
 
+[node name="Torso" parent="Skeleton3D/BodyRegions" index="1"]
+mesh = ExtResource("6_torso")
+
+[node name="UpperArms" parent="Skeleton3D/BodyRegions" index="2"]
+mesh = ExtResource("7_upper_arms")
+
+[node name="Forearms" parent="Skeleton3D/BodyRegions" index="3"]
+mesh = ExtResource("8_forearms")
+
 [node name="Hands" parent="Skeleton3D/BodyRegions" index="4"]
 mesh = ExtResource("3_hands")
+
+[node name="UpperLegs" parent="Skeleton3D/BodyRegions" index="5"]
+mesh = ExtResource("9_upper_legs")
+
+[node name="LowerLegs" parent="Skeleton3D/BodyRegions" index="6"]
+mesh = ExtResource("10_lower_legs")
 
 [node name="Feet" parent="Skeleton3D/BodyRegions" index="7"]
 mesh = ExtResource("4_feet")

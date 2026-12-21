@@ -2,7 +2,7 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: an explorable Svetitskhoveli exterior, movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** F5 starts in the cathedral courtyard on the Mtskheta–Jvari terrain. The old movement course remains available with F6 in `scenes/main/main.tscn`. The supplied photographic model has been cropped, simplified into three distance versions, and given one shared texture and simple wall collision. Xizane can speak with a wayfarer, inspect a folded note, and keep discoveries in a persistent journal. The surrounding courtyard and character body remain development placeholders; the equipment is a first art pass. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's Mtskheta sighting is retained only as a superseded gameplay prototype, not current canon. The updated author-facing [narrative design](docs/story/narrative-design.md) records the revised story and two endings; the new story scenes are not implemented yet.
+**Current build: an explorable Svetitskhoveli exterior, movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** F5 starts in the cathedral courtyard on the Mtskheta–Jvari terrain. The old movement course remains available with F6 in `scenes/main/main.tscn`. The supplied photographic model has been cropped, simplified into three distance versions, and given one shared texture and simple wall collision. Xizane can speak with a wayfarer, inspect a folded note, and keep discoveries in a persistent journal. Xizane has a custom stylized body and interchangeable equipment. The courtyard interactions remain in development. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's Mtskheta sighting is retained only as a superseded gameplay prototype, not current canon. The updated author-facing [narrative design](docs/story/narrative-design.md) records the revised story and two endings; the new story scenes are not implemented yet.
 
 ## Open and play
 
@@ -135,9 +135,13 @@ The main game saves journal discoveries, Xizane's equipment choices, and his che
 
 ## Modular character and equipment
 
+![Xizane in Godot with his head uncovered, in full mail, and jumping in the embroidered tunic](docs/previews/xizane.webp)
+
+These are posed Godot renders under studio lighting. Press **1** to see his face, **2** and **3** to release each grip, **4** to see the underlying shirt and trousers, and **6** to compare the garments while moving.
+
 The humanoid visual is separate from movement and camera code. It uses one skeleton for the body and garments, with bone sockets for rigid headgear, sword, and shield. A garment hides the body regions it covers, then restores them when removed. Item definitions are shared resources; each actor owns its own equipped state.
 
-Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. The sword and shield are visual attachment demonstrations; attack and block gameplay are not implemented.
+Idle, walk, run, and airborne animation blend from actual travel and floor state. Pressing against a wall should return the character toward idle. Equipment has no independent physics bodies, and the equipment component updates on changes rather than every frame. Xizane closes his fingers around equipped grips. Each hand relaxes independently when its item is removed.
 
 The default equipment is a **mail coif, mail coat, curved sword, and riveted shield**. Keys 1–4 toggle the four slots while the cursor is captured. Left Arrow switches shields, Right Arrow switches swords, 6 cycles garments, and 8 switches headgear. Removing an item preserves its selected design. The main game restores those selections and their on/off states after restart. **R** returns to spawn with the current loadout. See [the rig, equipment, and authoring guide](docs/technical/modular-humanoid.md).
 
@@ -151,9 +155,9 @@ The shields, embroidered clothes, and warrior outfit are usable saved Godot 3D s
 |---|---:|---|
 | Riveted shield | 484 | Concentric iron plates, small boss; **50 cm diameter** |
 | Dark shield | 356 | Dark iron and four curved plate shapes; **42 cm diameter** |
-| Men's tunic | 596 | Dark wool, geometric bib/cuffs/hem, knee-length side openings |
-| Women's dress | 636 | Decorated bib/cuffs/hem, ankle-length silhouette |
-| Warrior mail coat | 1,114 | Knee-length mail with split skirt, woven cuffs and hem, leather strap and brass belt keepers |
+| Men's tunic | 1,072 | Dark wool, geometric bib/cuffs/hem, knee-length side openings |
+| Women's dress | 1,144 | Decorated bib/cuffs/hem, ankle-length silhouette |
+| Warrior mail coat | 1,702 | Knee-length mail with split skirt, woven cuffs and hem, leather strap and brass belt keepers |
 | Mail coif | 256 | Separate open-face head covering with a small metal skullcap |
 
 The shield faces are enlarged from the earlier 29 cm / 21 cm models at the author's request. Their original grips stay aligned with the hand, and their triangle counts and textures stay the same. The new dimensions are a gameplay choice.
@@ -283,7 +287,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 
 World geometry and solid NPC bodies are on collision layer 1. The player occupies layer 2 and collides with layer 1; the camera also tests layer 1 and excludes the player explicitly. Interaction areas use layer 3 (mask value 4) and add no solid collision. The actor's visual facing is separate from its collision body and camera yaw.
 
-The current visual is a simple development mannequin. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Eight textured equipment assets now provide a first art pass; final character bodies, polished animation, refined cloth deformation, and period-specific costume review remain future art work.
+Xizane has a custom face, hands, torso and limbs on the shared humanoid skeleton. NPCs keep the original body. Its native Godot resources are already generated and committed; running the game does not require Blender or running an asset generator. Eight textured equipment assets now provide a first art pass; final character bodies, polished animation, refined cloth deformation, and period-specific costume review remain future art work.
 
 ## Checks
 
