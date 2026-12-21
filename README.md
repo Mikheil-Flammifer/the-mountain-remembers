@@ -21,7 +21,7 @@ Close the running game and editor before pulling. If Git refuses because of loca
 
 ## Mtskheta and Jvari
 
-F5 runs `scenes/main/mtskheta.tscn` with Xizane, the HUD, saved inventory and cathedral entrance. From the fresh spawn, turn around, leave by the west gate and follow the ochre trail left around the enclosure. The Mtkvari passes south of the cathedral. Cross the timber bridge over the Aragvi upstream of the confluence and follow the climb to Jvari. Deep water returns Xizane to his last safe footing.
+F5 runs `scenes/main/mtskheta.tscn` with Xizane, the HUD, saved inventory and cathedral entrance. From the fresh spawn, leave by the west gate on the left and follow the ochre trail left around the enclosure. The Mtkvari passes south of the cathedral. Cross the timber bridge over the Aragvi upstream of the confluence and follow the climb to Jvari. Deep water returns Xizane to his last safe footing.
 
 The rivers, bridge, bank elevations and walking trail are provisional game geometry. The [survey scene](tools/terrain/REGION.md) remains a separate F6 view of the original relief. Run `godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd` to check the game route with movement input.
 
@@ -103,7 +103,7 @@ The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbe
 
 ## Equipment pickup
 
-Press **F5** and walk forward and right from Xizane's starting position to the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. The placed sword stays collected after a successful save and restart.
+From the fresh **F5** start, turn around toward the cathedral and look for the low stone stand behind Xizane. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. The placed sword stays collected after a successful save and restart.
 
 ## Inventory
 
@@ -111,21 +111,21 @@ Press **I** to see Xizane's starting and collected gear. Browse **Weapons**, **S
 
 Each first journal discovery in Mtskheta awards a training point. Speak to the wayfarer and inspect the folded sketch to earn both points. In the inventory, open **Attributes** to spend a point on maximum health, sword damage, or maximum stamina. Saved levels and unused points carry over to the next session.
 
-The low stone block to the right of spawn holds a **field dressing**. Press **E** to carry it in **Items** and the upper HUD slot. Press **C** when injured to use it and recover up to 35 HP. The dressing is used once, and a used dressing stays gone after restarting.
+The second low stone block near the sword stand holds a **field dressing**. Press **E** to carry it in **Items** and the upper HUD slot. Press **C** when injured to use it and recover up to 35 HP. The dressing is used once, and a used dressing stays gone after restarting.
 
 ## Sword practice
 
-From the starting position, walk forward and left to the wooden target. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.
+From the starting position, turn away from the wayfarer and walk toward the wooden target beyond the sword stand. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.
 
 ## Shield drill
 
-The practice partner stands on the far left of the courtyard, past the wayfarer's bench. Get close, face the partner and press **E** when **Start shield drill** appears. When the partner winds up, hold **Q** with a shield equipped. A block uses stamina and protects health. Step back to make the swing miss. Each interaction starts one practice swing. The prompt and guard cue use your configured keys.
+The practice partner stands past the wooden target, toward the west wall. Get close, face the partner and press **E** when **Start shield drill** appears. When the partner winds up, hold **Q** with a shield equipped. A block uses stamina and protects health. Step back to make the swing miss. Each interaction starts one practice swing. The prompt and guard cue use your configured keys.
 
 The low stone seat on the same side of the courtyard, closer to the starting edge, is a rest point. Face it and press **E** when **Rest** appears to refill health and stamina before another round.
 
 ## First story interaction
 
-Walk diagonally forward-left from the starting position toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.
+Walk diagonally forward-right (**W+D**) from the fresh start toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. The camera frames both characters above the replies. **Esc** returns to your previous view. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.
 
 The current prototype wayfarer says that he saw **Samdzivari in Mtskheta**, but the author has explicitly replaced this premise: she was never in or near Mtskheta. The prototype dialogue, sketch and discoveries remain in the game for interaction testing until a separate narrative implementation pass. In the established opening, Xizane prepares for monastic life, dreams of Dali in his cell and fears temptation, then several days later hears Lelatuti's plea from a passing merchant who has never seen Samdzivari. Xizane sets out because he loves his sister. See [the opening story record](docs/story/opening-canon.md) and [the narrative design and endings](docs/story/narrative-design.md).
 

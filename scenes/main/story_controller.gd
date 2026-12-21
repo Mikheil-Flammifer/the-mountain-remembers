@@ -6,6 +6,8 @@ const DialogueDefinition = preload("res://data/dialogue_definition.gd")
 const StoryProgress = preload("res://story/story_progress.gd")
 const StoryUI = preload("res://ui/story_ui.gd")
 const CameraRig = preload("res://actors/player/third_person_camera.gd")
+const ConversationCamera = preload("res://scenes/main/conversation_camera.gd")
+const StationaryHumanoid = preload("res://actors/npc/stationary_humanoid.gd")
 const Interactable = preload("res://interaction/interactable.gd")
 const JOURNAL = preload("res://story/journal_catalog.tres")
 const CHOICE_KEYS := [KEY_1, KEY_2, KEY_3]
@@ -15,6 +17,7 @@ signal mode_changed(mode: StringName)
 @onready var progress: StoryProgress = $"../StoryProgress"
 @onready var ui: StoryUI = $"../StoryUI"
 @onready var camera_rig: CameraRig = $"../Xizane/CameraRig"
+@onready var conversation_camera: ConversationCamera = $ConversationCamera
 @onready var interaction: InteractionComponent = $"../Xizane/InteractionComponent"
 
 var _mode: StringName = &""
@@ -109,6 +112,7 @@ func open_journal() -> bool:
 func close_modal() -> void:
 	if _mode.is_empty():
 		return
+	conversation_camera.finish()
 	ui.close_modal()
 	_mode = &""
 	_dialogue = null
@@ -162,8 +166,9 @@ func _on_target_changed(target: Interactable) -> void:
 
 func _on_interacted(target: Interactable) -> void:
 	# Non-dialogue doorway targets belong to their scene-local controller.
-	if target.dialogue != null:
-		start_dialogue(target.dialogue)
+	if target.dialogue != null and start_dialogue(target.dialogue):
+		if target.get_parent() is StationaryHumanoid:
+			conversation_camera.frame_speakers(camera_rig, target)
 
 
 func _refresh_progress() -> void:

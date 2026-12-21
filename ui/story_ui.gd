@@ -81,6 +81,8 @@ func show_dialogue(speaker: String, text: String, choices: Array[String], is_dra
 	current_mode = &"dialogue"
 	_dialogue_generation += 1
 	choice_count = choices.size()
+	$Screen/ObjectivePanel.hide()
+	modal_backdrop.color.a = 0.05
 	modal_backdrop.show()
 	dialogue_panel.show()
 	journal_panel.hide()
@@ -109,6 +111,7 @@ func show_journal(entries: Array[Dictionary], save_status: String, is_draft: boo
 	current_mode = &"journal"
 	_dialogue_generation += 1
 	choice_count = 0
+	modal_backdrop.color.a = 0.72
 	modal_backdrop.show()
 	dialogue_panel.hide()
 	journal_panel.show()
@@ -152,6 +155,7 @@ func close_modal() -> void:
 	choice_count = 0
 	_dialogue_generation += 1
 	reset_confirmation.hide()
+	$Screen/ObjectivePanel.show()
 	modal_backdrop.hide()
 	dialogue_panel.hide()
 	journal_panel.hide()
@@ -219,9 +223,13 @@ func _layout_modals() -> void:
 	var available := screen.size
 	var panel_width := minf(780.0, maxf(320.0, available.x - 48.0))
 	var panel_height := minf(490.0, maxf(320.0, available.y - 100.0))
-	for panel in [dialogue_panel, journal_panel]:
-		panel.size = Vector2(panel_width, panel_height)
-		panel.position = (available - panel.size) * 0.5
+	journal_panel.size = Vector2(panel_width, panel_height)
+	journal_panel.position = (available - journal_panel.size) * 0.5
+
+	# Keep faces clear above the replies. The scroll area reserves two lines.
+	dialogue_panel.size = Vector2(minf(960.0, available.x - 48.0), dialogue_panel.get_combined_minimum_size().y)
+	dialogue_panel.position = Vector2((available.x - dialogue_panel.size.x) * 0.5,
+			available.y - dialogue_panel.size.y - 20.0)
 
 
 func _notification(what: int) -> void:

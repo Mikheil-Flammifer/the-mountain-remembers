@@ -24,6 +24,12 @@ The focus is the upper-torso point, initially 1.35 m above the actor's origin. T
 
 The view may move with the focus dot inside the box when depth following, manual orbit, zoom, or collision correction requires it. A 2D rectangle alone cannot preserve a useful viewing distance in a free 3D camera.
 
+## Courtyard and conversation framing
+
+The fresh Mtskheta view places the west gate on the left and the bench and wayfarer on the right. Xizane faces the wayfarer. **R** restores this composition. Checkpoint returns and the Jvari preview keep their own facing.
+
+On a successful interaction with a stationary humanoid, `StorySession/ConversationCamera` frames the actors from the side. It checks clearance at the lens and sightlines to both faces using the spring arm's collision mask. If both sides are obstructed, the exploration camera stays active. The shot uses one viewport and runs its placement queries once on entry. Only the visuals turn toward one another. Closing dialogue restores their facing, the name label and the exploration camera. Reading the note or journal leaves the camera in place.
+
 ## Initial Inspector settings
 
 Select `Xizane/CameraRig` in the player scene or the playable scene instance.
@@ -66,7 +72,7 @@ F3 toggles the rectangle and torso focus dot. Turquoise means inside, amber mean
 
 ## Validation and local play test
 
-`tests/camera_follow_smoke.gd` checks in-zone holding, damped horizontal/vertical following, depth slack, recentering after reset/teleport, and camera sphere clearance/target visibility along a route around the course's camera corner. `tests/movement_smoke.gd` checks the original movement and spring-arm behavior for regressions. See [recorded results](prototype-validation.md).
+`tests/conversation_camera_smoke.gd` checks the F5 approach, projected face positions, rear approach, obstruction fallback and view restoration. `tests/camera_follow_smoke.gd` checks in-zone holding, damped horizontal/vertical following, depth slack, recentering after reset/teleport, and camera sphere clearance/target visibility along a route around the course's camera corner. `tests/movement_smoke.gd` checks the original movement and spring-arm behavior for regressions. See [recorded results](prototype-validation.md).
 
 On Windows, test short A/D taps and longer runs with F3 on. Try jumps and the ramp; the view should not copy every tiny height change. Then orbit and zoom near the doorway and wall corners, especially while the spring arm extends after an obstruction. Resize the window. Report whether the box feels too wide, too narrow, too slow, or too abrupt. Headless checks cannot judge those visual qualities or establish MX330 performance.
 

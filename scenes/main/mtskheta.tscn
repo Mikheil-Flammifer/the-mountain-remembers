@@ -66,11 +66,14 @@ position = Vector3(-38, 61.018, 9)
 [node name="Xizane" parent="." index="7"]
 position = Vector3(-39, 61.12, -5)
 
+[node name="VisualRoot" parent="Xizane" index="2"]
+rotation_degrees = Vector3(0, 8, 0)
+
 [node name="CameraRig" parent="Xizane" index="0"]
-rotation_degrees = Vector3(0, -112, 0)
+rotation_degrees = Vector3(0, 46, 0)
 
 [node name="Pitch" parent="Xizane/CameraRig" index="0"]
-rotation_degrees = Vector3(2, 0, 0)
+rotation_degrees = Vector3(1.5, 0, 0)
 
 [node name="Camera3D" parent="Xizane/CameraRig/Pitch/SpringArm3D" index="0"]
 far = 2600.0

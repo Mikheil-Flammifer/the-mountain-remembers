@@ -166,6 +166,10 @@ func _refresh_binding_hints() -> void:
 	_refresh_status()
 
 
+func _on_story_mode_changed(mode: StringName) -> void:
+	visible = mode != &"dialogue"
+
+
 func _on_settings_menu_changed(_open: bool) -> void:
 	_refresh_status()
 
