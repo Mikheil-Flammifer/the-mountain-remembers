@@ -8,6 +8,7 @@ enum Kind { OAK, JUNIPER, THORN, BOULDER, GRASS, PEBBLE, WILLOW, POPLAR, JASMINE
 const TREES := [Kind.OAK, Kind.JUNIPER, Kind.WILLOW, Kind.POPLAR, Kind.HACKBERRY]
 const TILE := [84, 84, 65, 96, 40, 38, 84, 84, 65, 40, 84, 40]
 const RANGE := [175, 175, 95, 246, 58, 43, 175, 175, 95, 58, 175, 49]
+const STONE_SCALE := 0.20
 const STONES := [
 	preload("res://assets/environments/minankari_stones/split_limestone.obj"),
 	preload("res://assets/environments/minankari_stones/river_cobble.obj"),
@@ -78,10 +79,14 @@ func _distant_canopy(grain: Texture2D) -> ArrayMesh:
 
 
 func scatter(kind: int, pos: Vector3, scale: Vector3) -> void:
+	# Scale once before calculating contact shadows, collision and the mesh transform.
+	if kind == Kind.BOULDER or kind == Kind.PEBBLE:
+		scale *= STONE_SCALE
 	var tile := float(TILE[kind])
 	if kind in TREES or kind in [Kind.BOULDER, Kind.THORN, Kind.JASMINE]:
 		var center := Vector2(pos.x+512, pos.z+512)
-		var radius := clampf(scale.x * (3.9 if kind in [Kind.OAK, Kind.WILLOW] else 2.05), 1.35, 9.0)
+		var min_radius := 1.35 * STONE_SCALE if kind == Kind.BOULDER else 1.35
+		var radius := clampf(scale.x * (3.9 if kind in [Kind.OAK, Kind.WILLOW] else 2.05), min_radius, 9.0)
 		for y in range(int(center.y - radius), ceili(center.y + radius)):
 			for x in range(int(center.x - radius), ceili(center.x + radius)):
 				if x < 0 or y < 0 or x >= 2048 or y >= 1280:
