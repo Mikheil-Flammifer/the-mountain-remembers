@@ -60,6 +60,8 @@ Acceptance: an exported Windows build is tested at 1280 x 720, with CPU, GPU, RA
 
 Only after the opening works, extend into the next connected area. The current narrative plan follows the road north, a Sakhare villager encountered away from home, the shepherd's uncertain sighting and directions, optional Khevari/Cucqira confrontation, a remembered object, the Khevsurian tower and cave pass, an occupied burial village, and the neighbouring forest with two conditional endings. Xizane does not visit Sakhare or meet his family. This supersedes the older fixed chapter/location sequence; exact world geography, boss placement and chapter boundaries remain open. See [the narrative design](story/narrative-design.md). Scene loading, distance proxies and reuse should support the journey without loading every area at once.
 
+See the [highland travel routes](world/historical-travel-routes.md) for the north-road junction, the Khevsureti approach and the optional highland crossings.
+
 ## Current priorities
 
 The author accepted the movement/character setup with “YES IT IS good” on December 7, 2026. This is qualitative play feedback, not a measured performance result. The current local acceptance step adds the optimized cathedral to the existing outfit and story checks: walk the north-gate route, inspect walls and roof shapes, check camera clearance and distance transitions, and record Windows frame time. Existing outfit animation, dialogue, and saved discoveries should continue to behave correctly.
