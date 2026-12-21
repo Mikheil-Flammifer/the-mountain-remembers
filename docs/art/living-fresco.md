@@ -1,5 +1,7 @@
 # The Living Fresco — regional art direction
 
+[Georgian Minankari](minankari/README.md) is the shared art direction for the game. Use the regional colors below for local stone, earth and vegetation, then apply the Minankari palette to light, shadow and crafted details.
+
 The Mountain Remembers is a 16th–17th-century Georgian historical-folklore adventure. The author selected a mature, painterly stylized 3D style: not childish, not photorealistic, not generic low-poly fantasy. Atmosphere and silhouette readability take inspiration from Hollow Knight without copying its visual identity or forcing a cold palette onto warm Kartli.
 
 ## Regional palettes
