@@ -78,14 +78,14 @@ func _distant_canopy(grain: Texture2D) -> ArrayMesh:
 	return builder.commit()
 
 
-func scatter(kind: int, pos: Vector3, scale: Vector3) -> void:
+func scatter(kind: int, pos: Vector3, scale: Vector3, stone_scale: float = STONE_SCALE) -> void:
 	# Scale once before calculating contact shadows, collision and the mesh transform.
 	if kind == Kind.BOULDER or kind == Kind.PEBBLE:
-		scale *= STONE_SCALE
+		scale *= stone_scale
 	var tile := float(TILE[kind])
 	if kind in TREES or kind in [Kind.BOULDER, Kind.THORN, Kind.JASMINE]:
 		var center := Vector2(pos.x+512, pos.z+512)
-		var min_radius := 1.35 * STONE_SCALE if kind == Kind.BOULDER else 1.35
+		var min_radius := 1.35 * stone_scale if kind == Kind.BOULDER else 1.35
 		var radius := clampf(scale.x * (3.9 if kind in [Kind.OAK, Kind.WILLOW] else 2.05), min_radius, 9.0)
 		for y in range(int(center.y - radius), ceili(center.y + radius)):
 			for x in range(int(center.x - radius), ceili(center.x + radius)):

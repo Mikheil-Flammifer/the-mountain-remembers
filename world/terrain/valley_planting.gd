@@ -168,7 +168,12 @@ func _banks(line: Array, width: float) -> void:
 				continue
 			var size := rng.randf_range(0.3, 1.47)
 			if ground.y < 52.3 or j % 8 == 0:
-				scenery.scatter(Kind.BOULDER, ground, Vector3(1.35,0.78,1.0) * size)
+				# Keep a few full-size rocks rooted in the bank and shallow bed.
+				# Even the lowest crown rises at least 0.52 m at size 1.
+				var depth := Layout.WATER - ground.y
+				var exposed := size >= 1.0 and depth >= -0.28 and depth <= 0.42
+				var stone_scale := 1.0 if exposed else SceneryBatches.STONE_SCALE
+				scenery.scatter(Kind.BOULDER, ground, Vector3(1.35, 0.78, 1.0) * size, stone_scale)
 			elif j % 10 == 0:
 				var kind := Kind.WILLOW if ground.y < 54.0 else Kind.POPLAR
 				scenery.scatter(kind, ground - Vector3.UP * 0.19, Vector3.ONE * maxf(size, 0.69))
