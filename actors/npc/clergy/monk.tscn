@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/npc/clergy/clergy.tscn" id="actor"]
+[ext_resource type="ArrayMesh" path="res://actors/npc/clergy/monk.res" id="appearance"]
+
+[node name="Monk" instance=ExtResource("actor")]
+
+[node name="VisualRoot" parent="." index="1"]
+folded_hands = true
+
+[node name="Torso" parent="VisualRoot/Skeleton3D/BodyRegions" index="1"]
+mesh = ExtResource("appearance")
+
+[editable path="VisualRoot"]

@@ -34,9 +34,11 @@ Add an interactable object and one conversation with an NPC, using data-driven d
 
 Acceptance: the player approaches, sees a prompt, interacts, learns something, and can resume without losing progress. Input correctly switches between movement and dialogue.
 
-The courtyard now includes a wayfarer and a folded note on a bench. E opens an authored conversation or inspection; J shows a journal. Either discovery order works, repeated discoveries are idempotent, and discovered IDs persist in a versioned local save. A confirmation protects journal reset. The wayfarer's current Mtskheta sighting reflects superseded prototype canon; the author has now confirmed that Samdzivari was never there. Exact dialogue and the sketch remain visibly marked as story drafts until a separate coordinated interaction, journal and localization revision. See [the interaction and save design](technical/story-interaction.md).
+The separate F6 development course includes a wayfarer and a folded note on a bench. E opens an authored conversation or inspection; J shows a journal. Either discovery order works, repeated discoveries are idempotent, and discovered IDs persist in a versioned local save. A confirmation protects journal reset. The wayfarer's current Mtskheta sighting reflects superseded prototype canon; the author has now confirmed that Samdzivari was never there. Exact dialogue and the sketch remain visibly marked as story drafts until a separate coordinated interaction, journal and localization revision. See [the interaction and save design](technical/story-interaction.md).
 
 ## 4. Compact Mtskheta opening
+
+F5 now places an idle monk and priest by the chapel. The draft sighting and equipment drills are confined to F6. The main journal awaits the first approved discovery.
 
 Build one short street, a market/courtyard, a river viewpoint and a readable departure route. The confirmed opening is monastic preparation, Dali's dream warning in Xizane's cell, uncertainty about temptation, and several days later a merchant carrying Lelatuti's plea to find Samdzivari. He has never seen her. The Mtskheta sighting is superseded; precise monastery/market geography, Jvari's role, injustice-scene placement and exact speech still require author review. Use placeholders and a small architectural kit while the route and story beats are tuned. See [the opening story record](story/opening-canon.md) and [the full narrative design](story/narrative-design.md).
 

@@ -2,7 +2,9 @@
 
 A third-person narrative adventure inspired by Georgia, especially Mtskheta-Mtianeti and its mountain landscapes. Xizane's search for Samdzivari is the heart of the project.
 
-**Current build: an explorable Svetitskhoveli exterior, movement, modular characters, the first story interaction, eight textured Georgian-inspired equipment assets, and an English/Georgian interface.** F5 starts in the cathedral courtyard on the Mtskheta–Jvari terrain. The old movement course remains available with F6 in `scenes/main/main.tscn`. The supplied photographic model has been cropped, simplified into three distance versions, and given one shared texture and simple wall collision. Xizane can speak with a wayfarer, inspect a folded note, and keep discoveries in a persistent journal. Xizane has a custom stylized body and interchangeable equipment. The courtyard interactions remain in development. Exact dialogue wording and the bench-note interaction are explicitly marked **Story draft**; the NPC's Mtskheta sighting is retained only as a superseded gameplay prototype, not current canon. The updated author-facing [narrative design](docs/story/narrative-design.md) records the revised story and two endings; the new story scenes are not implemented yet.
+**F5 opens the Mtskheta courtyard.** The west gate is on the left. A monk and a priest stand by the chapel on the right. They have no dialogue or quest yet. The [opening record](docs/story/opening-canon.md) describes the planned story. Xizane can explore the cathedral interior and the route to Jvari, use his equipment, and keep his saved inventory and checkpoint.
+
+**F6 in `scenes/main/main.tscn` runs the separate development course.** It keeps the superseded wayfarer and sketch interaction, pickups and training props in a separate save. The main journal ignores old course discoveries and preserves their IDs. Press **F3** for diagnostics and **F8** to switch English and Georgian.
 
 ## Open and play
 
@@ -101,31 +103,31 @@ The cathedral keeps its existing historical-cleanup geometry, LODs and collision
 
 The original model is **Svetitskhoveli Cathedral, Mtskheta, Georgia** by **bumbeishvili**, adapted under **CC BY 4.0**. See [third-party notices](THIRD_PARTY_NOTICES.md), [the current style/enclosure notes](docs/technical/svetitskhoveli-living-fresco.md) and [Living Fresco art guide](docs/art/living-fresco.md). The offline preview uses a reprojected source crop plus the existing repair and actual enclosure mesh; it is not a rendered runtime LOD or a performance benchmark. Godot import, local traversal and hardware FPS still need testing.
 
-## Equipment pickup
+## Equipment pickup on the F6 course
 
-From the fresh **F5** start, turn around toward the cathedral and look for the low stone stand behind Xizane. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. The placed sword stays collected after a successful save and restart.
+From the F6 course spawn, look ahead and right for the low stone stand. Face the straight sword and press **E** or your configured Interact key when **Pick up equipment** appears. Xizane takes and equips the sword. The placed sword stays collected after a successful save and restart.
 
 ## Inventory
 
 Press **I** to see Xizane's starting and collected gear. Browse **Weapons**, **Shields**, **Garments**, **Helmets & hats**, or **Trousers**. **Items** lists carried objects outside the equipment categories. Select a card to inspect the item and equip it when available. Use **Tab** and the arrow keys to browse with the keyboard, and **I** or **Escape** to close.
 
-Each first journal discovery in Mtskheta awards a training point. Speak to the wayfarer and inspect the folded sketch to earn both points. In the inventory, open **Attributes** to spend a point on maximum health, sword damage, or maximum stamina. Saved levels and unused points carry over to the next session.
+Each first journal discovery on the F6 course awards a training point. Speak to the wayfarer and inspect the folded sketch to earn both points. In the inventory, open **Attributes** to spend a point on maximum health, sword damage, or maximum stamina. Saved levels and unused points carry over to the next session.
 
-The second low stone block near the sword stand holds a **field dressing**. Press **E** to carry it in **Items** and the upper HUD slot. Press **C** when injured to use it and recover up to 35 HP. The dressing is used once, and a used dressing stays gone after restarting.
+On the F6 course, the second low stone block near the sword stand holds a **field dressing**. Press **E** to carry it in **Items** and the upper HUD slot. Press **C** when injured to use it and recover up to 35 HP. The dressing is used once, and a used dressing stays gone after restarting.
 
-## Sword practice
+## Sword practice on the F6 course
 
-From the starting position, turn away from the wayfarer and walk toward the wooden target beyond the sword stand. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.
+Walk forward-left from the course spawn to the wooden target. Stand within sword reach, face it, and press **F** with a sword equipped. The target's health readout shows damage. Change the attack key in **F1 → Keyboard**. Restart the scene to restore the target.
 
-## Shield drill
+## Shield drill on the F6 course
 
-The practice partner stands past the wooden target, toward the west wall. Get close, face the partner and press **E** when **Start shield drill** appears. When the partner winds up, hold **Q** with a shield equipped. A block uses stamina and protects health. Step back to make the swing miss. Each interaction starts one practice swing. The prompt and guard cue use your configured keys.
+The practice partner stands to the left of the wooden target. Get close, face the partner and press **E** when **Start shield drill** appears. When the partner winds up, hold **Q** with a shield equipped. A block uses stamina and protects health. Step back to make the swing miss. Each interaction starts one practice swing. The prompt and guard cue use your configured keys.
 
 The low stone seat on the same side of the courtyard, closer to the starting edge, is a rest point. Face it and press **E** when **Rest** appears to refill health and stamina before another round.
 
-## First story interaction
+## Draft story interaction on the F6 course
 
-Walk diagonally forward-right (**W+D**) from the fresh start toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. The camera frames both characters above the replies. **Esc** returns to your previous view. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.
+Walk diagonally forward-left (**W+A**) from the course start toward the **Wayfarer** label. Get close and face him until **E · Talk to wayfarer** appears. The camera frames both characters above the replies. **Esc** returns to your previous view. Ask about Samdzivari, then inspect the folded scrap on the stone bench beside him. You can inspect the note first instead; the conversation adapts to that discovery.
 
 The current prototype wayfarer says that he saw **Samdzivari in Mtskheta**, but the author has explicitly replaced this premise: she was never in or near Mtskheta. The prototype dialogue, sketch and discoveries remain in the game for interaction testing until a separate narrative implementation pass. In the established opening, Xizane prepares for monastic life, dreams of Dali in his cell and fears temptation, then several days later hears Lelatuti's plea from a passing merchant who has never seen Samdzivari. Xizane sets out because he loves his sister. See [the opening story record](docs/story/opening-canon.md) and [the narrative design and endings](docs/story/narrative-design.md).
 
@@ -193,6 +195,8 @@ Initial settings are a rectangle **12% of the viewport width by 16% of its heigh
 
 ## What to test locally
 
+In F5, press R and approach the two clergy near the chapel. Press J and check that the journal has no draft sighting or sketch. Use **F6** with `scenes/main/main.tscn` open for the following course checks.
+
 1. Walk forward from the spawn and run along the clear central path. Try diagonal movement and quick changes in direction.
 2. Walk up and down the central ramp. Tap and hold Jump to compare heights. Try jumping just after stepping off the raised platform and pressing Jump again just before landing.
 3. Try the low obstacles on the right. Higher obstacles intentionally require a different route; this controller does not automatically step up arbitrary ledges.
@@ -247,6 +251,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | [`components/README.md`](components/README.md) | Component ownership, dependency rules and validation |
 | `interaction/interactable.gd` | Reusable NPC/object interaction target |
 | `actors/npc/stationary_humanoid.tscn` | Reusable stationary NPC with a shared rig, equipment, and optional interaction |
+| `actors/npc/clergy/` | Courtyard monk and priest, baked meshes and resting poses |
 | `actors/npc/wayfarer.tscn` | Wayfarer's outfit, label, and conversation on the stationary NPC scene |
 | `actors/enemy/humanoid_enemy.tscn` | Humanoid enemy assembled from reusable movement, health, equipment, and hurtbox components |
 | `items/world_pickups/equipment_pickup.tscn` | Placeable equipment with a shared definition and a single-use transfer |

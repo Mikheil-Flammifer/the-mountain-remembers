@@ -9,6 +9,7 @@ const PlayerHUD = preload("res://ui/player_hud.gd")
 const PerformanceMonitor = preload("res://infrastructure/performance_monitor.gd")
 
 @export_node_path("CharacterBody3D") var player_path: NodePath = ^"../Xizane"
+@export var show_stats_by_default := true
 
 @onready var fps_label: Label = %FpsLabel
 @onready var performance_details: Label = %PerformanceDetails
@@ -22,6 +23,7 @@ var _camera_controller: CameraController
 
 
 func _ready() -> void:
+	$Screen/TopMargin.visible = show_stats_by_default
 	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null:
 		settings.connect("bindings_changed", _refresh_binding_hints)
@@ -72,6 +74,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _set_debug_visible(show_debug: bool) -> void:
+	$Screen/TopMargin.visible = show_stats_by_default or show_debug
 	camera_overlay.visible = show_debug
 	$Screen/BottomMargin.visible = show_debug
 	performance_details.visible = show_debug

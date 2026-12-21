@@ -90,13 +90,7 @@ This starts a new journal.","Clear all recorded discoveries?
 This starts a new journal.","წაიშალოს ყველა ჩანაწერი?
 ამით ახალი ჩანაწერების რვეული დაიწყება."
 Keep journal,Keep journal,ჩანაწერების შენარჩუნება
-"No discoveries recorded yet.
-
-Speak with the wayfarer or inspect the bench.","No discoveries recorded yet.
-
-Speak with the wayfarer or inspect the bench.","ჯერ არაფერი ჩაგიწერია.
-
-დაელაპარაკე მგზავრს ან დაათვალიერე სკამი."
+No discoveries recorded yet.,No discoveries recorded yet.,ჯერ არაფერი ჩაგიწერია.
 Discovery,Discovery,აღმოჩენა
 %d.  %s,%d.  %s,%d.  %s
 Looking for someone?,Looking for someone?,ვინმეს ეძებ?

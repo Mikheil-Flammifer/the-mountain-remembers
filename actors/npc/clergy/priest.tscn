@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/npc/clergy/clergy.tscn" id="actor"]
+[ext_resource type="ArrayMesh" path="res://actors/npc/clergy/priest.res" id="appearance"]
+
+[node name="Priest" instance=ExtResource("actor")]
+
+[node name="Torso" parent="VisualRoot/Skeleton3D/BodyRegions" index="1"]
+mesh = ExtResource("appearance")
+
+[editable path="VisualRoot"]

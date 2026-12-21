@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://ui/prototype_hud.tscn" id="2_hud"]
 [ext_resource type="Script" path="res://story/story_progress.gd" id="3_progress"]
 [ext_resource type="PackedScene" path="res://scenes/story/story_corner.tscn" id="4_story_corner"]
+[ext_resource type="Resource" path="res://story/journal_catalog.tres" id="course_journal"]
 [ext_resource type="PackedScene" path="res://ui/story_ui.tscn" id="5_story_ui"]
 [ext_resource type="Script" path="res://scenes/main/story_controller.gd" id="6_story_session"]
 [ext_resource type="Script" path="res://scenes/main/conversation_camera.gd" id="conversation_camera"]
@@ -451,6 +452,7 @@ position = Vector3(-9.75, 0, 9.4)
 
 [node name="StoryProgress" type="Node" parent="."]
 script = ExtResource("3_progress")
+save_path = "user://course_progress_v1.json"
 training_discoveries = PackedStringArray("witness_lead", "folded_note")
 
 [node name="StoryCorner" parent="." instance=ExtResource("4_story_corner")]
@@ -459,6 +461,8 @@ training_discoveries = PackedStringArray("witness_lead", "folded_note")
 
 [node name="StorySession" type="Node" parent="."]
 script = ExtResource("6_story_session")
+journal = ExtResource("course_journal")
+draft_journal = true
 
 [node name="ConversationCamera" type="Camera3D" parent="StorySession"]
 fov = 36.0

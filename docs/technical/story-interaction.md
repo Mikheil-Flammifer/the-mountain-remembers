@@ -1,6 +1,8 @@
 # First story interaction
 
-Milestone 3 adds a short narrative loop to the existing development courtyard: approach a wayfarer, ask about Samdzivari, inspect an unsigned route sketch, and retain both discoveries in a journal. The wayfarer and note can be visited in either order.
+The F5 courtyard uses `story/mtskheta_journal.tres` with no confirmed entries yet. It keeps the existing `user://story_progress_v1.json` save. Older prototype IDs are preserved without displaying the sighting, assigning a sketch objective or awarding new training points. Old inventory, training levels and checkpoints remain valid.
+
+The rest of this guide describes the F6 development course in `scenes/main/main.tscn`. It uses `story/journal_catalog.tres` and writes to `user://course_progress_v1.json`. The first story test covers the wayfarer conversation and folded note in either order. The integration test also saves and reloads the three authored resources to verify that their discovery arrays survive serialization.
 
 ## Narrative status
 

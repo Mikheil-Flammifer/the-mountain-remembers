@@ -1,7 +1,8 @@
-[gd_resource type="Resource" load_steps=5 format=3]
+[gd_resource type="Resource" format=3 uid="uid://2tesdmdo8t50"]
 
-[ext_resource type="Script" path="res://data/dialogue_definition.gd" id="1_dialogue"]
-[ext_resource type="Script" path="res://data/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" uid="uid://oov1kak12v7q" path="res://data/dialogue_definition.gd" id="1_dialogue"]
+[ext_resource type="Script" uid="uid://c1be2ocfnn3d2" path="res://data/dialogue_node.gd" id="2_node"]
+[ext_resource type="Script" uid="uid://d3pg4yoadvm5a" path="res://data/dialogue_choice.gd" id="2_w23c0"]
 
 [sub_resource type="Resource" id="Node_inspect"]
 script = ExtResource("2_node")
@@ -14,13 +15,11 @@ next = "thought"
 script = ExtResource("2_node")
 speaker = "Xizane"
 text = "It might mean nothing. I will remember it."
-next = ""
 
 [resource]
 script = ExtResource("1_dialogue")
 dialogue_id = &"courtyard_folded_note"
 entry = &"inspect"
-is_draft = true
 dialogue_nodes = Dictionary[String, ExtResource("2_node")]({
 "inspect": SubResource("Node_inspect"),
 "thought": SubResource("Node_thought")

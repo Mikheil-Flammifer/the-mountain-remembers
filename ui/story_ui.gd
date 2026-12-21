@@ -72,6 +72,7 @@ func show_prompt(text: String) -> void:
 func show_objective(text: String) -> void:
 	_objective_source = text
 	objective_label.text = tr(text)
+	$Screen/ObjectivePanel.visible = not text.is_empty() and current_mode != &"dialogue"
 
 
 func show_dialogue(speaker: String, text: String, choices: Array[String], is_draft: bool = true) -> void:
@@ -117,10 +118,11 @@ func show_journal(entries: Array[Dictionary], save_status: String, is_draft: boo
 	journal_panel.show()
 	prompt_panel.hide()
 	journal_badge.visible = is_draft
+	%ResetJournalButton.visible = is_draft or not entries.is_empty()
 	_clear_children(journal_entries)
 	if entries.is_empty():
 		var empty_label := Label.new()
-		_set_source_label(empty_label, "No discoveries recorded yet.\n\nSpeak with the wayfarer or inspect the bench.")
+		_set_source_label(empty_label, "No discoveries recorded yet.")
 		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_label.add_theme_color_override("font_color", Color(0.73, 0.78, 0.74))
 		journal_entries.add_child(empty_label)
@@ -155,7 +157,7 @@ func close_modal() -> void:
 	choice_count = 0
 	_dialogue_generation += 1
 	reset_confirmation.hide()
-	$Screen/ObjectivePanel.show()
+	$Screen/ObjectivePanel.visible = not _objective_source.is_empty()
 	modal_backdrop.hide()
 	dialogue_panel.hide()
 	journal_panel.hide()

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://actors/npc/stationary_humanoid.tscn" id="actor"]
+[ext_resource type="Script" path="res://actors/npc/clergy/clergy_visual.gd" id="visual"]
+[ext_resource type="ArrayMesh" path="res://actors/player/appearance/hands.tres" id="hands"]
+[ext_resource type="ArrayMesh" path="res://actors/player/appearance/feet.tres" id="feet"]
+
+[node name="Clergy" instance=ExtResource("actor")]
+
+[node name="VisualRoot" parent="." index="1"]
+script = ExtResource("visual")
+
+[node name="Head" parent="VisualRoot/Skeleton3D/BodyRegions" index="0"]
+mesh = null
+
+[node name="Torso" parent="VisualRoot/Skeleton3D/BodyRegions" index="1"]
+mesh = null
+
+[node name="UpperArms" parent="VisualRoot/Skeleton3D/BodyRegions" index="2"]
+mesh = null
+
+[node name="Forearms" parent="VisualRoot/Skeleton3D/BodyRegions" index="3"]
+mesh = null
+
+[node name="Hands" parent="VisualRoot/Skeleton3D/BodyRegions" index="4"]
+mesh = ExtResource("hands")
+
+[node name="UpperLegs" parent="VisualRoot/Skeleton3D/BodyRegions" index="5"]
+mesh = null
+
+[node name="LowerLegs" parent="VisualRoot/Skeleton3D/BodyRegions" index="6"]
+mesh = null
+
+[node name="Feet" parent="VisualRoot/Skeleton3D/BodyRegions" index="7"]
+mesh = ExtResource("feet")
+
+[editable path="VisualRoot"]

@@ -6,5 +6,5 @@ const DialogueChoice = preload("res://data/dialogue_choice.gd")
 @export var speaker: String = ""
 @export_multiline var text: String = ""
 @export var next: String = ""
-@export var discoveries: PackedStringArray = []
+@export var discoveries := PackedStringArray()
 @export var choices: Array[DialogueChoice] = []

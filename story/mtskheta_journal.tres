@@ -1,0 +1,6 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://story/journal_catalog.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")

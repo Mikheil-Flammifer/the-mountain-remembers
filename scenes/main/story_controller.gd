@@ -9,10 +9,13 @@ const CameraRig = preload("res://actors/player/third_person_camera.gd")
 const ConversationCamera = preload("res://scenes/main/conversation_camera.gd")
 const StationaryHumanoid = preload("res://actors/npc/stationary_humanoid.gd")
 const Interactable = preload("res://interaction/interactable.gd")
-const JOURNAL = preload("res://story/journal_catalog.tres")
+const JournalCatalog = preload("res://story/journal_catalog.gd")
 const CHOICE_KEYS := [KEY_1, KEY_2, KEY_3]
 
 signal mode_changed(mode: StringName)
+
+@export var journal: JournalCatalog
+@export var draft_journal := false
 
 @onready var progress: StoryProgress = $"../StoryProgress"
 @onready var ui: StoryUI = $"../StoryUI"
@@ -172,7 +175,7 @@ func _on_interacted(target: Interactable) -> void:
 
 
 func _refresh_progress() -> void:
-	ui.show_objective(JOURNAL.get_objective(progress.get_discoveries()))
+	ui.show_objective(journal.get_objective(progress.get_discoveries()))
 	if _mode == &"journal":
 		_refresh_journal()
 
@@ -182,7 +185,7 @@ func _refresh_save_status() -> void:
 
 
 func _refresh_journal() -> void:
-	ui.show_journal(JOURNAL.get_entries(progress.get_discoveries()), progress.get_status_text(), true)
+	ui.show_journal(journal.get_entries(progress.get_discoveries()), progress.get_status_text(), draft_journal)
 
 
 func _on_reset_requested() -> void:

@@ -26,9 +26,9 @@ The view may move with the focus dot inside the box when depth following, manual
 
 ## Courtyard and conversation framing
 
-The fresh Mtskheta view places the west gate on the left and the bench and wayfarer on the right. Xizane faces the wayfarer. **R** restores this composition. Checkpoint returns and the Jvari preview keep their own facing.
+The fresh Mtskheta view places the west gate on the left and the monk and priest on the right. Xizane faces the monk. **R** restores this composition. Checkpoint returns and the Jvari preview keep their own facing.
 
-On a successful interaction with a stationary humanoid, `StorySession/ConversationCamera` frames the actors from the side. It checks clearance at the lens and sightlines to both faces using the spring arm's collision mask. If both sides are obstructed, the exploration camera stays active. The shot uses one viewport and runs its placement queries once on entry. Only the visuals turn toward one another. Closing dialogue restores their facing, the name label and the exploration camera. Reading the note or journal leaves the camera in place.
+On a successful interaction with a stationary humanoid, `StorySession/ConversationCamera` frames the actors from the side. It checks clearance at the lens and sightlines to both faces using the spring arm's collision mask. If both sides are obstructed, the exploration camera stays active. The shot uses one viewport and runs its placement queries once on entry. Only the visuals turn toward one another. Closing dialogue restores their facing, the name label and the exploration camera. The F6 course exercises the conversation with the wayfarer. The F5 clergy have no authored interactions yet.
 
 ## Initial Inspector settings
 

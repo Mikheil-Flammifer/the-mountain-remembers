@@ -26,6 +26,6 @@ Specific monastery, market/village staging, exact dialogue wording and timing, p
 
 ## Current playable prototype — not canon
 
-The development courtyard currently has a wayfarer NPC and an unsigned route sketch on a bench; the wayfarer dialogue and journal reflect the previously proposed Mtskheta sighting. The author explicitly superseded that sighting, so existing prototype wording is **non-canon** and must be replaced in a later implementation milestone. The unsigned sketch and its ownership remain prototype material. The monastic preparation, dream and merchant encounter are not yet playable scenes.
+The F6 development course has a wayfarer NPC and an unsigned route sketch on a bench; the wayfarer dialogue and journal reflect the previously proposed Mtskheta sighting. The author explicitly superseded that sighting, so existing prototype wording is **non-canon** and must be replaced in a later implementation milestone. The unsigned sketch and its ownership remain prototype material. The monastic preparation, dream and merchant encounter are not yet playable scenes.
 
-This documentation-only change preserves existing implementation, `witness_lead` and `folded_note` discovery IDs, and saves. When revising the prototype, preserve save compatibility and review English/Georgian dialogue, journal/objective wording, and tests together. Do not convert this beat sheet into final `DialogueDefinition` nodes before staging and wording are approved.
+F5 has a monk and a priest near the chapel without authored dialogue. It keeps existing save IDs and excludes the course entries from the journal. The course has a separate save file. Review staging and wording with the author before implementing the opening in English and Georgian.

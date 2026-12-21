@@ -2,7 +2,7 @@ extends Resource
 ## An objective that applies when all required discovery IDs are present.
 
 @export_multiline var objective_text: String = ""
-@export var required_discoveries: PackedStringArray = []
+@export var required_discoveries := PackedStringArray()
 
 
 func matches(discoveries: PackedStringArray) -> bool:

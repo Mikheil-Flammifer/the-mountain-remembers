@@ -50,6 +50,7 @@ func _run() -> void:
 	var created := DirAccess.make_dir_recursive_absolute(_test_root)
 	_check(created == OK, "The isolated test directory must be writable.")
 	_test_dialogue_validation()
+	_test_resource_round_trip()
 	_test_objective_rules()
 	await _create_scene()
 	_check(_ui.objective_label.text == OBJECTIVE_START, "A fresh game must show the authored starting objective.")
@@ -129,6 +130,25 @@ func _test_dialogue_validation() -> void:
 		malformed.repeat_discovery = &""
 	malformed.repeat_entry = &"start"
 	_check(not malformed.validate().is_empty(), "A configured repeat entry must name the discovery that unlocks it.")
+
+
+func _test_resource_round_trip() -> void:
+	# Check the actual serialized subresources, independently of the loaded cache.
+	for source in [WAYFARER, FOLDED_NOTE, CATALOG.quest]:
+		var path := _test_root.path_join(source.resource_path.get_file())
+		if ResourceSaver.save(source, path) != OK:
+			_check(false, "Could not serialize " + path)
+			continue
+		var copy := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+		if copy is DialogueDefinition:
+			_check(copy.get_nodes() == source.get_nodes(), "Resaving must retain dialogue awards and links.")
+		elif copy is QuestDefinition:
+			for ids in [[], ["witness_lead"], ["folded_note"], ["witness_lead", "folded_note"]]:
+				var discoveries := PackedStringArray(ids)
+				_check(copy.get_objective(discoveries) == source.get_objective(discoveries),
+						"Resaving must preserve objective requirements for %s." % [ids])
+		else:
+			_check(false, "Could not reload " + path)
 
 
 func _test_stationary_entity() -> void:

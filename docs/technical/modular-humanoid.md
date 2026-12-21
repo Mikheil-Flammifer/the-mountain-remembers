@@ -6,11 +6,15 @@ Xizane and the development mannequin share a skeleton and a restrained cloth, le
 
 ## Xizane’s appearance
 
-The player uses `actors/player/appearance/xizane.tscn`, which inherits the shared rig and overrides all eight body regions. The cheekbones, eye sockets, eyelids, nose, lips, short beard and swept hair use geometry and vertex colors. The head region includes a folded madder-colored collar weighted to chest and neck. Its four small lozenges echo the equipment palette. The short beard, hair and clothing details are character design choices. NPCs retain the original mannequin.
+The player uses `actors/player/appearance/xizane.tscn`, which inherits the shared rig and overrides all eight body regions. The cheekbones, eye sockets, eyelids, nose, lips, short beard and swept hair use geometry and vertex colors. The head region includes a folded madder-colored collar weighted to chest and neck. Its four small lozenges echo the equipment palette. The short beard, hair and clothing details are character design choices. The development course keeps the original mannequin.
 
 Run `godot --headless --path . --script res://tools/build_xizane.gd` after changing the player mesh recipe. It reuses the shared palette, rig and bind poses. The eight body regions total 9,844 triangles. The default equipped player has 11,210 visible triangles across nine surfaces, including the coif, sword, shield and coat. The comparison table below describes the shared mannequin.
 
 The hands use a closed grip at rest and two independent relative blend shapes, `RelaxLeft` and `RelaxRight`. Equipment slot changes set the blend weights on each player's Hands instance. The sword and shield still follow the same sockets. Check the fit of new handle shapes against the curled fingers.
+
+## Courtyard clergy
+
+The monk and priest in `actors/npc/clergy/` inherit the stationary humanoid. Their distinct clothing, hair and beards are artistic proposals. Rebuild both compressed meshes with `godot --headless --path . --script res://tools/build_clergy.gd`. The generator reuses the portrait and mesh helpers from the player builder. Each NPC combines the head and robe in one skinned surface and shares the relaxed hands, boots and palette. Their resting arm poses follow the chest and their idle animations run near Xizane. The ankle-length robes are weighted for stationary poses.
 
 ## Try it
 
