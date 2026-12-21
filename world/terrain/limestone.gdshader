@@ -1,15 +1,19 @@
 shader_type spatial;
-uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
-varying vec3 p;
+
+// All six UV islands share this painted atlas. The instance tint still
+// varies within each patch and the wet strip follows the valley waterline.
+uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_disable;
+varying float wetness;
+
 void vertex() {
-	p = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+	float height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	wetness = 1.0 - smoothstep(51.0, 51.8, height);
 }
+
 void fragment() {
-	vec4 chips = texture(grain,(p.xz+vec2(p.y,-p.y*1.8))/5.);
-	vec4 bands = texture(grain,vec2(p.x+p.z,p.y*6.+chips.r)/17.);
-	vec3 stone = mix(vec3(.27,.246,.195), vec3(.56,.528,.465), bands.r*.63 + chips.g*.35);
-	stone *= 0.71 + chips.a*.27 + COLOR.r*.24;
-	stone *= mix(.58,1.,smoothstep(51.,51.8,p.y));
-	ALBEDO = OUTPUT_IS_SRGB ? stone : pow(stone,vec3(2.2));
-	ROUGHNESS = .91;
+	vec3 stone = texture(paint, UV).rgb;
+	float brightness = mix(0.81, 1.04, smoothstep(0.66, 0.96, COLOR.r));
+	float shade = brightness * mix(1.0, 0.58, wetness);
+	ALBEDO = stone * (OUTPUT_IS_SRGB ? shade : pow(shade, 2.2));
+	ROUGHNESS = mix(0.94, 0.71, wetness);
 }

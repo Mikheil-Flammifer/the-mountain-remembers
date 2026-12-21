@@ -8,6 +8,15 @@ enum Kind { OAK, JUNIPER, THORN, BOULDER, GRASS, PEBBLE, WILLOW, POPLAR, JASMINE
 const TREES := [Kind.OAK, Kind.JUNIPER, Kind.WILLOW, Kind.POPLAR, Kind.HACKBERRY]
 const TILE := [84, 84, 65, 96, 40, 38, 84, 84, 65, 40, 84, 40]
 const RANGE := [175, 175, 95, 246, 58, 43, 175, 175, 95, 58, 175, 49]
+const STONES := [
+	preload("res://assets/environments/minankari_stones/split_limestone.obj"),
+	preload("res://assets/environments/minankari_stones/river_cobble.obj"),
+	preload("res://assets/environments/minankari_stones/shale_shelf.obj"),
+	preload("res://assets/environments/minankari_stones/honey_wedge.obj"),
+	preload("res://assets/environments/minankari_stones/lichen_block.obj"),
+	preload("res://assets/environments/minankari_stones/cleft_granite.obj"),
+]
+const STONE_MATERIAL := preload("res://assets/environments/minankari_stones/stone.tres")
 var batches := {}
 var solids := PackedVector3Array()
 var meshes: Array[Mesh] = []
@@ -27,7 +36,10 @@ func commit(region: Node3D, grain: Texture2D) -> void:
 	var distant := _distant_canopy(grain)
 	var far_cells := {}
 	for key in batches:
-		_emit_batch(region, key, batches[key])
+		if key.y == Kind.BOULDER or key.y == Kind.PEBBLE:
+			_emit_stones(region, key, batches[key])
+			continue
+		_emit_batch(region, key, batches[key], meshes[key.y])
 		if key.y in TREES:
 			# Merge distant crossed cards into large cells to limit draw calls.
 			var cell := Vector3i(floori(key.x / 5.0), Kind.OAK, floori(key.z / 5.0))
@@ -39,7 +51,7 @@ func commit(region: Node3D, grain: Texture2D) -> void:
 				var proxy := placement.scaled_local(shape)
 				far_cells[cell].append([proxy, key.y])
 	for key in far_cells:
-		_emit_batch(region, key, far_cells[key], distant)
+		_emit_batch(region, key, far_cells[key], distant, true)
 	if not solids.is_empty():
 		var collision := CollisionShape3D.new()
 		var shell := ConcavePolygonShape3D.new()
@@ -105,7 +117,20 @@ func obstacle(pos: Vector3, radius: float, height: float) -> void:
 		previous = next
 
 
-func _emit_batch(region: Node3D, key: Vector3i, items: Array, proxy: Mesh = null) -> void:
+# Keep the original transforms and culling tiles. Use three forms per tile
+# and alternate sets on neighbouring tiles to limit the extra draw calls.
+func _emit_stones(region: Node3D, key: Vector3i, items: Array) -> void:
+	var groups := [[], [], []]
+	for placement: Transform3D in items:
+		# No random draws here. Other scenery shares the seeded generator.
+		groups[posmod(hash(placement.origin), groups.size())].append(placement)
+	var offset := posmod(key.x + key.z + int(key.y == Kind.PEBBLE), 2)
+	for i in groups.size():
+		if not groups[i].is_empty():
+			_emit_batch(region, key, groups[i], STONES[2 * i + offset])
+
+
+func _emit_batch(region: Node3D, key: Vector3i, items: Array, mesh: Mesh, proxy := false) -> void:
 	var kind := key.y
 	var tile := float(TILE[kind]) * (5.0 if proxy else 1.0)
 	var origin := Vector3((key.x + 0.5) * tile, 0, (key.z + 0.5) * tile)
@@ -115,7 +140,7 @@ func _emit_batch(region: Node3D, key: Vector3i, items: Array, proxy: Mesh = null
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_colors = true
-	batch.mesh = proxy if proxy else meshes[kind]
+	batch.mesh = mesh
 	batch.instance_count = items.size()
 	for i in items.size():
 		var placement: Transform3D = items[i][0] if proxy else items[i]
@@ -133,6 +158,8 @@ func _emit_batch(region: Node3D, key: Vector3i, items: Array, proxy: Mesh = null
 		batch.set_instance_color(i, Color(shade, shade * rng.randf_range(0.91,1.04), shade * 0.94))
 	var cluster := MultiMeshInstance3D.new()
 	cluster.multimesh = batch
+	if kind == Kind.BOULDER or kind == Kind.PEBBLE:
+		cluster.material_override = STONE_MATERIAL
 	cluster.position = origin
 	cluster.visibility_range_end = RANGE[kind]
 	cluster.visibility_range_end_margin = 8.0

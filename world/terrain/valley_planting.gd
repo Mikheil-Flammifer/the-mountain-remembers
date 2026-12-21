@@ -23,7 +23,6 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	var yard := region.get_node("CathedralExterior/CourtyardPlanting")
 	var flora := preload("res://world/terrain/kartli_flora.gd").new(grain)
 	var grass: Mesh = yard.get_node("Meadow_0_1").multimesh.mesh
-	var rock := _limestone(grain)
 	meshes[Kind.OAK] = flora.broadleaf("Georgian oak", Color("5b702e"), 7.4, 2.52, 67)
 	meshes[Kind.HACKBERRY] = flora.broadleaf("Caucasian hackberry", Color("7f843c"), 5.4, 1.91, 32)
 	meshes[Kind.JUNIPER] = flora.juniper()
@@ -35,8 +34,6 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	meshes[Kind.CHICORY] = flora.chicory()
 	_vines(region, flora.grapevine())
 	meshes[Kind.GRASS] = grass
-	meshes[Kind.PEBBLE] = rock
-	meshes[Kind.BOULDER] = rock
 	# Keep the original courtyard transforms, trunk collisions and F6 asset.
 	_orchard(yard.get_node("Cypresses"), flora.broadleaf("Willow-leaved pear", Color("96a26d"), 5.8, 1.6, 87))
 	_orchard(yard.get_node("BroadleafTrees"), flora.broadleaf("Walnut", Color("728243"), 6.7, 2.62, 25))
@@ -70,35 +67,6 @@ func _orchard(group: MultiMeshInstance3D, mesh: Mesh) -> void:
 	var local := group.multimesh.duplicate() as MultiMesh
 	local.mesh = mesh
 	group.multimesh = local
-
-
-func _limestone(grain: Texture2D) -> ArrayMesh:
-	var sphere := SphereMesh.new()
-	sphere.radial_segments = 7
-	sphere.rings = 4
-	sphere.radius = 1.0
-	sphere.height = 2.0
-	var arrays := sphere.get_mesh_arrays()
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i in vertices.size():
-		var v := vertices[i]
-		var r := 1.0 + grouping.get_noise_3dv(v * 65.0) * 0.36
-		vertices[i] = Vector3(v.x + v.y * 0.2, clampf(v.y, -0.72, 0.69), v.z) * r
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	var builder := SurfaceTool.new()
-	builder.create_from_arrays(arrays)
-	builder.deindex()
-	var points := builder.commit_to_arrays()[Mesh.ARRAY_VERTEX] as PackedVector3Array
-	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-	builder.set_smooth_group(-1)
-	for point in points:
-		builder.add_vertex(point)
-	builder.generate_normals()
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://world/terrain/limestone.gdshader")
-	material.set_shader_parameter("grain", grain)
-	builder.set_material(material)
-	return builder.commit()
 
 
 func _excluded(p: Vector2) -> bool:

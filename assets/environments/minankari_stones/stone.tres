@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/terrain/limestone.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/environments/minankari_stones/stones.webp" id="2_stone"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/paint = ExtResource("2_stone")
