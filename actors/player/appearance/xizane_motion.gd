@@ -14,6 +14,7 @@ const HIP := 0.94
 const LAND_TIME := 0.26
 
 @onready var _hips := skeleton.find_bone(&"pelvis")
+@onready var _spine := skeleton.find_bone(&"spine")
 @onready var _chest := skeleton.find_bone(&"chest")
 @onready var _neck := skeleton.find_bone(&"neck")
 @onready var _head := skeleton.find_bone(&"head")
@@ -176,7 +177,7 @@ func _apply_motion_detail(delta: float) -> void:
 	var load := -cos(TAU * (_phase - contact * .5))
 	var sway := load * lerpf(.037, .023, run) * pace
 	sway -= _cross_grade * .032
-	var fore_aft := (downhill * .065 - climb * .045) * pace
+	var fore_aft := (downhill * .085 - climb * .065) * pace
 	var flex := (climb * .025 + downhill * (.060 + .024 * support)) * pace
 	drop *= 1.0 - .55 * uphill
 	var height := HIP - drop - land * .072 - flex
@@ -213,13 +214,17 @@ func _apply_motion_detail(delta: float) -> void:
 	# Counter-swing the shoulders and keep the gaze steadier than the torso.
 	var twist := wave * carry * lerpf(.065, .105, run)
 	var bank := _turn * lerpf(.075, .13, run) + sway * .70
-	var pitch := -.035 * pace - .12 * run - _lean - .14 * land
-	pitch -= climb * (.06 + .30 * pace)
-	pitch += downhill * (.045 + .15 * pace)
+	# Lean from the waist, with a smaller bend in the upper back. Counter
+	# the sprint's forward drive on descents and keep the gaze on the trail.
+	var slope_pitch := downhill * (.045 + (.36 + .14 * run) * pace) - climb * (.06 + .52 * pace)
+	slope_pitch = clampf(slope_pitch, -.29, .24)
+	var waist := .65 * slope_pitch
+	var pitch := slope_pitch - .035 * pace - .12 * run - _lean - .14 * land
 	_breath = fposmod(_breath + delta * TAU / 2.4, TAU)
 	pitch += .012 * (1.0 - pace) * sin(_breath)
-	_pose(_chest, Vector3(pitch, twist + .10 * _turn, bank), Vector3(-.10 + .08 * descent, .04, 0))
-	_pose(_head, Vector3(-pitch * .65 - .16 * downhill * pace, -.68 * twist + .12 * _turn, -.72 * bank), Vector3(.055 - .12 * descent, 0, 0))
+	_pose(_spine, Vector3(waist, 0, 0), Vector3.ZERO)
+	_pose(_chest, Vector3(pitch - waist, twist + .10 * _turn, bank), Vector3(-.10 + .08 * descent, .04, 0))
+	_pose(_head, Vector3(-pitch * .65 - .36 * downhill * pace, -.68 * twist + .12 * _turn, -.72 * bank), Vector3(.055 - .12 * descent, 0, 0))
 	# Distribute attention over the neck and head, retaining the turn lead.
 	_add_rotation(_neck, upper_body.gaze * .30)
 	_add_rotation(_head, upper_body.gaze * .70)
@@ -253,7 +258,9 @@ func _pose_arm(arm: int, side: float, load_weight: float, pace: float, run: floa
 	if side > 0.0:
 		# Lead with a bent elbow and keep the blade outside the moving knee.
 		# Lift the tip if the ground rises ahead or under the sword side.
-		var lift := smoothstep(0.0, .62, maxf(_grade, 0.0) + 1.25 * maxf(-_cross_grade, 0.0))
+		var climb := maxf(_grade, 0.0)
+		var lift := smoothstep(0.0, .62, climb + 1.25 * maxf(-_cross_grade, 0.0))
+		lift += .24 * climb * pace # Compensate for the waist leaning into the climb.
 		reach = lerpf(reach, -.12 - .06 * run + .25 * drive + .012 * rest, load_weight)
 		bend = lerpf(bend, .52 + .14 * pace + .46 * run + .09 * follow + .85 * lift, load_weight)
 		tuck = lerpf(tuck, .075 - .04 * pace, load_weight)
@@ -305,7 +312,10 @@ func _target(boot: Boot, phase: float, contact: float, stride: float, pace: floa
 	# The boot moves back at travel speed during support. Ease the return
 	# through toe-off, knee lift and heel strike with a short flight in a run.
 	var span := contact * stride
-	var z := -.47 * span
+	# Keep the downhill landing closer to the hips so the leading knee
+	# can absorb the step without pulling the whole body down.
+	var descent := smoothstep(0.0, .55, -_grade)
+	var z := (-.47 + .12 * descent) * span
 	var climb := maxf(_grade, 0.0)
 	var uphill := smoothstep(0.0, .55, climb)
 	# Pitch is relative to the ground. Land progressively farther forward
@@ -334,7 +344,7 @@ func _target(boot: Boot, phase: float, contact: float, stride: float, pace: floa
 	if space != null:
 		z = boot.plant(global_transform, x, z, phase, contact, pace)
 		boot.sample(space, global_transform, floor_normal, cos(_body.floor_max_angle) - .001, delta, x + boot.lateral, z)
-		lift *= 1.0 - .25 * uphill
+		lift *= 1.0 - .25 * uphill - .35 * descent
 	else:
 		boot.release()
 		if is_grounded or airborne_blend > .95:

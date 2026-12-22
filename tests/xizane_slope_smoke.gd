@@ -55,13 +55,13 @@ func _ramp(angles: Vector2) -> void:
 	var worst := 0.0
 	var peak := 0.0
 	Input.action_press("move_forward")
-	for tick in 145:
+	for tick in 160:
 		await physics_frame
 		# Tip offsets from the two sword meshes in tools/build_georgian_swords.gd.
 		var grip := skel.global_transform * skel.get_bone_global_pose(hand)
 		blade_clearance = minf(blade_clearance, normal.dot(grip * Vector3(0, -.794, 0)))
 		blade_clearance = minf(blade_clearance, normal.dot(grip * Vector3(.112, -.794, 0)))
-		if tick == 75:
+		if tick == 90:
 			Input.action_press("sprint")
 		if tick < 20:
 			continue

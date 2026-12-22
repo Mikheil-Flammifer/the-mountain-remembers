@@ -132,9 +132,11 @@ Acceleration and turning drive torso lean. The leading leg follows the stride at
 
 Orbiting the camera while standing leaves Xizane's facing and feet unchanged. Movement input remains camera-relative. He turns smoothly toward the actual direction of travel after collision, with a slower turn on the first steps. Releasing movement or pushing into an obstacle without travelling leaves his facing alone. Sword strikes follow his visible facing even when the camera is off to one side.
 
-On a slope, hip position and knee bend respond to the filtered incline. The hips move forward uphill and back downhill. The upper body leans into climbs and the head angles toward the descending path. The contact solver still uses six rays and the collision body keeps its original movement rules.
+The hips shift forward on climbs and back on descents. The waist and chest share the lean, following a filtered incline so the torso eases over changes in the ground. Downhill, the leading foot lands closer to the hips, the knee bends to take the load and the head angles toward the trail. The contact solver still uses six rays.
 
-Run `godot --headless --fixed-fps 60 --script res://tests/xizane_balance_smoke.gd` to check full camera orbits in both directions, movement turns, foot contact, posture and weight transfer.
+During free movement on the ground, the player gains speed in the downhill direction. The bonus ramps up smoothly from 2° to 24° on a straight descent. At the default 25% cap, the target speeds are 4.0 m/s walking and 6.875 m/s sprinting. Turning across the slope reduces the bonus to zero. Level and uphill speeds, acceleration and stamina costs per second stay the same.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/xizane_balance_smoke.gd` to check full camera orbits in both directions, movement turns, foot contact, posture, weight transfer, walking and sprinting speeds, and stopping on slopes.
 
 ### Head direction and carried equipment
 

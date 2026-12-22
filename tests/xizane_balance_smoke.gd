@@ -62,11 +62,12 @@ func _walk(actor: Player, slope: float) -> void:
 	var rig := actor.visual_root.skeleton
 	var hips := rig.get_bone_global_pose(rig.find_bone(&"pelvis")).origin
 	var pitch := rig.get_bone_global_pose(rig.find_bone(&"chest")).basis.get_euler().x
+	var waist := rig.get_bone_pose_rotation(rig.find_bone(&"spine")).get_euler().x
 	print("Slope ", slope, " pelvis ", hips, " chest pitch ", pitch)
 	if slope > 0:
-		_check(hips.z < -.01 and pitch < -.13, "Uphill posture needs forward weight")
+		_check(hips.z < -.01 and waist < -.12 and pitch < -.22, "Uphill posture needs forward weight")
 	elif slope < 0:
-		_check(hips.z > .015 and pitch > .015, "Downhill posture needs braking stance")
+		_check(hips.z > .015 and waist > .07 and pitch > .085, "Downhill posture needs braking stance")
 	else:
 		var loaded := [false, false]
 		for tick in 40:
@@ -78,7 +79,28 @@ func _walk(actor: Player, slope: float) -> void:
 				if absf(center.y) < .002 and lateral * (-1.0 if side == 0 else 1.0) > .028:
 					loaded[side] = true
 		_check(loaded[0] and loaded[1], "Walking must load both supporting legs")
+	await _check_speed(actor, slope, actor.walk_speed)
+	Input.action_press("sprint")
+	await _ticks(30)
+	await _check_speed(actor, slope, actor.sprint_speed)
+	pitch = rig.get_bone_global_pose(rig.find_bone(&"chest")).basis.get_euler().x
+	if slope != 0.0:
+		_check(pitch < -.30 if slope > 0 else pitch > .035, "Sprint lost the slope lean")
+	Input.action_release("sprint")
 	Input.action_release("move_forward")
+	await _ticks(30)
+	var stopped := actor.position
+	await _ticks(12)
+	_check(actor.position.distance_to(stopped) < .002, "Player slid after stopping")
+
+
+func _check_speed(actor: Player, slope: float, base_speed: float) -> void:
+	# Measure along the surface, including the vertical distance traveled.
+	var start := actor.position
+	await _ticks(24)
+	var speed := start.distance_to(actor.position) * Engine.physics_ticks_per_second / 24.0
+	var expected := base_speed * (1.25 if slope < 0 else 1.0)
+	_check(absf(speed - expected) < .10, "Slope %s expected %s m/s, measured %s" % [slope, expected, speed])
 
 
 func _movement_turn(actor: Player) -> void:

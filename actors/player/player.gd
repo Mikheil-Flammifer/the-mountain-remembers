@@ -32,6 +32,7 @@ const CYCLE_ACTIONS := {
 
 @export_range(0.5, 8.0) var walk_speed: float = 3.2
 @export_range(1.0, 12.0) var sprint_speed: float = 5.5
+@export_range(0.0, 0.5, 0.01) var downhill_speed_bonus: float = 0.25
 @export_range(1.0, 25.0) var turn_speed: float = 12.0
 @export var recovery_height: float = -20.0
 
@@ -106,6 +107,11 @@ func _physics_process(delta: float) -> void:
 	var sprint_requested := not input_vector.is_zero_approx() and Input.is_action_pressed("sprint")
 	var sprinting := movement.is_grounded() and sprint_requested and combat.state == Combat.State.FREE and stats.can_sprint()
 	var speed := sprint_speed if sprinting else walk_speed
+	if movement.is_grounded() and is_on_floor() and combat.state == Combat.State.FREE and not direction.is_zero_approx():
+		# The horizontal part of the floor normal points downhill. Leave
+		# steering strength and the movement component's acceleration intact.
+		var descent := direction.normalized().dot(get_floor_normal())
+		speed *= 1.0 + downhill_speed_bonus * smoothstep(sin(deg_to_rad(2.0)), sin(deg_to_rad(24.0)), descent)
 	var jump_pressed := movement_enabled and Input.is_action_just_pressed(&"jump")
 	var jump_held := movement_enabled and Input.is_action_pressed(&"jump")
 	var jumped := movement.step(delta, direction, speed, movement_enabled, jump_pressed, jump_held, stats.try_jump, sprinting)
