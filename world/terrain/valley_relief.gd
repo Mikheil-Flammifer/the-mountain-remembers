@@ -61,6 +61,8 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 	level_site(Vector3(289, 55, 70), Vector2(5, 5), 22.0)
 	level_site(Vector3(511, 55, 70), Vector2(5, 5), 22.0)
 	level_site(cathedral, Vector2(94, 102), 65.0)
+	var center := Layout.SETTLEMENT.get_center()
+	level_site(Vector3(center.x, cathedral.y, center.y), Layout.SETTLEMENT.size * .5, 35.0)
 	level_site(jvari, Vector2(12, 10), 9.0)
 
 

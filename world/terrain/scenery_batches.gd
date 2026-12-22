@@ -79,6 +79,10 @@ func _distant_canopy(grain: Texture2D) -> ArrayMesh:
 
 
 func scatter(kind: int, pos: Vector3, scale: Vector3, stone_scale: float = STONE_SCALE) -> void:
+	# Consume the usual yaw even in reserved yards to preserve the riverbank seed.
+	if Layout.SETTLEMENT.has_point(Vector2(pos.x, pos.z)):
+		rng.randf()
+		return
 	# Scale once before calculating contact shadows, collision and the mesh transform.
 	if kind == Kind.BOULDER or kind == Kind.PEBBLE:
 		scale *= stone_scale

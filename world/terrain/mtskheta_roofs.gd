@@ -28,6 +28,8 @@ const LANES := [
 
 
 static func build(region: Node3D, scenery: Scenery, grain: Texture2D) -> void:
+	for footprint: Transform3D in region.get_node("WestGate").get_meta("footprints"):
+		_stamp_shadow(scenery.shade_map, footprint)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1741
 	var batch := MultiMesh.new()
@@ -74,6 +76,8 @@ static func _stamp_shadow(image: Image, pose: Transform3D) -> void:
 
 
 static func _clear(p: Vector2, scenery: Scenery, lots: Array[Transform3D]) -> bool:
+	if Layout.SETTLEMENT.grow(9).has_point(p):
+		return false
 	if Layout.distance_to_line(p, Layout.PATH) < 21 or Layout.bank_distance(p) < 35:
 		return false
 	for lot in lots:
@@ -96,15 +100,15 @@ static func _house(grain: Texture2D) -> ArrayMesh:
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
 	mesh.set_smooth_group(-1)
-	var edge := [Vector3(-5, 3.8, 3.5), Vector3(5, 3.8, 3.5), Vector3(5, 3.8, -3.5), Vector3(-5, 3.8, -3.5)]
+	var edge := [Vector3(-5, 2.65, 3.5), Vector3(5, 2.65, 3.5), Vector3(5, 2.65, -3.5), Vector3(-5, 2.65, -3.5)]
 	for i in 4:
 		var a: Vector3 = edge[i]
 		var b: Vector3 = edge[(i + 1) % 4]
 		var drop := Vector3.DOWN * 5.6
 		for vertex in [a, b, a + drop, b, b + drop, a + drop]:
 			mesh.add_vertex(vertex)
-		var peak_a := Vector3(2.4 * signf(a.x), 5.9, 0)
-		var peak_b := Vector3(2.4 * signf(b.x), 5.9, 0)
+		var peak_a := Vector3(2.4 * signf(a.x), 3.08, 0)
+		var peak_b := Vector3(2.4 * signf(b.x), 3.08, 0)
 		for vertex in [a, peak_a, b]:
 			mesh.add_vertex(vertex)
 		if peak_a != peak_b:

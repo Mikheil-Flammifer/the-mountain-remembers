@@ -55,8 +55,13 @@ func surface_at(point: Vector3, collider: Object, normal: Vector3) -> StringName
 	var yard := Vector2(local.x, local.z)
 	if absf(local.x - 64.0) < 6.0 and (absf(local.z - 16.1) < 2.7 or absf(local.z - 39.0) < 2.7):
 		return &"stone"
-	if Layout.distance_to_line(Vector2(point.x, point.z), Layout.PATH) < 2.0:
+	var pos := Vector2(point.x, point.z)
+	if Layout.distance_to_line(pos, Layout.PATH) < 2.0:
 		return &"earth"
+	if Layout.SETTLEMENT.has_point(pos):
+		for lane in Layout.LANES:
+			if Layout.distance_to_line(pos, lane) < 1.45:
+				return &"earth"
 	if absf(local.x) < 95 and absf(local.z) < 90:
 		if Layout.distance_to_line(yard, WEST) < 2.25 or Layout.distance_to_line(yard, NORTH) < 1.9 \
 				or Layout.distance_to_line(yard, SIDE) < 1.3:

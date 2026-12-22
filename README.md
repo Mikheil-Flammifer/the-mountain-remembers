@@ -27,6 +27,12 @@ F5 runs `scenes/main/mtskheta.tscn` with Xizane, the HUD, saved inventory and ca
 
 The rivers, bridge, bank elevations and walking trail are provisional game geometry. The [survey scene](tools/terrain/REGION.md) remains a separate F6 view of the original relief. Run `godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd` to check the game route with movement input.
 
+### Autumn by the west gate
+
+Walk straight through the west gate. On the right, duck under the grape arbor to find the wine press and covered qvevri. Look left for rugs on the balcony. Pass the cart and follow the lane straight into the open darbazi. Look up between the two pillars to see the sky above the hearth. Back outside, take the road south past the garden fences to rejoin the bridge route.
+
+The [west gate settlement](docs/technical/west-gate.md) is a period-inspired game layout. The goods on the mats are scenery. There is no trading interface or merchant encounter yet.
+
 ### Valley audio
 
 In F5, walk from the courtyard path over the limestone gate, then follow the dirt road to the timber bridge. Boot contacts trigger spatial sounds on **Effects**, with softer steps on grass and a longer stone echo in Svetitskhoveli. The paths, gravel and grass use approximate material boundaries on the shared terrain mesh.

@@ -1,6 +1,8 @@
 @tool
 extends RefCounted
 
+const Layout = preload("res://world/terrain/valley_layout.gd")
+
 # R: broad mottling, G: broken rock, B: aggregate, A: fine grit. These are
 # material controls only, never the elevation or playable terrain mask.
 func _grain() -> ImageTexture:
@@ -30,6 +32,14 @@ func _grain() -> ImageTexture:
 # laying a second strip of geometry across uneven ground.
 func _route(points: Array) -> ImageTexture:
 	var image := Image.create(1536, 640, false, Image.FORMAT_R8)
+	_stamp_route(image, points, 5.0)
+	for lane in Layout.LANES:
+		_stamp_route(image, lane, 3.6)
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+func _stamp_route(image: Image, points: Array, width: float) -> void:
 	for i in range(1, points.size()):
 		var a: Vector2 = points[i - 1] + Vector2(256, 128)
 		var b: Vector2 = points[i] + Vector2(256, 128)
@@ -38,10 +48,8 @@ func _route(points: Array) -> ImageTexture:
 			for x in range(int(extent.position.x), ceili(extent.end.x)):
 				var p := Vector2(x + 0.5, y + 0.5)
 				var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
-				var strength := maxf(image.get_pixel(x,y).r, 1.0 - d / 5.0)
+				var strength := maxf(image.get_pixel(x,y).r, 1.0 - d / width)
 				image.set_pixel(x,y,Color(strength, 0, 0))
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
 
 
 func apply(region: Node3D, route: Array) -> Texture2D:

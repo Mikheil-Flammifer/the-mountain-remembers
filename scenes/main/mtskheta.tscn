@@ -8,6 +8,7 @@
 [ext_resource type="Shader" path="res://world/terrain/river.gdshader" id="5_water"]
 [ext_resource type="Script" path="res://world/terrain/valley_audio.gd" id="6_audio"]
 [ext_resource type="Script" path="res://world/terrain/valley_footsteps.gd" id="7_steps"]
+[ext_resource type="PackedScene" path="res://assets/environments/harvest/west_gate.scn" id="8_harvest"]
 
 [ext_resource type="PackedScene" path="res://actors/npc/clergy/monk.tscn" id="monk"]
 [ext_resource type="PackedScene" path="res://actors/npc/clergy/priest.tscn" id="priest"]
@@ -143,6 +144,9 @@ script = ExtResource("6_audio")
 
 [node name="Footsteps" type="Node" parent="."]
 script = ExtResource("7_steps")
+
+[node name="WestGate" parent="." instance=ExtResource("8_harvest")]
+position = Vector3(0, 61, 0)
 
 [editable path="CathedralExterior"]
 [editable path="Xizane"]

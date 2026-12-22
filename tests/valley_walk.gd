@@ -116,6 +116,8 @@ func _has_skyline(air: Environment, toward_town: Vector3) -> bool:
 	if strip == null:
 		return false
 	var image := strip.get_image()
+	if image.is_compressed() and image.decompress() != OK:
+		return false
 	var pixels := image.get_width() / 360.0
 	var bearing := fposmod(rad_to_deg(atan2(toward_town.x, -toward_town.z)), 360.0)
 	# Check the high flanks, the river saddle and the line through the cathedral.

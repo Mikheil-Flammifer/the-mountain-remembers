@@ -68,8 +68,8 @@ void fragment() {
 	tile *= .9+.19*brush.g;
 	NORMAL = normalize(NORMAL + vec3(soil.gb - .5,0.) * .21);
 	float shade = texture(contacts,(p+vec2(512.))/vec2(2048.,1280.)).r;
-	base *= 1.0 - .53*shade;
 	base *= mix(1.,.65,smoothstep(240.,910.,length(VERTEX)));
 	ALBEDO = mix(OUTPUT_IS_SRGB ? base : pow(base, vec3(2.2)),tile,inside);
+	ALBEDO *= 1.0 - .53*shade;
 	ROUGHNESS = 0.95;
 }

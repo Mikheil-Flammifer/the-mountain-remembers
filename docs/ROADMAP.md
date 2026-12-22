@@ -40,7 +40,9 @@ The separate F6 development course includes a wayfarer and a folded note on a be
 
 F5 now places an idle monk and priest by the chapel. The draft sighting and equipment drills are confined to F6. The main journal awaits the first approved discovery.
 
-Build one short street, a market/courtyard, a river viewpoint and a readable departure route. The confirmed opening is monastic preparation, Dali's dream warning in Xizane's cell, uncertainty about temptation, and several days later a merchant carrying Lelatuti's plea to find Samdzivari. He has never seen her. The Mtskheta sighting is superseded; precise monastery/market geography, Jvari's role, injustice-scene placement and exact speech still require author review. Use placeholders and a small architectural kit while the route and story beats are tuned. See [the opening story record](story/opening-canon.md) and [the full narrative design](story/narrative-design.md).
+The [west gate lane](technical/west-gate.md) now has nine homes, a walk-in darbazi, harvest yards and temporary roadside trading props. The location and season are staging choices for this environment pass. The merchant's arrival and the story departure route remain open.
+
+The confirmed opening is monastic preparation, Dali's dream warning in Xizane's cell, uncertainty about temptation, and several days later a merchant carrying Lelatuti's plea to find Samdzivari. He has never seen her. The Mtskheta sighting is superseded; precise monastery/market geography, Jvari's role, injustice-scene placement and exact speech still require author review. See [the opening story record](story/opening-canon.md) and [the full narrative design](story/narrative-design.md).
 
 Acceptance: a new player can follow the opening without a developer explaining where to go. Real landmarks and historical details need research; do not present the prototype course as an accurate reconstruction.
 

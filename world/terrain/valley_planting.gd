@@ -4,6 +4,7 @@ extends RefCounted
 
 const Layout = preload("res://world/terrain/valley_layout.gd")
 const TerrainGrid = preload("res://world/terrain/terrain_grid.gd")
+const Flora = preload("res://world/terrain/kartli_flora.gd")
 const SceneryBatches = preload("res://world/terrain/scenery_batches.gd")
 const Kind = SceneryBatches.Kind
 const PATH := Layout.PATH
@@ -21,7 +22,7 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	grouping.seed = 3819
 	grouping.frequency = 0.034
 	var yard := region.get_node("CathedralExterior/CourtyardPlanting")
-	var flora := preload("res://world/terrain/kartli_flora.gd").new(grain)
+	var flora := Flora.new(grain)
 	var grass: Mesh = yard.get_node("Meadow_0_1").multimesh.mesh
 	meshes[Kind.OAK] = flora.broadleaf("Georgian oak", Color("5b702e"), 7.4, 2.52, 67)
 	meshes[Kind.HACKBERRY] = flora.broadleaf("Caucasian hackberry", Color("7f843c"), 5.4, 1.91, 32)
@@ -32,7 +33,8 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	meshes[Kind.JASMINE] = flora.scrub(true)
 	meshes[Kind.STEPPE] = flora.steppe()
 	meshes[Kind.CHICORY] = flora.chicory()
-	_vines(region, flora.grapevine())
+	var vine := flora.grapevine()
+	_vines(region, vine)
 	meshes[Kind.GRASS] = grass
 	# Keep the original courtyard transforms, trunk collisions and F6 asset.
 	_orchard(yard.get_node("Cypresses"), flora.broadleaf("Willow-leaved pear", Color("96a26d"), 5.8, 1.6, 87))
@@ -42,7 +44,53 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	_banks(Layout.MTKVARI, Layout.MTKVARI_RADIUS)
 	_banks(Layout.ARAGVI, Layout.ARAGVI_RADIUS)
 	preload("res://world/terrain/mtskheta_roofs.gd").build(region, scenery, grain)
+	_gardens(region, flora, vine)
 	scenery.commit(region, grain)
+
+
+func _gardens(region: Node3D, flora: Flora, vine: Mesh) -> void:
+	# Small orchard groups. Keep the gate axis and the southward bend clear.
+	_garden_group(region, flora.broadleaf("Walnut", Color("889034"), 6.7, 2.48, 25), [
+		Vector2(-68,-10), Vector2(-83,4), Vector2(-110,-15), Vector2(-117,26),
+		Vector2(-104,36), Vector2(-93,18), Vector2(-128,6)], 2.8)
+	_garden_group(region, flora.broadleaf("Autumn pear", Color("c48b38"), 5.2, 1.91, 87), [
+		Vector2(-85,-10), Vector2(-99,-12), Vector2(-71,2), Vector2(-87,3),
+		Vector2(-105,18), Vector2(-118,9), Vector2(-104,24), Vector2(-118,-17)], 2.8)
+	_garden_group(region, vine, [Vector2(-80,3), Vector2(-78,3), Vector2(-87,7),
+		Vector2(-87,10), Vector2(-87,13), Vector2(-104,22), Vector2(-104,26),
+		Vector2(-104,31), Vector2(-120,12), Vector2(-120,14)], 1.4)
+	# Leave irregular clumps of dry grass where fences shelter the verge.
+	var tufts: Array[Vector2] = []
+	for center in [Vector2(-72,-8), Vector2(-80,-8), Vector2(-85,-10), Vector2(-79,1),
+			Vector2(-85,0), Vector2(-89,0), Vector2(-96,0), Vector2(-108,-10),
+			Vector2(-112,-8), Vector2(-112,-2), Vector2(-118,11), Vector2(-118,23),
+			Vector2(-106,22), Vector2(-106,34), Vector2(-99,-11), Vector2(-71,3)]:
+		for i in 14:
+			var offset := Vector2(cos(i*2.4)*1.8, sin(i*2.4)*.74) * sqrt(i/14.0)
+			tufts.append(center + offset)
+	_garden_group(region, scenery.meshes[Kind.STEPPE], tufts, 0.0)
+
+
+func _garden_group(region: Node3D, mesh: Mesh, points: Array[Vector2], height: float) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = points.size()
+	for i in points.size():
+		var ground := grid.surface(points[i])
+		var scale := 1.0 + .11 * sin(i * 7.0)
+		if height > 0:
+			scenery.obstacle(ground, .19, height)
+		else:
+			scale = .67 + .29 * cos(i * 4.8)
+		var basis := Basis(Vector3.UP, i * 2.4).scaled(Vector3.ONE * scale)
+		batch.set_instance_transform(i, Transform3D(basis, ground))
+	var group := MultiMeshInstance3D.new()
+	group.multimesh = batch
+	group.visibility_range_end = 215 if height > 0 else 65
+	if height == 0:
+		group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	region.add_child(group)
 
 
 func _vines(region: Node3D, mesh: Mesh) -> void:

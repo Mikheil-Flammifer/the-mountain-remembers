@@ -10,6 +10,18 @@ const MTKVARI := [Vector2(-900, 425), Vector2(-516, 198), Vector2(-330, 151),
 const ARAGVI := [Vector2(448, -900), Vector2(505, -610), Vector2(470, -490),
 	Vector2(385, -335), Vector2(357, -220), Vector2(400, -62), CONFLUENCE]
 const WATER := 51.0
+# Reserve the west gate terrace for the authored yards and footpaths.
+const SETTLEMENT := Rect2(-133, -29, 68, 71)
+const LANES := [
+	[Vector2(-102,-5), Vector2(-112,-5), Vector2(-117,-5)],
+	[Vector2(-76,-5), Vector2(-76,-12)],
+	[Vector2(-91,-5), Vector2(-92,-11)],
+	[Vector2(-92,-5), Vector2(-92,5)],
+	[Vector2(-75,-5), Vector2(-74,3)],
+	[Vector2(-113,17), Vector2(-121,17)],
+	[Vector2(-111,28), Vector2(-102,29)],
+	[Vector2(-110,32), Vector2(-120,34)],
+]
 const PATH := [Vector2(-57, -5), Vector2(-102, -5), Vector2(-113, 18),
 	Vector2(-102, 73), Vector2(-77, 91), Vector2(-18, 97), Vector2(54, 108), Vector2(91, 109),
 	Vector2(155, 91), Vector2(193, 89),
