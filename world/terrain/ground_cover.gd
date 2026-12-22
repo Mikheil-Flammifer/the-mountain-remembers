@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Layout = preload("res://world/terrain/valley_layout.gd")
+const TRAIL_OFFSET := Vector2(256, 128)
 
 # R: broad mottling, G: broken rock, B: aggregate, A: fine grit. These are
 # material controls only, never the elevation or playable terrain mask.
@@ -69,19 +70,24 @@ func _gravel() -> ImageTexture:
 
 # One metre per texel. Stamp the route into a distance field instead of
 # laying a second strip of geometry across uneven ground.
-func _route(points: Array) -> ImageTexture:
+func _route(points: Array, deck: Vector3) -> ImageTexture:
 	var image := Image.create(1536, 640, false, Image.FORMAT_R8)
-	_stamp_route(image, points, 5.0)
+	_stamp_route(image, points, Layout.TRAIL_RADIUS)
 	for lane in Layout.LANES:
 		_stamp_route(image, lane, 3.6)
+	# The walking route crosses on timber. Clear its full painted width
+	# from the banks and riverbed before generating distant mip levels.
+	var gap := Layout.bridge_trail_gap(deck)
+	gap.position += TRAIL_OFFSET
+	image.fill_rect(Rect2i(gap), Color.BLACK)
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
 
 func _stamp_route(image: Image, points: Array, width: float) -> void:
 	for i in range(1, points.size()):
-		var a: Vector2 = points[i - 1] + Vector2(256, 128)
-		var b: Vector2 = points[i] + Vector2(256, 128)
+		var a: Vector2 = points[i - 1] + TRAIL_OFFSET
+		var b: Vector2 = points[i] + TRAIL_OFFSET
 		var extent := Rect2(a, Vector2.ZERO).expand(b).grow(6.0)
 		for y in range(int(extent.position.y), ceili(extent.end.y)):
 			for x in range(int(extent.position.x), ceili(extent.end.x)):
@@ -97,7 +103,7 @@ func apply(region: Node3D, route: Array) -> Texture2D:
 	var grain := _grain()
 	ground.set_shader_parameter("grain", grain)
 	ground.set_shader_parameter("gravel", _gravel())
-	ground.set_shader_parameter("trail", _route(route))
+	ground.set_shader_parameter("trail", _route(route, region.get_node("Crossing").position))
 	var sky: ShaderMaterial = region.get_node("WorldEnvironment").environment.sky.sky_material
 	sky.set_shader_parameter("grain", grain)
 	var court := region.get_node("CathedralExterior/Ground/Mesh") as MeshInstance3D

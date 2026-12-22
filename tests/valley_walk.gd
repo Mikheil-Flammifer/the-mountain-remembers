@@ -64,6 +64,18 @@ func _run() -> void:
 			_fail("Deep water recovery failed at %s" % pool)
 			return
 	var deck: Vector3 = game.get_node("Crossing").position
+	var trail: Image = game.get_node("Relief").material_override.get_shader_parameter("trail").get_image()
+	var center := Vector2i(Vector2(deck.x, deck.z) + game.GroundCover.TRAIL_OFFSET)
+	var span := int(game.Layout.BRIDGE_HALF_SPAN)
+	for x in range(-span, span):
+		for z in range(-5, 5):
+			if trail.get_pixel(center.x + x, center.y + z).r > 0.0:
+				_fail("Road painted on the ground under the timber bridge")
+				return
+	for x in [-span - 1, span]:
+		if trail.get_pixel(center.x + x, center.y).r < .8:
+			_fail("Missing road at the bridge entrance")
+			return
 	var crossed_deck := false
 	rig.capture_mouse()
 	Input.action_press("move_forward")

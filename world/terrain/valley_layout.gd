@@ -16,6 +16,7 @@ const BRAIDS := [
 	[Vector2(398,104), Vector2(443,139), Vector2(445,182), Vector2(398,226)],
 ]
 const BRIDGE_HALF_SPAN := 40.0
+const TRAIL_RADIUS := 5.0
 const WATER := 51.0
 # Reserve the west gate terrace for the authored yards and footpaths.
 const SETTLEMENT := Rect2(-133, -29, 68, 71)
@@ -38,6 +39,11 @@ const PATH := [Vector2(-57, -5), Vector2(-102, -5), Vector2(-113, 18),
 const MTKVARI_RADIUS := 38.0
 const ARAGVI_RADIUS := 16.5
 const BRAID_RADIUS := 9.0
+
+
+static func bridge_trail_gap(deck: Vector3) -> Rect2:
+	var half_size := Vector2(BRIDGE_HALF_SPAN, TRAIL_RADIUS)
+	return Rect2(Vector2(deck.x, deck.z) - half_size, 2.0 * half_size)
 
 
 static func half_width(center: Vector2, radius: float) -> float:
