@@ -27,7 +27,7 @@ Edit `data/characters/xizane.tres` to tune Xizane's health, stamina, strength mu
 
 | Action | Stamina cost |
 | --- | --- |
-| Ground sprint with actual movement | 18 per second |
+| Ground sprint with actual movement | 10 per second (10 seconds at level 1 from full stamina) |
 | Successful jump | 15 |
 | Light sword attack | Set by the equipped weapon definition |
 | Confirmed hit on a raised equipped shield | 20 on the current shields, set by each definition |

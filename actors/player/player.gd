@@ -55,6 +55,10 @@ var _initial_visual_yaw: float
 func _ready() -> void:
 	_spawn_transform = global_transform
 	_initial_visual_yaw = visual_root.rotation.y
+	# Inherited scenes can retain old offsets. Keep the shared capsule grounded at the soles.
+	var collider := $CollisionShape3D as CollisionShape3D
+	collider.position.y = (collider.shape as CapsuleShape3D).height * 0.5
+	$BodyHurtbox/CollisionShape3D.position.y = collider.position.y
 	body_hurtbox.set_damage_handler(_receive_body_damage)
 	for item in get_equipment_definitions():
 		inventory.register_item(item)

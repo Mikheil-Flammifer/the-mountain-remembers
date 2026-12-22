@@ -145,6 +145,7 @@ Run `godot --headless --fixed-fps 60 --script res://tests/xizane_upper_body_smok
 ## Authoring convention
 
 - One Godot unit represents one meter. Feet start at local Y = 0, up is +Y, and the character faces -Z.
+- Xizane stands 1.75 m from boot soles to crown without headgear. His movement and damage capsules share this height and are centered 0.875 m above the soles.
 - Body and garment geometry share the skeleton's coordinate system. Keep mesh and garment-container transforms at identity for this prototype.
 - Preserve the bone hierarchy, rest transforms, skin bind mapping, and scale when making a compatible garment.
 - Rigid items are authored around the relevant socket origin. Put grip or hat offsets in the item asset rather than in the movement controller.

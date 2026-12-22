@@ -53,7 +53,7 @@ Press **F1** in exploration (main scene or standalone Jvari/Svetitskhoveli previ
 
 ## Player vitals and equipment HUD
 
-Xizane starts with 100 health and 100 stamina. The upper-left meters show live values. Ground sprinting costs 18 stamina per second, a grounded jump costs 15, and a confirmed block costs 20 by default. Hold Q to raise the shield. Holding it without an impact is free. Stamina regenerates at 24 per second after a 0.85-second delay. The equipment icons reflect the equipped items. Use 2/3 to toggle weapons and shields and Left/Right Arrow to cycle their styles. F3 reveals the controls and camera debug zone. See [player vitals and progression](docs/technical/player-vitals.md).
+Xizane starts with 100 health and 100 stamina. The upper-left meters show live values. Ground sprinting costs 10 stamina per second, a grounded jump costs 15, and a confirmed block costs 20 by default. Hold Q to raise the shield. Holding it without an impact is free. Stamina regenerates at 24 per second after a 0.85-second delay. The equipment icons reflect the equipped items. Use 2/3 to toggle weapons and shields and Left/Right Arrow to cycle their styles. F3 reveals the controls and camera debug zone. See [player vitals and progression](docs/technical/player-vitals.md).
 
 ## Controls (defaults)
 

@@ -59,6 +59,7 @@ func _run() -> void:
 		return
 	_camera_rig.call("capture_mouse")
 	_check(await _wait_for_ground(90), "The modular player settles on the existing course.")
+	_check_standing_height()
 	_check(_skeleton.get_bone_count() == 18, "The prototype uses its declared 18-bone humanoid rig.")
 	_check(_count_type(_player, "Skeleton3D") == 1, "Body and outfit share a single skeleton per actor.")
 	_check(_tree.active, "The integrated AnimationTree is active.")
@@ -345,6 +346,22 @@ func _check_actor_independence() -> void:
 	_check(absf(float(_tree.get("parameters/Locomotion/blend_position")) - first_blend) < 0.001, "One actor's animation parameters do not mutate another actor's tree.")
 	second.queue_free()
 	await _physics_ticks(2)
+
+
+func _check_standing_height() -> void:
+	var soles := INF
+	var crown := -INF
+	for vertex in _skin_positions(_skeleton.get_node("BodyRegions/Feet")):
+		soles = minf(soles, _skeleton.to_global(vertex).y)
+	for vertex in _skin_positions(_skeleton.get_node("BodyRegions/Head")):
+		crown = maxf(crown, _skeleton.to_global(vertex).y)
+	_check(absf(crown - soles - 1.75) < 0.005, "Xizane stands 1.75 m tall without headgear.")
+	for path in ["CollisionShape3D", "BodyHurtbox/CollisionShape3D"]:
+		var collider := _player.get_node(path) as CollisionShape3D
+		var half_height := (collider.shape as CapsuleShape3D).height * 0.5
+		_check(absf(collider.to_global(Vector3.DOWN * half_height).y - soles) < 0.005
+			and absf(collider.to_global(Vector3.UP * half_height).y - crown) < 0.005,
+			"%s spans the standing body from soles to crown." % path)
 
 
 func _check_coverage(visual: Node3D, covered: bool) -> void:
