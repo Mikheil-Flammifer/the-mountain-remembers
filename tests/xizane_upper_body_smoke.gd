@@ -95,9 +95,46 @@ func _run() -> void:
 	Input.action_release("move_forward")
 	_player.reset_to_spawn()
 	_check(motion.sword.is_zero_approx() and motion.shield.is_zero_approx() and motion.gaze.is_zero_approx(), "Reset clears offsets")
+	_check_arm_motion()
 	if not _failed:
 		print("PASS: Xizane gaze, grips, combat and equipment changes")
 	quit(1 if _failed else 0)
+
+
+func _check_arm_motion() -> void:
+	_player.set_physics_process(false)
+	var visual := _player.visual_root
+	var rig := visual.skeleton
+	var hands := rig.get_node("BodyRegions/Hands") as MeshInstance3D
+	var left := rig.find_bone(&"left_hand")
+	var right := rig.find_bone(&"right_hand")
+	for hand in [left, right]:
+		_check(rig.get_bone_global_pose(hand).basis.get_scale().is_equal_approx(Vector3.ONE),
+			"Arm proportions preserve the original equipment scale")
+	_player.equipment.unequip(&"left_hand")
+	_player.equipment.unequip(&"right_hand")
+	for tick in 24:
+		visual.set_motion_state(0.0, true, 0.0, 1.0 / 60.0)
+	for hand in [left, right]:
+		var palm := rig.get_bone_global_pose(hand).origin
+		_check(absf(palm.x) > .21 and absf(palm.x) < .29 and palm.y > .83 and palm.y < .91,
+			"Empty hands hang just outside the hips and below the belt")
+	var lead := 0.0
+	var trail := 0.0
+	for tick in 65:
+		visual.set_motion_state(5.5, true, 0.0, 1.0 / 60.0)
+		var separation := rig.get_bone_global_pose(left).origin.z - rig.get_bone_global_pose(right).origin.z
+		lead = maxf(lead, separation)
+		trail = minf(trail, separation)
+	_check(lead > .45 and trail < -.45, "Both arms drive forward on alternate sprint steps")
+	_player.equipment.toggle_slot(&"right_hand")
+	for tick in 15:
+		visual.set_motion_state(5.5, true, 0.0, 1.0 / 60.0)
+	var open := hands.get_blend_shape_value(hands.find_blend_shape_by_name(&"RelaxLeft"))
+	_check(open > 0.0 and open < 1.0 and hands.get_blend_shape_value(hands.find_blend_shape_by_name(&"RelaxRight")) == 0.0,
+		"Only the free hand curls loosely during a sprint")
+	_check(visual.upper_body.sword_carry == 1.0 and visual.upper_body.shield_carry == 0.0,
+		"The sword arm settles independently of the free arm")
 
 
 func _bone(bone: StringName) -> Basis:

@@ -8,6 +8,8 @@ const Shield = preload("res://data/shield_definition.gd")
 var gaze := Vector3.ZERO
 var sword := Vector3.ZERO
 var shield := Vector3.ZERO
+var sword_carry := 0.0
+var shield_carry := 0.0
 var _blade_load := 0.0
 var _shield_load := 0.0
 var _last_swing := 0.0
@@ -19,6 +21,8 @@ func reset() -> void:
 	gaze = Vector3.ZERO
 	sword = Vector3.ZERO
 	shield = Vector3.ZERO
+	sword_carry = float(_blade_load > 0.0)
+	shield_carry = float(_shield_load > 0.0)
 	_last_swing = 0.0
 	_striking = false
 	_guarding = false
@@ -59,6 +63,9 @@ func set_combat(guarding: bool, striking: bool) -> void:
 
 
 func advance(swing: float, acceleration: float, yaw_rate: float, landing: float, delta: float) -> void:
+	# Each arm settles into its own carrying pose when a slot changes.
+	sword_carry = move_toward(sword_carry, float(_blade_load > 0.0), 6.0 * delta)
+	shield_carry = move_toward(shield_carry, float(_shield_load > 0.0), 6.0 * delta)
 	# Lag opposite the hand's swing, with a brief forward carry on braking.
 	var arm_rate := clampf((swing - _last_swing) / delta, -5.0, 5.0)
 	_last_swing = swing

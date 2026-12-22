@@ -6,6 +6,7 @@ signal foot_planted(point: Vector3, collider: Object, normal: Vector3, strength:
 
 const THIGH := 0.43
 const SHIN := 0.39
+const FOREARM_SCALE := 1.10
 const Boot = preload("res://actors/player/appearance/boot_contact.gd")
 const UpperBodyMotion = preload("res://actors/player/appearance/upper_body_motion.gd")
 const EquipmentItem = preload("res://items/equipment_item.gd")
@@ -21,6 +22,8 @@ const LAND_TIME := 0.26
 
 @onready var _body := get_parent() as CharacterBody3D
 @onready var _hands: MeshInstance3D = $Skeleton3D/BodyRegions/Hands
+var _free_hands: Array[int] = []
+var _openness := 1.0
 var upper_body := UpperBodyMotion.new()
 var _left_boot := Boot.new()
 var _right_boot := Boot.new()
@@ -44,6 +47,14 @@ var _breath := 0.0
 
 func _ready() -> void:
 	super._ready()
+	# Lengthen Xizane's reach in pose space. Keep the shared bind pose and
+	# the scale of the hands, sockets and carried items unchanged.
+	for elbow in [_guard_forearm, _sword_forearm]:
+		skeleton.set_bone_pose_position(elbow, skeleton.get_bone_rest(elbow).origin + Vector3.DOWN * .065)
+		skeleton.set_bone_pose_scale(elbow, Vector3.ONE * FOREARM_SCALE)
+	for wrist in [_guard_hand, _sword_hand]:
+		skeleton.set_bone_pose_position(wrist, skeleton.get_bone_rest(wrist).origin + Vector3.DOWN * .012)
+		skeleton.set_bone_pose_scale(wrist, Vector3.ONE / FOREARM_SCALE)
 	if _body != null:
 		_left_boot.configure(_body)
 		_right_boot.configure(_body)
@@ -53,12 +64,27 @@ func on_slot_changed(slot: StringName, previous: EquipmentItem, item: EquipmentI
 	upper_body.on_slot_changed(slot, previous, item)
 	if slot == &"left_hand" or slot == &"right_hand":
 		var shape := &"RelaxLeft" if slot == &"left_hand" else &"RelaxRight"
-		_hands.set_blend_shape_value(_hands.find_blend_shape_by_name(shape), 1.0 if item == null else 0.0)
+		var index := _hands.find_blend_shape_by_name(shape)
+		_free_hands.erase(index)
+		if item == null:
+			_free_hands.append(index)
+		_hands.set_blend_shape_value(index, _openness if item == null else 0.0)
+
+
+func _relax_hands(openness: float) -> void:
+	if is_equal_approx(_openness, openness):
+		return
+	_openness = openness
+	for index in _free_hands:
+		_hands.set_blend_shape_value(index, openness)
 
 
 func reset_motion() -> void:
 	super.reset_motion()
 	upper_body.reset()
+	_relax_hands(1.0)
+	for arm in [_guard_arm, _sword_arm]:
+		skeleton.set_bone_pose_position(arm, skeleton.get_bone_rest(arm).origin)
 	_left_boot.reset()
 	_right_boot.reset()
 	_hip_lowering = 0.0
@@ -198,20 +224,50 @@ func _apply_motion_detail(delta: float) -> void:
 	_add_rotation(_neck, upper_body.gaze * .30)
 	_add_rotation(_head, upper_body.gaze * .70)
 	var swing := cos(TAU * (_phase - .045)) * carry * lerpf(.30, .43, run)
-	var elbow := .10 + carry * .12 + run * .31 + land * .14
-	_pose(_guard_arm, Vector3(-.035 - swing, 0, -.035 - .055 * pace), Vector3(-.22, 0, -.18))
-	_pose(_sword_arm, Vector3(-.035 + .76 * swing, 0, .035 + .085 * pace), Vector3(-.22, 0, .18))
-	_pose(_guard_forearm, Vector3(elbow - .16 * swing, 0, 0), Vector3(.54, 0, 0))
-	_pose(_sword_forearm, Vector3(elbow + .08 * swing, 0, 0), Vector3(.54, 0, 0))
-	# Counter the carrying arm at the wrist so the blade stays clear of the stride.
-	_pose(_sword_hand, Vector3(-.48 * swing, 0, .14 * pace), Vector3(.05, 0, .11))
-
-	# Hand sockets inherit the grip. The guard and strike overlays run last.
 	upper_body.advance(swing, acceleration, yaw_rate, land, delta)
+	_relax_hands(1.0 - .34 * run)
+	_pose_arm(_guard_arm, -1.0, upper_body.shield_carry, carry, run, land)
+	_pose_arm(_sword_arm, 1.0, upper_body.sword_carry, carry, run, land)
+	# Hand sockets inherit the grip. The guard and strike overlays run last.
 	_add_rotation(_sword_forearm, upper_body.sword * .32)
 	_add_rotation(_sword_hand, upper_body.sword * .68)
 	_add_rotation(_guard_forearm, upper_body.shield * .65)
 	_add_rotation(_guard_hand, upper_body.shield * .35)
+
+
+func _pose_arm(arm: int, side: float, load_weight: float, pace: float, run: float, land: float) -> void:
+	# The shoulder leads the forearm. Flex on the way forward and let the
+	# wrist follow through as the elbow reverses direction.
+	var cycle := TAU * _phase
+	var drive := side * cos(cycle) * pace
+	var follow := side * cos(cycle - .48) * pace
+	var rest := sin(_breath - .35 * side) * (1.0 - pace)
+	var shoulder := skeleton.get_bone_rest(arm).origin
+	shoulder.y += .004 * rest + .012 * run * maxf(drive, 0.0) - .012 * land
+	shoulder.z -= drive * (.009 + .009 * run)
+	skeleton.set_bone_pose_position(arm, shoulder)
+	var reach := -.10 - .20 * run + drive * (.32 + .36 * run) + .018 * rest
+	var bend := .25 + .12 * pace + 1.01 * run + follow * (.14 + .06 * run)
+	var tuck := .15 - .04 * pace
+	var wrist := Vector3(-.08 - .10 * follow, side * .12, side * .18)
+	if side > 0.0:
+		# Lead with a bent elbow and keep the blade outside the moving knee.
+		# Lift the tip if the ground rises ahead or under the sword side.
+		var lift := smoothstep(0.0, .62, maxf(_grade, 0.0) + 1.25 * maxf(-_cross_grade, 0.0))
+		reach = lerpf(reach, -.12 - .06 * run + .25 * drive + .012 * rest, load_weight)
+		bend = lerpf(bend, .52 + .14 * pace + .46 * run + .09 * follow + .85 * lift, load_weight)
+		tuck = lerpf(tuck, .075 - .04 * pace, load_weight)
+		wrist = wrist.lerp(Vector3(-.07 - .13 * follow + .22 * lift, -.08, .31), load_weight)
+	else:
+		# Support the shield closer to the ribs with less pendulum motion.
+		reach = lerpf(reach, -.09 - .04 * run + .19 * drive + .01 * rest, load_weight)
+		bend = lerpf(bend, .72 + .10 * pace + .33 * run + .08 * follow, load_weight)
+		tuck = lerpf(tuck, .04, load_weight)
+		wrist = wrist.lerp(Vector3(-.16, -.18, -.10), load_weight)
+	var inward := .065 + .14 * run * (1.0 - load_weight)
+	_pose(arm, Vector3(reach, side * inward, -side * tuck), Vector3(-.30, 0, side * .06))
+	_pose(arm + 1, Vector3(bend + .19 * land, 0, -side * (.12 - .07 * load_weight)), Vector3(.82, 0, 0))
+	_pose(arm + 2, wrist, Vector3(.05, 0, side * .11))
 
 
 func _report_contact(boot: Boot, strength: float) -> void:

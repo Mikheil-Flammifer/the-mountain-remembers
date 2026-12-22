@@ -37,6 +37,8 @@ func _ramp(angles: Vector2) -> void:
 	actor.camera_rig.capture_mouse()
 	var skel := actor.visual_root.skeleton
 	var feet := [skel.find_bone(&"left_foot"), skel.find_bone(&"right_foot")]
+	var hand := skel.find_bone(&"right_hand")
+	var blade_clearance := INF
 	for tick in 45:
 		await physics_frame
 	for foot in feet:
@@ -55,6 +57,10 @@ func _ramp(angles: Vector2) -> void:
 	Input.action_press("move_forward")
 	for tick in 145:
 		await physics_frame
+		# Tip offsets from the two sword meshes in tools/build_georgian_swords.gd.
+		var grip := skel.global_transform * skel.get_bone_global_pose(hand)
+		blade_clearance = minf(blade_clearance, normal.dot(grip * Vector3(0, -.794, 0)))
+		blade_clearance = minf(blade_clearance, normal.dot(grip * Vector3(.112, -.794, 0)))
 		if tick == 75:
 			Input.action_press("sprint")
 		if tick < 20:
@@ -83,6 +89,7 @@ func _ramp(angles: Vector2) -> void:
 	_check(start.z - actor.position.z > 5.0, "Did not traverse ramp")
 	_check(contacts[0] >= 27 and contacts[1] >= 27, "Missing boot contact on %s" % angles)
 	_check(worst >= -.012 and peak > .06, "Invalid boot clearance on %s" % angles)
+	_check(blade_clearance > 0.0, "Sword tip below ramp on %s by %.3f m" % [angles, -blade_clearance])
 	if angles.x > 0.0:
 		var slip := toe_travel / maxi(1, toe_pairs)
 		print("Uphill ankle flex (degrees) ", rad_to_deg(max_flex), " toe pairs ", toe_pairs, " mean slip (mm) ", slip * 1000.0)

@@ -140,7 +140,11 @@ Run `godot --headless --fixed-fps 60 --script res://tests/xizane_balance_smoke.g
 
 Xizane's visual owns `actors/player/appearance/upper_body_motion.gd`. The neck and head lead a movement turn by up to six degrees. Camera angles do not steer the head. While moving slowly Xizane can glance at the current visible interaction target. Set its local `gaze_offset` to aim above a prompt, for example at an NPC's face. This uses the existing target selection without additional visibility rays. The rig has fixed eyes.
 
-The arm and wrist offsets follow changes in swing, speed, facing and landing compression. The upper body reads weapon and shield weight when equipment changes. Grip sockets remain attached to the hands. Guard takes priority over shield motion, and sword attacks take priority over sword motion. Reset and teleport clear the offsets. These adjustments leave stamina costs and combat collision unchanged.
+Xizane's idle pose brings the elbows in and lets empty hands hang beside the upper thighs. The player adds 6.5 cm to the elbow offset and 1.2 cm to the wrist offset along local downward Y. A uniform 1.10 forearm scale is cancelled at each hand so the hands, grips and equipment keep their authored size. These are pose adjustments on the player instance. The shared rest skeleton, skin binds and NPCs are unchanged.
+
+The shoulders lead the elbows through each stride. Empty hands curl slightly during sprints. Each arm blends independently into a carrying pose when its slot changes. The shield stays closer to the ribs and the sword arm lifts when the ground rises ahead or to the right. The upper body reads equipment weight when the slot changes. Guard takes priority over shield motion, and sword attacks take priority over sword motion. Reset and teleport clear the movement offsets. Stamina costs and combat collision are unchanged.
+
+The upper-body smoke test checks the resting hand positions, alternating sprint swing, individual hand poses and grip scale. The slope test checks both sword tip offsets against the same collision ramps used for boot contact.
 
 Run `godot --headless --fixed-fps 60 --script res://tests/xizane_upper_body_smoke.gd` to check gaze, equipment response, settling, guard, strikes and slot changes.
 
