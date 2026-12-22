@@ -20,6 +20,12 @@ var _overlook_weight := 0.0
 
 
 func _ready() -> void:
+	# All generated vertices are already in valley coordinates. A transform
+	# saved on an inherited preview can otherwise lift the bed above the water.
+	$Relief.transform = Transform3D.IDENTITY
+	$Ground.transform = Transform3D.IDENTITY
+	$Ground/Collision.transform = Transform3D.IDENTITY
+	$MtkvariAndAragvi.transform = Transform3D.IDENTITY
 	var relief := ValleyRelief.new()
 	relief.shape($CathedralExterior.position, $Jvari.position)
 	grid = relief

@@ -71,6 +71,9 @@ func _run() -> void:
 
 func _check_valley_start() -> void:
 	var game := (load("res://world/mtskheta/jvari_exterior.tscn") as PackedScene).instantiate()
+	# Reproduce a saved editor offset that hid the shallow Aragvi in F6.
+	var relief := game.get_node("Relief") as MeshInstance3D
+	relief.position = Vector3(5.876587, 1.064941, -0.188416)
 	var progress := game.get_node("StoryProgress")
 	var checkpoint := &"svetitskhoveli_west_porch"
 	var path := "user://jvari_start_%s_%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -90,6 +93,11 @@ func _check_valley_start() -> void:
 		"F6 should start on the Jvari terrace even with a cathedral checkpoint")
 	_check(camera.is_position_in_frustum(town.position) and game.has_node("MtkvariAndAragvi"),
 		"The full valley and Svetitskhoveli should be in the opening view")
+	var water := game.get_node("MtkvariAndAragvi") as MeshInstance3D
+	var ground := game.get_node("Ground/Collision") as CollisionShape3D
+	_check(relief.global_transform.is_equal_approx(water.global_transform)
+		and relief.global_transform.is_equal_approx(ground.global_transform),
+		"Rendered riverbed, water and collision must share the same valley coordinates")
 	var join: Vector2 = game.Layout.CONFLUENCE
 	var viewport := camera.get_viewport().get_visible_rect().size
 	var meeting := camera.unproject_position(Vector3(join.x, game.WATER, join.y)) / viewport
