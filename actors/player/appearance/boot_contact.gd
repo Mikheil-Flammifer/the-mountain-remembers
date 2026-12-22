@@ -133,9 +133,17 @@ func place(z: float, pitch: float, lift: float) -> void:
 	# Rotate the gait's heel strike and toe roll in the surface frame.
 	var slope := Quaternion(Vector3.RIGHT, atan2(_normal.z, _normal.y))
 	var bank := Quaternion(Vector3.BACK, -asin(clampf(_normal.x, -1.0, 1.0)))
-	orientation = slope * bank * Quaternion(Vector3.RIGHT, pitch)
+	var surface := slope * bank
+	orientation = surface * Quaternion(Vector3.RIGHT, pitch)
 	var clearance := SOLE * cos(pitch) + maxf(HEEL * sin(pitch), TOE * sin(pitch))
 	ankle = Vector2(z, _ground + clearance / _normal.y + lift)
+	if pitch < 0.0 and _normal.z > 0.0:
+		# Roll the ankle around the supporting toe on climbs.
+		var tip := Vector3(0.0, -SOLE, TOE)
+		var shift := (surface * tip - orientation * tip) * smoothstep(0.0, .18, _normal.z)
+		lateral += shift.x
+		ankle.x += shift.z
+		ankle.y -= (shift.x * _normal.x + shift.z * _normal.z) / _normal.y
 
 
 func hip_limit(length: float) -> float:

@@ -11,7 +11,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	for angles in [Vector2(19, 0), Vector2(-19, 0), Vector2(0, 16), Vector2(24, -9), Vector2(-24, 9), Vector2(32, 0), Vector2(-32, 0)]:
+	for angles in [Vector2(10, 0), Vector2(19, 0), Vector2(-19, 0), Vector2(0, 16),
+			Vector2(24, -9), Vector2(-24, 9), Vector2(32, 0), Vector2(-32, 0), Vector2(38, 0)]:
 		await _ramp(angles)
 	await _split_ground()
 	if not _failed:
@@ -44,6 +45,11 @@ func _ramp(angles: Vector2) -> void:
 		_check(absf(_gap(pose, normal)) < .012, "Idle contact off plane on %s" % angles)
 	var start := actor.position
 	var contacts := [0, 0]
+	var max_flex := 0.0
+	var previous_toes := [Vector3.ZERO, Vector3.ZERO]
+	var planted := [false, false]
+	var toe_travel := 0.0
+	var toe_pairs := 0
 	var worst := 0.0
 	var peak := 0.0
 	Input.action_press("move_forward")
@@ -60,12 +66,28 @@ func _ramp(angles: Vector2) -> void:
 			peak = maxf(peak, gap)
 			if absf(gap) < .015:
 				contacts[side] += 1
+			if angles.x > 0.0:
+				# Measure the boot relative to the shin, independent of ramp pitch.
+				var flex := skel.get_bone_pose_rotation(feet[side]).get_euler().x
+				max_flex = maxf(max_flex, flex)
+				var toe := pose * Vector3(0, -.12, -.20)
+				var touching := absf(normal.dot(toe)) < .001
+				if touching and planted[side]:
+					toe_travel += toe.distance_to(previous_toes[side])
+					toe_pairs += 1
+				previous_toes[side] = toe
+				planted[side] = touching
 	Input.action_release("sprint")
 	Input.action_release("move_forward")
 	print("Ramp ", angles, " travel ",actor.position - start," contacts ", contacts, " deepest ", worst, " swing ", peak)
 	_check(start.z - actor.position.z > 5.0, "Did not traverse ramp")
 	_check(contacts[0] >= 27 and contacts[1] >= 27, "Missing boot contact on %s" % angles)
 	_check(worst >= -.012 and peak > .06, "Invalid boot clearance on %s" % angles)
+	if angles.x > 0.0:
+		var slip := toe_travel / maxi(1, toe_pairs)
+		print("Uphill ankle flex (degrees) ", rad_to_deg(max_flex), " toe pairs ", toe_pairs, " mean slip (mm) ", slip * 1000.0)
+		_check(max_flex < deg_to_rad(48.0), "Excessive uphill ankle bend on %s" % angles)
+		_check(toe_pairs > 30 and slip < .002, "Uphill toe slides during heel lift on %s" % angles)
 	actor.queue_free()
 	floor_body.queue_free()
 	await physics_frame

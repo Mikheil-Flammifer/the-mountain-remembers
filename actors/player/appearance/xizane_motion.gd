@@ -131,17 +131,18 @@ func _apply_motion_detail(delta: float) -> void:
 	var climb := maxf(_grade, 0.0)
 	var downhill := maxf(-_grade, 0.0)
 	# Shorten horizontal steps on a grade to keep the downhill leg in reach.
-	var stride_scale := maxf(.65, 1.0 - floor_normal.z * floor_normal.z)
+	var uphill := smoothstep(0.0, .55, climb)
+	var stride := lerpf(1.80, 2.88, run) * (1.0 - .18 * uphill)
 	var previous_phase := _phase
 	var advancing := is_grounded and current_horizontal_speed > .025
 	if advancing:
 		# Distance per full cycle, shortened for the first and last steps.
-		var stride := lerpf(1.80, 2.88, run) * maxf(.24, pace)
-		_phase = fposmod(_phase + minf(current_horizontal_speed / stride, 2.25) * delta, 1.0)
+		var cycle_length := stride * maxf(.24, pace)
+		_phase = fposmod(_phase + minf(current_horizontal_speed / cycle_length, 2.25) * delta, 1.0)
 	elif is_grounded and pace == 0.0:
 		_phase = 0.0
 	var wave := cos(TAU * _phase)
-	var contact := lerpf(.43, .27, run) * stride_scale
+	var contact := lerpf(.43, .27, run) * maxf(.65, 1.0 - _grade * _grade)
 	var support := cos(2.0 * TAU * (_phase - contact * .5))
 	var drop := lerpf(.051 - .032 * support, .077 + .046 * support, run) * pace
 	# Movement along local -Z is forward. Bring the hips over the uphill
@@ -151,9 +152,10 @@ func _apply_motion_detail(delta: float) -> void:
 	sway -= _cross_grade * .032
 	var fore_aft := (downhill * .065 - climb * .045) * pace
 	var flex := (climb * .025 + downhill * (.060 + .024 * support)) * pace
+	drop *= 1.0 - .55 * uphill
 	var height := HIP - drop - land * .072 - flex
-	_target(_left_boot, _phase, contact, pace, run, -.11, space, floor_normal, delta)
-	_target(_right_boot, fposmod(_phase + .5, 1.0), contact, pace, run, .11, space, floor_normal, delta)
+	_target(_left_boot, _phase, contact, stride, pace, run, -.11, space, floor_normal, delta)
+	_target(_right_boot, fposmod(_phase + .5, 1.0), contact, stride, pace, run, .11, space, floor_normal, delta)
 	# A landing starts a new support phase. Never count an idle reset as a step.
 	if space != null:
 		if landing and _has_landed:
@@ -242,30 +244,41 @@ func _landing(delta: float) -> float:
 	return _impact * smoothstep(0.0, .28, t) * (1.0 - smoothstep(.28, 1.0, t))
 
 
-func _target(boot: Boot, phase: float, contact: float, pace: float, run: float, x: float,
+func _target(boot: Boot, phase: float, contact: float, stride: float, pace: float, run: float, x: float,
 		space: PhysicsDirectSpaceState3D, floor_normal: Vector3, delta: float) -> void:
 	# The boot moves back at travel speed during support. Ease the return
 	# through toe-off, knee lift and heel strike with a short flight in a run.
-	var span := contact * lerpf(1.80, 2.88, run)
+	var span := contact * stride
 	var z := -.47 * span
+	var climb := maxf(_grade, 0.0)
+	var uphill := smoothstep(0.0, .55, climb)
+	# Pitch is relative to the ground. Land progressively farther forward
+	# on the sole and release the heel earlier as the path steepens.
+	var strike := .15 * (1.0 - smoothstep(0.0, .18, climb)) - .85 * climb * uphill
+	var push := -.36 - climb
 	var pitch := 0.0
 	var lift := 0.0
 	if phase < contact:
 		var t := phase / contact
 		z += span * t
-		pitch = .15 * (1.0 - smoothstep(0.0, .24, t)) - .36 * smoothstep(.68, 1.0, t)
+		var support := minf(strike, 0.0)
+		pitch = lerpf(strike, support, smoothstep(0.0, .24, t))
+		pitch = lerpf(pitch, push, smoothstep(.68 - .36 * uphill, 1.0, t))
 	else:
 		var t := (phase - contact) / (1.0 - contact)
 		var arc := sin(PI * t)
-		z += span * (1.0 - smoothstep(0.0, 1.0, t)) + .059 * sin(TAU * t)
-		pitch = lerpf(-.36, .15, smoothstep(.25, .87, t)) - (.21 + .31 * run) * arc
+		# Match the supporting foot's backward speed at both ends of the swing.
+		var edge := 1.0 - smoothstep(0.0, .18, minf(t, 1.0 - t))
+		var sweep := lerpf(.059, stride * (1.0 - contact) / TAU, edge * smoothstep(0.0, .18, climb))
+		z += span * (1.0 - smoothstep(0.0, 1.0, t)) + sweep * sin(TAU * t)
+		pitch = lerpf(push, strike, smoothstep(.25, .87, t)) - (.21 + .31 * run + .25 * climb) * arc
 		lift = arc * arc * lerpf(.095, .227, run) * (1.0 + .42 * cos(PI * t))
 	z *= pace
 	pitch *= pace
 	if space != null:
 		z = boot.plant(global_transform, x, z, phase, contact, pace)
 		boot.sample(space, global_transform, floor_normal, cos(_body.floor_max_angle) - .001, delta, x + boot.lateral, z)
-		lift *= 1.0 + .55 * maxf(0.0, _grade)
+		lift *= 1.0 - .25 * uphill
 	else:
 		boot.release()
 		if is_grounded or airborne_blend > .95:
