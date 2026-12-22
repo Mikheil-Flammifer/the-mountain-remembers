@@ -119,10 +119,49 @@ func _check_valley_start() -> void:
 	await _physics_ticks(15)
 	_check(actor.is_on_floor() and actor.position.distance_to(spawn) < 0.2,
 		"Reset should return to the overlook")
+	await _check_descent(game, actor, camera)
 	_check(progress.get_saved_checkpoint() == checkpoint and not original.is_empty()
 		and FileAccess.get_sha256(path) == original, "The shortcut should preserve the saved checkpoint")
 	await preload("res://tests/valley_test_cleanup.gd").unload(game)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _check_descent(game: Node3D, actor: CharacterBody3D, camera: Camera3D) -> void:
+	# Sample the trail by horizontal travel, including the overlook and deck centre.
+	actor.get_node("CameraRig").release_mouse()
+	var start := actor.position
+	var deck: Vector3 = game.get_node("Crossing").position
+	var trail := Curve2D.new()
+	trail.add_point(Vector2(start.x, start.z))
+	for i in range(game.PATH.size() - 1, -1, -1):
+		var p: Vector2 = game.PATH[i]
+		if p.x > deck.x and p.x < start.x:
+			trail.add_point(p)
+	trail.add_point(Vector2(deck.x, deck.z))
+	var base: Vector3 = game.get_node("CathedralExterior").position
+	var far_mesh := game.get_node("CathedralExterior/Complex/Cathedral/Visuals/LODFar") as MeshInstance3D
+	var roof := base
+	roof.y = far_mesh.to_global(far_mesh.get_aabb().end).y
+	var previous_distance := INF
+	var previous_height := 0.0
+	for i in 10:
+		var p := trail.sample_baked(trail.get_baked_length() * i / 9.0)
+		var spot: Vector3 = deck if i == 9 else game.surface(p)
+		# Keep the cathedral at the same bearing to isolate lens changes from turns.
+		var toward := base - spot
+		actor.place_at(spot + Vector3.UP * .12, atan2(-toward.x, -toward.z) - .16)
+		actor.get_node("CameraRig/Pitch").rotation.x = asin(toward.normalized().y) - .08
+		await _physics_ticks(18)
+		var distance := actor.position.distance_to(base)
+		var height := camera.unproject_position(base).y - camera.unproject_position(roof).y
+		var pixels := height * 720.0 / camera.get_viewport().get_visible_rect().size.y
+		print("Descent %2d: %s  %.1f m  FOV %.2f  %.2f px at 720p" % [i + 1, actor.position, distance, camera.fov, pixels])
+		_check(actor.is_on_floor() and actor.position.distance_to(spot) < .5, "Off trail at descent point %d" % (i + 1))
+		_check(camera.is_position_in_frustum(roof) and camera.is_position_in_frustum(actor.position),
+			"Roof or player's feet out of frame at descent point %d" % (i + 1))
+		_check(distance < previous_distance and pixels > previous_height, "Svetitskhoveli receded at descent point %d" % (i + 1))
+		previous_distance = distance
+		previous_height = pixels
 
 
 func _check_grounds_preview() -> void:

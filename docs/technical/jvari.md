@@ -16,7 +16,28 @@ The right column shows the current valley. The top row shows the actual F6 start
 
 In F5, the church foundations sit at Y = 257 m and Y = 61 m, about 1,123 m apart horizontally. The requested 196 m rise puts Svetitskhoveli about 9.9° below the horizontal from Jvari. This adjustment belongs to the playable route. The original 16-bit terrain survey is unchanged.
 
-F6 opens across the confluence with the cathedral left of Xizane and the opposite slope behind it. On the open western lip the camera uses up to 2.12× the normal focal length (about 33.5° vertical field of view) and moves back proportionally, subject to collision. The change depends only on position. Turning in place leaves the lens alone. The usual view returns beside the church and on the descent.
+F6 opens across the confluence with the cathedral left of Xizane and the opposite slope behind it. On the open western lip the camera uses up to 2.12× the normal focal length (about 33.5° vertical field of view) and moves back proportionally, subject to collision. Turning in place leaves the lens alone. The normal wide view returns beside Jvari and in Mtskheta.
+
+### Descent to the Aragvi bridge
+
+The lens used to widen from 33.5° to 65° over 125 m near Jvari. This made the cathedral shrink as Xizane approached it. The lens and haze now change gradually with distance along the axis between the two churches. The camera arm lifts over rising ground behind Xizane, with a smaller adjustment to the viewing angle to keep the skyline in frame. The spring arm still checks for obstacles.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/jvari_smoke.gd` to repeat the ten measurements. The test samples equal intervals along the mapped trail from the F6 overlook to the centre of the bridge. Distance is the straight line from Xizane to the cathedral foundation in the game. Height is the projected foundation-to-roof span at 720p, including any part hidden by trees. The test aims toward town at each stop and checks that the roof and Xizane's feet remain in frame.
+
+| Stop | Distance (m) | Previous height (px) | Revised height (px) |
+| --- | ---: | ---: | ---: |
+| 1 · Jvari overlook | 1,122.3 | 52.4 | 52.4 |
+| 2 | 1,038.7 | 37.8 | 56.8 |
+| 3 | 954.9 | 29.3 | 62.4 |
+| 4 | 876.8 | 32.0 | 68.6 |
+| 5 | 796.4 | 35.4 | 75.0 |
+| 6 | 722.6 | 39.0 | 80.5 |
+| 7 | 638.5 | 44.0 | 84.5 |
+| 8 | 561.0 | 50.0 | 89.0 |
+| 9 | 479.3 | 58.5 | 96.6 |
+| 10 · Timber bridge | 396.2 | 70.7 | 105.9 |
+
+### Valley scenery
 
 The game uses hand-shaped river bends and a wider pool at the meeting of the currents. The shared channel layout also places the sound sources and bank planting. The background hill, fields and clusters of small houses are visual interpretations of the reference. Their positions are approximate. The houses are closed exteriors with a shared mesh of 14 triangles, a single MultiMesh and collision in the existing scenery body. The 53 placements in the test capture leave the main trail clear.
 

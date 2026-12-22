@@ -141,7 +141,12 @@ func get_dead_zone_rect() -> Rect2:
 	var viewport_rect := camera.get_viewport().get_visible_rect()
 	var fraction := dead_zone_size.clamp(Vector2.ZERO, Vector2(0.8, 0.8))
 	var zone_size := viewport_rect.size * fraction
-	return Rect2(viewport_rect.get_center() - zone_size * 0.5, zone_size)
+	# Follow the boom pivot when the hillside lifts the camera. Otherwise
+	# following the screen centre pulls the boom back into the terrain.
+	var center := viewport_rect.get_center()
+	if not is_zero_approx(camera.rotation.x) and not camera.is_position_behind(global_position):
+		center.y = camera.unproject_position(global_position).y
+	return Rect2(center - zone_size * 0.5, zone_size)
 
 
 func _safe_anchor(focus: Vector3, candidate: Vector3) -> Vector3:
