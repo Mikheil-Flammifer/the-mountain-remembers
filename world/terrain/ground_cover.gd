@@ -28,6 +28,45 @@ func _grain() -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
+# Tile of water-worn gravel. RG stores the slope of each stone in XZ,
+# B its shaded value and A distinguishes sediment, neutral and iron-rich rock.
+func _gravel() -> ImageTexture:
+	const SIDE := 384
+	var image := Image.create(SIDE, SIDE, false, Image.FORMAT_RGBA8)
+	image.fill(Color(.5, .5, .18, 0))
+	var random := RandomNumberGenerator.new()
+	random.seed = 2194
+	# Lay the broad, flattened stones first, then fill gaps with small ones.
+	for i in 5400:
+		var cx := random.randi_range(0, SIDE - 1)
+		var cy := random.randi_range(0, SIDE - 1)
+		if image.get_pixel(cx, cy).a > 0:
+			continue
+		var radius := random.randf_range(.65, 1.15) * (2.2 + 11.0 * exp(-i / 530.0))
+		var axis := Vector2.from_angle(random.randf() * PI)
+		var short := radius * random.randf_range(.48, .96)
+		var value := random.randf_range(.29, .72) if random.randf() < .94 else .89
+		var mineral := 1.0 if random.randf() < .09 else .6
+		var extent := ceili(radius)
+		for y in range(-extent, extent + 1):
+			for x in range(-extent, extent + 1):
+				var offset := Vector2(x, y)
+				var u := offset.dot(axis) / radius
+				var v := offset.dot(axis.orthogonal()) / short
+				var d := u*u + v*v
+				if d > 1.0:
+					continue
+				var px := posmod(cx + x, SIDE)
+				var py := posmod(cy + y, SIDE)
+				if image.get_pixel(px, py).a > 0:
+					continue
+				var normal := (axis * u + axis.orthogonal() * v) * .43
+				var shade := value * (.56 + .44 * sqrt(1.0 - d))
+				image.set_pixel(px, py, Color(.5 + normal.x, .5 + normal.y, shade, mineral))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
 # One metre per texel. Stamp the route into a distance field instead of
 # laying a second strip of geometry across uneven ground.
 func _route(points: Array) -> ImageTexture:
@@ -57,6 +96,7 @@ func apply(region: Node3D, route: Array) -> Texture2D:
 	ground.shader = preload("res://world/terrain/kartli_ground.gdshader")
 	var grain := _grain()
 	ground.set_shader_parameter("grain", grain)
+	ground.set_shader_parameter("gravel", _gravel())
 	ground.set_shader_parameter("trail", _route(route))
 	var sky: ShaderMaterial = region.get_node("WorldEnvironment").environment.sky.sky_material
 	sky.set_shader_parameter("grain", grain)

@@ -48,6 +48,15 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	_shoals()
 	preload("res://world/terrain/mtskheta_roofs.gd").build(region, scenery, grain)
 	_gardens(region, flora, vine)
+	# Add the close shoreline detail last so the seeded woodland, gardens
+	# and all existing batches retain their positions and colours.
+	meshes[Kind.SHINGLE] = SceneryBatches.STONES[1]
+	var state := rng.state
+	_shingle(Layout.MTKVARI, Layout.MTKVARI_RADIUS)
+	_shingle(Layout.ARAGVI, Layout.ARAGVI_RADIUS)
+	for line in Layout.BRAIDS:
+		_shingle(line, Layout.BRAID_RADIUS)
+	rng.state = state
 	scenery.commit(region, grain)
 
 
@@ -218,6 +227,32 @@ func _shoals() -> void:
 			scenery.scatter(Kind.BOULDER, ground, Vector3(1.14,.68,1) * size, 1.0)
 
 
+# Little pockets of rounded stones straddle the waterline. Sample each
+# stone against the triangles so clusters follow the slope of a gravel bar.
+func _shingle(line: Array, width: float) -> void:
+	var coarse := width != Layout.MTKVARI_RADIUS
+	for i in range(1, line.size()):
+		var a: Vector2 = line[i-1]
+		var b: Vector2 = line[i]
+		var across := a.direction_to(b).orthogonal()
+		for j in ceili(a.distance_to(b) * (2.1 if coarse else 1.65)):
+			var center := a.lerp(b, rng.randf())
+			var side := 1 if j % 2 == 0 else -1
+			var distance := Layout.half_width(center, width) + rng.randf_range(-1.25, 5.75)
+			var patch := center + across * side * distance
+			if patch.x < -440 or patch.y < -330 or patch.y > 755 or _excluded(patch):
+				continue
+			for k in rng.randi_range(5, 13):
+				var p := patch + Vector2(rng.randfn(0, .74), rng.randfn(0, .74))
+				var ground := grid.surface(p)
+				if ground.y < Layout.WATER - .19 or ground.y > Layout.WATER + .82:
+					continue
+				var size := .046 + pow(rng.randf(), 1.8) * (.18 if coarse else .084)
+				var flat := rng.randf_range(.24, .74) if coarse else rng.randf_range(.38, .60)
+				var scale := Vector3(1, flat, rng.randf_range(.64, 1.0)) * size
+				scenery.scatter(Kind.SHINGLE, ground, scale)
+
+
 func _banks(line: Array, width: float) -> void:
 	for i in range(1, line.size()):
 		var a: Vector2 = line[i-1]
@@ -240,7 +275,12 @@ func _banks(line: Array, width: float) -> void:
 				var depth := Layout.WATER - ground.y
 				var exposed := size >= 1.0 and depth >= -0.28 and depth <= 0.42
 				var stone_scale := 1.0 if exposed else SceneryBatches.STONE_SCALE
-				scenery.scatter(Kind.BOULDER, ground, Vector3(1.35, 0.78, 1.0) * size, stone_scale)
+				var shape := Vector3(1.35, .78, 1.0)
+				if width == Layout.MTKVARI_RADIUS:
+					# Mostly buried in sediment, with the occasional exposed rock.
+					shape = Vector3(.73, .32, .61)
+					stone_scale = .82 if exposed and j % 3 == 0 else SceneryBatches.STONE_SCALE
+				scenery.scatter(Kind.BOULDER, ground, shape * size, stone_scale)
 			elif j % 10 == 0:
 				var kind := Kind.WILLOW if ground.y < 54.0 else Kind.POPLAR
 				scenery.scatter(kind, ground - Vector3.UP * 0.19, Vector3.ONE * maxf(size, 0.69))

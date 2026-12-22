@@ -7,6 +7,7 @@ const Layout = preload("res://world/terrain/valley_layout.gd")
 
 func shape(cathedral: Vector3, jvari: Vector3) -> void:
 	refine(3)
+	aragvi_weight.resize(cols * rows)
 	var rock := FastNoiseLite.new()
 	rock.seed = 728
 	rock.frequency = 0.009
@@ -23,6 +24,8 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 			var trail := Layout.distance_to_line(p, Layout.PATH)
 			var wild := smoothstep(12.0, 98.0, trail)
 			var edges := Layout.banks(p)
+			# Blend the sediment around the confluence, including both braids.
+			aragvi_weight[i] = smoothstep(-12.0, 12.0, edges.x - minf(edges.y, edges.z))
 			var bank := edges[edges.min_axis_index()]
 			var channel := Layout.WATER - _depth(p, edges, bank)
 			var base := maxf(heights[i], Layout.WATER + 3.0)

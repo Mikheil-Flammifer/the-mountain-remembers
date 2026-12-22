@@ -79,4 +79,6 @@ void fragment() {
 	// Let the real gravel and rocks show through. No screen copy or refraction.
 	float clear = mix(.26 * shallows, .58 - .5 * smoothstep(.28, 1.68, depth), tributary);
 	ALPHA = 1.0 - clear * nearby * (1.0 - fresnel) * max(0., 1.0 - .62 * glint - foam);
+	// Let wet sand and shingle meet the thin wash at the very edge.
+	ALPHA *= mix(1., smoothstep(0., .085 + .032 * ripple.y, depth), nearby);
 }

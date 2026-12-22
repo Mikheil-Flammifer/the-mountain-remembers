@@ -33,6 +33,8 @@ func _build_ground(close_edges: bool) -> void:
 			var tint := Color("638263").lerp(Color("c6ae7a"), smoothstep(61.0, 168.0, y))
 			tint = tint.lerp(Color("a59580"), smoothstep(160.0, 235.0, y))
 			colors.append(Color("455851").lerp(tint, 0.32 + 0.68 * grid.weights[i]))
+			if not grid.aragvi_weight.is_empty():
+				colors[i].a = grid.aragvi_weight[i]
 			if row == 0 or col == 0:
 				continue
 			var a := i - cols - 1

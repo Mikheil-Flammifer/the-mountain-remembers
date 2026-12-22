@@ -9,6 +9,7 @@ var rows := Data.DEPTH
 var spacing := Data.SPACING
 var weights := PackedFloat32Array()
 var heights := PackedFloat32Array()
+var aragvi_weight := PackedFloat32Array()
 
 
 func _init() -> void:
@@ -69,12 +70,13 @@ func is_playable(point: Vector2) -> bool:
 
 # Use the same diagonal as the visible and collision triangles.
 func surface(p: Vector2) -> Vector3:
+	return Vector3(p.x, sample(p, heights), p.y)
+
+
+func sample(p: Vector2, values: PackedFloat32Array) -> float:
 	var grid := (p - Data.OFFSET) / spacing
 	var i := floori(grid.y) * cols + floori(grid.x)
 	var f := grid - grid.floor()
-	var y: float
 	if f.x + f.y <= 1.0:
-		y = heights[i] * (1.0 - f.x - f.y) + heights[i + 1] * f.x + heights[i + cols] * f.y
-	else:
-		y = heights[i + cols + 1] * (f.x + f.y - 1.0) + heights[i + cols] * (1.0 - f.x) + heights[i + 1] * (1.0 - f.y)
-	return Vector3(p.x, y, p.y)
+		return values[i] * (1.0 - f.x - f.y) + values[i + 1] * f.x + values[i + cols] * f.y
+	return values[i + cols + 1] * (f.x + f.y - 1.0) + values[i + cols] * (1.0 - f.x) + values[i + 1] * (1.0 - f.y)

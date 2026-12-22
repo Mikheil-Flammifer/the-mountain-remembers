@@ -4,10 +4,14 @@ extends RefCounted
 
 const Layout = preload("res://world/terrain/valley_layout.gd")
 const TerrainGrid = preload("res://world/terrain/terrain_grid.gd")
-enum Kind { OAK, JUNIPER, THORN, BOULDER, GRASS, PEBBLE, WILLOW, POPLAR, JASMINE, STEPPE, HACKBERRY, CHICORY }
+enum Kind { OAK, JUNIPER, THORN, BOULDER, GRASS, PEBBLE, WILLOW, POPLAR, JASMINE, STEPPE, HACKBERRY, CHICORY, SHINGLE }
 const TREES := [Kind.OAK, Kind.JUNIPER, Kind.WILLOW, Kind.POPLAR, Kind.HACKBERRY]
-const TILE := [84, 84, 65, 96, 40, 38, 84, 84, 65, 40, 84, 40]
-const RANGE := [175, 175, 95, 246, 58, 43, 175, 175, 95, 58, 175, 49]
+const TILE := [84, 84, 65, 96, 40, 38, 84, 84, 65, 40, 84, 40, 32]
+const RANGE := [175, 175, 95, 246, 58, 43, 175, 175, 95, 58, 175, 49, 36]
+const ARAGVI_ROCK := [Color("51565b"), Color("747778"), Color("969793"), Color("626567"),
+	Color("a09d95"), Color("8a8d8f"), Color("cccabe"), Color("865a49")]
+const MTKVARI_ROCK := [Color("544638"), Color("75614d"), Color("4c4a47"), Color("796553"),
+	Color("645444"), Color("86725d"), Color("5c5b57"), Color("453e39")]
 const STONE_SCALE := 0.20
 const STONES := [
 	preload("res://assets/environments/minankari_stones/split_limestone.obj"),
@@ -155,6 +159,7 @@ func _emit_batch(region: Node3D, key: Vector3i, items: Array, mesh: Mesh, proxy 
 	batch.instance_count = items.size()
 	for i in items.size():
 		var placement: Transform3D = items[i][0] if proxy else items[i]
+		var point := placement.origin
 		placement.origin -= origin
 		batch.set_instance_transform(i, placement)
 		if proxy:
@@ -166,10 +171,18 @@ func _emit_batch(region: Node3D, key: Vector3i, items: Array, mesh: Mesh, proxy 
 			batch.set_instance_color(i, tint)
 			continue
 		var shade := rng.randf_range(0.66, 0.96)
-		batch.set_instance_color(i, Color(shade, shade * rng.randf_range(0.91,1.04), shade * 0.94))
+		var color := Color(shade, shade * rng.randf_range(0.91,1.04), shade * 0.94)
+		if kind == Kind.SHINGLE or (kind == Kind.BOULDER and point.y < Layout.WATER + 1.5):
+			var mix_weight := grid.sample(Vector2(point.x, point.z), grid.aragvi_weight)
+			var rock := posmod(hash(point), ARAGVI_ROCK.size())
+			color = MTKVARI_ROCK[rock].lerp(ARAGVI_ROCK[rock], mix_weight)
+			if kind == Kind.BOULDER:
+				color = color.darkened(.12)
+			color.a = .5 # River palette, retaining the shared atlas relief.
+		batch.set_instance_color(i, color)
 	var cluster := MultiMeshInstance3D.new()
 	cluster.multimesh = batch
-	if kind == Kind.BOULDER or kind == Kind.PEBBLE:
+	if kind in [Kind.BOULDER, Kind.PEBBLE, Kind.SHINGLE]:
 		cluster.material_override = STONE_MATERIAL
 	cluster.position = origin
 	cluster.visibility_range_end = RANGE[kind]
@@ -178,6 +191,6 @@ func _emit_batch(region: Node3D, key: Vector3i, items: Array, mesh: Mesh, proxy 
 		cluster.visibility_range_begin = 0.0
 		cluster.visibility_range_end = 1340.0
 		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if kind in [Kind.GRASS, Kind.PEBBLE, Kind.THORN, Kind.JASMINE, Kind.STEPPE, Kind.CHICORY]:
+	if kind in [Kind.GRASS, Kind.PEBBLE, Kind.SHINGLE, Kind.THORN, Kind.JASMINE, Kind.STEPPE, Kind.CHICORY]:
 		cluster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	region.add_child(cluster)

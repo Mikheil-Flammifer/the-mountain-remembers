@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D gravel : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D courtyard : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform sampler2D contacts : repeat_disable, filter_linear_mipmap;
 uniform sampler2D trail : repeat_disable, filter_linear_mipmap;
@@ -39,9 +40,29 @@ void fragment() {
 	float layers = texture(grain, strata / 29.0).g;
 	vec3 shale = mix(vec3(0.245,0.208,0.169),vec3(0.476,0.441,0.357),layers);
 	vec3 base = mix(meadow, shale, scree);
-	float gravel = 1.0 - smoothstep(52.0, 54.2, world.y + brush.r + 0.4 * grit);
-	base = mix(base, mix(vec3(0.235,0.21,0.17),vec3(0.59,0.53,0.435),soil.b),gravel);
-	base *= mix(0.57, 1.0, smoothstep(50.98,51.84,world.y));
+	float bank = 1.0 - smoothstep(52.0, 54.2, world.y + brush.r + 0.4 * grit);
+	if (bank > 0.0) {
+		// Vertex alpha follows the nearest channel. Keep each scale fixed in
+		// metres so the stones stay round where the deposits meet.
+		float aragvi = COLOR.a;
+		vec2 bed = p + .06 * brush.rg + .48 * fields.rg;
+		vec4 fine = texture(gravel, bed / 2.48);
+		vec4 coarse = texture(gravel, bed / 4.15);
+		float bar = smoothstep(.26, .72, .68 * brush.r + .32 * soil.r);
+		vec4 stone = mix(fine, coarse, aragvi * (.55 + .45 * bar));
+		vec3 cobble = vec3(.97, .99, 1.02) * stone.b + vec3(.055,.048,.039);
+		cobble *= mix(vec3(1.), vec3(1.14,.73,.53), smoothstep(.65,.94,stone.a));
+		vec3 silt = mix(vec3(.32,.245,.185), vec3(.62,.51,.375), .62 * brush.g + .38 * soil.r);
+		vec3 dark = mix(vec3(.83,.80,.75), vec3(.87,.69,.51), smoothstep(.25,.51,fine.b));
+		dark *= .095 + .70 * fine.b;
+		float patches = smoothstep(.34,.64, brush.r + .30 * (soil.g - .5));
+		float cover = mix(.15 + .68 * patches, .62 + .38 * bar, aragvi);
+		vec3 deposit = mix(silt, mix(dark, cobble, aragvi), cover);
+		float dry_bank = smoothstep(51.01,51.57,world.y + .28 * (soil.r - .5) + .07 * grit);
+		base = mix(base, deposit * mix(.67,1.,dry_bank), bank);
+		vec3 relief = (VIEW_MATRIX * vec4(stone.r - .5, 0., stone.g - .5, 0.)).xyz;
+		NORMAL = normalize(NORMAL + relief * bank * cover * mix(.88,1.04,aragvi));
+	}
 	float road = texture(trail,(p+vec2(256.,128.))/vec2(1536.,640.)).r;
 	float wear = smoothstep(0.47,0.73,road + (brush.r-0.5)*0.38 + grit*0.11);
 	vec3 sand = mix(vec3(0.395,0.288,0.185), vec3(0.68,0.552,0.391), 0.55 * soil.b + 0.45 * brush.g);
