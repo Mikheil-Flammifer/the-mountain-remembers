@@ -43,6 +43,9 @@ func plant(region: Node3D, grain: Texture2D, terrain: TerrainGrid) -> void:
 	_verges()
 	_banks(Layout.MTKVARI, Layout.MTKVARI_RADIUS)
 	_banks(Layout.ARAGVI, Layout.ARAGVI_RADIUS)
+	for line in Layout.BRAIDS:
+		_banks(line, Layout.BRAID_RADIUS)
+	_shoals()
 	preload("res://world/terrain/mtskheta_roofs.gd").build(region, scenery, grain)
 	_gardens(region, flora, vine)
 	scenery.commit(region, grain)
@@ -118,7 +121,9 @@ func _orchard(group: MultiMeshInstance3D, mesh: Mesh) -> void:
 
 
 func _excluded(p: Vector2) -> bool:
-	return (absf(p.x - 4.0) < 90 and absf(p.y + 6.0) < 85) or p.distance_squared_to(Vector2(1069, 380)) < 315 or (absf(p.x - 400) < 106 and absf(p.y - 70) < 5)
+	var bridge := absf(p.x - 400) < Layout.BRIDGE_HALF_SPAN + 6 and absf(p.y - 70) < 5
+	var court := absf(p.x - 4.0) < 90 and absf(p.y + 6.0) < 85
+	return bridge or court or p.distance_squared_to(Vector2(1069, 380)) < 315
 
 
 # Prefer open steppe and juniper on Jvari's exposed spur. Keep the main
@@ -199,6 +204,20 @@ func _verges() -> void:
 				scenery.scatter(Kind.PEBBLE, grid.surface(q), Vector3(0.115,0.063,0.09) * size)
 
 
+# Submerged stones form short gravel tongues in the clear reaches. Keep them
+# below collision size, in the existing local stone batches.
+func _shoals() -> void:
+	for center: Vector2 in [Vector2(391,23), Vector2(412,40), Vector2(393,89),
+			Vector2(409,96), Vector2(391,127), Vector2(444,161), Vector2(359,-45)]:
+		for i in 52:
+			var p := center + Vector2(rng.randfn(0, 2.6), rng.randfn(0, 4.2))
+			var ground := grid.surface(p)
+			if ground.y < Layout.WATER - .97 or ground.y > Layout.WATER - .21:
+				continue
+			var size := rng.randf_range(.15, .51)
+			scenery.scatter(Kind.BOULDER, ground, Vector3(1.14,.68,1) * size, 1.0)
+
+
 func _banks(line: Array, width: float) -> void:
 	for i in range(1, line.size()):
 		var a: Vector2 = line[i-1]
@@ -207,8 +226,8 @@ func _banks(line: Array, width: float) -> void:
 		for j in ceili(a.distance_to(b) * 4.2):
 			var side := 1 if j % 2 == 0 else -1
 			var center := a.lerp(b, rng.randf())
-			var radius := Layout.mouth_width(center, width)
-			var p := center + across * side * rng.randf_range(radius - 12, radius + 29)
+			var radius := Layout.half_width(center, width)
+			var p := center + across * side * rng.randf_range(maxf(radius - 12, 0), radius + 29)
 			if p.x < -440 or p.y < -330 or p.y > 755 or _excluded(p) or Layout.distance_to_line(p, PATH) < 4:
 				continue
 			var ground: Vector3 = grid.surface(p)

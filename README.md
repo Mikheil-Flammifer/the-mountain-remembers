@@ -27,6 +27,10 @@ F5 runs `scenes/main/mtskheta.tscn` with Xizane, the HUD, saved inventory and ca
 
 The rivers, bridge, bank elevations and walking trail are provisional game geometry. The [survey scene](tools/terrain/REGION.md) remains a separate F6 view of the original relief. Run `godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd` to check the game route with movement input.
 
+### Early autumn rivers
+
+From the timber bridge, look down through the green Aragvi for submerged stones. Look downstream for the gravel bar and the meeting with the wider, slower Mtkvari. The two rivers keep separate colours for a short distance after they meet. The [river guide](docs/technical/early-autumn-rivers.md) includes Godot views, gameplay dimensions and the checks for both channels.
+
 ### Autumn by the west gate
 
 Walk straight through the west gate. On the right, duck under the grape arbor to find the wine press and covered qvevri. Look left for rugs on the balcony. Pass the cart and follow the lane straight into the open darbazi. Look up between the two pillars to see the sky above the hearth. Back outside, take the road south past the garden fences to rejoin the bridge route.

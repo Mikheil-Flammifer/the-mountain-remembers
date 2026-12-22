@@ -61,7 +61,9 @@ func commit(region: Node3D, grain: Texture2D) -> void:
 		collision.shape = shell
 		region.get_node("Ground").add_child(collision)
 	shade_map.generate_mipmaps()
-	region.get_node("Relief").material_override.set_shader_parameter("contacts", ImageTexture.create_from_image(shade_map))
+	var contacts := ImageTexture.create_from_image(shade_map)
+	region.get_node("Relief").material_override.set_shader_parameter("contacts", contacts)
+	region.get_node("MtkvariAndAragvi").material_override.set_shader_parameter("contacts", contacts)
 
 
 func _distant_canopy(grain: Texture2D) -> ArrayMesh:

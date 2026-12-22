@@ -54,14 +54,23 @@ func _process(delta: float) -> void:
 func _river_gain(source: AudioStreamPlayer3D, line: Array, radius: float, here: Vector3) -> float:
 	var point := Vector2(here.x, here.z)
 	var centre := Layout.closest_point(point, line)
-	# Aim a few metres into the channel, directly beneath the deck when crossing.
-	var bank := centre + (point - centre).limit_length(Layout.mouth_width(point, radius) - 4.0)
+	var bank := _emitter(point, centre, radius)
+	if source == _aragvi:
+		for arm in Layout.BRAIDS:
+			var side := _emitter(point, Layout.closest_point(point, arm), Layout.BRAID_RADIUS)
+			if point.distance_squared_to(side) < point.distance_squared_to(bank):
+				bank = side
 	var water := Vector3(bank.x, Layout.WATER, bank.y)
 	var distance := here.distance_to(water)
 	if distance >= RIVER_RANGE:
 		return 0.0
 	source.global_position = water
 	return (1.0 - smoothstep(75.0, RIVER_RANGE, distance)) / (1.0 + distance / 37.0)
+
+
+# Aim a few metres into the channel, directly beneath the deck when crossing.
+func _emitter(point: Vector2, centre: Vector2, radius: float) -> Vector2:
+	return centre + (point - centre).limit_length(Layout.half_width(centre, radius) - 4.0)
 
 
 # Both 2D room beds and 3D river emitters use linear gain. Retire silent decoders.

@@ -1,18 +1,20 @@
 shader_type spatial;
 
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+uniform sampler2D contacts : filter_linear_mipmap, repeat_disable;
 // Painted sRGB palette, like the terrain. The main river carries more silt.
-const vec3 MTKVARI = vec3(0.375, 0.284, 0.205);
-const vec3 ARAGVI = vec3(0.342, 0.435, 0.495);
+const vec3 MTKVARI = vec3(.329, .308, .234);
+const vec3 ARAGVI = vec3(.145, .329, .254);
 varying vec2 ground;
-varying float depth;
 
 void vertex() {
 	ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	depth = (COLOR.r - 0.5) * 12.0;
 }
 
 void fragment() {
+	float depth = max(UV.x, 0.0);
+	float branch = UV.y;
+	float nearby = 1.0 - smoothstep(55.0, 235.0, length(VERTEX));
 	// Follow the two outgoing segments in valley_layout.gd. Switching at
 	// the angle bisector keeps both coordinates continuous around the bend.
 	vec2 join = vec2(400.0, 250.0);
@@ -26,43 +28,54 @@ void fragment() {
 	float across = dot(delta, vec2(reach.y, -reach.x)) - 10.0;
 	float mixed = smoothstep(65.0, 365.0, along);
 	float width = mix(6.0, 49.0, smoothstep(12.0, 320.0, along));
-	vec2 downstream = mix(first, second, smoothstep(-88.0, 88.0, turn));
-	vec2 flow = mix(vec2(1.0, -0.08), vec2(0.0, 1.0), smoothstep(-27.0, 23.0, across));
-	flow = normalize(mix(flow, downstream, smoothstep(-65.0, 65.0, along)));
 
-	// Crossfade two short passes so the pattern never stretches over time
-	// where the current turns. Both samples reuse the terrain noise texture.
-	float phase = fract(TIME / 8.0);
+	// Two staggered passes keep bends from stretching over time. UV2 is
+	// world-space XZ velocity. Changing ripple scale leaves drift speed intact.
+	float phase = fract(TIME / 6.0);
 	float offset = fract(phase + 0.5);
-	float faster = smoothstep(-18.0, 18.0, across) * (1.0 - mixed);
-	vec2 speed = flow * mix(8.5, 11.5, faster);
-	vec2 a = texture(grain, (ground - speed * phase) / vec2(19.0, 9.0)).rg;
-	vec2 b = texture(grain, (ground - speed * offset) / vec2(19.0, 9.0) + 0.37).rg;
-	vec2 ripple = mix(a, b, abs(phase * 2.0 - 1.0)) - 0.5;
+	vec2 displacement = UV2 * 6.0;
+	vec2 a = ground - displacement * phase;
+	vec2 b = ground - displacement * offset;
+	float blend = abs(phase * 2.0 - 1.0);
+	vec2 swell = mix(texture(grain, a / vec2(31., 15.)).rg,
+		texture(grain, b / vec2(31., 15.) + .37).rg, blend) - .5;
+	vec2 ripple = mix(texture(grain, a / vec2(9., 4.)).rg,
+		texture(grain, b / vec2(9., 4.) + .37).rg, blend) - .5;
 	// Elongate the mixing swirls along the current at the confluence.
-	vec2 drift = vec2(across, along - TIME * 1.25) / vec2(74.0, 354.0);
-	float eddy = texture(grain, drift + ripple * 0.007).r - 0.5;
+	vec2 drift = vec2(across, along - TIME * .9) / vec2(74.0, 354.0);
+	float eddy = texture(grain, drift + swell * 0.007).r - 0.5;
 	// Small lateral curls travel with the current, strongest along the seam.
 	float curl = sin(drift.y * 22.0 + eddy * 3.0);
 	float seam = across + 3.8 * curl + eddy * mix(15.0, 26.0, mixed) + ripple.x * 1.6;
-	float tributary = mix(smoothstep(-width, width, seam), 0.33, mixed);
+	float plume = mix(smoothstep(-width, width, seam), .22, mixed);
+	float tributary = mix(branch, plume, smoothstep(-46., -14., along));
 
 	vec3 water = mix(MTKVARI, ARAGVI, tributary);
-	float shallows = 1.0 - smoothstep(0.0, 1.9, depth);
-	vec3 shoal = mix(vec3(0.490, 0.384, 0.270), vec3(0.475, 0.535, 0.565), tributary);
-	water = mix(water, shoal, 0.58 * shallows);
+	float shallows = 1.0 - smoothstep(.0, mix(1.85, 1.12, tributary), depth);
+	vec3 shoal = mix(vec3(.501,.409,.299), vec3(.36,.509,.359), tributary);
+	water = mix(water, shoal, .72 * shallows);
+	water *= 1.0 - .24 * smoothstep(1.05, 2.3, depth);
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	water = mix(water, vec3(0.320, 0.400, 0.433), fresnel * 0.32);
-	float close_up = 1.0 - smoothstep(60.0, 290.0, length(VERTEX));
-	float foam = (1.0 - smoothstep(0.0, 0.62, depth)) * smoothstep(-0.08, 0.26, ripple.y);
-	float glint = smoothstep(0.22, 0.38, ripple.y + ripple.x * 0.42);
-	// From the terrace the broad reaches reflect the muted hillside.
-	vec3 far_water = mix(vec3(0.325, 0.284, 0.248), vec3(0.222, 0.369, 0.390), tributary);
-	water = mix(far_water, water, close_up);
-	water *= 0.86 + 0.18 * eddy;
-	water += (0.10 * ripple.x + 0.055 * ripple.y + 0.11 * glint) * close_up + 0.105 * foam;
-	water = max(water, vec3(0.02));
-	ALBEDO = OUTPUT_IS_SRGB ? water : pow(water, vec3(2.2));
-	NORMAL = normalize(NORMAL + vec3(ripple, 0.0) * 0.22 * close_up);
-	ROUGHNESS = mix(0.78, 0.30, close_up);
+	water = mix(water, vec3(.43,.52,.55), fresnel * .43);
+	vec2 waves = mix(swell, ripple, tributary);
+	float glint = smoothstep(.19, .38, waves.y + waves.x * .47);
+	float riffles = tributary * (1.0 - smoothstep(.25, .96, depth));
+	// Reuse the boulders' contact map to break the surface just downstream.
+	// Short, irregular wave crests travel with the same two velocity samples.
+	float wake = texture(contacts, (ground - UV2 * .86 + vec2(512.)) / vec2(2048.,1280.)).r;
+	float bend = 13.0 * swell.x + 5.0 * ripple.x;
+	float crest = mix(sin(a.y * 9. + 2.7 * sin(a.x * 1.48) + bend),
+		sin(b.y * 9. + 2.7 * sin(b.x * 1.48) + bend), blend);
+	float flecks = smoothstep(.16, .44, ripple.y + .76 * swell.x + .14 * crest);
+	float broken = (.14 + .39 * riffles) * smoothstep(.06,.64,wake);
+	float edge = (1.0 - smoothstep(.0, .12, depth)) * .21;
+	float foam = (broken + edge + .18 * riffles) * flecks * (1.0 - smoothstep(32., 98., length(VERTEX)));
+	water *= .90 + .14 * eddy;
+	water += nearby * ((.065 * waves.x + .049 * waves.y) + glint * (.05 + .29 * riffles) + foam);
+	ALBEDO = OUTPUT_IS_SRGB ? water : pow(max(water, vec3(.01)), vec3(2.2));
+	NORMAL = normalize(NORMAL + vec3(waves, .0) * (.065 + .36 * tributary) * nearby);
+	ROUGHNESS = mix(.74, .37, nearby);
+	// Let the real gravel and rocks show through. No screen copy or refraction.
+	float clear = mix(.26 * shallows, .58 - .5 * smoothstep(.28, 1.68, depth), tributary);
+	ALPHA = 1.0 - clear * nearby * (1.0 - fresnel) * max(0., 1.0 - .62 * glint - foam);
 }

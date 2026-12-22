@@ -22,9 +22,9 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 			var b := detail.get_noise_2dv(p)
 			var trail := Layout.distance_to_line(p, Layout.PATH)
 			var wild := smoothstep(12.0, 98.0, trail)
-			var bank := Layout.bank_distance(p)
-			bank += 15.0 * a + 5.0 * b
-			var channel := Layout.WATER - 3.0 + 5.1 * smoothstep(-18.0, 13.0, bank)
+			var edges := Layout.banks(p)
+			var bank := edges[edges.min_axis_index()]
+			var channel := Layout.WATER - _depth(p, edges, bank)
 			var base := maxf(heights[i], Layout.WATER + 3.0)
 			var rugged := smoothstep(60.0, 140.0, base)
 			base += wild * (a * (6.0 + 27.0 * rugged) + b * (1.2 + 4.8 * rugged))
@@ -55,8 +55,11 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 			# Let the upstream reaches turn behind a spur before the rim rises.
 			var gorge := smoothstep(8.0, 115.0, bank)
 			heights[i] += backdrop * (72.0 + crest_noise) * maxf(gorge, 1.0 - smoothstep(25.0, 106.0, rim))
-			if absf(p.y - 70.0) < 25.0 and absf(p.x - 400.0) < 101.0:
-				heights[i] = minf(heights[i], 54.65)
+			# Match the deck for one grid cell on either side of each abutment.
+			var abutment := absf(p.x - 400.0) - Layout.BRIDGE_HALF_SPAN
+			if abutment >= -spacing and abutment < 70:
+				var shoulder := smoothstep(spacing, 31.0, absf(p.y - 70.0))
+				heights[i] = lerpf(54.96, heights[i], shoulder)
 	_soften_ridges()
 	level_site(Vector3(289, 55, 70), Vector2(5, 5), 22.0)
 	level_site(Vector3(511, 55, 70), Vector2(5, 5), 22.0)
@@ -64,6 +67,24 @@ func shape(cathedral: Vector3, jvari: Vector3) -> void:
 	var center := Layout.SETTLEMENT.get_center()
 	level_site(Vector3(center.x, cathedral.y, center.y), Layout.SETTLEMENT.size * .5, 35.0)
 	level_site(jvari, Vector2(12, 10), 9.0)
+
+
+# Early-autumn gameplay profiles. Cut the deeper bed wherever channels overlap.
+func _depth(p: Vector2, edges: Vector3, bank: float) -> float:
+	if bank >= 0:
+		return -minf(2.1, bank * .091)
+	var depth := 0.0
+	if edges.x < 0:
+		var pool := minf(p.distance_to(Vector2(146,241)), p.distance_to(Vector2(602,490)))
+		var middle := lerpf(2.34 + .29 * sin(p.x * .034), 4.65, 1.0 - smoothstep(6,43,pool))
+		depth = .97 * clampf(-edges.x / 8.0, 0, 1) + (middle - .97) * smoothstep(7,26,-edges.x)
+	if edges.y < 0:
+		var pool := minf(p.distance_to(Vector2(400,164)), p.distance_to(Vector2(359,-216)))
+		var middle := lerpf(.87 + .09 * sin(p.y * .055), 1.89, 1.0 - smoothstep(6,33,pool))
+		depth = maxf(depth, middle * clampf(-edges.y / 11.0, 0, 1))
+	if edges.z < 0:
+		depth = maxf(depth, .49 * clampf(-edges.z / 6.0, 0, 1))
+	return depth
 
 
 # Leave a one-cell margin so the tent filter cannot move playable vertices.

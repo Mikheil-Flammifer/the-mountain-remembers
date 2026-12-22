@@ -48,12 +48,23 @@ func _run() -> void:
 		if game.surface(point).y >= game.WATER:
 			_fail("Missing riverbed at %s" % point)
 			return
-	actor.place_at(Vector3(35, game.WATER - 2, 218), 0.0)
-	for i in 10:
+	# The shallow tributary should be fordable, including its actual collision.
+	var shallows: Vector3 = game.surface(Vector2(400, 40))
+	actor.place_at(shallows + Vector3.UP * .12, 0.0)
+	for i in 25:
 		await physics_frame
-	if actor.position.distance_to(spawn) > 0.5:
-		_fail("Deep water recovery failed")
+	if not actor.is_on_floor() or actor.position.distance_to(shallows) > .1:
+		_fail("Aragvi shallows did not support the player")
 		return
+	for pool in [Vector2(400,164), Vector2(146,241)]:
+		actor.place_at(Vector3(pool.x, game.WATER + .1, pool.y), 0.0)
+		for i in 55:
+			await physics_frame
+		if actor.position.distance_to(spawn) > 0.5:
+			_fail("Deep water recovery failed at %s" % pool)
+			return
+	var deck: Vector3 = game.get_node("Crossing").position
+	var crossed_deck := false
 	rig.capture_mouse()
 	Input.action_press("move_forward")
 	for goal in game.PATH:
@@ -68,7 +79,12 @@ func _run() -> void:
 				return
 			rig.rotation.y = atan2(-offset.x, -offset.y)
 			await physics_frame
+			if actor.position.distance_to(deck) < 1.0:
+				crossed_deck = true
 	Input.action_release("move_forward")
+	if not crossed_deck:
+		_fail("Expected the walk to cross the timber deck above the river")
+		return
 	if actor.position.distance_to(jvari) > 25.0:
 		_fail("Trail missed Jvari")
 		return
@@ -106,7 +122,7 @@ func _run() -> void:
 		_fail("Normal haze did not return in Mtskheta")
 		return
 	await preload("res://tests/valley_test_cleanup.gd").unload(game)
-	print("Verified F5 spawn, river recovery, traversal, 196 m rise, sightlines and camera framing.")
+	print("Verified F5 spawn, shallows, both pool recoveries, bridge, 196 m rise, sightlines and framing.")
 	quit(0)
 
 

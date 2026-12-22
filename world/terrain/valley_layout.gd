@@ -8,7 +8,14 @@ const MTKVARI := [Vector2(-900, 425), Vector2(-516, 198), Vector2(-330, 151),
 	Vector2(-220, 159), Vector2(35, 218), Vector2(240, 260), CONFLUENCE, Vector2(506, 321),
 	Vector2(604, 493), Vector2(777, 672), Vector2(882, 930)]
 const ARAGVI := [Vector2(448, -900), Vector2(505, -610), Vector2(470, -490),
-	Vector2(385, -335), Vector2(357, -220), Vector2(400, -62), CONFLUENCE]
+	Vector2(385, -335), Vector2(357, -220), Vector2(400, -62), Vector2(405, -11),
+	Vector2(400, 70), Vector2(397, 124), Vector2(400, 164), Vector2(396, 206), CONFLUENCE]
+# Gravel bars split the Aragvi above and below the timber crossing.
+const BRAIDS := [
+	[Vector2(375,-154), Vector2(342,-117), Vector2(360,-57), Vector2(358,-11), Vector2(402,31)],
+	[Vector2(398,104), Vector2(443,139), Vector2(445,182), Vector2(398,226)],
+]
+const BRIDGE_HALF_SPAN := 40.0
 const WATER := 51.0
 # Reserve the west gate terrace for the authored yards and footpaths.
 const SETTLEMENT := Rect2(-133, -29, 68, 71)
@@ -28,19 +35,36 @@ const PATH := [Vector2(-57, -5), Vector2(-102, -5), Vector2(-113, 18),
 	Vector2(285, 70), Vector2(515, 70), Vector2(550, 78), Vector2(603, 114),
 	Vector2(625, 128), Vector2(706, 148), Vector2(751, 174), Vector2(788, 224),
 	Vector2(843, 260), Vector2(891, 312), Vector2(952, 345), Vector2(984, 380), Vector2(1022, 394), Vector2(1052, 394)]
-const MTKVARI_RADIUS := 58.0
-const ARAGVI_RADIUS := 39.0
+const MTKVARI_RADIUS := 38.0
+const ARAGVI_RADIUS := 16.5
+const BRAID_RADIUS := 9.0
 
 
-static func mouth_width(point: Vector2, radius: float) -> float:
-	# The channels flare into a common pool south of the crossing.
-	var mouth := 1.0 - smoothstep(32.0, 143.0, point.distance_to(CONFLUENCE))
-	return radius * (1.0 + 0.5 * mouth)
+static func half_width(center: Vector2, radius: float) -> float:
+	if radius == BRAID_RADIUS:
+		return radius
+	var along := center.y if radius == ARAGVI_RADIUS else center.x + center.y * .35
+	var flare := 1.0 - smoothstep(12.0, 83.0, center.distance_to(CONFLUENCE))
+	return radius * (1.0 + .12 * sin(along * .031) + .05 * sin(along * .083) + .12 * flare)
+
+
+static func _bank(p: Vector2, line: Array, radius: float) -> float:
+	var center := closest_point(p, line)
+	return p.distance_to(center) - half_width(center, radius)
+
+
+# Signed metres from each shore. Negative distances are inside a channel.
+static func banks(p: Vector2) -> Vector3:
+	var side := INF
+	if p.x > 275 and p.x < 515 and p.y > -230 and p.y < 305:
+		for line in BRAIDS:
+			side = minf(side, _bank(p, line, BRAID_RADIUS))
+	return Vector3(_bank(p, MTKVARI, MTKVARI_RADIUS), _bank(p, ARAGVI, ARAGVI_RADIUS), side)
 
 
 static func bank_distance(point: Vector2) -> float:
-	return minf(distance_to_line(point, MTKVARI) - mouth_width(point, MTKVARI_RADIUS),
-		distance_to_line(point, ARAGVI) - mouth_width(point, ARAGVI_RADIUS))
+	var edges := banks(point)
+	return edges[edges.min_axis_index()]
 
 
 static func distance_to_line(point: Vector2, line: Array) -> float:
