@@ -16,15 +16,17 @@ The width ranges refer to individual reaches. Where branches meet, a line across
 
 ## From the bridge
 
-The 80 m timber deck spans the Aragvi and its sloped approaches. Separate branches split around gravel bars upstream and downstream. Look for the short bright ripples near rocks and the gravel showing through the green water. The audio emitter follows the nearest branch.
+The 80 m timber deck spans the Aragvi and its sloped approaches. Separate branches split around gravel bars upstream and downstream. Look for the short bright ripples near rocks and the gravel showing through the grey-green water. The audio emitter follows the nearest branch.
 
 ![View downstream over the Aragvi stones](../previews/aragvi_shallows.webp)
 
 ## Along the south bank of the settlement
 
-The Mtkvari carries longer, quieter swells. Its tan shallows give way to grey-green water over the deeper bed. From Jvari, follow the green plume downstream from the confluence.
+The Mtkvari carries longer, quieter swells. Its tan shallows give way to muted brown water over the deeper bed. From Jvari, follow the grey-green plume of the Aragvi downstream from the confluence.
 
 ![The broader Mtkvari with a silty near shore](../previews/mtkvari_autumn.webp)
+
+![The brown Mtkvari on the left meeting the grey-green Aragvi on the right](../previews/river_confluence.webp)
 
 ## Implementation and checks
 

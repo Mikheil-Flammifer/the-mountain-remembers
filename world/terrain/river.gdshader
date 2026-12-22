@@ -3,8 +3,8 @@ shader_type spatial;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D contacts : filter_linear_mipmap, repeat_disable;
 // Painted sRGB palette, like the terrain. The main river carries more silt.
-const vec3 MTKVARI = vec3(.329, .308, .234);
-const vec3 ARAGVI = vec3(.145, .329, .254);
+const vec3 MTKVARI = vec3(.361, .292, .212);
+const vec3 ARAGVI = vec3(.236, .308, .248);
 varying vec2 ground;
 
 void vertex() {
@@ -52,11 +52,12 @@ void fragment() {
 
 	vec3 water = mix(MTKVARI, ARAGVI, tributary);
 	float shallows = 1.0 - smoothstep(.0, mix(1.85, 1.12, tributary), depth);
-	vec3 shoal = mix(vec3(.501,.409,.299), vec3(.36,.509,.359), tributary);
+	vec3 shoal = mix(vec3(.516,.397,.278), vec3(.402,.462,.366), tributary);
 	water = mix(water, shoal, .72 * shallows);
 	water *= 1.0 - .24 * smoothstep(1.05, 2.3, depth);
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	water = mix(water, vec3(.43,.52,.55), fresnel * .43);
+	// A muted sky reflection keeps distant shallows from turning cyan.
+	water = mix(water, vec3(.475,.496,.488), fresnel * .43);
 	vec2 waves = mix(swell, ripple, tributary);
 	float glint = smoothstep(.19, .38, waves.y + waves.x * .47);
 	float riffles = tributary * (1.0 - smoothstep(.25, .96, depth));
