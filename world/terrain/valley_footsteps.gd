@@ -5,13 +5,34 @@ const Layout = preload("res://world/terrain/valley_layout.gd")
 const Portal = preload("res://world/mtskheta/cathedral_portal.gd")
 const Motion = preload("res://actors/player/appearance/xizane_motion.gd")
 const CLIPS := {
-	&"earth": [preload("res://assets/audio/valley/earth_0.tres"), preload("res://assets/audio/valley/earth_1.tres")],
-	&"grass": [preload("res://assets/audio/valley/grass_0.tres"), preload("res://assets/audio/valley/grass_1.tres")],
-	&"stone": [preload("res://assets/audio/valley/stone_0.tres"), preload("res://assets/audio/valley/stone_1.tres")],
-	&"nave": [preload("res://assets/audio/valley/nave_0.tres"), preload("res://assets/audio/valley/nave_1.tres")],
-	&"timber": [preload("res://assets/audio/valley/timber_0.tres"), preload("res://assets/audio/valley/timber_1.tres")],
-	&"gravel": [preload("res://assets/audio/valley/gravel_0.tres"), preload("res://assets/audio/valley/gravel_1.tres")],
-	&"water": [preload("res://assets/audio/valley/water_0.tres"), preload("res://assets/audio/valley/water_1.tres")],
+	&"earth": [
+		preload("res://assets/audio/valley/earth_0.tres"), preload("res://assets/audio/valley/earth_1.tres"),
+		preload("res://assets/audio/valley/earth_2.tres"), preload("res://assets/audio/valley/earth_3.tres"),
+	],
+	&"grass": [
+		preload("res://assets/audio/valley/grass_0.tres"), preload("res://assets/audio/valley/grass_1.tres"),
+		preload("res://assets/audio/valley/grass_2.tres"), preload("res://assets/audio/valley/grass_3.tres"),
+	],
+	&"stone": [
+		preload("res://assets/audio/valley/stone_0.tres"), preload("res://assets/audio/valley/stone_1.tres"),
+		preload("res://assets/audio/valley/stone_2.tres"), preload("res://assets/audio/valley/stone_3.tres"),
+	],
+	&"nave": [
+		preload("res://assets/audio/valley/nave_0.tres"), preload("res://assets/audio/valley/nave_1.tres"),
+		preload("res://assets/audio/valley/nave_2.tres"), preload("res://assets/audio/valley/nave_3.tres"),
+	],
+	&"timber": [
+		preload("res://assets/audio/valley/timber_0.tres"), preload("res://assets/audio/valley/timber_1.tres"),
+		preload("res://assets/audio/valley/timber_2.tres"), preload("res://assets/audio/valley/timber_3.tres"),
+	],
+	&"gravel": [
+		preload("res://assets/audio/valley/gravel_0.tres"), preload("res://assets/audio/valley/gravel_1.tres"),
+		preload("res://assets/audio/valley/gravel_2.tres"), preload("res://assets/audio/valley/gravel_3.tres"),
+	],
+	&"water": [
+		preload("res://assets/audio/valley/water_0.tres"), preload("res://assets/audio/valley/water_1.tres"),
+		preload("res://assets/audio/valley/water_2.tres"), preload("res://assets/audio/valley/water_3.tres"),
+	],
 }
 # Local XZ of the worn gate routes in build_svetitskhoveli_courtyard_surfaces.py.
 const WEST := [Vector2(91,16.1), Vector2(54,16.1), Vector2(47.5,10.6), Vector2(41,3.9), Vector2(36.2,.89)]
@@ -75,8 +96,12 @@ func _play(point: Vector3, collider: Object, normal: Vector3, strength: float) -
 	var surface := surface_at(point, collider, normal)
 	var voice := _voices[_next]
 	voice.global_position = point
-	voice.stream = CLIPS[surface][_next % 2]
-	voice.pitch_scale = _random.randf_range(.97, 1.045)
+	# Skip both recent contacts so the same recording doesn't recur on every other stride.
+	var choices: Array = CLIPS[surface].duplicate()
+	choices.erase(_voices[_next - 1].stream)
+	choices.erase(_voices[_next - 2].stream)
+	voice.stream = choices[_random.randi_range(0, choices.size() - 1)]
+	voice.pitch_scale = _random.randf_range(.98, 1.02)
 	voice.volume_linear = lerpf(.07, .157, clampf(strength, 0.0, 1.0)) * _random.randf_range(.9, 1.0)
 	voice.play()
 	_next = (_next + 1) % _voices.size()

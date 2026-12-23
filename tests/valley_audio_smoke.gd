@@ -37,8 +37,10 @@ func _run() -> void:
 	var mtkvari_length := mix._mtkvari.stream.get_length()
 	_check(minf(aragvi_length, mtkvari_length) > 25.0 and not is_equal_approx(aragvi_length, mtkvari_length),
 		"Long river loops with staggered repeats at the confluence")
-	for pair in Steps.CLIPS.values():
-		for clip in pair:
+	for takes in Steps.CLIPS.values():
+		_check(takes.size() == 4, "Four takes per surface")
+		for clip in takes:
+			_check(clip.packet_sequence.sampling_rate == 48000, "Native footstep sample rate")
 			_check(not clip.loop and clip.get_length() > .2, "One-shot footstep")
 	var ground := game.get_node("Ground")
 	_check(_steps.surface_at(Vector3(-55,61,-5), ground, Vector3.UP) == &"stone", "Gate setts")
@@ -102,6 +104,8 @@ func _on_contact(point: Vector3, collider: Object, normal: Vector3, _strength: f
 	var material := _steps.surface_at(point, collider, normal)
 	_contacts.append(material)
 	var last := _steps._voices[_steps._next - 1]
+	for offset in [2, 3]:
+		_check(last.stream != _steps._voices[_steps._next - offset].stream, "Vary consecutive strides")
 	_check(last.bus == &"SFX" and last.stream in Steps.CLIPS[material], "Contact routed to SFX")
 	_check(last.global_position.distance_to(point) < .01, "Contact at boot")
 	_check(last.attenuation_model == AudioStreamPlayer3D.ATTENUATION_DISABLED and is_equal_approx(last.max_db, -16.0),

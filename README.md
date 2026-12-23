@@ -39,7 +39,7 @@ The [west gate settlement](docs/technical/west-gate.md) is a period-inspired gam
 
 ### Valley audio
 
-In F5, walk from the courtyard path over the limestone gate, then follow the dirt road to the timber bridge. Boot contacts trigger spatial sounds on **Effects**, with softer steps on grass and a longer stone echo in Svetitskhoveli. The paths, gravel and grass use approximate material boundaries on the shared terrain mesh.
+In F5, walk from the courtyard path over the limestone gate, then follow the dirt road to the timber bridge. Boot contacts trigger spatial sounds on **Effects**, with softer steps on grass and a longer stone echo in Svetitskhoveli. Each surface has four footstep recordings. The game skips the two most recently played clips. The paths, gravel and grass use approximate material boundaries on the shared terrain mesh.
 
 **Ambience** controls both rivers, wind and the cathedral room tone. The Mtkvari has a lower wash and the Aragvi a brighter rush. The camera controls stereo direction while Xizane's distance and elevation control the level. Try orbiting on the bridge, then climbing toward Jvari.
 

@@ -4,6 +4,7 @@ Run from the project root. Only native compressed streams ship with the game.
 import argparse
 import hashlib
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
@@ -11,6 +12,7 @@ import numpy as np
 from scipy import ndimage, signal
 
 RATE = 32000
+STEP_RATE = 48000
 rng = np.random.default_rng(1678)
 rand = rng.uniform
 OUT = Path("assets/audio/valley")
@@ -20,8 +22,8 @@ def rms(x):
     return np.sqrt(np.mean(x*x))
 
 
-def band(n, lo, hi):
-    sos = signal.butter(2, (lo, hi), btype="bandpass", fs=RATE, output="sos")
+def band(n, lo, hi, rate=RATE):
+    sos = signal.butter(2, (lo, hi), btype="bandpass", fs=rate, output="sos")
     x = signal.sosfilt(sos, rng.normal(size=n))
     return x / rms(x)
 
@@ -33,9 +35,9 @@ def envelope(t, start, attack, decay):
 
 def droplets(x, number, spread):
     # Rising bubble resonances beneath the broadband turbulence.
-    t = np.arange(int(.045*RATE))/RATE
+    t = np.arange(int(.045*STEP_RATE))/STEP_RATE
     for _ in range(number):
-        start = int(spread() * RATE)
+        start = int(spread() * STEP_RATE)
         hz = np.exp(rand(np.log(380), np.log(4200)))
         tone = np.sin(2*np.pi * hz * t * (1 + t*rand(2, 8)))
         x[start:start+len(t)] += tone * envelope(t, 0, .0007, 5/hz) * rand(.1, .9)
@@ -44,67 +46,71 @@ def droplets(x, number, spread):
 # Kenney RPG Audio, CC0. Use actual heel and forefoot contacts as the base.
 # The source directory is only needed for offline authoring.
 SOURCES = {
-    "stone": (0, 1), "nave": (0, 1), "timber": (6, 2),
-    "earth": (2, 6), "grass": (5, 7), "gravel": (0, 2), "water": (5, 6),
+    "stone": (0, 1, 2, 3), "nave": (0, 1, 2, 3), "timber": (6, 2, 4, 0),
+    "earth": (2, 6, 4, 7), "grass": (5, 7, 6, 4), "gravel": (0, 2, 3, 1),
+    "water": (5, 6, 7, 4),
 }
 
 
 def step(folder, kind, variant):
+    rate = STEP_RATE
     source = folder / f"footstep_{SOURCES[kind][variant]}.ogg"
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(source),
-                                   "-ar", str(RATE), "-ac", "1", "-f", "f32le", "-"])
+                                   "-ar", str(rate), "-ac", "1", "-f", "f32le", "-"])
     boot = np.frombuffer(raw, dtype="<f4")
     # Align the onset with the animation, retaining a few ms before the strike.
     first = np.flatnonzero(np.abs(boot) > .05 * np.max(np.abs(boot)))[0]
-    boot = boot[max(0, first - int(.004 * RATE)):]
-    t = np.arange(int(.32 * RATE)) / RATE
-    soft = kind in ("earth", "grass", "water")
-    cutoff = 1850 if soft else 3050
-    x = np.zeros_like(t)
-    x[:len(boot)] = signal.sosfilt(signal.butter(3, (235, cutoff), fs=RATE, btype="bandpass",
-                                               output="sos"), boot)
-    # Ease the first few milliseconds of the heel strike, keeping the contact timing.
-    x *= np.sin(.5 * np.pi * np.minimum(t / .013, 1))**2
-    x /= rms(x[:int(.15 * RATE)])
+    boot = boot[max(0, first - int(.004 * rate)):]
+    t = np.arange(int(.32 * rate)) / rate
+    contact = slice(0, int(.18 * rate))
+    x = np.pad(boot, (0, len(t) - len(boot)))
+    # Keep the boot's low mids and the leather detail above 3 kHz. Roll off
+    # rumble once, with a gentler top end on yielding ground.
+    cutoff = {"grass": 3800, "earth": 4800, "water": 4200}.get(kind, 7800)
+    x = signal.sosfilt(signal.butter(3, (180, cutoff), fs=rate, btype="bandpass", output="sos"), x)
+    x *= np.sin(.5 * np.pi * np.minimum(t / .008, 1))**2
+    # Ease loud impacts over a short window without flattening individual peaks.
+    power = ndimage.uniform_filter1d(x*x, int(.018 * rate))
+    x /= (np.mean(x[contact]**2) + power)**.25
+    x /= rms(x[contact])
 
     # Dry friction and brief scuffs follow the sole rolling onto the ground.
     if kind in ("grass", "earth", "gravel"):
         count, low, high, width, level = {
-            "grass": (84, 920, 3400, .007, .29),
-            "earth": (54, 540, 2250, .005, .18),
-            "gravel": (30, 870, 3450, .003, .29),
+            "grass": (84, 1150, 5700, .009, .19),
+            "earth": (54, 540, 3200, .005, .14),
+            "gravel": (30, 1050, 6600, .003, .27),
         }[kind]
         scuff = np.zeros_like(x)
-        grain = np.arange(int(.036 * RATE)) / RATE
+        grain = np.arange(int(.055 * rate)) / rate
         for _ in range(count):
-            i = int(RATE * (.008 + .14 * rng.beta(1.5, 2.4)))
-            snap = band(len(grain), low, high * rand(.66, 1.12))
+            i = int(rate * (.008 + .16 * rng.beta(1.5, 2.4)))
+            snap = band(len(grain), low, high * rand(.66, 1.12), rate)
             scuff[i:i+len(grain)] += snap * envelope(grain, 0, .0008, width * rand(.4, 1.3))
-        x += level * scuff / rms(scuff[:int(.15 * RATE)])
+        x += level * scuff / rms(scuff[contact])
     elif kind == "timber":
         # A short board resonance, with no sustained bass note.
-        for freq in (365, 742, 1170):
-            x += .95 * np.sin(2*np.pi*freq*rand(.97, 1.03)*t) * envelope(t, .005, .002, .023)
+        for freq in (260, 463, 805):
+            x += .85 * np.sin(2*np.pi*freq*rand(.97, 1.03)*t) * envelope(t, .005, .002, .032)
     elif kind == "water":
-        x += 1.05 * band(len(t), 660, 3100) * envelope(t, .008, .015, .056)
+        x += 1.05 * band(len(t), 660, 5800, rate) * envelope(t, .008, .015, .056)
         drops = np.zeros_like(t)
         droplets(drops, 40, lambda: .009 + .24*rng.beta(1.25, 3))
         x += 2.1 * drops
     elif kind == "nave":
         # Diffuse, quiet stone reflections that decay before the next stride.
-        tail = np.arange(int(.63 * RATE)) / RATE
-        ir = band(len(tail), 440, 3000) * envelope(tail, .024, .035, .114)
-        ir *= .22 / np.linalg.norm(ir)
+        tail = np.arange(int(.63 * rate)) / rate
+        ir = band(len(tail), 340, 4000, rate) * envelope(tail, .024, .035, .114)
+        ir *= .16 / np.linalg.norm(ir)
         ir[0] = 1
-        ir[int(.051 * RATE)] = .11
+        ir[int(.051 * rate)] = .11
         x = signal.fftconvolve(x, ir)
 
     # Match energy over the contact, independent of silence and reverb length.
-    # Soften isolated clicks and remove any low end introduced by saturation.
-    x = np.tanh(x * .30)
-    x = signal.sosfilt(signal.butter(4, (235, cutoff), btype="bandpass", fs=RATE, output="sos"), x)
-    target = {"grass": .059, "earth": .074, "nave": .068}.get(kind, .082)
-    return x * min(target / rms(x[:int(.18 * RATE)]), .335 / np.max(np.abs(x)))
+    x = np.tanh(x * .18)
+    x[-int(.015 * rate):] *= np.linspace(1, 0, int(.015 * rate))
+    target = {"grass": .053, "earth": .060, "gravel": .064, "water": .065}.get(kind, .059)
+    return x * min(target / rms(x[contact]), .48 / np.max(np.abs(x)))
 
 
 def air_loop(kind, length):
@@ -198,9 +204,9 @@ def build(footsteps, rivers):
     with tempfile.TemporaryDirectory() as scratch:
         folder = Path(scratch)
         if footsteps:
-            for surface in SOURCES:
-                for i in range(2):
-                    encode(folder, f"{surface}_{i}", step(footsteps, surface, i))
+            for surface, takes in SOURCES.items():
+                for i in range(len(takes)):
+                    encode(folder, f"{surface}_{i}", step(footsteps, surface, i), STEP_RATE, 7)
         elif rivers:
             source = river_source(rivers)
             for name in ("mtkvari", "aragvi"):
@@ -228,7 +234,7 @@ func _initialize():
             return
     quit()
 ''')
-        subprocess.run(["godot", "--headless", "--script", str(script), "--",
+        subprocess.run([shutil.which("godot_console") or "godot", "--headless", "--script", str(script), "--",
                         str(folder), str(OUT.resolve())], check=True)
 
 
