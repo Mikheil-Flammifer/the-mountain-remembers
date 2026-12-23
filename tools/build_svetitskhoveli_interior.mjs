@@ -8,7 +8,7 @@ import { sanctuaryArt, pillarCycle, furnishSanctuary } from "./svetitskhoveli_sa
 const WEST_DOOR_Z = 23.65;
 
 function build(){
- const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
+ const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","conch","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
  const frescoPlacements = {};
  function recordFresco(subject, place) {
   if (!Object.hasOwn(Fresco, subject) || subject === "ornament") throw Error("Unknown figure: " + subject);
@@ -287,8 +287,14 @@ function build(){
  panel("window", 0, windowBottom, -24.33, 1.50, 3.32, "x", [0,0,1]);
  box("trim", 0, windowBottom-.06, -24.13, 1.65, .12, .61);
  // Paint the masonry itself, matching the window vertices at the lower seam.
- // The angular spacing of U opens up at the center for the head and halo.
+ // Project from the central aisle so the round halo stays round across
+ // the quarter sphere. Bake the projection into UVs, independent of play camera.
  const christ = art.register("enthroned","Sanctuary conch and upper apse");
+ const eyeY = 2.4, eyeZ = -5;
+ const base = Math.atan2(paintingBase-eyeY,eyeZ-az+ar);
+ const crown = Math.atan2(12+ar-eyeY,eyeZ-az);
+ const pitch = (base+crown)/2;
+ const span = 2*Math.tan((crown-base)/2);
  const cuts = [];
  for (let i=0; i<16; i++) {
   cuts.push(windowStart*i/16,windowT(PI-i*PI/16),windowEnd+(PI-windowEnd)*i/16);
@@ -298,22 +304,22 @@ function build(){
  const conchRing = (angle,row) => {
   const h = Math.max(row,0)*PI/24;
   const y = row<0 ? paintingBase : 12+ar*Math.sin(h);
-  const t = 1-2*angle/PI;
-  const inset = .29 + .23*Math.min(1,Math.sin(h)*1.5);
-  const shoulder = Math.max(0,(Math.abs(t)-.31)/.69);
-  // Keep the flanking angels on the shoulders while the center converges
-  // more gradually, preserving the face proportions from the nave.
-  const taper = 1-Math.sin(h)**4;
-  const u = .5 + .5*t*((1-inset)*taper+shoulder**1.6*(1-Math.sin(h)**12-(1-inset)*taper));
-  const v = row<0 ? 0 : .39+.61*(.60*Math.sin(h)+.40*2*h/PI);
-  return [ap(ar*Math.cos(h),y,angle),christ(u,v)];
+  const point = ap(ar*Math.cos(h),y,angle);
+  const [x,,z] = point;
+  const depth = (y-eyeY)*Math.sin(pitch)+(eyeZ-z)*Math.cos(pitch);
+  const horizontal = x/(1.5*span*depth);
+  // Open the outer shoulders to include the angel ranks. Keep the painted
+  // baseline on the curved masonry immediately above the window.
+  const u = .5+horizontal+Math.cos(angle)**4*(.495*x/ar-horizontal);
+  const v = row<0 ? .005 : .5+(.995/span)*Math.tan(Math.atan2(y-eyeY,eyeZ-z)-pitch);
+  return [point,christ(u,v)];
  };
  for (let i=1; i<cuts.length; i++) {
   const a=cuts[i-1], b=cuts[i];
   for (let row=-1; row<12; row++) {
    const patch = [conchRing(a,row),conchRing(b,row),conchRing(b,row+1)];
    if (row<11) patch.push(conchRing(a,row+1));
-   face("history",patch.map(p=>p[0]),patch.map(p=>p[1]),inward((a+b)/2));
+   face("conch",patch.map(p=>p[0]),patch.map(p=>p[1]),inward((a+b)/2));
   }
  }
  // The 8 x 5 grid in sanctuary_icons.webp is shared by the wall and the templon.
@@ -493,6 +499,7 @@ function makeScene(b,dir){
  // TSCN writes the three rows before the translation.
  const transform = array => `Transform3D(${numbers([0,3,6,1,4,7,2,5,8,9,10,11].map(i => array[i]))})`;
  const mats = {
+  conch:'specular_mode = 2\nalbedo_texture = ExtResource("christ")\ntexture_repeat = false',
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
   gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
   paint:'specular_mode = 2\nalbedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
@@ -513,7 +520,7 @@ function makeScene(b,dir){
   ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .72, 8.0],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 16} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 17} format=3]
 
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
@@ -528,6 +535,7 @@ ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/period_frescoes.webp" id="period_frescoes"]
 [ext_resource type="Shader" path="res://${dir}/drum_daylight.gdshader" id="daylight_shader"]
 [ext_resource type="Texture2D" path="res://${dir}/apse_and_pillar.jpg" id="history"]
+[ext_resource type="Texture2D" path="res://${dir}/sanctuary_christ.webp" id="christ"]
 [ext_resource type="ArrayMesh" path="res://${dir}/beam.obj" id="mesh_beam"]
 
 ${[

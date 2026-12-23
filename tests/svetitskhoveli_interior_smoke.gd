@@ -84,7 +84,7 @@ func _run() -> void:
 	_check(credits_panel.visible, "Credits are visible before entering the doorway")
 	_interaction.connect(&"interacted", _check_entry_control_lock.bind(credits_panel), CONNECT_ONE_SHOT)
 	await _tap(KEY_E)
-	await _ticks(65)
+	await _wait_for_entry()
 	_check(_portal.call("is_inside_cathedral"), "Physical E loads the cathedral interior")
 	_check(credits_panel.visible, "Credits resume after the cathedral transition")
 	await _tap(KEY_F9)
@@ -93,7 +93,7 @@ func _run() -> void:
 		_check(false, "Interior was instanced")
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
-		_check(room.get_node("Architecture").get_child_count() == 14, "Fourteen shared interior material meshes")
+		_check(room.get_node("Architecture").get_child_count() == 15, "Fifteen interior material meshes")
 		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
 		var atlas := (fresco.material_override as StandardMaterial3D).albedo_texture
 		_check(atlas != null and atlas.resource_path.ends_with("period_frescoes.webp"),
@@ -113,14 +113,21 @@ func _run() -> void:
 		var frescoes := fresco.mesh.generate_triangle_mesh()
 		var history := room.get_node("Architecture/History") as MeshInstance3D
 		var artwork := (history.material_override as StandardMaterial3D).albedo_texture
-		_check(artwork != null and artwork.get_size() == Vector2(1024, 1536), "Apse and Pillar paintings loaded")
-		var painted_apse := history.mesh.generate_triangle_mesh()
-		_check_chapel_paint(murals, frescoes, painted_apse)
+		_check(artwork != null and artwork.get_size() == Vector2(1024, 1536), "Psalms and Pillar paintings loaded")
+		var history_mesh := history.mesh.generate_triangle_mesh()
+		_check_chapel_paint(murals, frescoes, history_mesh)
+		var apse := room.get_node("Architecture/Conch") as MeshInstance3D
+		var christ := (apse.material_override as StandardMaterial3D).albedo_texture
+		_check(christ != null and christ.resource_path.ends_with("sanctuary_christ.webp")
+			and christ.get_size() == Vector2(1536, 1024), "The enthroned Christ uses the dedicated fresco")
+		var painted_apse := apse.mesh.generate_triangle_mesh()
 		for height in [7.5, 11.0, 15.0, 17.2]:
 			for x in [-2.7, 0.1, 2.7]:
 				var start := Vector3(x, height, -17.9)
 				var conch := painted_apse.intersect_segment(start, start + Vector3.FORWARD * 6.3)
 				_check(not conch.is_empty(), "Apse mural covers %s at %s" % [x, height])
+				_check(history_mesh.intersect_segment(start, start + Vector3.FORWARD * 6.3).is_empty(),
+					"The old painting does not overlap the conch")
 		for z in [7.6, 10.72]:
 			var north := frescoes.intersect_segment(Vector3(0, 14, z), Vector3(-7, 14, z))
 			_check(not north.is_empty(), "Paintings above the north arch at %s" % z)
@@ -217,12 +224,18 @@ func _run() -> void:
 		_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
 		await _ticks(18)
 		await _tap(KEY_E)
-		await _ticks(65)
+		await _wait_for_entry()
 		_check(_portal.call("is_inside_cathedral"), "The cathedral can load again after its cached scene expires")
 	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(_dir.path_join("journal.json")))
 	_check(saved is Dictionary and saved.get("discoveries") == [], "Door traversal writes no story discoveries")
 	_check(saved is Dictionary and saved.get("checkpoint_id") == "svetitskhoveli_west_porch", "Entering saves the outside checkpoint")
 	await _check_checkpoint_resume(approach, spawn)
+	# Resuming at the porch preloads the room again. Let that request finish before shutdown.
+	var loader := root.get_node("SceneLoader")
+	var deadline := Time.get_ticks_msec() + 5000
+	while loader.is_processing() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(not loader.is_processing(), "Porch preload finished")
 	current_scene = null
 	_scene.queue_free()
 	await process_frame
@@ -264,6 +277,14 @@ func _check_entry_control_lock(_target: Node3D, credits_panel: PanelContainer) -
 	_check(not credits_panel.visible, "Credits hide as soon as the doorway owns the control lock")
 	_check(not root.get_node("GameSettings").call("open_menu"), "Settings cannot open during doorway transit")
 	_check(not _scene.get_node("StorySession").call("open_journal"), "Journal cannot open during doorway transit")
+
+
+func _wait_for_entry() -> void:
+	# Background loading takes real time even when fixed-fps advances the game faster.
+	var deadline := Time.get_ticks_msec() + 5000
+	while _rig.call("is_modal_blocked") and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await _ticks(16)
 
 
 func _tap(code: Key) -> void:

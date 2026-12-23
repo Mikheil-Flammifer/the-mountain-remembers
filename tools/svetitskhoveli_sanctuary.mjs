@@ -12,9 +12,9 @@ const cycle = [
  "sailors", "innocents", "psalms", "armazi", "ninoHealing", "clergy", "consecration", "sudji"
 ];
 
-// Inset the eight paintings a few texels to avoid sampling neighboring scenes.
+// The old conch in the first strip is retired. Keep the other seven paintings inset.
 const history = {
- enthroned:[4,4,1020,404], psalms:[4,413,1020,887],
+ psalms:[4,413,1020,887],
  crucifixion:[4,897,337,1186], armazi:[346,897,677,1186], ninoHealing:[687,897,1020,1186],
  clergy:[4,1196,337,1532], consecration:[346,1196,677,1532], sudji:[687,1196,1020,1532]
 };
@@ -25,6 +25,7 @@ export function sanctuaryArt(face) {
   const slot = cycle.indexOf(name);
   if (slot < 0 || Object.hasOwn(subjects, name)) throw Error("Invalid sanctuary fresco: " + name);
   subjects[name] = location;
+  if (name === "enthroned") return (u,v) => [u,v];
   if (Object.hasOwn(history,name)) {
    const [x,y,right,bottom] = history[name];
    return (u,v) => [(x+(right-x)*u)/1024,1-(bottom-(bottom-y)*v)/1536];

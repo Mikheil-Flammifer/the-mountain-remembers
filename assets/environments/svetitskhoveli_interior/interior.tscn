@@ -1,4 +1,4 @@
-[gd_scene load_steps=121 format=3]
+[gd_scene load_steps=124 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -9,6 +9,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/window.obj" id="mesh_window"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/mural.obj" id="mesh_mural"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/history.obj" id="mesh_history"]
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/conch.obj" id="mesh_conch"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/sand.obj" id="mesh_sand"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/wax.obj" id="mesh_wax"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/flame.obj" id="mesh_flame"]
@@ -26,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/period_frescoes.webp" id="period_frescoes"]
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/drum_daylight.gdshader" id="daylight_shader"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/apse_and_pillar.jpg" id="history"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_christ.webp" id="christ"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/beam.obj" id="mesh_beam"]
 
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
@@ -51,6 +53,12 @@ shader_parameter/bounce_strength = 0.39
 shader_parameter/receives_drum_sun = true
 shader_parameter/drum_patch_a = Vector2(-1.54775, -4.72925)
 shader_parameter/drum_patch_b = Vector2(-3.03596, -2.1516)
+
+[sub_resource type="StandardMaterial3D" id="Mat_conch"]
+roughness = 0.9
+specular_mode = 2
+albedo_texture = ExtResource("christ")
+texture_repeat = false
 
 [sub_resource type="StandardMaterial3D" id="Mat_dark"]
 roughness = 0.9
@@ -406,6 +414,11 @@ cast_shadow = 0
 [node name="History" type="MeshInstance3D" parent="Architecture"]
 mesh = ExtResource("mesh_history")
 material_override = SubResource("Mat_history")
+cast_shadow = 0
+
+[node name="Conch" type="MeshInstance3D" parent="Architecture"]
+mesh = ExtResource("mesh_conch")
+material_override = SubResource("Mat_conch")
 cast_shadow = 0
 
 [node name="Sand" type="MeshInstance3D" parent="Architecture"]
