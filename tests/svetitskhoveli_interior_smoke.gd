@@ -33,20 +33,30 @@ func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: 
 func _check_psalms_atlas(part: MeshInstance3D) -> void:
 	var artwork := (part.material_override as StandardMaterial3D).albedo_texture
 	_check(artwork != null and artwork.resource_path.ends_with("psalms_and_pillar.webp")
-		and artwork.get_size() == Vector2(1536, 1668), "Psalms and Pillar paintings loaded")
+		and artwork.get_size() == Vector2(1536, 2048), "Psalms and Pillar paintings loaded")
 	var arrays := part.mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	var split := 1024.0 / 1668.0
+	var panels := {}
 	for i in vertices.size():
 		var point := vertices[i]
 		if point.x > 11.8:
-			_check(uvs[i].y < split, "South wall samples the Psalms painting")
+			_check(uvs[i].y < 0.5, "South wall samples the Psalms painting")
 			if point.z < -21.7 or point.z > -12.1:
 				_check(uvs[i].x < 0.01 if point.z < -21.7 else uvs[i].x > 0.99,
 					"Sea is on the left and musicians are on the right")
-		else:
-			_check(uvs[i].y > split and uvs[i].x < 2.0 / 3.0, "Pillar samples the lower six panels")
+			continue
+		# Each atlas row wraps onto a different face, reading across the upper pair first.
+		var row := 0 if point.z > 9.76 else (1 if point.x > 6.01 else 2)
+		var across: float = [point.x - 4.65, 8.4 - point.z, 4.65 - point.x][row]
+		var col := clampi(floori(uvs[i].x * 4.0), 0, 3)
+		var u := across / 1.345 + 1.0 - (col % 2)
+		var v := (2.84 - point.y) / 1.295 - floorf(col / 2.0)
+		var expected := Vector2((col + u) / 4.0, (1028.0 + (row + v) * 340.0) / 2048.0)
+		_check(uvs[i].distance_to(expected) < 0.004 and u >= -0.01 and u <= 1.01 and v >= -0.01 and v <= 1.01,
+			"Pillar painting faces the viewer at %s" % point)
+		panels[Vector2i(col, row)] = true
+	_check(panels.size() == 12, "Four distinct scenes on each of the west, south and east faces")
 
 
 func _check_sanctuary_registers(part: MeshInstance3D) -> void:

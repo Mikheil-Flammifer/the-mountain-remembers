@@ -35,7 +35,7 @@ In the interior scene, east is −Z and south is +X. Walk down the central aisle
 - The seating follows the [architectural account at Atinati](https://www.atinati.com/news/5f66f74f0264ac003879f510). The game distributes seventeen arched seats as thirteen around the curve of the apse and two along each straight return. The middle seat is taller. The altar has a Gospel, standing cross and lamps.
 - St Nicholas occupies the north chapel and St Elias the south. Both have painted apses, a small altar and lamps. A stone well stands in St Elias. The routes on both sides of the well stay open.
 - The painted conch interprets the earlier white-haired Christ described in [Mariam Didebulidze’s account](https://www.atinati.com/news/64a7236089f23d0038776c70?lang=en). The enthroned Christ holds an open Gospel between angels and fiery wheels. The fresco follows the entire curve from the register above the window to the crown. Christ and the Samaritan Woman appear south of the west window.
-- The west face of the Life-Giving Pillar shows the Crucifixion, Resurrection, lifting of the wooden pillar and Mirian on the hunt. The south face pairs the royal prayer and fire with Sudji and the scene of Nino, the cathedral and a donor. The east face shows prayer at Armazi, a healing, Mirian receiving clergy and the consecration. The New Testament Trinity fills the north. This follows the four-scenes-per-face reading for three sides. The ordering, several subject assignments and restored details are conjectural. The tall painted canopy and adjacent lower stone throne have open arches and separate four-sided roofs informed by the supplied photographs.
+- The New Testament Trinity fills the north face of the Life-Giving Pillar. The tall painted canopy and adjacent lower stone throne have open arches and separate four-sided roofs informed by the supplied photographs.
 - The southwest pier retains the single portrait of Mariam with Otia. Accounts differ on its placement. The paired memorials near the southeast pier recall them. The third slab recalls Tamar. Their positions, carved crosses and dimensions are artistic choices. No speculative Georgian or Arabic epitaphs have been added. The lost royal portrait series is left unresolved.
 
 ### Colour and age by location
@@ -47,6 +47,22 @@ The references describe visible colours. They do not establish pigment chemistry
 - **Wall fragments.** The description of St Christopher and an unidentified female martyr suggests a dry, faded surface with ash blue, pale violet, reddish brown and dark blue. Use this as a local reference. The south-wall Psalms scene has its own darker range with deep red accents. [Georgian account of the individual registers](https://ekaterinetsatsalashvili.blogspot.com/p/blog-page_8807.html)
 
 Nineteenth-century whitewashing and conservation work in the 1950s–70s changed what survives. Keep those events out of the earlier game interior. Judge wear by the age of each painting in the depicted period. [Conservation history](https://www.atinati.com/news/64a7236089f23d0038776c70)
+
+### Life-Giving Pillar
+
+![West, south and east faces of the Life-Giving Pillar in Godot](../previews/svetitskhoveli_pillar.webp)
+
+The three narrative faces have two rows each. Read each pair from left to right. The thin red dividers, blue-grey grounds, and the positions of the Resurrection and Crucifixion follow [Didebulidze’s photographs of the west and south faces](https://www.atinati.com/news/64a7236089f23d0038776c70). The Crucifixion includes the two men from Mtskheta holding Christ’s tunic.
+
+| Face | Upper pair | Lower pair |
+| --- | --- | --- |
+| West | Resurrection, Crucifixion | Raising of the Pillar, fall of the idol of Armazi |
+| South | Mirian’s conversion while hunting, royal return from the hunt | Mirian and Nana venerating the Pillar, healing of Nana |
+| East | Mirian before the cathedral, meeting with the clergy | Nino praying at Armazi, healing of Prince Rev |
+
+These are the game’s readings of the scenes. [Georgian Fresco Archive photographs 61, 63–65 and 70–77](https://www.frescoarchive.ge/en/landmarks/dcf44d45-8125-42eb-8471-9996c4572c06) guided the details. Image 65 shows the church immediately left of the encounter with the clergy. The [Mtskheta heritage inventory, p. 93](https://colorsandstones.eu/wp-content/uploads/2024/01/mcxetis-informacia.pdf#page=61) lists that pair in the opposite order. The inventory also informed the two healings. Didebulidze gives other identifications in the cycle, including Sudji and Shakhri Khatun. The heavily worn lower panels leave the exact assignments uncertain.
+
+Seven Godot 4.7.2 Compatibility views covered all four faces, the approach, the southwest corner and the east aisle. The throne partly obscures the east face from the aisle. The right-hand preview uses an orthographic camera in the gap behind the throne.
 
 ### Chapel frescoes
 
@@ -80,7 +96,7 @@ The room uses sixteen architectural meshes and 77 simple box collision proxies. 
 
 Rebuild the generated geometry, scene and report with `node tools/build_svetitskhoveli_interior.mjs`. Run `python tools/refine_svetitskhoveli_surfaces.py` with Pillow and NumPy to recreate the three tiled surface textures. The original `apse_fresco.webp` is retained for reference. The Conch material uses the separate mipmapped 1536 × 1024 `sanctuary_christ.webp`. The builder projects it from a central aisle viewpoint and adjusts the outer edges for the angel ranks. The UVs are fixed in `conch.obj`. The 1,200 triangles came from History, so the split adds one opaque material without changing geometry or collision.
 
-The History material uses [`psalms_and_pillar.webp`](../../assets/environments/svetitskhoveli_interior/psalms_and_pillar.webp), a 1536 × 1668 mipmapped texture. The upper 1024 rows hold the Psalms scene. Three adjoining quads keep the wheel round across the wider chapel wall. The lower left holds the six Pillar panels copied at their original size from the bottom 644 rows of `apse_and_pillar.jpg`. The older sheet remains in the project for reference.
+The History material uses [`psalms_and_pillar.webp`](../../assets/environments/svetitskhoveli_interior/psalms_and_pillar.webp), a 1536 × 2048 mipmapped texture. The upper 1024 rows hold the Psalms scene. Three adjoining quads keep the wheel round across the wider chapel wall. Below a four-pixel gap, each 340-pixel strip holds four consecutive scenes from one Pillar face, in west, south, east order. The smoke test checks all twelve placements. The north Trinity stays on the Mural material. The older `apse_and_pillar.jpg` remains in the project for reference.
 
 The Registers material uses [`sanctuary_registers.webp`](../../assets/environments/svetitskhoveli_interior/sanctuary_registers.webp), a single opaque mipmapped texture measuring 1536 × 2048. The upper half contains the two rows of figures. The lower half contains the four angels across the top and a pair of full-length archangels underneath. The builder wraps each apostle row around the corner between figures and uses its lower ornament around the window opening. The previous isolated figures and the earlier blue vault panels remain unused in their source sheets.
 

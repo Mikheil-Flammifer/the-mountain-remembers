@@ -4,14 +4,11 @@ import {frescoUV, Fresco, paintedCover} from "./svetitskhoveli_period_art.mjs";
 
 const PI = Math.PI;
 const quad = [[0,0],[1,0],[1,1],[0,1]];
-const cycle = [
- "enthroned", "pantocrator", "samaritan", "throneCeiling",
- "nicholas", "elias", "angelsNorth", "angelsSouth",
- "crucifixion", "resurrection", "ascensionOfPillar", "mirian",
- "royalPrayer", "fieryPillar", "ancientOfDays", "nino",
- "sailors", "innocents", "psalms", "armazi", "ninoHealing", "clergy", "consecration", "sudji",
- "johnAndApostles", "virginAndApostles", "archangelNorth", "archangelSouth"
-];
+// Remaining slots in the original sanctuary_cycle.webp sheet.
+const cycle = {
+ pantocrator:1, samaritan:2, throneCeiling:3, nicholas:4, elias:5,
+ ancientOfDays:14, sailors:16, innocents:17
+};
 
 // Pixel bounds in sanctuary_registers.webp, measured from the upper left.
 const registers = {
@@ -20,28 +17,34 @@ const registers = {
  archangelNorth:[4,1268,764,2044], archangelSouth:[772,1268,1532,2044]
 };
 
-// Psalms above six inset Pillar panels in psalms_and_pillar.webp.
-const history = {
- psalms:[4,4,1532,1020],
- crucifixion:[4,1029,337,1318], armazi:[346,1029,677,1318], ninoHealing:[687,1029,1020,1318],
- clergy:[4,1328,337,1664], consecration:[346,1328,677,1664], sudji:[687,1328,1020,1664]
-};
+// Each strip below the Psalms panorama holds one face, upper register first.
+const pillarFaces = [
+ ["west",0,1,["resurrection","crucifixion","ascensionOfPillar","fallOfArmazi"]],
+ ["south",1,0,["mirian","returnFromHunt","royalPrayer","healingOfNana"]],
+ ["east",0,-1,["mirianAtCathedral","clergy","armazi","ninoHealing"]]
+];
+const history = {psalms:[4,4,1532,1020]};
+pillarFaces.forEach(([, , , names],row) => {
+ names.forEach((name,col) => {
+  const x = 384*col, y = 1028+340*row;
+  history[name] = [x+1,y+1,x+383,y+339];
+ });
+});
+const subjectsCount = 1 + Object.keys(cycle).length + Object.keys(registers).length + Object.keys(history).length;
 
 export function sanctuaryArt(face) {
  const subjects = {};
  function register(name, location) {
-  const slot = cycle.indexOf(name);
-  if (slot < 0 || Object.hasOwn(subjects, name)) throw Error("Invalid sanctuary fresco: " + name);
+  if (Object.hasOwn(subjects, name)) throw Error("Duplicate sanctuary fresco: " + name);
   subjects[name] = location;
   if (name === "enthroned") return (u,v) => [u,v];
-  if (Object.hasOwn(registers,name)) {
-   const [left,top,right,bottom] = registers[name];
+  const bounds = registers[name] ?? history[name];
+  if (bounds) {
+   const [left,top,right,bottom] = bounds;
    return (u,v) => [(left+(right-left)*u)/1536,1-(bottom-(bottom-top)*v)/2048];
   }
-  if (Object.hasOwn(history,name)) {
-   const [x,y,right,bottom] = history[name];
-   return (u,v) => [(x+(right-x)*u)/1536,1-(bottom-(bottom-y)*v)/1668];
-  }
+  if (!Object.hasOwn(cycle,name)) throw Error("Unknown sanctuary fresco: " + name);
+  const slot = cycle[name];
   // The original 4 × 4 cycle occupies the left square of the packed atlas.
   // Two landscape paintings share the remaining column, top then bottom.
   const split = 1254 / 2258;
@@ -62,7 +65,7 @@ export function sanctuaryArt(face) {
   }
  }
  function report() {
-  if (Object.keys(subjects).length !== cycle.length) throw Error("Missing sanctuary painting");
+  if (Object.keys(subjects).length !== subjectsCount) throw Error("Missing sanctuary painting");
   return subjects;
  }
  return {register, surface, report};
@@ -76,13 +79,8 @@ export function pillarCycle(art, x, z, width) {
   ], [nx,0,nz]);
  }
  // Read each narrative face across the upper register first.
- const faces = [
-  ["west",0,1,["crucifixion","resurrection","ascensionOfPillar","mirian"]],
-  ["south",1,0,["royalPrayer","fieryPillar","sudji","nino"]],
-  ["east",0,-1,["armazi","ninoHealing","clergy","consecration"]]
- ];
- for (const [side,nx,nz,subjects] of faces) {
-  subjects.forEach((name,i) => panel(name,side,nx,nz,i%2 ? .675 : -.675,i<2 ? 1.55 : .25,1.34,1.29));
+ for (const [side,nx,nz,subjects] of pillarFaces) {
+  subjects.forEach((name,i) => panel(name,side,nx,nz,i%2 ? .6725 : -.6725,i<2 ? 1.545 : .25,1.345,1.295));
  }
  panel("ancientOfDays","north",-1,0,0,.25,2.69,2.59);
 }
