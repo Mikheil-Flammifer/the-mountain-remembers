@@ -4,10 +4,17 @@ import {frescoUV, Fresco, paintedCover} from "./svetitskhoveli_period_art.mjs";
 
 const PI = Math.PI;
 const quad = [[0,0],[1,0],[1,1],[0,1]];
-// Remaining slots in the original sanctuary_cycle.webp sheet.
+// Pixel bounds in sanctuary_cycle.webp. Preserve the original insets on
+// the four small paintings, including the half-pixel offset of the moved Trinity.
+const smallPainting = (column, offset=0) => {
+ const size = 1254/4, inset = size*.014;
+ return [column*size+inset,offset+inset,(column+1)*size-inset,offset+size-inset];
+};
 const cycle = {
- pantocrator:1, samaritan:2, throneCeiling:3, nicholas:4, elias:5,
- ancientOfDays:14, sailors:16, innocents:17
+ ancientOfDays:smallPainting(0,.5), pantocrator:smallPainting(1),
+ samaritan:smallPainting(2), throneCeiling:smallPainting(3),
+ nicholas:[4,318,623,1250], elias:[631,318,1250,1250],
+ sailors:[1259.02,5.016,2252.98,621.984], innocents:[1259.02,632.016,2252.98,1248.984]
 };
 
 // Pixel bounds in sanctuary_registers.webp, measured from the upper left.
@@ -38,23 +45,11 @@ export function sanctuaryArt(face) {
   if (Object.hasOwn(subjects, name)) throw Error("Duplicate sanctuary fresco: " + name);
   subjects[name] = location;
   if (name === "enthroned") return (u,v) => [u,v];
-  const bounds = registers[name] ?? history[name];
-  if (bounds) {
-   const [left,top,right,bottom] = bounds;
-   return (u,v) => [(left+(right-left)*u)/1536,1-(bottom-(bottom-top)*v)/2048];
-  }
-  if (!Object.hasOwn(cycle,name)) throw Error("Unknown sanctuary fresco: " + name);
-  const slot = cycle[name];
-  // The original 4 × 4 cycle occupies the left square of the packed atlas.
-  // Two landscape paintings share the remaining column, top then bottom.
-  const split = 1254 / 2258;
-  if (slot >= 16) {
-   return (u,v) => [split + (1-split)*(.005 + .99*u), (17-slot + .008 + .984*v)/2];
-  }
-  return (u,v) => {
-   const [x,y] = frescoUV(slot, u, v);
-   return [split*x,y];
-  };
+  const bounds = registers[name] ?? history[name] ?? cycle[name];
+  if (!bounds) throw Error("Unknown sanctuary fresco: " + name);
+  const [left,top,right,bottom] = bounds;
+  const [width,height] = Object.hasOwn(cycle,name) ? [2258,1254] : [1536,2048];
+  return (u,v) => [(left+(right-left)*u)/width,1-(bottom-(bottom-top)*v)/height];
  }
  function surface(name, location, point, normal, cols = 1, rows = 1) {
   const uv = register(name, location);
@@ -211,13 +206,13 @@ function chapel(ctx, side) {
  }
  chapelWalls(ctx,side,z);
  const patron = art.register(north?"nicholas":"elias",name+" full curved apse");
- // Use the wall itself for the fresco. Blend angular and frontal projection
- // to keep the halo round from the aisle without pinching the curved edges.
+ // Project across the chapel diameter. This keeps the halos round from the
+ // approach and brings Elijah's raven clear of the column at the left edge.
  function paintedWall(t,y) {
   return [x+radius*Math.cos(t),y,z-radius*Math.sin(t)];
  }
  function patronU(t) {
-  return .38*(1-t/PI) + .62*(.5+.5*Math.cos(t));
+  return .5+.5*Math.cos(t);
  }
  for(let i=0;i<16;i++) {
   const a=i*PI/16, b=(i+1)*PI/16, mid=(a+b)/2;

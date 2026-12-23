@@ -12,6 +12,28 @@ var _portal: Node3D
 var _dir: String
 
 
+func _check_chapel_portraits(mesh: Mesh) -> void:
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for side in [-1.0, 1.0]:
+		var x: float = side * 9.06
+		var left := 4.0 if side < 0 else 631.0
+		var anchors := {}
+		for i in vertices.size():
+			var point := vertices[i]
+			var offset := Vector2(point.x - x, point.z + 21.75)
+			if point.z > -21.74 or absf(offset.length() - 2.64) > 0.01:
+				continue
+			var pixel := uvs[i] * Vector2(2258, 1254)
+			var expected_y := 318.0 if point.y > 6.8 else 1250.0
+			var expected_x := left + 309.5 * (1.0 + offset.x / 2.64)
+			_check(pixel.distance_to(Vector2(expected_x, expected_y)) < 1.0,
+				"Chapel portrait faces forward on the curved wall at %s" % point)
+			anchors[Vector2i(roundi(expected_x), roundi(expected_y))] = true
+		_check(anchors.size() == 34, "Both edges of all sixteen chapel sections at x=%s" % x)
+
+
 func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: TriangleMesh) -> void:
 	for side in [-1.0, 1.0]:
 		var x: float = side * 9.06
@@ -198,6 +220,7 @@ func _run() -> void:
 		var paintings := (cycle.material_override as StandardMaterial3D).albedo_texture
 		_check(paintings != null and paintings.resource_path.ends_with("sanctuary_cycle.webp"), "Dome and sanctuary share the new cycle")
 		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "Sanctuary atlas includes both St Nicholas scenes")
+		_check_chapel_portraits(cycle.mesh)
 		var murals := cycle.mesh.generate_triangle_mesh()
 		var frescoes := fresco.mesh.generate_triangle_mesh()
 		_check_pillar_canopy(frescoes)

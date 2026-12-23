@@ -76,6 +76,12 @@ Thirteen Godot 4.7.2 Compatibility views covered the approach, each arch, the ce
 
 ### Chapel frescoes
 
+![St Nicholas on the left and the Prophet Elijah on the right, seen from inside the two chapels in Godot](../previews/svetitskhoveli_chapel_patrons.webp)
+
+The [architectural account at Atinati](https://www.atinati.com/news/5f66f74f0264ac003879f510?lang=en) identifies the north chapel as St Nicholas and the south chapel with the well as St Elias (Elijah). The two large portraits behind the small altars are original interpretations for the game. The sources establish the dedications but leave the exact appearance of these paintings uncertain.
+
+On the left, St Nicholas raises his hand in blessing and holds a Gospel. His white omophorion bears dark crosses, following [the traditional episcopal portrait](https://www.iconmuseum.org/british-museum-icons/st-nicholas/). On the right, Elijah wears a rough mantle and turns toward [a raven bringing bread](https://www.oca.org/readings/daily/2035/07/20/1). Both paintings use muted blue-grey plaster, worn ochre halos and local losses at the edges. John the Forerunner remains beside the central sanctuary window.
+
 [Chapel study before the south-wall panorama](../previews/svetitskhoveli_chapel_frescoes.webp)
 
 ![Every Living Soul Praises the Lord on the south wall in Godot](../previews/svetitskhoveli_psalms.webp)
@@ -110,7 +116,9 @@ The History material uses [`psalms_and_pillar.webp`](../../assets/environments/s
 
 The Registers material uses [`sanctuary_registers.webp`](../../assets/environments/svetitskhoveli_interior/sanctuary_registers.webp), a single opaque mipmapped texture measuring 1536 × 2048. The upper half contains the two rows of figures. The lower half contains the four angels across the top and a pair of full-length archangels underneath. The builder wraps each apostle row around the corner between figures and uses its lower ornament around the window opening. The previous isolated figures and the earlier blue vault panels remain unused in their source sheets.
 
-The Mural material uses `sanctuary_cycle.webp` (2258 × 1254). Its left square holds the original 4 × 4 cycle. Its 1004-pixel right column holds the St Nicholas paintings, sailors above and the three men below. The shrine, chapel, dome and west wall share this atlas. The AI-assisted artwork is the source texture. The offline builder uses named UV assignments in `tools/svetitskhoveli_sanctuary.mjs` and checks that each subject appears once. That module also builds the seating, chapels, altar decoration, throne and memorial slabs. Existing paintings and galleries use `tools/svetitskhoveli_period_art.mjs`. The templon and canopy trim share `sanctuary_icons.webp`. Rebuilding the geometry preserves the textures and updates `interior_report.json`.
+The Mural material uses [`sanctuary_cycle.webp`](../../assets/environments/svetitskhoveli_interior/sanctuary_cycle.webp) (2258 × 1254). The top left row holds the Pillar Trinity, dome, west wall and throne paintings. Two 627 × 940 regions below it hold the chapel patrons. Their proportions are restored when mapped across the curved walls. The 1004-pixel right column retains the St Nicholas paintings, sailors above and the three men below. The interior smoke test verifies the orientation and bounds of both portraits across all sixteen sections of each apse.
+
+The AI-assisted artwork is the source texture. The offline builder uses named UV assignments in `tools/svetitskhoveli_sanctuary.mjs` and checks that each subject appears once. That module also builds the seating, chapels, altar decoration, throne and memorial slabs. Existing paintings and galleries use `tools/svetitskhoveli_period_art.mjs`. The templon and canopy trim share `sanctuary_icons.webp`. Rebuilding the geometry preserves the textures and updates `interior_report.json`.
 
 The sanctuary was inspected in six Godot 4.7.2 Compatibility views covering the window, both sides of the altar, the vault and the central approach. The interior smoke test checks the placement of John and Mary, coverage on both walls and the vault, the open window, traversal and the return checkpoint. Frame rate remains unmeasured. See [renderer and lighting settings](lighting.md). Run these checks after import.
 
