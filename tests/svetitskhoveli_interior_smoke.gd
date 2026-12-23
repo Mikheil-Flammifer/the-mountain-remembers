@@ -12,6 +12,26 @@ var _portal: Node3D
 var _dir: String
 
 
+func _check_dome_mapping(mesh: Mesh) -> void:
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var rings := {}
+	for i in vertices.size():
+		var point := vertices[i]
+		if point.y < 25.99:
+			continue
+		var offset := Vector2(point.x, -2.0 - point.z)
+		var pixel := uvs[i] * Vector2(2258, 1254) - Vector2(470.25, 156.75)
+		# Keep the roundel upright looking east and reserve space for the
+		# outer wheels even where the dome curves almost vertically.
+		var ring := roundi(acos(clampf(offset.length() / 5.8, 0, 1)) * 20 / PI)
+		var radius := 152.36 * (offset.length() / 5.8 + 1 - ring / 10.0) / 2
+		_check(pixel.distance_to(offset.normalized() * radius) < 1.0, "Dome mapping at %s" % point)
+		rings[ring] = true
+	_check(rings.size() == 11, "Painting spans ten dome bands and the crown")
+
+
 func _check_chapel_portraits(mesh: Mesh) -> void:
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -247,6 +267,7 @@ func _run() -> void:
 		_check(paintings != null and paintings.resource_path.ends_with("sanctuary_cycle.webp"), "Dome and sanctuary share the new cycle")
 		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "Sanctuary atlas includes both St Nicholas scenes")
 		_check_chapel_portraits(cycle.mesh)
+		_check_dome_mapping(cycle.mesh)
 		var murals := cycle.mesh.generate_triangle_mesh()
 		var frescoes := fresco.mesh.generate_triangle_mesh()
 		_check_pillar_canopy(frescoes)
@@ -317,6 +338,16 @@ func _run() -> void:
 		Input.action_release("move_forward")
 		_check(room.to_local(_actor.global_position).z < first.z - 3, "Walk forward down the nave")
 		_check(_actor.is_on_floor(), "Nave floor supports walking")
+		_actor.call("place_at", room.to_global(Vector3(0, 0.08, -2)), 0.0)
+		await _ticks(12)
+		await _tilt_camera(-3000)
+		_check(-camera.global_basis.z.y > 0.999 and camera.global_position.y > room.global_position.y,
+			"Mouse can aim overhead without putting the camera below the floor")
+		var crown := room.to_global(Vector3(0, 30.8, -2))
+		_check(camera.is_position_in_frustum(crown), "Dome crown is visible from the crossing")
+		await _tilt_camera(3000)
+		_check(is_zero_approx(camera.rotation.x) and -camera.global_basis.z.y < 0,
+			"Looking down returns to normal orbit")
 		var q := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(6, 1, 7)), room.to_global(Vector3(6, 1, 3)), 1, [_actor.get_rid()])
 		_check(not _actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty(), "A crossing pier is solid")
 		var space := _actor.get_world_3d().direct_space_state
@@ -337,6 +368,8 @@ func _run() -> void:
 		_check(space.intersect_ray(gap).is_empty(), "Templon leaves an open sightline between columns")
 		await _tap(KEY_J)
 		_check(_scene.get_node("StorySession").call("get_mode") == &"journal", "Journal works indoors")
+		await _tilt_camera(-3000)
+		_check(-camera.global_basis.z.y < 0, "Journal blocks overhead camera movement")
 		await _tap(KEY_ESCAPE)
 		_actor.call("place_at", room.to_global(Vector3(0, 0.08, 21.0)), PI)
 		await _ticks(18)
@@ -345,6 +378,8 @@ func _run() -> void:
 		await _tap(KEY_E)
 		await _ticks(18)
 		_check(not _portal.call("is_inside_cathedral"), "E returns outside")
+		await _tilt_camera(-3000)
+		_check(is_zero_approx(camera.rotation.x) and -camera.global_basis.z.y < 0.6, "Outdoor pitch limit restored")
 		_check(camera.environment == old_env and sun.visible == old_sun, "Original lighting restored")
 		_check(_actor.is_on_floor() and _actor.global_position.distance_to(approach) < 0.3, "Return is grounded inside the west porch")
 		_check((-_rig.global_basis.z).dot(-direction.normalized()) > 0.90, "Return faces out through the west arch")
@@ -353,12 +388,14 @@ func _run() -> void:
 		await _tap(KEY_E)
 		await _ticks(18)
 		_check(_portal.call("is_inside_cathedral"), "Door can be reused")
+		await _tilt_camera(-3000)
 		var cache := root.get_node("SceneLoader/ResourceCache") as Timer
 		cache.wait_time = 0.15
 		await _tap(KEY_R)
 		await _ticks(18)
 		_check(not _portal.call("is_inside_cathedral") and _actor.global_position.distance_to(spawn) < 0.3, "R restores original spawn and unloads room")
 		_check(camera.environment == old_env and sun.visible == old_sun, "Reset restores outdoor lighting")
+		_check(is_zero_approx(camera.rotation.x) and not _rig.get("overhead_view_enabled"), "Reset clears overhead view")
 		_check(not ResourceLoader.has_cached(INTERIOR_PATH), "The unused interior expires after the player returns to spawn")
 		_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
 		await _ticks(18)
@@ -424,6 +461,13 @@ func _wait_for_entry() -> void:
 	while _rig.call("is_modal_blocked") and Time.get_ticks_msec() < deadline:
 		await process_frame
 	await _ticks(16)
+
+
+func _tilt_camera(pixels: float) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(0, pixels)
+	Input.parse_input_event(motion)
+	await _ticks(6)
 
 
 func _tap(code: Key) -> void:

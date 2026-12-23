@@ -1,7 +1,7 @@
 {
   "scope": "Late-17th-century Living Fresco interior",
   "triangles": {
-    "stone": 6297,
+    "stone": 6417,
     "trim": 14170,
     "floor": 1442,
     "dark": 5497,
@@ -43,7 +43,7 @@
     "seats": 17,
     "memorial_slabs": 3,
     "paintings": {
-      "pantocrator": "Lowered crossing dome",
+      "pantocrator": "Crossing dome, Evangelist symbols and cherubs on fiery wheels",
       "enthroned": "Sanctuary conch and upper apse",
       "resurrection": "Pillar, west",
       "crucifixion": "Pillar, west",
@@ -73,5 +73,5 @@
       "samaritan": "West wall, south of window"
     }
   },
-  "total_triangles": 40007
+  "total_triangles": 40127
 }

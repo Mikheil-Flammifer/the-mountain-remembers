@@ -29,6 +29,7 @@ const EventBus = preload("res://infrastructure/event_bus.gd")
 @onready var camera: Camera3D = $Pitch/SpringArm3D/Camera3D
 
 var events := EventBus.new()
+var overhead_view_enabled := false
 var _settings: Node
 var _controls_enabled: bool = false
 var _window_focused: bool = true
@@ -211,11 +212,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		# screen_relative avoids sensitivity changing with viewport/UI stretch.
 		var motion_scale: Vector2 = _settings.call("camera_motion_scale") if is_instance_valid(_settings) else Vector2.ONE
 		rotation.y = wrapf(rotation.y - event.screen_relative.x * mouse_sensitivity * motion_scale.x, -PI, PI)
-		pitch_pivot.rotation.x = clampf(
-			pitch_pivot.rotation.x - event.screen_relative.y * mouse_sensitivity * motion_scale.y,
-			deg_to_rad(minimum_pitch_degrees),
-			deg_to_rad(maximum_pitch_degrees)
-		)
+		var pitch: float = pitch_pivot.rotation.x - event.screen_relative.y * mouse_sensitivity * motion_scale.y
+		if overhead_view_enabled:
+			# Stop lowering the boom before it hits the nave floor. Continue
+			# tilting just the lens so the player can see the entire vault.
+			pitch = clampf(pitch + camera.rotation.x, deg_to_rad(minimum_pitch_degrees), PI / 2)
+			pitch_pivot.rotation.x = minf(pitch, deg_to_rad(10.0))
+			camera.rotation.x = pitch - pitch_pivot.rotation.x
+		else:
+			pitch_pivot.rotation.x = clampf(pitch, deg_to_rad(minimum_pitch_degrees), deg_to_rad(maximum_pitch_degrees))
 		get_viewport().set_input_as_handled()
 
 
@@ -285,6 +290,8 @@ func movement_direction(input_vector: Vector2) -> Vector3:
 func reset_view() -> void:
 	rotation.y = _initial_yaw
 	pitch_pivot.rotation.x = _initial_pitch
+	if overhead_view_enabled:
+		camera.rotation.x = 0.0
 	_zoom_distance = _initial_distance
 	spring_arm.spring_length = _zoom_distance * _lens_scale
 	global_position = get_focus_position()

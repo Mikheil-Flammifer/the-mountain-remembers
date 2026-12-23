@@ -234,7 +234,13 @@ function build(){
  // Limestone pendentives and drum with twelve recessed openings below the painted dome.
  const N=48,CZ=-2,ring=(r,y,t)=>[r*Math.cos(t),y,CZ+r*Math.sin(t)];
  const art = sanctuaryArt(face);
- const domeUV = art.register("pantocrator","Lowered crossing dome");
+ const domeUV = art.register("pantocrator","Crossing dome, Evangelist symbols and cherubs on fiery wheels");
+ // Blend plan radius with distance along the meridian so the steep outer
+ // rings have room for the wheels. The top of the painting faces west (+Z).
+ const domePointUV = (angle, height) => {
+  const radius = .25 * (Math.cos(height) + 1 - 2 * height / PI);
+  return domeUV(.5 + radius * Math.cos(angle), .5 + radius * Math.sin(angle));
+ };
  for(let i=0;i<N;i++){
   const a=i*2*PI/N,b=(i+1)*2*PI/N,m=(a+b)/2,sq=t=>6/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t)));
   const u = a * 5.8 / 2.7, next = b * 5.8 / 2.7, rise = (20 - 17.9) / 2.7;
@@ -247,9 +253,15 @@ function build(){
    const p = (t, h) => ring(5.8 * Math.cos(h), 26 + 4.8 * Math.sin(h), t);
    const normal = [-Math.cos(m)*Math.cos(t0),-Math.sin(t1),-Math.sin(m)*Math.cos(t0)];
    const points = [p(a,t0), p(b,t0)];
-   if (j === 9) points.push([0, 30.8, CZ]);
-   else points.push(p(b,t1), p(a,t1));
-   face("mural", points, points.map(([x,,z]) => domeUV(.5 + x / 11.6, .5 + (z-CZ) / 11.6)), normal);
+   const uv = [domePointUV(a,t0), domePointUV(b,t0)];
+   if (j === 9) {
+    points.push([0, 30.8, CZ]);
+    uv.push(domeUV(.5,.5));
+   } else {
+    points.push(p(b,t1), p(a,t1));
+    uv.push(domePointUV(b,t1), domePointUV(a,t1));
+   }
+   face("mural", points, uv, normal);
   }
  }
  carveDrum(face);

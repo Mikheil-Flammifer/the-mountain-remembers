@@ -40,10 +40,10 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var actor := $Xizane as CharacterBody3D
-	_update_overlook(actor.position)
-	_clear_hillside()
 	if $CathedralExterior/InteriorPortal.is_inside_cathedral():
 		return
+	_update_overlook(actor.position)
+	_clear_hillside()
 	# No swimming yet. Recover from deep water or walking off the mask edge.
 	if actor.position.y < WATER - 1.0:
 		actor.place_at(_safe_bank + Vector3.UP * 0.1, $Xizane/CameraRig.rotation.y)

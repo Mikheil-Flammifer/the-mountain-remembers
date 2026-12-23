@@ -154,6 +154,7 @@ func _enter() -> void:
 	_interior.position = INTERIOR_OFFSET
 	_scene.add_child(_interior)
 	_old_environment = _camera.environment
+	_rig.set("overhead_view_enabled", true)
 	_camera.environment = RegionLighting.with_indirect_light(InteriorEnvironment)
 	if is_instance_valid(_sun):
 		_old_sun_visible = _sun.visible
@@ -186,6 +187,7 @@ func _remove_interior() -> void:
 	if not is_inside_cathedral():
 		return
 	_camera.environment = _old_environment
+	_rig.set("overhead_view_enabled", false)
 	if is_instance_valid(_sun):
 		_sun.visible = _old_sun_visible
 	entrance.enabled = true

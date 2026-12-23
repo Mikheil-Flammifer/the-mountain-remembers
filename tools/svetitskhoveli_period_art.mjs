@@ -360,8 +360,16 @@ export function carveDrum(face) {
    point(inner, top, b), point(inner, top, a)], null, normal((a + b) / 2));
   for (const [a, b] of [[lead, left], [left, right], [right, trail]]) {
    wall(a, b, 20.17, sill);
-   wall(a, b, spring + .59, 26);
   }
+  // Join each curved window head to four facets of the dome. A straight
+  // chord across the opening leaves a crescent of sky above the arch.
+  const lintel = t => point(inner, spring + .59, t);
+  const rim = t => point(inner, 26, t);
+  const step = Math.PI / 24;
+  face("stone", [lintel(lead), lintel(left), rim(angle-step), rim(lead)], null, normal(angle-step));
+  face("stone", [lintel(right), lintel(trail), rim(trail), rim(angle+step)], null, normal(angle+step));
+  face("stone", [lintel(left), rim(angle), rim(angle-step)], null, normal(angle-step));
+  face("stone", [lintel(right), rim(angle+step), rim(angle)], null, normal(angle+step));
   wall(lead, left, sill, spring + .59);
   wall(right, trail, sill, spring + .59);
   const recessA = point(outer, sill, left), recessB = point(outer, sill, right);
@@ -384,6 +392,7 @@ export function carveDrum(face) {
    if (i !== 4) upper.push(point(inner, spring + .59, b));
    if (i !== 5) upper.push(point(inner, spring + .59, a));
    face("stone", upper, null, normal(angle));
+   face("stone", [lintel(a), lintel(b), rim(angle)], null, normal(angle));
    face(glass, [point(outer, spring, angle), point(outer, y, a),
     point(outer, nextY, b)], null, normal(angle));
   }
