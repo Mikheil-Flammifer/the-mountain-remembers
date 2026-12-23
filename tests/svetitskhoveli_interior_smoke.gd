@@ -30,6 +30,25 @@ func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: 
 					_check(not wall.is_empty(), "Chapel x=%s has paint on wall %s at %s" % [x, direction, start])
 
 
+func _check_psalms_atlas(part: MeshInstance3D) -> void:
+	var artwork := (part.material_override as StandardMaterial3D).albedo_texture
+	_check(artwork != null and artwork.resource_path.ends_with("psalms_and_pillar.webp")
+		and artwork.get_size() == Vector2(1536, 1668), "Psalms and Pillar paintings loaded")
+	var arrays := part.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var split := 1024.0 / 1668.0
+	for i in vertices.size():
+		var point := vertices[i]
+		if point.x > 11.8:
+			_check(uvs[i].y < split, "South wall samples the Psalms painting")
+			if point.z < -21.7 or point.z > -12.1:
+				_check(uvs[i].x < 0.01 if point.z < -21.7 else uvs[i].x > 0.99,
+					"Sea is on the left and musicians are on the right")
+		else:
+			_check(uvs[i].y > split and uvs[i].x < 2.0 / 3.0, "Pillar samples the lower six panels")
+
+
 func _check_sanctuary_registers(part: MeshInstance3D) -> void:
 	var texture := (part.material_override as StandardMaterial3D).albedo_texture
 	_check(texture != null and texture.resource_path.ends_with("sanctuary_registers.webp")
@@ -147,8 +166,7 @@ func _run() -> void:
 		var murals := cycle.mesh.generate_triangle_mesh()
 		var frescoes := fresco.mesh.generate_triangle_mesh()
 		var history := room.get_node("Architecture/History") as MeshInstance3D
-		var artwork := (history.material_override as StandardMaterial3D).albedo_texture
-		_check(artwork != null and artwork.get_size() == Vector2(1024, 1536), "Psalms and Pillar paintings loaded")
+		_check_psalms_atlas(history)
 		var history_mesh := history.mesh.generate_triangle_mesh()
 		_check_chapel_paint(murals, frescoes, history_mesh)
 		var apse := room.get_node("Architecture/Conch") as MeshInstance3D

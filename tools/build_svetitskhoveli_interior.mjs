@@ -504,7 +504,7 @@ ${ext}
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="interactable"]
 [ext_resource type="Texture2D" path="res://${dir}/period_frescoes.webp" id="period_frescoes"]
 [ext_resource type="Shader" path="res://${dir}/drum_daylight.gdshader" id="daylight_shader"]
-[ext_resource type="Texture2D" path="res://${dir}/apse_and_pillar.jpg" id="history"]
+[ext_resource type="Texture2D" path="res://${dir}/psalms_and_pillar.webp" id="history"]
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_christ.webp" id="christ"]
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_registers.webp" id="registers"]
 [ext_resource type="ArrayMesh" path="res://${dir}/beam.obj" id="mesh_beam"]

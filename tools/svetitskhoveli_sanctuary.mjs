@@ -20,11 +20,11 @@ const registers = {
  archangelNorth:[4,1268,764,2044], archangelSouth:[772,1268,1532,2044]
 };
 
-// The old conch in the first strip is retired. Keep the other seven paintings inset.
+// Psalms above six inset Pillar panels in psalms_and_pillar.webp.
 const history = {
- psalms:[4,413,1020,887],
- crucifixion:[4,897,337,1186], armazi:[346,897,677,1186], ninoHealing:[687,897,1020,1186],
- clergy:[4,1196,337,1532], consecration:[346,1196,677,1532], sudji:[687,1196,1020,1532]
+ psalms:[4,4,1532,1020],
+ crucifixion:[4,1029,337,1318], armazi:[346,1029,677,1318], ninoHealing:[687,1029,1020,1318],
+ clergy:[4,1328,337,1664], consecration:[346,1328,677,1664], sudji:[687,1328,1020,1664]
 };
 
 export function sanctuaryArt(face) {
@@ -40,7 +40,7 @@ export function sanctuaryArt(face) {
   }
   if (Object.hasOwn(history,name)) {
    const [x,y,right,bottom] = history[name];
-   return (u,v) => [(x+(right-x)*u)/1024,1-(bottom-(bottom-y)*v)/1536];
+   return (u,v) => [(x+(right-x)*u)/1536,1-(bottom-(bottom-y)*v)/1668];
   }
   // The original 4 × 4 cycle occupies the left square of the packed atlas.
   // Two landscape paintings share the remaining column, top then bottom.
@@ -178,8 +178,10 @@ function chapelWalls({face, art, recordFresco}, side, apseZ) {
    // Keep the central circle round. The groups at the ends take up the
    // remainder of the wall without a break in the panorama.
    const psalms = art.register("psalms","South wall by the sanctuary, Psalms 148–150");
-   const edge = height*165/474;
-   const cuts = [[-half,0],[-edge,.338],[edge,.662],[half,1]];
+   // The painted rim spans x=430..1092 and has a vertical radius of about 302 px.
+   const [x0,y0,x1,y1] = history.psalms;
+   const edge = height*302/(y1-y0);
+   const cuts = [[-half,0],[-edge,(430-x0)/(x1-x0)],[edge,(1092-x0)/(x1-x0)],[half,1]];
    for (let i=1; i<cuts.length; i++) {
     const [left,a]=cuts[i-1], [right,b]=cuts[i];
     field("history",(u,v)=>psalms(a+(b-a)*u,v),left,right,chapelBase,chapelCornice);
