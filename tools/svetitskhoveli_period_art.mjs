@@ -118,7 +118,8 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
 
  // Mariam is on the east face and Alexander on the north face of the
  // southwestern pier. The unnamed young ruler belongs to the opposite pier.
- figure("mariam", "Southwest pier, east face", 6, 3.157, 1.55, 1.23, 3.28, 0, -1);
+ recordFresco("mariam", "Southwest pier, east face, Queen Mariam and Otia");
+ wallPanel((u,v)=>[(2+252*u)/2048,1-(510-508*v)/2048],6,3.157,1.4,1.55,2.15,0,-1);
  figure("alexander", "Southwest pier, north face", 5.157, 4, 1.55, 1.23, 3.28, -1, 0);
  figure("blessing", "Northwest crossing pier", -6, 4.843, 1.42, 1.23, 3.28, 0, 1);
 
@@ -226,20 +227,43 @@ function canopyUV(slot, index, u, v) {
  return [(slot%4+px/512)/4,1-(Math.floor(slot/4)+py/512)/4];
 }
 
-function pillarArch(face, p, normal, side, half, r, spring, top) {
+// The right half of the donor tile holds the throne paintings. The top
+// two rows contain seven medallions and interlace, the bottom four scenes.
+function throneUV(index,u,v) {
+ const height = index<8 ? 128 : 256;
+ const y = index<8 ? 128*Math.floor(index/4) : 256;
+ return [(256+64*(index%4)+1+62*u)/2048,1-(y+2+(height-4)*(1-v))/2048];
+}
+
+function paintedArch(face, p, normal, side, half, r, spring, top, tall) {
  // Meet the adjacent arch at the same corner as the painted ceiling.
  const back = r, front = half+.012;
- const ornament = (u,v) => frescoUV(Fresco.ornament,u,.025+.263*v);
+ const ornament = tall ? (u,v)=>frescoUV(Fresco.ornament,u,.025+.263*v) : (u,v)=>throneUV(7,u,v);
+ const lower = tall ? 2.98 : 1.42;
  for (const sign of [-1,1]) {
   const index = 2*side + (sign > 0 ? 1 : 0);
   const inward = [-sign*normal[2],0,sign*normal[0]];
   const across = u => sign > 0 ? u : 1-u;
   const paint = (point, uv, direction) =>
    face("fresco",QUAD.map(([u,v])=>point(u,v)),QUAD.map(([u,v])=>uv(u,v)),direction);
-  // The raised stone capital starts at the spring of the arch.
-  paint((u,v)=>p(sign*(r+(half-r)*u),2.98+(spring-2.98)*v),
-   (u,v)=>canopyUV(Fresco.canopySaints,index,across(u),v),normal);
-  paint((u,v)=>p(sign*r,2.98+(spring-2.98)*v,back+(front-back)*u),
+  const post = (bottom,end,uv) => paint((u,v)=>p(sign*(r+(half-r)*across(u)),bottom+(end-bottom)*v),uv,normal);
+  if (tall || side===3) {
+   post(lower,spring,(u,v)=>canopyUV(Fresco.canopySaints,index,u,v));
+  } else if (side===2) {
+   // Two Evangelists on each east post, separated by painted scrollwork.
+   const first = sign<0 ? 0 : 1;
+   post(lower,lower+.29,(u,v)=>throneUV(first+2,u,v));
+   post(lower+.29,spring-.40,ornament);
+   post(spring-.40,spring-.11,(u,v)=>throneUV(first,u,v));
+   post(spring-.11,spring,ornament);
+  } else {
+   // Jacob's Ladder is on the left when facing the north opening.
+   const scene = side===1 ? index-2 : index+2;
+   post(lower,spring-.11,(u,v)=>throneUV(8+scene,u,v));
+   post(spring-.11,spring,ornament);
+  }
+  const reveal = tall ? r : r-.011; // Throne stone starts at .675 m.
+  paint((u,v)=>p(sign*reveal,lower+(spring-lower)*v,back+(front-back)*u),
    (u,v)=>canopyUV(Fresco.prophets,index,across(u),v),inward);
 
   // Measure each half from its foot to the crown. Keep the painted underside
@@ -267,11 +291,19 @@ function pillarArch(face, p, normal, side, half, r, spring, top) {
    const offset = (u,v) => u*(half-edge(Math.min(i+v,3)));
    const y = v => i===3 && v===1 ? top : height(i+v);
    paint((u,v)=>p(sign*(half-offset(u,v)),y(v)),
-    (u,v)=>canopyUV(Fresco.canopyScenes,index,1-across(offset(u,v)/width),(y(v)-base)/(top-base)),normal);
+    (u,v)=> {
+     const s=1-across(offset(u,v)/width), t=(y(v)-base)/(top-base);
+     return tall ? canopyUV(Fresco.canopyScenes,index,s,t) : ornament(s,t);
+    },normal);
   }
   for (let i=3;i<6;i++) {
    paint((u,v)=>p(sign*edge(i+u),top*v+(1-v)*height(i+u)),
     (u,v)=>ornament((i-3+u)/3,v),normal);
+  }
+  if (!tall && side===2) {
+   // Annunciation above the east opening, Gabriel on the viewer's left.
+   paint((u,v)=>p(sign*.68+.306*(u-.5),3.18+.306*v,front+.004),
+    (u,v)=>throneUV(index,u,v),normal);
   }
  }
 }
@@ -279,9 +311,9 @@ function pillarArch(face, p, normal, side, half, r, spring, top) {
 // The two neighboring baldachins share a square plan. Wrap the paint around
 // the reveals and fill the spandrels between the arch and the roof course.
 export function paintedCover({face,box,profile,recordFresco},x,z,tall) {
- const [half,r,spring,top,depth,roof,overhang,rise] = tall
-  ? [1.365,1.01,4.35,5.45,.35,5.78,1.57,1.17]
-  : [.965,.68,2.73,3.52,.29,3.86,1.12,.69];
+ const [half,r,spring,top,roof,overhang,rise] = tall
+  ? [1.365,1.01,4.35,5.45,5.78,1.57,1.17]
+  : [.965,.68,2.73,3.52,3.86,1.12,.69];
  const material = tall ? "dark" : "trim";
  box(material,x,roof+.045,z,2*overhang,.105,2*overhang);
  if (tall) {
@@ -298,27 +330,12 @@ export function paintedCover({face,box,profile,recordFresco},x,z,tall) {
   const normal = [nx,0,nz];
   face(material,[p(-overhang,roof+.096,overhang),p(overhang,roof+.096,overhang),
    [x,roof+rise,z]],null,normal);
-  if (tall) {
-   pillarArch(face,p,normal,side,half,r,spring,top);
-   continue;
-  }
-  const ornament = (u,v) => frescoUV(Fresco.ornament,u,.025+.263*v);
-  for (const sign of [-1,1]) {
-   const edge = sign*half;
-   const inside = sign*r;
-   const lower = 1.42;
-   face("fresco",QUAD.map(([u,v])=>p(inside+(edge-inside)*u,lower+(spring-lower)*v)),
-    QUAD.map(([u,v])=>ornament(v,u)),normal);
-   face("fresco",[p(inside,spring),p(edge,spring),p(edge,top),p(inside,top)],
-    QUAD.map(([u,v])=>ornament(v,u)),normal);
-  }
-  const point = (i,d=half+.012) => p(r*Math.cos(Math.PI*i/12),spring+r*Math.sin(Math.PI*i/12),d);
-  for (let i=0;i<12;i++) {
-   const a=point(i), b=point(i+1);
-   const upright=([px,,pz])=>[px,top,pz];
-   const strip=QUAD.map(([u,v])=>ornament((i%4+u)/4,v));
-   face("fresco",[a,b,upright(b),upright(a)],strip,normal);
-   face("fresco",[a,b,point(i+1,half-depth),point(i,half-depth)],strip,[0,-1,0]);
+  paintedArch(face,p,normal,side,half,r,spring,top,tall);
+  if (!tall) {
+   for (let i=-5;i<=5;i++) {
+    face("fresco",QUAD.map(([u,v])=>p((i+u-.5)*2.04/11,3.53+.15*v,1.02)),
+     QUAD.map(([u,v])=>throneUV(side===2 && i===0 ? 6 : 7,u,v)),normal);
+   }
   }
  }
  if (tall) {

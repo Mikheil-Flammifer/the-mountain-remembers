@@ -77,6 +77,32 @@ func _check_pillar_canopy(paintings: TriangleMesh) -> void:
 				"Painted scene above post at %s" % post)
 
 
+func _check_throne_and_donors(fresco: Mesh, murals: TriangleMesh) -> void:
+	var seat := Vector3(3.87, 2.2, 5.56)
+	for dx in [-0.6, 0.0, 0.6]:
+		for dz in [-0.6, 0.0, 0.6]:
+			var start := seat + Vector3(dx, 0, dz)
+			var hit := murals.intersect_segment(start, start + Vector3.UP * 1.5)
+			_check(not hit.is_empty() and absf(hit.position.y - 3.51) < 0.01,
+				"Throne ceiling covers the opening at %s" % start)
+	var arrays := fresco.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	# Top left of the donor portrait, Jacob's Ladder, Gabriel and Mary.
+	for sample in [
+		[Vector3(6.7, 3.7, 3.157), Vector2(2, 2)],
+		[Vector3(2.893, 2.62, 4.595), Vector2(257, 258)],
+		[Vector3(4.703, 3.486, 4.579), Vector2(257, 130)],
+		[Vector3(3.343, 3.486, 4.579), Vector2(321, 130)],
+	]:
+		var found := false
+		for i in vertices.size():
+			if vertices[i].distance_to(sample[0]) < 0.003 and (uvs[i] * 2048).distance_to(sample[1]) < 1.0:
+				found = true
+				break
+		_check(found, "Throne or donor painting aligned at %s" % sample[0])
+
+
 func _check_psalms_atlas(part: MeshInstance3D) -> void:
 	var artwork := (part.material_override as StandardMaterial3D).albedo_texture
 	_check(artwork != null and artwork.resource_path.ends_with("psalms_and_pillar.webp")
@@ -224,6 +250,7 @@ func _run() -> void:
 		var murals := cycle.mesh.generate_triangle_mesh()
 		var frescoes := fresco.mesh.generate_triangle_mesh()
 		_check_pillar_canopy(frescoes)
+		_check_throne_and_donors(fresco.mesh, murals)
 		var history := room.get_node("Architecture/History") as MeshInstance3D
 		_check_psalms_atlas(history)
 		var history_mesh := history.mesh.generate_triangle_mesh()

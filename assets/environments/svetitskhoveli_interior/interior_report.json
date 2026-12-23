@@ -15,7 +15,7 @@
     "sand": 72,
     "wax": 2920,
     "flame": 1095,
-    "fresco": 1136,
+    "fresco": 1448,
     "drumglazing": 120,
     "beam": 6
   },
@@ -34,7 +34,7 @@
     "constantine": "North arch, western arm",
     "healing": "North arch, western arm",
     "teachers": "North arch, western arm",
-    "mariam": "Southwest pier, east face",
+    "mariam": "Southwest pier, east face, Queen Mariam and Otia",
     "alexander": "Southwest pier, north face",
     "blessing": "Northwest crossing pier",
     "psalmsEnding": "StElias, inner left wall, Second Coming"
@@ -69,9 +69,9 @@
       "nicholas": "StNicholas full curved apse",
       "psalms": "South wall by the sanctuary, Psalms 148–150",
       "elias": "StElias full curved apse",
-      "throneCeiling": "Catholicos throne, underside",
+      "throneCeiling": "Catholicos throne, Pantocrator and four gilded cherubs",
       "samaritan": "West wall, south of window"
     }
   },
-  "total_triangles": 39695
+  "total_triangles": 40007
 }

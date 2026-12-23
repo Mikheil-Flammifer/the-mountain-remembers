@@ -293,11 +293,8 @@ function stoneThrone({box,arch,profile,face,art,collision}) {
  box("dark",x+.15,.978,z,1.08,.12,1.04);
  face("fresco",quad.map(([u,v])=>[x-.39+1.08*v,1.04,z+1.04*(u-.5)]),
   quad.map(([u,v])=>vine(u,v)),[0,1,0]);
- art.surface("throneCeiling","Catholicos throne, underside",(u,v)=>[x+(v-.5)*1.88,3.51,z+(u-.5)*1.88],[0,-1,0]);
- for(const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-  face("fresco",quad.map(([u,v])=>[x+nx*1.02+nz*2*(u-.5),3.53+.15*v,z+nz*1.02-nx*2*(u-.5)]),
-   quad.map(([u,v])=>frescoUV(Fresco.ornament,u,.025+.26*v)),[nx,0,nz]);
- }
+ art.surface("throneCeiling","Catholicos throne, Pantocrator and four gilded cherubs",
+  (u,v)=>[x+(.5-v)*1.36,3.51,z+(u-.5)*1.36],[0,-1,0]);
 }
 
 function memorialSlabs({box}) {
