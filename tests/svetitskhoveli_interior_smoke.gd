@@ -30,6 +30,31 @@ func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: 
 					_check(not wall.is_empty(), "Chapel x=%s has paint on wall %s at %s" % [x, direction, start])
 
 
+func _check_pillar_canopy(paintings: TriangleMesh) -> void:
+	var center := Vector3(4.65, 3.65, 8.4)
+	var ceiling := paintings.intersect_segment(center, center + Vector3.UP * 2.0)
+	_check(not ceiling.is_empty() and absf(ceiling.position.y - 5.443) < 0.01,
+		"Pantocrator faces down into the canopy")
+	for outward in [Vector3.BACK, Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT]:
+		var opening: Vector3 = center + outward * 1.19
+		# Stop beyond the canopy face and before the adjacent throne cornice.
+		_check(paintings.intersect_segment(center, center + outward * 1.5).is_empty(),
+			"Canopy arch stays open toward %s" % outward)
+		for side in [-1.0, 1.0]:
+			var across: Vector3 = Vector3.UP.cross(outward) * side
+			var post := opening + across * 1.19
+			_check(not paintings.intersect_segment(post + outward * 0.4, post).is_empty(),
+				"Saint on outer upright at %s" % post)
+			_check(not paintings.intersect_segment(opening, post).is_empty(),
+				"Prophet on inner upright at %s" % post)
+			var arch := opening + across * 0.65
+			_check(not paintings.intersect_segment(arch, arch + Vector3.UP * 1.7).is_empty(),
+				"Prophet follows the arch above %s" % arch)
+			var scene := post + Vector3.UP * 1.35
+			_check(not paintings.intersect_segment(scene + outward * 0.4, scene).is_empty(),
+				"Painted scene above post at %s" % post)
+
+
 func _check_psalms_atlas(part: MeshInstance3D) -> void:
 	var artwork := (part.material_override as StandardMaterial3D).albedo_texture
 	_check(artwork != null and artwork.resource_path.ends_with("psalms_and_pillar.webp")
@@ -175,6 +200,7 @@ func _run() -> void:
 		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "Sanctuary atlas includes both St Nicholas scenes")
 		var murals := cycle.mesh.generate_triangle_mesh()
 		var frescoes := fresco.mesh.generate_triangle_mesh()
+		_check_pillar_canopy(frescoes)
 		var history := room.get_node("Architecture/History") as MeshInstance3D
 		_check_psalms_atlas(history)
 		var history_mesh := history.mesh.generate_triangle_mesh()

@@ -439,7 +439,7 @@ function build(){
  }
  box("trim",shrineX,5.56,shrineZ,2.96,.21,2.96);
  box("stone",shrineX,5.72,shrineZ,3.05,.12,3.05);
- paintedCover({face,box,profile},shrineX,shrineZ,true);
+ paintedCover({face,box,profile,recordFresco},shrineX,shrineZ,true);
  // Keep the painted border on the canopy's cornice.
  for (const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
   const cx = shrineX + 1.484 * nx, cz = shrineZ + 1.484 * nz;

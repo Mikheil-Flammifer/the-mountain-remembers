@@ -15,7 +15,7 @@
     "sand": 72,
     "wax": 2920,
     "flame": 1095,
-    "fresco": 934,
+    "fresco": 1136,
     "drumglazing": 120,
     "beam": 6
   },
@@ -23,6 +23,10 @@
   "votive_trays": 3,
   "drum_daylight_shafts": 2,
   "figurative_registers": {
+    "canopy": "Pantocrator and four gilded cherubs above the Pillar",
+    "canopySaints": "Eight saints on the outer canopy uprights",
+    "prophets": "Eight prophets on the inner uprights and eight under the arches",
+    "canopyScenes": "Eight scenes above the canopy arches",
     "trinity": "North arch, western arm",
     "council": "North arch, western arm",
     "abraham": "North arch, western arm",
@@ -33,8 +37,6 @@
     "mariam": "Southwest pier, east face",
     "alexander": "Southwest pier, north face",
     "blessing": "Northwest crossing pier",
-    "canopy": "Ceiling of the Life-Giving Pillar",
-    "prophets": "Three distinct figures on the Pillar canopy",
     "psalmsEnding": "StElias, inner left wall, Second Coming"
   },
   "sanctuary": {
@@ -71,5 +73,5 @@
       "samaritan": "West wall, south of window"
     }
   },
-  "total_triangles": 39493
+  "total_triangles": 39695
 }

@@ -1,9 +1,9 @@
 // The 4 × 4 atlas contains the distinct paintings and furnishing ornament.
 export const Fresco = Object.freeze({
- mariam: 0, alexander: 1, psalmsEnding: 3,
+ mariam: 0, alexander: 1, canopySaints: 2, psalmsEnding: 3,
  canopy: 4, prophets: 5, ornament: 6, annunciation: 7,
  council: 8, abraham: 9, trinity: 10, teachers: 11,
- healing: 12, constantine: 13, blessing: 14,
+ healing: 12, constantine: 13, blessing: 14, canopyScenes: 15,
 });
 
 export function frescoUV(slot, u, v) {
@@ -121,18 +121,6 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
  figure("mariam", "Southwest pier, east face", 6, 3.157, 1.55, 1.23, 3.28, 0, -1);
  figure("alexander", "Southwest pier, north face", 5.157, 4, 1.55, 1.23, 3.28, -1, 0);
  figure("blessing", "Northwest crossing pier", -6, 4.843, 1.42, 1.23, 3.28, 0, 1);
- // One canopy Pantocrator. Distribute the three different figures from the
- // former triptych over three uprights, using each crop only once.
- const canopy = recordFresco("canopy", "Ceiling of the Life-Giving Pillar");
- painting((u, v) => frescoUV(canopy, u, v),
-  (u, v) => [4.65 + (u - .5) * 2.72, 5.443, 8.4 + (v - .5) * 2.72], [0, -1, 0]);
- const prophets = recordFresco("prophets", "Three distinct figures on the Pillar canopy");
- const figures = [[0, 1, -1.19], [-1, 0, -1.19], [0, -1, 1.19]];
- for (const [index, [nx, nz, offset]] of figures.entries()) {
-  const start = [0.011, .337, .662][index], end = [.325, .65, .990][index];
-  wallPanel((u, v) => frescoUV(prophets, start + (end - start) * u, .02 + .96 * v),
-   4.65 + nx * 1.387 + nz * offset, 8.4 + nz * 1.387 - nx * offset, .31, 3.04, 1.21, nx, nz);
- }
 
  for (const side of [-1, 1]) {
   const suffix = side < 0 ? "North" : "South";
@@ -225,24 +213,100 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
 }
 
 
+// Eight exterior saints, two rows of eight prophets and two rows of four scenes.
+// Use the measured borders between portraits and stay just inside the red rules.
+function canopyUV(slot, index, u, v) {
+ const edges = slot === Fresco.canopySaints ? [0,64,129,192,256,320,385,448,512]
+  : slot === Fresco.canopyScenes ? [0,128,256,384,512]
+  : index < 8 ? [0,67,131,194,256,319,383,447,512] : [0,66,130,194,257,321,384,448,512];
+ const col = index % (edges.length-1), row = Math.floor(index/(edges.length-1));
+ const height = slot === Fresco.canopySaints ? 512 : 256;
+ const px = edges[col]+1.5+(edges[col+1]-edges[col]-3)*u;
+ const py = height*row+2+(height-4)*(1-v);
+ return [(slot%4+px/512)/4,1-(Math.floor(slot/4)+py/512)/4];
+}
+
+function pillarArch(face, p, normal, side, half, r, spring, top) {
+ // Meet the adjacent arch at the same corner as the painted ceiling.
+ const back = r, front = half+.012;
+ const ornament = (u,v) => frescoUV(Fresco.ornament,u,.025+.263*v);
+ for (const sign of [-1,1]) {
+  const index = 2*side + (sign > 0 ? 1 : 0);
+  const inward = [-sign*normal[2],0,sign*normal[0]];
+  const across = u => sign > 0 ? u : 1-u;
+  const paint = (point, uv, direction) =>
+   face("fresco",QUAD.map(([u,v])=>point(u,v)),QUAD.map(([u,v])=>uv(u,v)),direction);
+  // The raised stone capital starts at the spring of the arch.
+  paint((u,v)=>p(sign*(r+(half-r)*u),2.98+(spring-2.98)*v),
+   (u,v)=>canopyUV(Fresco.canopySaints,index,across(u),v),normal);
+  paint((u,v)=>p(sign*r,2.98+(spring-2.98)*v,back+(front-back)*u),
+   (u,v)=>canopyUV(Fresco.prophets,index,across(u),v),inward);
+
+  // Measure each half from its foot to the crown. Keep the painted underside
+  // slightly inside the stone radius so it never shares a plane with the arch.
+  const arc = (i,d,rad=r-.006) => p(sign*rad*Math.cos(Math.PI*i/12),
+   spring+rad*Math.sin(Math.PI*i/12),d);
+  const rim = r+.059;
+  for (let i=0;i<6;i++) {
+   paint((u,v)=>arc(i+v,back+(front-back)*u),
+    (u,v)=>canopyUV(Fresco.prophets,8+index,across(u),(i+v)/6),[0,-1,0]);
+   paint((u,v)=>arc(i+u,front,r-.006+(rim-r+.006)*v),
+    (u,v)=>ornament((i+u)/6,v),normal);
+   // Close the back of the spandrel above the opening.
+   paint((u,v)=>p(sign*r*Math.cos(Math.PI*(i+u)/12),
+    top*v+(1-v)*(spring+(r-.006)*Math.sin(Math.PI*(i+u)/12)),back),
+    (u,v)=>frescoUV(Fresco.ornament,(i+u)/6,.355+.26*v),normal.map(n=>-n));
+  }
+  // Project the scene flat on the spandrel. Clip the lower corner to the
+  // arch instead of stretching the figures to follow the curve.
+  const edge = t => rim*Math.cos(Math.PI*t/12);
+  const height = t => spring+rim*Math.sin(Math.PI*t/12);
+  const width = half-edge(3), base = height(1);
+  paint((u,v)=>p(sign*(half+(edge(v)-half)*u),height(v)),ornament,normal);
+  for (let i=1;i<=3;i++) {
+   const offset = (u,v) => u*(half-edge(Math.min(i+v,3)));
+   const y = v => i===3 && v===1 ? top : height(i+v);
+   paint((u,v)=>p(sign*(half-offset(u,v)),y(v)),
+    (u,v)=>canopyUV(Fresco.canopyScenes,index,1-across(offset(u,v)/width),(y(v)-base)/(top-base)),normal);
+  }
+  for (let i=3;i<6;i++) {
+   paint((u,v)=>p(sign*edge(i+u),top*v+(1-v)*height(i+u)),
+    (u,v)=>ornament((i-3+u)/3,v),normal);
+  }
+ }
+}
+
 // The two neighboring baldachins share a square plan. Wrap the paint around
 // the reveals and fill the spandrels between the arch and the roof course.
-export function paintedCover({face,box,profile},x,z,tall) {
+export function paintedCover({face,box,profile,recordFresco},x,z,tall) {
  const [half,r,spring,top,depth,roof,overhang,rise] = tall
   ? [1.365,1.01,4.35,5.45,.35,5.78,1.57,1.17]
   : [.965,.68,2.73,3.52,.29,3.86,1.12,.69];
  const material = tall ? "dark" : "trim";
  box(material,x,roof+.045,z,2*overhang,.105,2*overhang);
- for (const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+ if (tall) {
+  const ceiling = recordFresco("canopy","Pantocrator and four gilded cherubs above the Pillar");
+  recordFresco("canopySaints","Eight saints on the outer canopy uprights");
+  recordFresco("prophets","Eight prophets on the inner uprights and eight under the arches");
+  recordFresco("canopyScenes","Eight scenes above the canopy arches");
+  face("fresco",QUAD.map(([u,v])=>[x+(2*u-1)*r,top-.007,z+(2*v-1)*r]),
+   QUAD.map(([u,v])=>frescoUV(ceiling,u,v)),[0,-1,0]);
+ }
+ // Preserve the roof mesh order. The painting pairs run west, north, east, south.
+ for (const [nx,nz,side] of [[1,0,3],[-1,0,1],[0,1,0],[0,-1,2]]) {
   const p = (u,y,d=half+.012) => [x+nx*d+nz*u,y,z+nz*d-nx*u];
   const normal = [nx,0,nz];
   face(material,[p(-overhang,roof+.096,overhang),p(overhang,roof+.096,overhang),
    [x,roof+rise,z]],null,normal);
+  if (tall) {
+   pillarArch(face,p,normal,side,half,r,spring,top);
+   continue;
+  }
   const ornament = (u,v) => frescoUV(Fresco.ornament,u,.025+.263*v);
   for (const sign of [-1,1]) {
    const edge = sign*half;
    const inside = sign*r;
-   const lower = tall ? 2.98 : 1.42;
+   const lower = 1.42;
    face("fresco",QUAD.map(([u,v])=>p(inside+(edge-inside)*u,lower+(spring-lower)*v)),
     QUAD.map(([u,v])=>ornament(v,u)),normal);
    face("fresco",[p(inside,spring),p(edge,spring),p(edge,top),p(inside,top)],
