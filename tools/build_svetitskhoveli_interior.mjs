@@ -8,7 +8,7 @@ import { sanctuaryArt, pillarCycle, furnishSanctuary } from "./svetitskhoveli_sa
 const WEST_DOOR_Z = 23.65;
 
 function build(){
- const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","conch","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
+ const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","conch","registers","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
  const frescoPlacements = {};
  function recordFresco(subject, place) {
   if (!Object.hasOwn(Fresco, subject) || subject === "ornament") throw Error("Unknown figure: " + subject);
@@ -322,43 +322,11 @@ function build(){
    face("conch",patch.map(p=>p[0]),patch.map(p=>p[1]),inward((a+b)/2));
   }
  }
- // The 8 x 5 grid in sanctuary_icons.webp is shared by the wall and the templon.
+ // The original icon sheet still supplies the templon and canopy trim.
  const iconUV = (slot, u, v) => [
   (slot % 8 + .012 + .976 * u) / 8,
   1 - (Math.floor(slot / 8) + .988 - .976 * v) / 5
  ];
- function apseFresco(slot, center, width, bottom, height) {
-  const point = ([u, v]) => {
-   const y = bottom + height * v;
-   const radius = y <= 12 ? ar : Math.sqrt(ar * ar - (y - 12) ** 2);
-   return ap(radius - .065, y, PI / 2 - center - (u - .5) * width);
-  };
-  const normal = inward(PI / 2 - center);
-  // Below the conch these paintings lie on an upright cylinder. Each
-  // vertical edge is straight, so a single span carries the same painting.
-  const rows = bottom + height <= 12 ? 1 : 12;
-  for (let row = 0; row < rows; row++) for (let col = 0; col < 6; col++) {
-   const u = col / 6, v = row / rows, du = 1 / 6, dv = 1 / rows;
-   const quad = [[u,v], [u+du,v], [u+du,v+dv], [u,v+dv]];
-   face("paint", quad.map(point), quad.map(([x,y]) => iconUV(slot,x,y)), normal);
-  }
- }
- // Each half runs from the apse window outward, with six Apostles on that side.
- const leftRegister = [0, 2, 3, 4, 5, 6, 7];
- const rightRegister = [1, 8, 9, 10, 11, 12, 13];
- for (const [side, register] of [[-1,leftRegister], [1,rightRegister]]) {
-  register.forEach((slot, index) => {
-   apseFresco(slot, side * (.221 + index * .195), .196, 3.91, 3.41);
-  });
- }
- // The archangels face each other across the bema below the two painted vault panels.
- apseFresco(37, 0, 2.88, 3.66, .20);
- for (const side of [-1,1]) {
-  const slot = side < 0 ? 14 : 15;
-  const corners = [[0,0],[1,0],[1,1],[0,1]];
-  face("paint", corners.map(([u,v])=>[side*5.74,3.88+4.25*v,-16.02+side*(u-.5)*2.66]),
-   corners.map(([u,v])=>iconUV(slot,u,v)),[-side,0,0]);
- }
 
  function flatIcon(slot, x, y, z, width, height) {
   const quad = [[0,0], [1,0], [1,1], [0,1]];
@@ -480,7 +448,8 @@ function build(){
    quad.map(([u,v]) => iconUV(37,u,v)), [nx,0,nz]);
  }
  periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco});
- const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art,recordFresco},az,ar);
+ const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art,recordFresco},az,ar,
+  {windowHalf,windowBottom,windowSpring,paintingBase});
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.
  for (let i = 0; i < 3; i++) {
   const angle = i * PI / 3;
@@ -499,6 +468,7 @@ function makeScene(b,dir){
  // TSCN writes the three rows before the translation.
  const transform = array => `Transform3D(${numbers([0,3,6,1,4,7,2,5,8,9,10,11].map(i => array[i]))})`;
  const mats = {
+  registers:'specular_mode = 2\nalbedo_texture = ExtResource("registers")\ntexture_repeat = false',
   conch:'specular_mode = 2\nalbedo_texture = ExtResource("christ")\ntexture_repeat = false',
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
   gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
@@ -520,7 +490,7 @@ function makeScene(b,dir){
   ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .72, 8.0],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 17} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 18} format=3]
 
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
@@ -536,6 +506,7 @@ ${ext}
 [ext_resource type="Shader" path="res://${dir}/drum_daylight.gdshader" id="daylight_shader"]
 [ext_resource type="Texture2D" path="res://${dir}/apse_and_pillar.jpg" id="history"]
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_christ.webp" id="christ"]
+[ext_resource type="Texture2D" path="res://${dir}/sanctuary_registers.webp" id="registers"]
 [ext_resource type="ArrayMesh" path="res://${dir}/beam.obj" id="mesh_beam"]
 
 ${[

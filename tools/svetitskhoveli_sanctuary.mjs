@@ -9,8 +9,16 @@ const cycle = [
  "nicholas", "elias", "angelsNorth", "angelsSouth",
  "crucifixion", "resurrection", "ascensionOfPillar", "mirian",
  "royalPrayer", "fieryPillar", "ancientOfDays", "nino",
- "sailors", "innocents", "psalms", "armazi", "ninoHealing", "clergy", "consecration", "sudji"
+ "sailors", "innocents", "psalms", "armazi", "ninoHealing", "clergy", "consecration", "sudji",
+ "johnAndApostles", "virginAndApostles", "archangelNorth", "archangelSouth"
 ];
+
+// Pixel bounds in sanctuary_registers.webp, measured from the upper left.
+const registers = {
+ johnAndApostles:[4,4,1532,507], virginAndApostles:[4,516,1532,1020],
+ angelsNorth:[4,1028,768,1261], angelsSouth:[768,1028,1532,1261],
+ archangelNorth:[4,1268,764,2044], archangelSouth:[772,1268,1532,2044]
+};
 
 // The old conch in the first strip is retired. Keep the other seven paintings inset.
 const history = {
@@ -26,6 +34,10 @@ export function sanctuaryArt(face) {
   if (slot < 0 || Object.hasOwn(subjects, name)) throw Error("Invalid sanctuary fresco: " + name);
   subjects[name] = location;
   if (name === "enthroned") return (u,v) => [u,v];
+  if (Object.hasOwn(registers,name)) {
+   const [left,top,right,bottom] = registers[name];
+   return (u,v) => [(left+(right-left)*u)/1536,1-(bottom-(bottom-top)*v)/2048];
+  }
   if (Object.hasOwn(history,name)) {
    const [x,y,right,bottom] = history[name];
    return (u,v) => [(x+(right-x)*u)/1024,1-(bottom-(bottom-y)*v)/1536];
@@ -43,9 +55,10 @@ export function sanctuaryArt(face) {
  }
  function surface(name, location, point, normal, cols = 1, rows = 1) {
   const uv = register(name, location);
+  const material = Object.hasOwn(registers,name) ? "registers" : Object.hasOwn(history,name) ? "history" : "mural";
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
    const patch = quad.map(([x,y]) => [(i+x)/cols,(j+y)/rows]);
-   face(Object.hasOwn(history,name) ? "history" : "mural", patch.map(([u,v]) => point(u,v)), patch.map(([u,v]) => uv(u,v)), normal);
+   face(material, patch.map(([u,v]) => point(u,v)), patch.map(([u,v]) => uv(u,v)), normal);
   }
  }
  function report() {
@@ -313,17 +326,78 @@ function memorialSlabs({box}) {
  return slabs.length;
 }
 
-export function furnishSanctuary(ctx, az, radius) {
+function sanctuaryRegisters({face,art}, az, radius, {windowHalf,windowBottom,windowSpring,paintingBase}) {
+ // Looking east, John stands to the left of the opening and the Virgin to the right.
+ // Each row continues around the corner between figures four and five.
+ const r = radius-.032, jamb = windowHalf+.029, turn = Math.asin(5.72/r);
+ const base = 3.71, front = -14.02, wall = 5.29;
+ const arc = (s,t) => [s*r*Math.sin(t),az-r*Math.cos(t)];
+ // Sample the vine border under the northern apostles and bare plaster
+ // beside the archangel's wing for the narrow edges of the wall.
+ const band = (u,v) => [(12+u*1508)/1536,1-(505-v*22)/2048];
+ const plaster = (u,v) => [(10+26*u)/1536,1-(1810-510*v)/2048];
+ function strip(a,b,low,high,uv,normal) {
+  const points = [a,b,b,a].map(([x,z],i)=>[x,i<2?low:high,z]);
+  face("registers",points,quad.map(([u,v])=>uv(u,v)),normal);
+ }
+ for (const s of [-1,1]) {
+  const north = s<0, normal = [-s,0,0];
+  const row = north ? art.register("johnAndApostles","North of apse window and north return")
+                    : art.register("virginAndApostles","South of apse window and south return");
+  const corner = north ? 1-640/1536 : 888/1536;
+  function span(a,b,from,to) {
+   strip(a,b,base,paintingBase,(u,v)=>{
+    const t = from+u*(to-from);
+    return row(north ? 1-t : t,v);
+   },[-s,0,1]);
+  }
+  for (let i=0;i<24;i++) {
+   const a=i/24,b=(i+1)/24;
+   span(arc(s,jamb+(turn-jamb)*a),arc(s,jamb+(turn-jamb)*b),corner*a,corner*b);
+  }
+  // The short splay clears the projecting stone rib without cutting through a halo.
+  const shoulder = [s*wall,az], end = [s*wall,front];
+  const split = corner+(1-corner)/3;
+  span(arc(s,turn),shoulder,corner,split);
+  span(shoulder,end,split,1);
+  art.surface(north?"archangelNorth":"archangelSouth","Bema wall above the apostles",(u,v)=>
+   [s*wall,paintingBase+(12-paintingBase)*v,az+(front-az)*(north?1-u:u)],normal);
+  // Carry the ornament around the exposed ends of the painted returns.
+  strip(end,[s*5.76,front],base,12,(u,v)=>band(.26*v,u),[0,0,1]);
+  strip([s*5.76,front],[s*6.18,front],8.3,12,plaster,[0,0,1]);
+  strip(shoulder,[s*radius,az],paintingBase,12,plaster,[0,0,-1]);
+  for (const y of [base,12]) {
+   const outer = y===base ? 5.76 : 6.18;
+   face("registers",quad.map(([u,v])=>[s*(wall+(outer-wall)*v),y,az+(front-az)*u]),
+    quad.map(([u,v])=>plaster(v,u)),[0,y===base?-1:1,0]);
+  }
+  const [x,z] = arc(s,turn);
+  face("registers",[[x,base,z],[s*wall,base,az],[s*5.76,base,az]],
+   [plaster(0,0),plaster(0,1),plaster(1,1)],[0,-1,0]);
+  // A narrow vine border follows the two jambs, leaving the window unobstructed.
+  strip(arc(s,windowHalf),arc(s,jamb),windowBottom,windowSpring,(u,v)=>band(v*.24,u),[0,0,1]);
+  // The angels share a continuous grey field, with their heads toward the nave.
+  art.surface(north?"angelsNorth":"angelsSouth","Bema vault",(u,v)=>{
+   const t = (north?u:1+u)*PI/2;
+   return [-5.996*Math.cos(t),12+5.996*Math.sin(t),-17.40+3.02*v];
+  },[0,-1,0],24);
+ }
+ for (let i=0;i<16;i++) {
+  const points=quad.map(([u,v])=>{
+   const t=PI*(i+u)/16, [x,z]=arc(1,(windowHalf+.029*v)*Math.cos(t));
+   return [x,windowSpring+(.68+.17*v)*Math.sin(t),z];
+  });
+  face("registers",points,quad.map(([u,v])=>band((i+u)/64,v)),[0,0,1]);
+ }
+}
+
+export function furnishSanctuary(ctx, az, radius, opening) {
  const {art,box,arch,panel} = ctx;
+ sanctuaryRegisters(ctx,az,radius,opening);
  for(const s of [-1,1]){
   box("stone",s*6.1,4.15,-19.25,.68,8.3,10.5,s<0?"NorthBema":"SouthBema");
   box("trim",s*5.72,3.58,-16.03,.16,.22,4.06);
   chapel(ctx,s);
-  // Each half of the bema vault bears two angels turning toward the axis.
-  art.surface(s<0?"angelsNorth":"angelsSouth","Bema vault",(u,v)=>{
-   const t = (s<0 ? .17 : .51)*PI+u*PI*.32;
-   return [-5.996*Math.cos(t),12+5.996*Math.sin(t),-17.36+3.59*v];
-  },[0,-1,0],16);
  }
  const seats = episcopalSeats(ctx,az,radius);
  altarFront(ctx,0,-18.86,2.14,1.48);

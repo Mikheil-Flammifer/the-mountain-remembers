@@ -6,11 +6,12 @@
     "floor": 1442,
     "dark": 5497,
     "gold": 4084,
-    "paint": 230,
+    "paint": 46,
     "window": 332,
-    "mural": 1062,
+    "mural": 998,
     "history": 18,
     "conch": 1200,
+    "registers": 262,
     "sand": 72,
     "wax": 2920,
     "flame": 1095,
@@ -55,16 +56,20 @@
       "clergy": "Pillar, east",
       "consecration": "Pillar, east",
       "ancientOfDays": "Pillar, north",
+      "johnAndApostles": "North of apse window and north return",
+      "archangelNorth": "Bema wall above the apostles",
+      "angelsNorth": "Bema vault",
+      "virginAndApostles": "South of apse window and south return",
+      "archangelSouth": "Bema wall above the apostles",
+      "angelsSouth": "Bema vault",
       "innocents": "StNicholas, inner right wall",
       "sailors": "StNicholas, outer left wall",
       "nicholas": "StNicholas full curved apse",
-      "angelsNorth": "Bema vault",
       "psalms": "South wall by the sanctuary, Psalms 148–150",
       "elias": "StElias full curved apse",
-      "angelsSouth": "Bema vault",
       "throneCeiling": "Catholicos throne, underside",
       "samaritan": "West wall, south of window"
     }
   },
-  "total_triangles": 39479
+  "total_triangles": 39493
 }

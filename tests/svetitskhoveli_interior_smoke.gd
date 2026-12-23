@@ -30,6 +30,40 @@ func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: 
 					_check(not wall.is_empty(), "Chapel x=%s has paint on wall %s at %s" % [x, direction, start])
 
 
+func _check_sanctuary_registers(part: MeshInstance3D) -> void:
+	var texture := (part.material_override as StandardMaterial3D).albedo_texture
+	_check(texture != null and texture.resource_path.ends_with("sanctuary_registers.webp")
+		and texture.get_size() == Vector2(1536, 2048), "Apse and bema share the painted registers")
+	var paintings := part.mesh.generate_triangle_mesh()
+	var arrays := part.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var center := Vector3(0, 5.5, -18)
+	_check(paintings.intersect_segment(center, center + Vector3.FORWARD * 7).is_empty(),
+		"The central window stays open")
+	for side in [-1.0, 1.0]:
+		# In the atlas John ends the first row and Mary starts the second.
+		var edge := Vector3(side * 0.85, 7.33, -23.91)
+		var expected_uv := Vector2(1, 0) if side < 0 else Vector2(0, 0.25)
+		var aligned := false
+		for i in vertices.size():
+			if vertices[i].distance_to(edge) < 0.03 and uvs[i].distance_to(expected_uv) < 0.01:
+				aligned = true
+				break
+		_check(aligned, "John flanks the window on the left and Mary on the right, side %s" % side)
+		for angle in [0.24, 0.61, 1.05]:
+			var direction := Vector3(side * sin(angle), 0, -cos(angle))
+			_check(not paintings.intersect_segment(center, center + direction * 6.1).is_empty(),
+				"Lower painting follows the apse at %s" % direction)
+		for height in [5.5, 9.5]:
+			var start := Vector3(0, height, -16)
+			_check(not paintings.intersect_segment(start, start + Vector3.RIGHT * side * 6).is_empty(),
+				"Apostles and archangels cover the bema wall at %s, %s" % [side, height])
+		var vault := Vector3(side * 2.5, 12, -16)
+		_check(not paintings.intersect_segment(vault, vault + Vector3.UP * 6).is_empty(),
+			"Angel pairs follow the vault on side %s" % side)
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -93,7 +127,8 @@ func _run() -> void:
 		_check(false, "Interior was instanced")
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
-		_check(room.get_node("Architecture").get_child_count() == 15, "Fifteen interior material meshes")
+		_check(room.get_node("Architecture").get_child_count() == 16, "Sixteen interior material meshes")
+		_check_sanctuary_registers(room.get_node("Architecture/Registers") as MeshInstance3D)
 		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
 		var atlas := (fresco.material_override as StandardMaterial3D).albedo_texture
 		_check(atlas != null and atlas.resource_path.ends_with("period_frescoes.webp"),
