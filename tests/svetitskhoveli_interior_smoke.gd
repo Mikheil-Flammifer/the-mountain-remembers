@@ -300,6 +300,10 @@ func _run() -> void:
 	_check(not _portal.call("is_inside_cathedral"), "E away from the door does not enter")
 	_check(not FileAccess.file_exists(_dir.path_join("journal.json")), "An unsuccessful interaction does not save a checkpoint")
 	var exterior := _portal.get_parent() as Node3D
+	var hidden_prop := Node3D.new()
+	hidden_prop.hide()
+	_scene.add_child(hidden_prop)
+	var outdoor_range := camera.far
 	var old_approach := exterior.to_global(Vector3(7.1, 0.08, 14.45))
 	var old_inward := -exterior.global_basis.z
 	_actor.call("place_at", old_approach, atan2(-old_inward.x, -old_inward.z))
@@ -325,6 +329,8 @@ func _run() -> void:
 	await _tap(KEY_E)
 	await _wait_for_entry()
 	_check(_portal.call("is_inside_cathedral"), "Physical E loads the cathedral interior")
+	_check(not exterior.is_visible_in_tree() and _actor.is_visible_in_tree(), "Only the outdoor scene is hidden")
+	_check(camera.far == outdoor_range, "Entry preserves camera depth precision")
 	_check(credits_panel.visible, "Credits resume after the cathedral transition")
 	await _tap(KEY_F9)
 	var room := _scene.get_node_or_null("SvetitskhoveliInterior") as Node3D
@@ -332,6 +338,7 @@ func _run() -> void:
 		_check(false, "Interior was instanced")
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
+		_check(room.is_visible_in_tree(), "The room stays visible independently of the exterior")
 		_check(room.get_node("Architecture").get_child_count() == 20, "Twenty interior material meshes")
 		_check_furnishings(room)
 		_check_sanctuary_registers(room.get_node("Architecture/Registers") as MeshInstance3D)
@@ -501,6 +508,7 @@ func _run() -> void:
 		await _tilt_camera(-3000)
 		_check(is_zero_approx(camera.rotation.x) and -camera.global_basis.z.y < 0.6, "Outdoor pitch limit restored")
 		_check(camera.environment == old_env and sun.visible == old_sun, "Original lighting restored")
+		_check(exterior.is_visible_in_tree() and not hidden_prop.visible, "Exit restores prior outdoor visibility")
 		_check(_actor.is_on_floor() and _actor.global_position.distance_to(approach) < 0.3, "Return is grounded inside the west porch")
 		_check((-_rig.global_basis.z).dot(-direction.normalized()) > 0.90, "Return faces out through the west arch")
 		_actor.call("place_at", approach, atan2(-direction.x, -direction.z))
@@ -508,6 +516,7 @@ func _run() -> void:
 		await _tap(KEY_E)
 		await _ticks(18)
 		_check(_portal.call("is_inside_cathedral"), "Door can be reused")
+		_check(not exterior.is_visible_in_tree(), "Re-entry hides the exterior again")
 		await _tilt_camera(-3000)
 		var cache := root.get_node("SceneLoader/ResourceCache") as Timer
 		cache.wait_time = 0.15
@@ -515,6 +524,7 @@ func _run() -> void:
 		await _ticks(18)
 		_check(not _portal.call("is_inside_cathedral") and _actor.global_position.distance_to(spawn) < 0.3, "R restores original spawn and unloads room")
 		_check(camera.environment == old_env and sun.visible == old_sun, "Reset restores outdoor lighting")
+		_check(exterior.is_visible_in_tree() and not hidden_prop.visible, "Reset restores prior outdoor visibility")
 		_check(is_zero_approx(camera.rotation.x) and not _rig.get("overhead_view_enabled"), "Reset clears overhead view")
 		_check(not ResourceLoader.has_cached(INTERIOR_PATH), "The unused interior expires after the player returns to spawn")
 		_actor.call("place_at", approach, atan2(-direction.x, -direction.z))

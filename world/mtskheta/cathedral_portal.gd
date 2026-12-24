@@ -20,9 +20,8 @@ var _scene: Node
 var _player: CharacterBody3D
 var _rig: Node3D
 var _camera: Camera3D
-var _sun: DirectionalLight3D
 var _old_environment: Environment
-var _old_sun_visible := true
+var _hidden_outdoors: Array[Node3D] = []
 var _interior: Node3D
 var _interior_request: SceneLoading.SceneRequest
 var _player_near_door := false
@@ -48,7 +47,6 @@ func _resolve() -> void:
 	_rig = _player.get_node("CameraRig") as Node3D
 	_camera = _rig.get_node("Pitch/SpringArm3D/Camera3D") as Camera3D
 	var interaction := _player.get_node("InteractionComponent") as Node3D
-	_sun = _scene.get_node_or_null("Sun") as DirectionalLight3D
 	interaction.connect("interacted", _on_interacted)
 	_player.connect("returned_to_spawn", _on_returned_to_spawn)
 	_settings = get_node_or_null("/root/GameSettings")
@@ -152,15 +150,18 @@ func _enter() -> void:
 	_interior = interior_asset.instantiate() as Node3D
 	_refresh_reflections()
 	_interior.position = INTERIOR_OFFSET
+	# The valley camera can see across the room offset. Hide outdoor roots
+	# (including the sun and generated batches) before attaching the room.
+	# Keep the player rig, UI and already-hidden scenery in their current state.
+	for child in _scene.get_children():
+		if child is Node3D and child != _player and child.visible:
+			_hidden_outdoors.append(child)
+			child.hide()
 	_scene.add_child(_interior)
 	_old_environment = _camera.environment
 	_rig.set("overhead_view_enabled", true)
 	_camera.environment = RegionLighting.with_indirect_light(InteriorEnvironment)
-	if is_instance_valid(_sun):
-		_old_sun_visible = _sun.visible
-		_sun.hide()
 	entrance.enabled = false
-	entrance_sign.hide()
 	var arrival := _interior.get_node("Arrival") as Marker3D
 	var inward := -arrival.global_basis.z
 	_player.call("place_at", arrival.global_position, atan2(-inward.x, -inward.z))
@@ -188,10 +189,11 @@ func _remove_interior() -> void:
 		return
 	_camera.environment = _old_environment
 	_rig.set("overhead_view_enabled", false)
-	if is_instance_valid(_sun):
-		_sun.visible = _old_sun_visible
+	for child in _hidden_outdoors:
+		if is_instance_valid(child):
+			child.show()
+	_hidden_outdoors.clear()
 	entrance.enabled = true
-	entrance_sign.show()
 	_interior.queue_free()
 	_interior = null
 	_release_unused_request()
