@@ -84,7 +84,49 @@ function jerusalemChapel({box,face,profile,cylinder}) {
  cylinder("trim",x,6.99,z,.113,.076,.14,10);
 }
 
-export function periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco}) {
+// Follow the flat shaft and the two octagonal ribs on each pier. Keep
+// the image projected straight across, including over the angled faces.
+function pierPainting(face, material, uv, x, z, nx, nz, width, bottom, height) {
+ const corner = .31/Math.SQRT2;
+ const flat = .52-corner, peak = .52+.31;
+ const edge = peak-(width/2-.52)*(.31-corner)/corner;
+ const profile = [[-width/2,edge],[-.52,peak],[-flat,.74],[flat,.74],[.52,peak],[width/2,edge]];
+ for (let i=0;i<profile.length-1;i++) {
+  const points = QUAD.map(([u,v])=>{
+   const [s,d] = profile[i+u];
+   return [x+nz*s+nx*(d+.012),bottom+height*v,z-nx*s+nz*(d+.012)];
+  });
+  face(material,points,QUAD.map(([u,v])=>uv(.5+profile[i+u][0]/width,v)),[nx,0,nz]);
+ }
+}
+
+function northArch(face, art) {
+ // Opposite the Pillar, the two inner faces look across the open bay.
+ pierPainting(face,"mural",art.register("christopher","Western north pier, east face"),
+  -6,14,0,-1,1.35,1.23,4.05);
+ pierPainting(face,"mural",art.register("femaleMartyr","Northwest crossing pier, west face"),
+  -6,4,0,1,1.35,1.23,4.05);
+ for (const [king,z] of [["solomon",14],["david",4]]) {
+  pierPainting(face,"mural",art.register(king,"North arch, facing the nave"),
+   -6,z,1,0,1.33,6.93,3.99);
+ }
+
+ // Two roundels per facet across the crown. Interpolate along the chord
+ // to keep the shared edges flush with the sixteen-sided stone archivolt.
+ const martyrs = art.register("martyrs","Sixteen martyr medallions on the north arch");
+ for (let i=0;i<16;i++) {
+  const segment = 4+Math.floor(i/2);
+  const a=segment*Math.PI/16, b=a+Math.PI/16;
+  const corners = QUAD.map(([u,v])=>{
+   const t=(i%2+u)/2, r=5.015+.52*v;
+   return [-5.523,6.9+r*((1-t)*Math.sin(a)+t*Math.sin(b)),9+r*((1-t)*Math.cos(a)+t*Math.cos(b))];
+  });
+  face("mural",corners,QUAD.map(([u,v])=>martyrs((i%4+.015+.97*u)/4,
+   (3-Math.floor(i/4)+.015+.97*v)/4)),[1,0,0]);
+ }
+}
+
+export function periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco, art}) {
  const painting = (texture, point, normal) =>
   face("fresco", QUAD.map(([u, v]) => point(u, v)), QUAD.map(([u, v]) => texture(u, v)), normal);
  const wallPanel = (texture, x, z, width, bottom, height, nx, nz) =>
@@ -93,35 +135,36 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
  const ornamentPanel = ([low, high], ...surface) =>
   wallPanel((u, v) => frescoUV(Fresco.ornament, u, low + (high - low) * v), ...surface);
  const vine = [.025, .294], stars = [.355, .626];
- const figure = (subject, location, ...surface) => {
-  const slot = recordFresco(subject, location);
-  wallPanel((u, v) => frescoUV(slot, u, v), ...surface);
- };
 
  // The north wall of this bay springs into a barrel vault at 12 m.
  // Follow its curve just above the arch, clear of the window and stone ribs.
  function northRegister(name,center,width,start,end) {
-  const tile = recordFresco(name,"North arch, western arm");
+  const location = "North arch, western arm";
+  const mural = name==="unsleepingEye";
+  const uv = mural ? art.register(name,location) : frescoUV.bind(null,recordFresco(name,location));
   for (let i=0; i<6; i++) {
    const corners = QUAD.map(([u,v]) => [u,(i+v)/6]);
    const points = corners.map(([u,v]) => {
     const a = start+(end-start)*v;
     return [-6.035*Math.cos(a),12+6.035*Math.sin(a),center+width*(.5-u)];
    });
-   face("fresco",points,corners.map(([u,v])=>frescoUV(tile,u,v)),[1,-1,0]);
+   face(mural?"mural":"fresco",points,corners.map(([u,v])=>uv(u,v)),[1,-1,0]);
   }
  }
  const main = ["trinity","council","abraham","annunciation"];
- const left = ["constantine","healing","teachers"];
  main.forEach((name,i)=>northRegister(name,7.60,3.04,.165+i*.30,.462+i*.30));
- left.forEach((name,i)=>northRegister(name,10.72,3.16,.165+i*.40,.562+i*.40));
+ const left = ["constantine","unsleepingEye","healing","teachers"];
+ left.forEach((name,i)=>northRegister(name,10.72,3.16,.165+i*.30,.462+i*.30));
+ northArch(face,art);
 
  // Mariam is on the east face and Alexander on the north face of the
  // southwestern pier. The unnamed young ruler belongs to the opposite pier.
  recordFresco("mariam", "Southwest pier, east face, Queen Mariam and Otia");
  wallPanel((u,v)=>[(2+252*u)/2048,1-(510-508*v)/2048],6,3.157,1.4,1.55,2.15,0,-1);
- figure("alexander", "Southwest pier, north face", 5.157, 4, 1.55, 1.23, 3.28, -1, 0);
- figure("blessing", "Northwest crossing pier", -6, 4.843, 1.42, 1.23, 3.28, 0, 1);
+ const alexander = recordFresco("alexander","Southwest pier, north face");
+ wallPanel((u,v)=>frescoUV(alexander,u,v),5.157,4,1.55,1.23,3.28,-1,0);
+ const blessing = recordFresco("blessing","Northwest crossing pier, east face");
+ pierPainting(face,"fresco",(u,v)=>frescoUV(blessing,u,v),-6,4,0,-1,1.42,1.23,3.28);
 
  for (const side of [-1, 1]) {
   const suffix = side < 0 ? "North" : "South";

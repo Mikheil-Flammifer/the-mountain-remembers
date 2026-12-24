@@ -203,7 +203,12 @@ function build(){
  vault(0,-18,-8,12,6,32);vault(0,4,23.6,12,6,36);
  for(const x of [-6,6]){
   arch("stone",x,-2,12,6,.7,.84,"z",24);arch("trim",x+(x<0?.48:-.48),-2,12,6,.23,.15,"z",16);
-  for(const [z,r] of [[9,5],[18.8,4.4],[-13,4.4]]){arch("stone",x,z,6.9,r,.55,.64,"z",16);arch("trim",x+(x<0?.4:-.4),z,6.9,r,.16,.13,"z",12)}
+  for(const [z,r] of [[9,5],[18.8,4.4],[-13,4.4]]){
+   arch("stone",x,z,6.9,r,.55,.64,"z",16);
+   // Give the painted north archivolt a continuous stone backing.
+   const painted = x<0 && z===9;
+   arch("trim",x+(x<0 ? .4 : -.4),z,6.9,r,painted ? .55 : .16,.13,"z",painted ? 16 : 12);
+  }
  }
  for(const s of [-1,1]){
   for(let i=0;i<20;i++){const a=i*PI/20,b=(i+1)*PI/20,P=(x,t)=>[x,12+6*Math.sin(t),-2+6*Math.cos(t)];face("stone",[P(s*6,a),P(s*11.83,a),P(s*11.83,b),P(s*6,b)],null,[0,-Math.sin((a+b)/2),-Math.cos((a+b)/2)])}
@@ -459,7 +464,7 @@ function build(){
   face("paint", quad.map(([u,v]) => [cx + nz * 2.94 * (u-.5), 5.46 + v * .20, cz - nx * 2.94 * (u-.5)]),
    quad.map(([u,v]) => iconUV(37,u,v)), [nx,0,nz]);
  }
- periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco});
+ periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco, art});
  const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art,recordFresco},az,ar,
   {windowHalf,windowBottom,windowSpring,paintingBase});
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.

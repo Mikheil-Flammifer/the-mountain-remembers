@@ -14,7 +14,10 @@ const cycle = {
  ancientOfDays:smallPainting(0,.5), pantocrator:smallPainting(1),
  samaritan:smallPainting(2), throneCeiling:smallPainting(3),
  nicholas:[4,318,623,1250], elias:[631,318,1250,1250],
- sailors:[1259.02,5.016,2252.98,621.984], innocents:[1259.02,632.016,2252.98,1248.984]
+ christopher:[1256,2,1554,934], femaleMartyr:[1558,2,1856,934],
+ unsleepingEye:[1256,938,1856,1252],
+ solomon:[1860,2,2056,652], david:[2060,2,2256,652],
+ martyrs:[1858,654,2258,1254]
 };
 
 // Pixel bounds in sanctuary_registers.webp, measured from the upper left.
@@ -145,12 +148,11 @@ const chapelBase = .64, chapelCornice = 6.725;
 const vine = (u,v) => frescoUV(Fresco.ornament,u,.025+.26*v);
 const stars = (u,v) => frescoUV(Fresco.ornament,u,.355+.268*v);
 
-// Looking east, the left wall of St Elias and right wall of St Nicholas
-// are the short returns of the bema. End the paint at the opening to the nave.
-function chapelWalls({face, art, recordFresco}, side, apseZ) {
+// Only St Elias has painted side walls. Leave the limestone in St Nicholas exposed.
+function eliasWalls({face, art, recordFresco}, apseZ) {
  for (const inner of [true,false]) {
-  const nx = inner ? side : -side;
-  const x = side * (inner ? 6.44 : 11.825) + nx*.012;
+  const nx = inner ? 1 : -1;
+  const x = (inner ? 6.44 : 11.825) + nx*.012;
   const end = inner ? -14 : -12.045;
   const width = end-apseZ, height = chapelCornice-chapelBase;
   const center = (end+apseZ)/2;
@@ -160,11 +162,7 @@ function chapelWalls({face, art, recordFresco}, side, apseZ) {
    ]),quad.map(([u,v]) => uv(u,v)),[nx,0,0]);
   }
   const half = width/2;
-  if (side < 0) {
-   const subject = inner ? "innocents" : "sailors";
-   const uv = art.register(subject, inner ? "StNicholas, inner right wall" : "StNicholas, outer left wall");
-   field("mural",uv,-half,half,chapelBase,chapelCornice);
-  } else if (inner) {
+  if (inner) {
    const slot = recordFresco("psalmsEnding","StElias, inner left wall, Second Coming");
    field("fresco",(u,v)=>frescoUV(slot,u,v),-half,half,chapelBase,chapelCornice);
   } else {
@@ -204,7 +202,7 @@ function chapel(ctx, side) {
  function point(t,h,r=radius) {
   return [x+r*Math.cos(h)*Math.cos(t),spring+r*Math.sin(h),z-r*Math.cos(h)*Math.sin(t)];
  }
- chapelWalls(ctx,side,z);
+ if (!north) eliasWalls(ctx,z);
  const patron = art.register(north?"nicholas":"elias",name+" full curved apse");
  // Project across the chapel diameter. This keeps the halos round from the
  // approach and brings Elijah's raven clear of the column at the left edge.

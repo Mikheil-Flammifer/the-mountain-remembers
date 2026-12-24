@@ -54,7 +54,7 @@ func _check_chapel_portraits(mesh: Mesh) -> void:
 		_check(anchors.size() == 34, "Both edges of all sixteen chapel sections at x=%s" % x)
 
 
-func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: TriangleMesh) -> void:
+func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: TriangleMesh, stone: TriangleMesh) -> void:
 	for side in [-1.0, 1.0]:
 		var x: float = side * 9.06
 		for y in [0.86, 3.5, 6.54]:
@@ -67,9 +67,51 @@ func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: 
 			for z in [-21.32, -17.1, -14.45]:
 				var start := Vector3(x, y, z)
 				for direction in [-1.0, 1.0]:
-					var sides := murals if side < 0 else (history if direction > 0 else frescoes)
-					var wall := sides.intersect_segment(start, start + Vector3.RIGHT * direction * 3)
-					_check(not wall.is_empty(), "Chapel x=%s has paint on wall %s at %s" % [x, direction, start])
+					var end: Vector3 = start + Vector3.RIGHT * direction * 3
+					if side < 0:
+						_check(not stone.intersect_segment(start, end).is_empty(),
+							"St Nicholas has a stone wall at %s" % end)
+						for layer in [murals, frescoes, history]:
+							_check(layer.intersect_segment(start, end).is_empty(),
+								"St Nicholas has no side painting at %s" % end)
+					else:
+						var layer := history if direction > 0 else frescoes
+						_check(not layer.intersect_segment(start, end).is_empty(),
+							"St Elias retains its side painting at %s" % end)
+
+
+func _check_north_arch(mesh: Mesh) -> void:
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var tiles := {}
+	var figures := {}
+	for i in vertices.size():
+		var point := vertices[i]
+		var pixel := uvs[i] * Vector2(2258, 1254)
+		if pixel.x < 1254:
+			continue
+		if pixel.x > 1858 and pixel.y > 654:
+			var tile := Vector2i((pixel - Vector2(1858, 654)) / Vector2(100, 150))
+			tiles[tile] = true
+			var radius := Vector2(point.z - 9.0, point.y - 6.9).length()
+			_check(absf(point.x + 5.523) < .01 and radius > 4.98 and radius < 5.55,
+				"Martyr roundel stays on the arch at %s" % point)
+		elif pixel.x > 1858:
+			var west := pixel.x < 2058
+			figures["Solomon" if west else "David"] = true
+			_check(absf(point.z - (14.0 if west else 4.0)) < .68 and point.x > -5.26,
+				"Prophet king faces the nave at %s" % point)
+		elif pixel.y > 936:
+			figures["Unsleeping Eye"] = true
+			_check(point.y > 14.6 and point.y < 16.3 and point.z > 9.1,
+				"Unsleeping Eye between Constantine and the Healing")
+		else:
+			var west := pixel.x < 1556
+			figures["Christopher" if west else "female martyr"] = true
+			_check(absf(point.z - (13.2 if west else 4.8)) < .06 and point.y < 5.3,
+				"Painted saint faces across the bay at %s" % point)
+	_check(tiles.size() == 16 and figures.size() == 5, "North arch paintings and sixteen distinct roundels")
 
 
 func _check_pillar_canopy(paintings: TriangleMesh) -> void:
@@ -265,7 +307,8 @@ func _run() -> void:
 		var cycle := room.get_node("Architecture/Mural") as MeshInstance3D
 		var paintings := (cycle.material_override as StandardMaterial3D).albedo_texture
 		_check(paintings != null and paintings.resource_path.ends_with("sanctuary_cycle.webp"), "Dome and sanctuary share the new cycle")
-		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "Sanctuary atlas includes both St Nicholas scenes")
+		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "North arch fits the existing sanctuary atlas")
+		_check_north_arch(cycle.mesh)
 		_check_chapel_portraits(cycle.mesh)
 		_check_dome_mapping(cycle.mesh)
 		var murals := cycle.mesh.generate_triangle_mesh()
@@ -275,7 +318,8 @@ func _run() -> void:
 		var history := room.get_node("Architecture/History") as MeshInstance3D
 		_check_psalms_atlas(history)
 		var history_mesh := history.mesh.generate_triangle_mesh()
-		_check_chapel_paint(murals, frescoes, history_mesh)
+		var stone := room.get_node("Architecture/Stone") as MeshInstance3D
+		_check_chapel_paint(murals, frescoes, history_mesh, stone.mesh.generate_triangle_mesh())
 		var apse := room.get_node("Architecture/Conch") as MeshInstance3D
 		var christ := (apse.material_override as StandardMaterial3D).albedo_texture
 		_check(christ != null and christ.resource_path.ends_with("sanctuary_christ.webp")
