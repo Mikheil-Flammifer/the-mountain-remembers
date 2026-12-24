@@ -1,11 +1,11 @@
 {
   "scope": "Late-17th-century Living Fresco interior",
   "triangles": {
-    "stone": 6417,
-    "trim": 14158,
+    "stone": 6429,
+    "trim": 14182,
     "floor": 1442,
-    "dark": 5297,
-    "gold": 5356,
+    "dark": 5501,
+    "gold": 7414,
     "paint": 46,
     "window": 346,
     "mural": 1066,
@@ -13,13 +13,17 @@
     "conch": 1200,
     "registers": 262,
     "sand": 72,
-    "wax": 3796,
-    "flame": 1971,
+    "wax": 4368,
+    "flame": 2322,
     "fresco": 1446,
     "drumglazing": 120,
+    "kankeli": 44,
+    "wood": 744,
+    "silver": 788,
+    "embroidery": 152,
     "beam": 6
   },
-  "collision_shapes": 76,
+  "collision_shapes": 82,
   "votive_trays": 3,
   "drum_daylight_shafts": 2,
   "figurative_registers": {
@@ -76,5 +80,5 @@
       "samaritan": "West wall, south of window"
     }
   },
-  "total_triangles": 43033
+  "total_triangles": 47982
 }

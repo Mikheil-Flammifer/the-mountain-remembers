@@ -106,6 +106,16 @@ def cathedral_slice(x, y, z):
     wax += .26 * pool(0, 7.4, 17.2, 6, 7, 6)
     wax += .20 * pool(0, 9, -1.5, 7, 7, 7)
 
+    # Screen tapers and oil lamps, the pre-altar cross, desk and reserved seat.
+    for side in (-1, 1):
+        wax += .54 * pool(side*2.08, 1.28, -13.83, 2.32, 2.43, 2.72)
+    wax += .54 * pool(-3.34, .35, -11.191, 1.45, 1.52, 1.25)
+    wax += .36 * pool(0, 1.18, -13.8, 2.15, 2.13, 2.2)
+    wax += .49 * pool(4.65, 1.26, 10.38, 1.45, 1.93, 1.6)
+    for base in [(-4.42, -12.72, .87, .76, .49), (3.18, -12.48, .69, .56, .41),
+                 (-4.07, -8, 1.48, 1.48, .64), (4.65, 10.31, .38, .33, .38)]:
+        shade += foot(*base)
+
     # Contact at the shrine, throne, chapel, well, font, sanctuary and perimeter.
     for base in [(4.65, 8.4, 3, 3, .7), (3.87, 5.56, 2.24, 2.14, .53),
                  (10.01, 11.35, 3.72, 4.44, .74), (9.06, -17.2, 1.2, 1.2, .52),

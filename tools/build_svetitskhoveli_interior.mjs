@@ -5,10 +5,12 @@ import { carveDrum, drumSun, Fresco, JERUSALEM_Z, periodDecor, paintedCover } fr
 
 import { sanctuaryArt, pillarCycle, furnishSanctuary } from "./svetitskhoveli_sanctuary.mjs";
 
+import { furnishChurch } from "./svetitskhoveli_furnishings.mjs";
+
 const WEST_DOOR_Z = 23.65;
 
 function build(){
- const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","conch","registers","sand","wax","flame","fresco","drumglazing"], votiveLights=[];
+ const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","conch","registers","sand","wax","flame","fresco","drumglazing","kankeli","wood","silver","embroidery"], votiveLights=[];
  const frescoPlacements = {};
  function recordFresco(subject, place) {
   if (!Object.hasOwn(Fresco, subject) || subject === "ornament") throw Error("Unknown figure: " + subject);
@@ -484,6 +486,7 @@ function build(){
  periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco, art});
  const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art},az,ar,
   {windowHalf,windowBottom,windowSpring,paintingBase});
+ furnishChurch({face, box, profile, cylinder, flame, candle, collision});
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.
  for (let i = 0; i < 3; i++) {
   const angle = i * PI / 3;
@@ -503,8 +506,10 @@ function makeScene(b,dir){
  const transform = array => `Transform3D(${numbers([0,3,6,1,4,7,2,5,8,9,10,11].map(i => array[i]))})`;
  const mats = {
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
-  gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.34\nmetallic_specular = 0.55',
-  paint:'specular_mode = 2\nalbedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
+  wood:'albedo_color = Color(0.47, 0.296, 0.185, 1)\nemission_enabled = true\nemission = Color(0.11, 0.058, 0.021, 1)',
+  silver:'albedo_color = Color(0.93, 0.88, 0.758, 1)\nmetallic = 0.31\nmetallic_specular = 0.62\nemission_enabled = true\nemission = Color(0.22, 0.202, 0.158, 1)',
+  gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.34\nmetallic_specular = 0.55\nemission_enabled = true\nemission = Color(0.16, 0.095, 0.033, 1)',
+  paint:'specular_mode = 2\nalbedo_texture = ExtResource("icons")\nemission_enabled = true\nemission_texture = ExtResource("icons")\nemission_energy_multiplier = 0.24\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
   window:'albedo_color = Color(0.81, 0.83, 0.76, 1)\nemission_enabled = true\nemission = Color(0.94, 0.93, 0.88, 1)\nemission_energy_multiplier = 1.14',
   drumglazing:'albedo_color = Color(0.54, 0.59, 0.61, 1)\nemission_enabled = true\nemission = Color(0.67, 0.72, 0.77, 1)\nemission_energy_multiplier = 1.24',
   sand:'albedo_texture = ExtResource("sand_tex")\nalbedo_color = Color(0.81, 0.73, 0.67, 1)'
@@ -518,9 +523,11 @@ function makeScene(b,dir){
   ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .43, 7.6],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 19} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 21} format=3]
 
 ${ext}
+[ext_resource type="Texture2D" path="res://${dir}/embroidery.webp" id="silk"]
+[ext_resource type="Texture2D" path="res://${dir}/kankeli.webp" id="furnishings"]
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
 [ext_resource type="Texture2D" path="res://${dir}/floor_limestone.webp" id="floor_tex"]
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_icons.webp" id="icons"]
@@ -542,6 +549,8 @@ ${[
  ["stone", "limestone", "0.96, 0.935, 0.875", .92],
  ["trim", "limestone", "1, 0.976, 0.918", 1],
  ["floor", "floor_tex", "1, 1, 1", 1],
+ ["embroidery", "silk", "1, 1, 1", 1.34, true],
+ ["kankeli", "furnishings", "1, 1, 1", 1.26, true],
  ["conch", "christ", "1, 1, 1", .78, true],
  ["registers", "registers", "1, 1, 1", .76, true],
  ["fresco", "period_frescoes", "1, 1, 1", .94, true],
@@ -560,7 +569,7 @@ shader_parameter/drum_patch_a = Vector2(${numbers([drumSun[0].floor[0], drumSun[
 shader_parameter/drum_patch_b = Vector2(${numbers([drumSun[1].floor[0], drumSun[1].floor[2]])})` : ""}`).join("\n\n")}
 
 ${Object.entries(mats).map(([k, mat]) =>
- `[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\nroughness = ${k === "gold" ? 0.43 : 0.9}\n${mat}`).join("\n\n")}
+ `[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\nroughness = ${k === "gold" || k === "silver" ? 0.43 : 0.9}\n${mat}`).join("\n\n")}
 
 [sub_resource type="ShaderMaterial" id="Mat_wax"]
 shader = ExtResource("wax_shader")

@@ -167,6 +167,36 @@ func _painting_texture(part: MeshInstance3D) -> Texture2D:
 	return material.get_shader_parameter("stone_albedo") as Texture2D if material else null
 
 
+func _check_furnishings(room: Node3D) -> void:
+	var icons := room.get_node("Architecture/Kankeli") as MeshInstance3D
+	var cloth := room.get_node("Architecture/Embroidery") as MeshInstance3D
+	for part in [icons, cloth]:
+		var art := _painting_texture(part)
+		_check(art != null and art.resource_path.ends_with(String(part.name).to_lower() + ".webp")
+			and art.get_size() == Vector2(1254, 1254), "%s atlas loaded" % part.name)
+	var surfaces := icons.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = surfaces[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = surfaces[Mesh.ARRAY_TEX_UV]
+	for sample in [
+		[Vector3(-2.452, .854, -13.935), Vector2(4, 598)],
+		[Vector3(1.808, .854, -13.935), Vector2(422, 598)],
+		[Vector3(-8.4495, .868, -8.008), Vector2(840, 598)],
+		[Vector3(4.565, 1.028, 10.328), Vector2(4, 1248)],
+	]:
+		var found := false
+		for i in points.size():
+			if points[i].distance_to(sample[0]) < .004 and (uvs[i]*1254).distance_to(sample[1]) < 1.5:
+				found = true
+				break
+		_check(found, "Icon subject and placement at %s" % sample[0])
+	var silk := cloth.mesh.generate_triangle_mesh()
+	for x in [-.5, .5]:
+		_check(not silk.intersect_segment(Vector3(x,1.54,-14), Vector3(x,1.54,-14.4)).is_empty(),
+			"Curtain hangs behind the doors on side %s" % x)
+	_check(silk.intersect_segment(Vector3(0,1.54,-14), Vector3(0,1.54,-14.4)).is_empty(),
+		"The curtain retains a central opening")
+
+
 func _check_psalms_atlas(part: MeshInstance3D) -> void:
 	var artwork := _painting_texture(part)
 	_check(artwork != null and artwork.resource_path.ends_with("psalms_and_pillar.webp")
@@ -302,7 +332,8 @@ func _run() -> void:
 		_check(false, "Interior was instanced")
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
-		_check(room.get_node("Architecture").get_child_count() == 16, "Sixteen interior material meshes")
+		_check(room.get_node("Architecture").get_child_count() == 20, "Twenty interior material meshes")
+		_check_furnishings(room)
 		_check_sanctuary_registers(room.get_node("Architecture/Registers") as MeshInstance3D)
 		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
 		var atlas := _painting_texture(fresco)
@@ -441,7 +472,8 @@ func _run() -> void:
 		var gate_hit := space.intersect_ray(leaves)
 		var barrier := room.get_node("Collision") as StaticBody3D
 		_check(not gate_hit.is_empty() and barrier.shape_owner_get_owner(barrier.shape_find_owner(gate_hit["shape"])) == room.get_node("Collision/RoyalDoors"), "Low royal doors block the sanctuary passage")
-		for furnishing in ["CatholicosThrone", "StNicholasAltar", "StEliasAltar", "StEliasWell"]:
+		for furnishing in ["CatholicosThrone", "StNicholasAltar", "StEliasAltar", "StEliasWell",
+			"ReadingDesk", "PillarIconDesk", "PreAltarCross", "Prothesis", "RoyalSeat", "WallBench"]:
 			var shape := barrier.get_node(furnishing) as CollisionShape3D
 			var center := shape.global_position
 			var ray := PhysicsRayQueryParameters3D.create(center + Vector3.UP * 3, center, 1, [_actor.get_rid()])
@@ -450,7 +482,9 @@ func _run() -> void:
 		for x in [-9.06, 7.8, 10.32]:
 			var aisle := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(x, .55, -9.4)), room.to_global(Vector3(x, .55, -20.2)), 1, [_actor.get_rid()])
 			_check(space.intersect_ray(aisle).is_empty(), "Open chapel approach at x=%s" % x)
-		var gap := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(1.80, 1.32, -12.7)), room.to_global(Vector3(1.80, 1.32, -15.3)), 1, [_actor.get_rid()])
+		var nave := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(0, 1, 20)), room.to_global(Vector3(0, 1, -13.5)), 1, [_actor.get_rid()])
+		_check(space.intersect_ray(nave).is_empty(), "Open central route to the kankeli")
+		var gap := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(1.63, 1.32, -12.7)), room.to_global(Vector3(1.63, 1.32, -15.3)), 1, [_actor.get_rid()])
 		_check(space.intersect_ray(gap).is_empty(), "Templon leaves an open sightline between columns")
 		await _tap(KEY_J)
 		_check(_scene.get_node("StorySession").call("get_mode") == &"journal", "Journal works indoors")
