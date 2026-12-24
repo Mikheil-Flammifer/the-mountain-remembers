@@ -1,6 +1,7 @@
 // The 4 × 4 atlas contains the distinct paintings and furnishing ornament.
 export const Fresco = Object.freeze({
- mariam: 0, alexander: 1, canopySaints: 2, psalmsEnding: 3,
+ // Tile 3 (Second Coming) remains unused in the source sheet.
+ mariam: 0, alexander: 1, canopySaints: 2,
  canopy: 4, prophets: 5, ornament: 6, annunciation: 7,
  council: 8, abraham: 9, trinity: 10, teachers: 11,
  healing: 12, constantine: 13, blessing: 14, canopyScenes: 15,
@@ -29,8 +30,10 @@ function baptismalFont({profile,face,collision}) {
  collision.push({name:"BaptismalFont",pos:[x,.51,z],size:[1.62,1.02,1.62]});
 }
 
+export const JERUSALEM_Z = 11.35;
+
 function jerusalemChapel({box,face,profile,cylinder}) {
- const x=10.01,z=.16,front=8.29;
+ const x=10.01,z=JERUSALEM_Z,front=8.29;
  box("trim",x,.11,z,3.72,.22,4.45,"JerusalemChapelBase");
  box("stone",x,1.91,z,3.44,3.42,4.22,"JerusalemChapel");
  box("trim",x,3.56,z,3.59,.16,4.42);
@@ -168,25 +171,29 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
 
  for (const side of [-1, 1]) {
   const suffix = side < 0 ? "North" : "South";
-  box("trim", side * 9.93, 5.50, 16.49, 3.74, .34, 13.86, suffix + "GalleryDeck");
-  box("dark", side * 9.82, 5.30, 16.49, 3.59, .10, 13.75);
-  box("trim", side * 8.10, 5.64, 16.49, .30, .44, 13.93);
-  box("dark", side * 7.99, 6.39, 16.49, .19, .14, 13.83);
-  box("trim", side * 7.98, 5.76, 16.49, .18, .16, 13.80);
-  for (let post = 0; post <= 30; post++) {
-   const z = 9.65 + post * .455;
+  // Leave the easternmost south bay open for the Jerusalem chapel's drum.
+  const firstBay = side > 0 ? 1 : 0;
+  const cut = firstBay * 4.20, center = 16.49 + cut/2;
+  box("trim", side * 9.93, 5.50, center, 3.74, .34, 13.86-cut, suffix + "GalleryDeck");
+  box("dark", side * 9.82, 5.30, center, 3.59, .10, 13.75-cut);
+  box("trim", side * 8.10, 5.64, center, .30, .44, 13.93-cut);
+  box("dark", side * 7.99, 6.39, center, .19, .14, 13.83-cut);
+  box("trim", side * 7.98, 5.76, center, .18, .16, 13.80-cut);
+  const posts = 30-firstBay*10;
+  for (let post = 0; post <= posts; post++) {
+   const z = 9.65 + cut + post * (13.65-cut)/posts;
    const radius = post % 5 === 0 ? .091 : .052;
    cylinder("dark", side * 8.0, 6.08, z, radius * 1.18, radius, .62, 6);
    if (post % 5 === 0) box("gold", side * 7.989, 6.24, z, .16, .046, .162);
   }
-  for (const z of [10.05, 14.25, 18.85, 23.03]) {
+  for (const z of [10.05, 14.25, 18.85, 23.03].slice(firstBay)) {
    cylinder("trim", side * 8.25, 2.69, z, .19, .19, 4.87, 8);
    box("trim", side * 8.25, .16, z, .51, .32, .54);
    collision.push({name: suffix + "GalleryColumn" + Math.round(z), pos: [side * 8.25, 2.6, z],
     size: [.41, 5.2, .43]});
    box("trim", side * 8.25, 5.15, z, .61, .35, .55);
   }
-  for (const [z, radius] of [[12.15, 2.10], [16.55, 2.3], [20.94, 2.09]]) {
+  for (const [z, radius] of [[12.15, 2.10], [16.55, 2.3], [20.94, 2.09]].slice(firstBay)) {
    arch("trim", side * 8.24, z, 3.19, radius, .17, .29, "z", 12);
   }
   // A short second tier is set back into the west end of each vaulted aisle.
@@ -212,7 +219,7 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
 
  // Narrow carved stands with gilded crosses at the heads of the aisles.
  for (const [x, z, motif, name] of [[-8.10, -8.14, vine, "NorthIconStand"],
-  [9.35, 2.78, stars, "SouthIconStand"]]) {
+  [9.35, 3.65, stars, "SouthIconStand"]]) {
   box("trim", x, .20, z, .79, .40, .52, name);
   box("dark", x, .62, z - .08, .14, .53, .16);
   box("dark", x, 1.33, z, .83, 1.17, .18);

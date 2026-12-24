@@ -1,7 +1,7 @@
 // Original static interior; no runtime generation. Node.js standard library only.
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
-import { carveDrum, drumSun, Fresco, periodDecor, paintedCover } from "./svetitskhoveli_period_art.mjs";
+import { carveDrum, drumSun, Fresco, JERUSALEM_Z, periodDecor, paintedCover } from "./svetitskhoveli_period_art.mjs";
 
 import { sanctuaryArt, pillarCycle, furnishSanctuary } from "./svetitskhoveli_sanctuary.mjs";
 
@@ -161,7 +161,9 @@ function build(){
   box("stone",side*6.45,11.05,14,.55,5.7,20);box("stone",side*6.45,11.05,-13,.55,5.7,10);
   box("trim",side*6.13,12.1,14,.18,.22,20);box("trim",side*6.13,12.1,-13,.18,.22,10);
   vault(side*9.2,-24,-8,7.15,2.72,16);vault(side*9.2,4,23.6,7.15,2.72,16);
-  for(const z of [-18,-11,-2,7,16,21]){
+  // The lower pair on the south transept frames the zodiac below the sill.
+  const crossingWindows = side > 0 ? [-3.7,-.3] : [-2];
+  for(const z of [-18,-11,...crossingWindows,7,16,21]){
    const sx=side*11.77;
    panel("window",sx-side*.02,7.05,z,1.28,2.9,"z",[-side,0,0]);arch("trim",sx-side*.12,z,9.31,.64,.17,.23,"z",10);
    for(const dz of [-.75,.75])box("trim",sx-side*.12,8.18,z+dz,.23,2.25,.18);
@@ -429,7 +431,7 @@ function build(){
  box("gold",0,9.05,23.55,1.42,.23,.13);
  for(let i=0;i<12;i++){const a=(i+.5)*PI/12;collision.push({name:"Apse_"+i,pos:[ar*Math.cos(a),4,az-ar*Math.sin(a)],size:[.48,8,1.60],yaw:a})}
  // The south side door has square timber leaves inside a stone arch.
- const southDoorZ = -6.1;
+ const southDoorZ = 7;
  panel("trim",11.62,.02,southDoorZ,1.80,2.94,"z",[-1,0,0]);
  arch("trim",11.56,southDoorZ,2.06,.90,.19,.24,"z",12);
  for (const side of [-1,1]) {
@@ -465,7 +467,7 @@ function build(){
    quad.map(([u,v]) => iconUV(37,u,v)), [nx,0,nz]);
  }
  periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco, art});
- const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art,recordFresco},az,ar,
+ const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art},az,ar,
   {windowHalf,windowBottom,windowSpring,paintingBase});
  // Three soft-edged ribbons give each shaft depth from every horizontal angle.
  for (let i = 0; i < 3; i++) {
@@ -503,7 +505,7 @@ function makeScene(b,dir){
   ["ApseWindow", [0, 6.2, -21.7], [1,.95,.86], .92, 11.0],
   ["SanctuaryVigil", [0, 2.06, -17.9], [1,.68,.42], .60, 5.4],
   ["PillarVigil", [2.55, 3.05, 6.9], [1,.73,.47], .79, 5.5],
-  ["JerusalemLamp", [8.25, 2.29, .29], [1,.68,.42], .51, 3.9],
+  ["JerusalemLamp", [8.25, 2.29, JERUSALEM_Z+.13], [1,.68,.42], .51, 3.9],
   ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .72, 8.0],
   ...b.votiveLights
  ];

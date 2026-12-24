@@ -144,45 +144,31 @@ function altarFront({box,face}, x, z, width, height) {
  }
 }
 
-const chapelBase = .64, chapelCornice = 6.725;
+const chapelBase = .64;
 const vine = (u,v) => frescoUV(Fresco.ornament,u,.025+.26*v);
 const stars = (u,v) => frescoUV(Fresco.ornament,u,.355+.268*v);
 
-// Only St Elias has painted side walls. Leave the limestone in St Nicholas exposed.
-function eliasWalls({face, art, recordFresco}, apseZ) {
- for (const inner of [true,false]) {
-  const nx = inner ? 1 : -1;
-  const x = (inner ? 6.44 : 11.825) + nx*.012;
-  const end = inner ? -14 : -12.045;
-  const width = end-apseZ, height = chapelCornice-chapelBase;
-  const center = (end+apseZ)/2;
-  function field(material, uv, from, to, low, high) {
-   face(material,quad.map(([u,v]) => [
-    x,low+(high-low)*v,center-nx*(from+(to-from)*u)
-   ]),quad.map(([u,v]) => uv(u,v)),[nx,0,0]);
-  }
-  const half = width/2;
-  if (inner) {
-   const slot = recordFresco("psalmsEnding","StElias, inner left wall, Second Coming");
-   field("fresco",(u,v)=>frescoUV(slot,u,v),-half,half,chapelBase,chapelCornice);
-  } else {
-   // Keep the central circle round. The groups at the ends take up the
-   // remainder of the wall without a break in the panorama.
-   const psalms = art.register("psalms","South wall by the sanctuary, Psalms 148–150");
-   // The painted rim spans x=430..1092 and has a vertical radius of about 302 px.
-   const [x0,y0,x1,y1] = history.psalms;
-   const edge = height*302/(y1-y0);
-   const cuts = [[-half,0],[-edge,(430-x0)/(x1-x0)],[edge,(1092-x0)/(x1-x0)],[half,1]];
-   for (let i=1; i<cuts.length; i++) {
-    const [left,a]=cuts[i-1], [right,b]=cuts[i];
-    field("history",(u,v)=>psalms(a+(b-a)*u,v),left,right,chapelBase,chapelCornice);
-   }
-  }
-  // The longer outer wall already has a stone cornice and high windows.
-  if (inner) {
-   field("fresco",vine,-half,half,chapelCornice,7.07);
-   field("fresco",stars,-half,half,7.07,8.30);
-  }
+// The reported 8 by 5 m covers both registers. Looking south from the
+// crossing, east (-Z) is on the viewer's left.
+function southTransept({face,art}) {
+ const uv = art.register("psalms","South transept, below the paired windows, Psalms 148–150");
+ const [left,top,right,bottom] = history.psalms;
+ const center = -2, halfWidth = 4, height = 5, base = 1.68;
+ const divider = 766, lowerHeight = 1.45;
+ function panel(x0,x1,y0,y1,u0,u1,v0,v1) {
+  const points = quad.map(([u,v])=>[11.813,base+(v?y1:y0),center+(u?x1:x0)]);
+  const texture = quad.map(([u,v])=>uv(((u?u1:u0)-left)/(right-left),
+   (bottom-(v?v1:v0))/(bottom-top)));
+  face("history",points,texture,[-1,0,0]);
+ }
+ // Let the procession run straight across under the vine border. Only
+ // the upper register needs correction for the source's elliptical wheel.
+ panel(-halfWidth,halfWidth,0,lowerHeight,left,right,bottom,divider);
+ const radius = (height-lowerHeight)*302/(divider-top);
+ const columns = [[-halfWidth,left],[-radius,430],[radius,1092],[halfWidth,right]];
+ for (let i=1;i<columns.length;i++) {
+  const [a,u0] = columns[i-1], [b,u1] = columns[i];
+  panel(a,b,lowerHeight,height,u0,u1,divider,top);
  }
 }
 
@@ -190,7 +176,7 @@ function chapel(ctx, side) {
  const {face, box, arch, collision, art, profile, flame} = ctx;
  const north = side < 0, name = north ? "StNicholas" : "StElias";
  const x = side*9.06, z = -21.75, radius = 2.64, spring = 6.87;
- // An open portal preserves the walk around the south wall's zodiac.
+ // The portals open onto the two side aisles.
  for(const s of [-1,1]) {
   box("stone", x+s*2.29, 2.16, -11.67, .83,4.32,.75,name+"Jamb"+s);
   box("trim", x+s*2.29,.26,-11.67,.95,.52,.89);
@@ -202,7 +188,6 @@ function chapel(ctx, side) {
  function point(t,h,r=radius) {
   return [x+r*Math.cos(h)*Math.cos(t),spring+r*Math.sin(h),z-r*Math.cos(h)*Math.sin(t)];
  }
- if (!north) eliasWalls(ctx,z);
  const patron = art.register(north?"nicholas":"elias",name+" full curved apse");
  // Project across the chapel diameter. This keeps the halos round from the
  // approach and brings Elijah's raven clear of the column at the left edge.
@@ -221,7 +206,7 @@ function chapel(ctx, side) {
   face("stone",panel(0,chapelBase),null,normal);
   face("mural",panel(chapelBase,spring),
    [patron(patronU(a),0),patron(patronU(b),0),patron(patronU(b),1),patron(patronU(a),1)],normal);
-  // Follow the six rings of the half-dome, with the same stars as the returns.
+  // Follow the six rings of the starry half-dome.
   for(let j=0;j<6;j++) {
    const h=PI*j/12, k=PI*(j+1)/12;
    const corners = [[a,h],[b,h],[b,k]];
@@ -384,6 +369,7 @@ function sanctuaryRegisters({face,art}, az, radius, {windowHalf,windowBottom,win
 export function furnishSanctuary(ctx, az, radius, opening) {
  const {art,box,arch,panel} = ctx;
  sanctuaryRegisters(ctx,az,radius,opening);
+ southTransept(ctx);
  for(const s of [-1,1]){
   box("stone",s*6.1,4.15,-19.25,.68,8.3,10.5,s<0?"NorthBema":"SouthBema");
   box("trim",s*5.72,3.58,-16.03,.16,.22,4.06);

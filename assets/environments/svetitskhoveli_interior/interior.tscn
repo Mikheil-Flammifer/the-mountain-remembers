@@ -1,4 +1,4 @@
-[gd_scene load_steps=127 format=3]
+[gd_scene load_steps=126 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -273,7 +273,7 @@ size = Vector3(0.41, 5.2, 0.43)
 size = Vector3(2.65, 0.22, 4.42)
 
 [sub_resource type="BoxShape3D" id="Shape_44"]
-size = Vector3(3.74, 0.34, 13.86)
+size = Vector3(3.74, 0.34, 9.66)
 
 [sub_resource type="BoxShape3D" id="Shape_45"]
 size = Vector3(0.41, 5.2, 0.43)
@@ -285,34 +285,34 @@ size = Vector3(0.41, 5.2, 0.43)
 size = Vector3(0.41, 5.2, 0.43)
 
 [sub_resource type="BoxShape3D" id="Shape_48"]
-size = Vector3(0.41, 5.2, 0.43)
-
-[sub_resource type="BoxShape3D" id="Shape_49"]
 size = Vector3(2.65, 0.22, 4.42)
 
-[sub_resource type="BoxShape3D" id="Shape_50"]
+[sub_resource type="BoxShape3D" id="Shape_49"]
 size = Vector3(1.62, 1.02, 1.62)
 
-[sub_resource type="BoxShape3D" id="Shape_51"]
+[sub_resource type="BoxShape3D" id="Shape_50"]
 size = Vector3(3.72, 0.22, 4.45)
 
-[sub_resource type="BoxShape3D" id="Shape_52"]
+[sub_resource type="BoxShape3D" id="Shape_51"]
 size = Vector3(3.44, 3.42, 4.22)
+
+[sub_resource type="BoxShape3D" id="Shape_52"]
+size = Vector3(0.79, 0.4, 0.52)
 
 [sub_resource type="BoxShape3D" id="Shape_53"]
 size = Vector3(0.79, 0.4, 0.52)
 
 [sub_resource type="BoxShape3D" id="Shape_54"]
-size = Vector3(0.79, 0.4, 0.52)
+size = Vector3(0.68, 8.3, 10.5)
 
 [sub_resource type="BoxShape3D" id="Shape_55"]
-size = Vector3(0.68, 8.3, 10.5)
+size = Vector3(0.83, 4.32, 0.75)
 
 [sub_resource type="BoxShape3D" id="Shape_56"]
 size = Vector3(0.83, 4.32, 0.75)
 
 [sub_resource type="BoxShape3D" id="Shape_57"]
-size = Vector3(0.83, 4.32, 0.75)
+size = Vector3(0.28, 6.8, 1.48)
 
 [sub_resource type="BoxShape3D" id="Shape_58"]
 size = Vector3(0.28, 6.8, 1.48)
@@ -330,22 +330,22 @@ size = Vector3(0.28, 6.8, 1.48)
 size = Vector3(0.28, 6.8, 1.48)
 
 [sub_resource type="BoxShape3D" id="Shape_63"]
-size = Vector3(0.28, 6.8, 1.48)
-
-[sub_resource type="BoxShape3D" id="Shape_64"]
 size = Vector3(1.32, 1.27, 0.96)
 
-[sub_resource type="BoxShape3D" id="Shape_65"]
+[sub_resource type="BoxShape3D" id="Shape_64"]
 size = Vector3(0.68, 8.3, 10.5)
+
+[sub_resource type="BoxShape3D" id="Shape_65"]
+size = Vector3(0.83, 4.32, 0.75)
 
 [sub_resource type="BoxShape3D" id="Shape_66"]
 size = Vector3(0.83, 4.32, 0.75)
 
 [sub_resource type="BoxShape3D" id="Shape_67"]
-size = Vector3(0.83, 4.32, 0.75)
+size = Vector3(1.45, 0.84, 1.45)
 
 [sub_resource type="BoxShape3D" id="Shape_68"]
-size = Vector3(1.45, 0.84, 1.45)
+size = Vector3(0.28, 6.8, 1.48)
 
 [sub_resource type="BoxShape3D" id="Shape_69"]
 size = Vector3(0.28, 6.8, 1.48)
@@ -363,12 +363,9 @@ size = Vector3(0.28, 6.8, 1.48)
 size = Vector3(0.28, 6.8, 1.48)
 
 [sub_resource type="BoxShape3D" id="Shape_74"]
-size = Vector3(0.28, 6.8, 1.48)
-
-[sub_resource type="BoxShape3D" id="Shape_75"]
 size = Vector3(1.32, 1.27, 0.96)
 
-[sub_resource type="BoxShape3D" id="Shape_76"]
+[sub_resource type="BoxShape3D" id="Shape_75"]
 size = Vector3(2.1, 3.62, 2.04)
 
 [sub_resource type="SphereShape3D" id="DoorFocus"]
@@ -652,148 +649,144 @@ position = Vector3(-9.66, 7.65, 21.33)
 shape = SubResource("Shape_43")
 
 [node name="SouthGalleryDeck" type="CollisionShape3D" parent="Collision"]
-position = Vector3(9.93, 5.5, 16.49)
+position = Vector3(9.93, 5.5, 18.59)
 shape = SubResource("Shape_44")
-
-[node name="SouthGalleryColumn10" type="CollisionShape3D" parent="Collision"]
-position = Vector3(8.25, 2.6, 10.05)
-shape = SubResource("Shape_45")
 
 [node name="SouthGalleryColumn14" type="CollisionShape3D" parent="Collision"]
 position = Vector3(8.25, 2.6, 14.25)
-shape = SubResource("Shape_46")
+shape = SubResource("Shape_45")
 
 [node name="SouthGalleryColumn19" type="CollisionShape3D" parent="Collision"]
 position = Vector3(8.25, 2.6, 18.85)
-shape = SubResource("Shape_47")
+shape = SubResource("Shape_46")
 
 [node name="SouthGalleryColumn23" type="CollisionShape3D" parent="Collision"]
 position = Vector3(8.25, 2.6, 23.03)
-shape = SubResource("Shape_48")
+shape = SubResource("Shape_47")
 
 [node name="SouthUpperGallery" type="CollisionShape3D" parent="Collision"]
 position = Vector3(9.66, 7.65, 21.33)
-shape = SubResource("Shape_49")
+shape = SubResource("Shape_48")
 
 [node name="BaptismalFont" type="CollisionShape3D" parent="Collision"]
 position = Vector3(3.38, 0.51, 21.88)
-shape = SubResource("Shape_50")
+shape = SubResource("Shape_49")
 
 [node name="JerusalemChapelBase" type="CollisionShape3D" parent="Collision"]
-position = Vector3(10.01, 0.11, 0.16)
-shape = SubResource("Shape_51")
+position = Vector3(10.01, 0.11, 11.35)
+shape = SubResource("Shape_50")
 
 [node name="JerusalemChapel" type="CollisionShape3D" parent="Collision"]
-position = Vector3(10.01, 1.91, 0.16)
-shape = SubResource("Shape_52")
+position = Vector3(10.01, 1.91, 11.35)
+shape = SubResource("Shape_51")
 
 [node name="NorthIconStand" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-8.1, 0.2, -8.14)
-shape = SubResource("Shape_53")
+shape = SubResource("Shape_52")
 
 [node name="SouthIconStand" type="CollisionShape3D" parent="Collision"]
-position = Vector3(9.35, 0.2, 2.78)
-shape = SubResource("Shape_54")
+position = Vector3(9.35, 0.2, 3.65)
+shape = SubResource("Shape_53")
 
 [node name="NorthBema" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-6.1, 4.15, -19.25)
-shape = SubResource("Shape_55")
+shape = SubResource("Shape_54")
 
 [node name="StNicholasJamb-1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-11.35, 2.16, -11.67)
-shape = SubResource("Shape_56")
+shape = SubResource("Shape_55")
 
 [node name="StNicholasJamb1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-6.77, 2.16, -11.67)
-shape = SubResource("Shape_57")
+shape = SubResource("Shape_56")
 
 [node name="StNicholasApse0" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-6.50996, 3.4, -22.43328)
 rotation = Vector3(0, 0.261799, 0)
-shape = SubResource("Shape_58")
+shape = SubResource("Shape_57")
 
 [node name="StNicholasApse1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-7.19324, 3.4, -23.61676)
 rotation = Vector3(0, 0.785398, 0)
-shape = SubResource("Shape_59")
+shape = SubResource("Shape_58")
 
 [node name="StNicholasApse2" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-8.37672, 3.4, -24.30004)
 rotation = Vector3(0, 1.308997, 0)
-shape = SubResource("Shape_60")
+shape = SubResource("Shape_59")
 
 [node name="StNicholasApse3" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-9.74328, 3.4, -24.30004)
 rotation = Vector3(0, 1.832596, 0)
-shape = SubResource("Shape_61")
+shape = SubResource("Shape_60")
 
 [node name="StNicholasApse4" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-10.92676, 3.4, -23.61676)
 rotation = Vector3(0, 2.356194, 0)
-shape = SubResource("Shape_62")
+shape = SubResource("Shape_61")
 
 [node name="StNicholasApse5" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-11.61004, 3.4, -22.43328)
 rotation = Vector3(0, 2.879793, 0)
-shape = SubResource("Shape_63")
+shape = SubResource("Shape_62")
 
 [node name="StNicholasAltar" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-9.06, 0.64, -21.7)
-shape = SubResource("Shape_64")
+shape = SubResource("Shape_63")
 
 [node name="SouthBema" type="CollisionShape3D" parent="Collision"]
 position = Vector3(6.1, 4.15, -19.25)
-shape = SubResource("Shape_65")
+shape = SubResource("Shape_64")
 
 [node name="StEliasJamb-1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(6.77, 2.16, -11.67)
-shape = SubResource("Shape_66")
+shape = SubResource("Shape_65")
 
 [node name="StEliasJamb1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(11.35, 2.16, -11.67)
-shape = SubResource("Shape_67")
+shape = SubResource("Shape_66")
 
 [node name="StEliasWell" type="CollisionShape3D" parent="Collision"]
 position = Vector3(9.06, 0.41, -17.2)
-shape = SubResource("Shape_68")
+shape = SubResource("Shape_67")
 
 [node name="StEliasApse0" type="CollisionShape3D" parent="Collision"]
 position = Vector3(11.61004, 3.4, -22.43328)
 rotation = Vector3(0, 0.261799, 0)
-shape = SubResource("Shape_69")
+shape = SubResource("Shape_68")
 
 [node name="StEliasApse1" type="CollisionShape3D" parent="Collision"]
 position = Vector3(10.92676, 3.4, -23.61676)
 rotation = Vector3(0, 0.785398, 0)
-shape = SubResource("Shape_70")
+shape = SubResource("Shape_69")
 
 [node name="StEliasApse2" type="CollisionShape3D" parent="Collision"]
 position = Vector3(9.74328, 3.4, -24.30004)
 rotation = Vector3(0, 1.308997, 0)
-shape = SubResource("Shape_71")
+shape = SubResource("Shape_70")
 
 [node name="StEliasApse3" type="CollisionShape3D" parent="Collision"]
 position = Vector3(8.37672, 3.4, -24.30004)
 rotation = Vector3(0, 1.832596, 0)
-shape = SubResource("Shape_72")
+shape = SubResource("Shape_71")
 
 [node name="StEliasApse4" type="CollisionShape3D" parent="Collision"]
 position = Vector3(7.19324, 3.4, -23.61676)
 rotation = Vector3(0, 2.356194, 0)
-shape = SubResource("Shape_73")
+shape = SubResource("Shape_72")
 
 [node name="StEliasApse5" type="CollisionShape3D" parent="Collision"]
 position = Vector3(6.50996, 3.4, -22.43328)
 rotation = Vector3(0, 2.879793, 0)
-shape = SubResource("Shape_74")
+shape = SubResource("Shape_73")
 
 [node name="StEliasAltar" type="CollisionShape3D" parent="Collision"]
 position = Vector3(9.06, 0.64, -21.7)
-shape = SubResource("Shape_75")
+shape = SubResource("Shape_74")
 
 [node name="CatholicosThrone" type="CollisionShape3D" parent="Collision"]
 position = Vector3(3.87, 1.81, 5.56)
-shape = SubResource("Shape_76")
+shape = SubResource("Shape_75")
 
 [node name="Lighting" type="Node3D" parent="."]
 
@@ -822,7 +815,7 @@ omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="JerusalemLamp" type="OmniLight3D" parent="Lighting"]
-position = Vector3(8.25, 2.29, 0.29)
+position = Vector3(8.25, 2.29, 11.48)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.51
 omni_range = 3.9

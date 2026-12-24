@@ -68,16 +68,11 @@ func _check_chapel_paint(murals: TriangleMesh, frescoes: TriangleMesh, history: 
 				var start := Vector3(x, y, z)
 				for direction in [-1.0, 1.0]:
 					var end: Vector3 = start + Vector3.RIGHT * direction * 3
-					if side < 0:
-						_check(not stone.intersect_segment(start, end).is_empty(),
-							"St Nicholas has a stone wall at %s" % end)
-						for layer in [murals, frescoes, history]:
-							_check(layer.intersect_segment(start, end).is_empty(),
-								"St Nicholas has no side painting at %s" % end)
-					else:
-						var layer := history if direction > 0 else frescoes
-						_check(not layer.intersect_segment(start, end).is_empty(),
-							"St Elias retains its side painting at %s" % end)
+					_check(not stone.intersect_segment(start, end).is_empty(),
+						"Chapel has a stone wall at %s" % end)
+					for layer in [murals, frescoes, history]:
+						_check(layer.intersect_segment(start, end).is_empty(),
+							"Chapel has no side painting at %s" % end)
 
 
 func _check_north_arch(mesh: Mesh) -> void:
@@ -173,13 +168,21 @@ func _check_psalms_atlas(part: MeshInstance3D) -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	var panels := {}
+	# The whole 8 x 5 m composition faces the crossing. The procession
+	# runs straight across below the wheel, which gets its own UV scale.
+	var columns := {-6.0: 4, -3.407: 430, -0.593: 1092, 2.0: 1532}
+	var rows := {1.68: 1020, 3.13: 766, 6.68: 4}
+	var anchors := {}
 	for i in vertices.size():
 		var point := vertices[i]
 		if point.x > 11.8:
-			_check(uvs[i].y < 0.5, "South wall samples the Psalms painting")
-			if point.z < -21.7 or point.z > -12.1:
-				_check(uvs[i].x < 0.01 if point.z < -21.7 else uvs[i].x > 0.99,
-					"Sea is on the left and musicians are on the right")
+			var pixel := uvs[i] * Vector2(1536, 2048)
+			for z in columns:
+				for y in rows:
+					if point.distance_to(Vector3(11.813, y, z)) < .005:
+						_check(pixel.distance_to(Vector2(columns[z], rows[y])) < 1.0,
+							"Sea, zodiac and musicians face the crossing at %s" % point)
+						anchors[Vector2(z, y)] = true
 			continue
 		# Each atlas row wraps onto a different face, reading across the upper pair first.
 		var row := 0 if point.z > 9.76 else (1 if point.x > 6.01 else 2)
@@ -192,6 +195,7 @@ func _check_psalms_atlas(part: MeshInstance3D) -> void:
 			"Pillar painting faces the viewer at %s" % point)
 		panels[Vector2i(col, row)] = true
 	_check(panels.size() == 12, "Four distinct scenes on each of the west, south and east faces")
+	_check(anchors.size() == 10, "Psalms panorama spans the south arm below the paired windows")
 
 
 func _check_sanctuary_registers(part: MeshInstance3D) -> void:
@@ -395,6 +399,13 @@ func _run() -> void:
 		var q := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(6, 1, 7)), room.to_global(Vector3(6, 1, 3)), 1, [_actor.get_rid()])
 		_check(not _actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty(), "A crossing pier is solid")
 		var space := _actor.get_world_3d().direct_space_state
+		for z in [-5.95, -2.0, 1.95]:
+			var transept := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(0, 1, z)),
+				room.to_global(Vector3(11.7, 1, z)), 1, [_actor.get_rid()])
+			_check(space.intersect_ray(transept).is_empty(), "Clear approach to the Psalms at z=%s" % z)
+		var passage := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(7.5, 1, 8.0)),
+			room.to_global(Vector3(7.5, 1, 15.5)), 1, [_actor.get_rid()])
+		_check(space.intersect_ray(passage).is_empty(), "Aisle beside the relocated Jerusalem chapel")
 		var leaves := PhysicsRayQueryParameters3D.create(room.to_global(Vector3(0, 0.65, -12.7)), room.to_global(Vector3(0, 0.65, -15.3)), 1, [_actor.get_rid()])
 		var gate_hit := space.intersect_ray(leaves)
 		var barrier := room.get_node("Collision") as StaticBody3D
