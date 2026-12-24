@@ -97,18 +97,10 @@ func _stamp_route(image: Image, points: Array, width: float) -> void:
 				image.set_pixel(x,y,Color(strength, 0, 0))
 
 
-func apply(region: Node3D, route: Array) -> Texture2D:
+func build(route: Array, deck: Vector3) -> ShaderMaterial:
 	var ground := ShaderMaterial.new()
 	ground.shader = preload("res://world/terrain/kartli_ground.gdshader")
-	var grain := _grain()
-	ground.set_shader_parameter("grain", grain)
+	ground.set_shader_parameter("grain", _grain())
 	ground.set_shader_parameter("gravel", _gravel())
-	ground.set_shader_parameter("trail", _route(route, region.get_node("Crossing").position))
-	var sky: ShaderMaterial = region.get_node("WorldEnvironment").environment.sky.sky_material
-	sky.set_shader_parameter("grain", grain)
-	var court := region.get_node("CathedralExterior/Ground/Mesh") as MeshInstance3D
-	ground.set_shader_parameter("courtyard", court.material_override.albedo_texture)
-	court.hide()
-	region.get_node("Relief").material_override = ground
-	region.get_node("MtkvariAndAragvi").material_override.set_shader_parameter("grain", grain)
-	return grain
+	ground.set_shader_parameter("trail", _route(route, deck))
+	return ground

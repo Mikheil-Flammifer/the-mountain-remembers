@@ -30,6 +30,7 @@ The saved scene runs without Python or Blender. To rebuild from the project root
 python tools/build_harvest_atlas.py
 godot --headless --import
 godot --headless --script res://tools/build_west_gate.gd
+godot --rendering-method gl_compatibility --script res://tools/terrain/bake_valley.gd
 godot --headless --fixed-fps 10 --script res://tests/west_gate_walk.gd
 godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd
 ```

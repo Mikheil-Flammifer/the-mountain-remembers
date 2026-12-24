@@ -38,6 +38,8 @@ The F5 valley and its Jvari preview share the same geometry. The riverbed uses t
 
 The ground mesh carries the Aragvi sediment weight in vertex alpha. The terrain shader and rock batches use the same blend across the confluence. A tiled gravel texture supplies the smallest stones. Nearby cobbles share a mesh in 32 m cells and have no collision. The thin wash over the last few centimetres of depth lets the wet bank show through.
 
+The [valley bake](../../tools/terrain/REGION.md#playable-valley-bake) stores each grid corner used by the water surface once, including dry corners of partially submerged cells. The shader skips foam beyond its 98 m fade and near-surface detail beyond 235 m. It retains distant ripples where they affect the mixing seam and keeps the broad eddies at every distance.
+
 Run the following from the project root with Godot 4.7.2 after import. The stone test uses the Compatibility renderer to read instance transforms, check placement against the bed and compare cobble sizes. Running that test headless checks the batches and materials only.
 
 ```powershell

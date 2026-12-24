@@ -59,6 +59,7 @@ func commit(region: Node3D, grain: Texture2D) -> void:
 		_emit_batch(region, key, far_cells[key], distant, true)
 	if not solids.is_empty():
 		var collision := CollisionShape3D.new()
+		collision.name = "SceneryCollision"
 		var shell := ConcavePolygonShape3D.new()
 		shell.set_faces(solids)
 		shell.backface_collision = true
@@ -67,7 +68,6 @@ func commit(region: Node3D, grain: Texture2D) -> void:
 	shade_map.generate_mipmaps()
 	var contacts := ImageTexture.create_from_image(shade_map)
 	region.get_node("Relief").material_override.set_shader_parameter("contacts", contacts)
-	region.get_node("MtkvariAndAragvi").material_override.set_shader_parameter("contacts", contacts)
 
 
 func _distant_canopy(grain: Texture2D) -> ArrayMesh:

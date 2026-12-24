@@ -10,6 +10,23 @@ One unit is one metre. X is east, Z is south, and Y is elevation minus 400 m. Th
 
 To rebuild, run python tools/terrain/region.py /path/to/V4_1_45.18_42.26.tif with GDAL, NumPy, SciPy and Pillow. The generated data contains UInt16 centimetres above the datum and original UInt16 mask weights. Only the colour panorama uses WebP. If changing the mask, review the crop and intermediate route points in region.py. Regenerate, import the project, then run godot --headless --script res://tests/terrain_route.gd to check camera modes, normals and collision.
 
+## Playable valley bake
+
+The game and Jvari preview load `world/terrain/valley.res` directly. The separate F6 survey above still builds from the original grid. Rebuild the playable resource after changing the survey, relief, routes, landmark or bridge positions, river geometry, procedural textures, planting, stones, house footprints or scenery generators. Commit the resource alongside the changed inputs.
+
+Run these commands from the project root after importing assets. The bake needs a graphics device to serialize instance transforms and colors. The validation runs headless.
+
+```powershell
+godot --path . --rendering-method gl_compatibility --script res://tools/terrain/bake_valley.gd
+godot --headless --path . --script res://tests/valley_bake_smoke.gd
+godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/minankari_stones.gd
+godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd
+```
+
+The bake computes normals across the entire valley before splitting it into sections of up to 48 × 48 cells. The duplicates along section boundaries keep the original positions, normals and sediment colors. The 73,872 terrain triangles retain their original diagonals. More visible sections can mean more draw calls, especially on the overlook. The saved data also contains the grain, gravel, trail and contact mipmaps, the indexed water surface and the seeded scenery batches. The bridge and player state remain separate.
+
+When changing the cathedral or its enclosure, verify the occluders in `world/terrain/valley.gd` against each exterior LOD, including views through both gates and under the porch. Toggle viewport occlusion culling from the remote inspector to compare the same view. The occluders follow the exterior's visibility when entering the cathedral.
+
 ## Landmark alignment
 
 Project WGS84 positions into EPSG:32638 and subtract the projected origin (41.842 N, 44.721 E). Negate the northing difference for Godot Z. The references locate the sites approximately, without survey-grade building corners or exact bearings.

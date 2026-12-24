@@ -10,14 +10,19 @@ func _ready() -> void:
 	grid = TerrainGrid.new()
 	grid.level_site($Svetitskhoveli.position, Vector2(74, 90), 85.0)
 	grid.level_site($Jvari.position, Vector2(12, 10), 210.0)
-	_build_ground(false)
+	var tool := build_ground(false)
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.roughness = 1.0
+	tool.set_material(material)
+	$Relief.mesh = tool.commit()
 
 
 func surface(point: Vector2) -> Vector3:
 	return grid.surface(point)
 
 
-func _build_ground(close_edges: bool) -> void:
+func build_ground(close_edges: bool) -> SurfaceTool:
 	var cols := grid.cols
 	var rows := grid.rows
 	var vertices := PackedVector3Array()
@@ -53,16 +58,12 @@ func _build_ground(close_edges: bool) -> void:
 	var tool := SurfaceTool.new()
 	tool.create_from_arrays(arrays)
 	tool.generate_normals()
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 1.0
-	tool.set_material(material)
-	$Relief.mesh = tool.commit()
 	var shape := ConcavePolygonShape3D.new()
 	if close_edges:
 		_close_mask_edges(faces)
 	shape.set_faces(faces)
 	$Ground/Collision.shape = shape
+	return tool
 
 
 # An edge used by just one ground triangle borders the unplayable shell.

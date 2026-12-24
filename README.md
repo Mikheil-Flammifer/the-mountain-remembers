@@ -27,6 +27,10 @@ F5 runs `scenes/main/mtskheta.tscn` with Xizane, the HUD, saved inventory and ca
 
 The rivers, bridge, bank elevations and walking trail are provisional game geometry. The [survey scene](tools/terrain/REGION.md) remains a separate F6 view of the original relief. Run `godot --headless --fixed-fps 10 --script res://tests/valley_walk.gd` to check the game route with movement input.
 
+### Valley rendering
+
+F5 and the Jvari preview load the same [baked valley](tools/terrain/REGION.md#playable-valley-bake). Godot can cull 20 terrain sections separately. The terrain retains one continuous collision surface. Inset occluders inside the cathedral and solid enclosure walls let the renderer skip fully hidden objects while leaving the gates clear.
+
 ### Early autumn rivers
 
 From the timber bridge, look down through the green Aragvi for submerged stones. Look downstream for the gravel bar and the meeting with the wider, slower Mtkvari. The two rivers keep separate colours for a short distance after they meet. The [river guide](docs/technical/early-autumn-rivers.md) includes Godot views, gameplay dimensions and the checks for both channels.
@@ -270,6 +274,7 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `scenes/story/story_corner.tscn` | Wayfarer, stone bench, and folded note |
 | `data/dialogues/` | Authored conversations with editable nodes and choices |
 | `world/terrain/valley.gd` | Assemble the playable valley and recover the player from deep water |
+| `tools/terrain/bake_valley.gd` and `world/terrain/valley_bake.gd` | Bake and load the playable terrain, water, ground textures, scenery batches and collision |
 | `world/terrain/terrain_grid.gd` and `region.gd` | Decode and sample the 16-bit survey, then build matching terrain and collision |
 | `world/terrain/valley_layout.gd` and `valley_relief.gd` | River and route coordinates, slopes, channels and landmark foundations |
 | `world/terrain/river_surface.gd` and `timber_bridge.gd` | Water surface and instanced bridge with solid rails and deck |
@@ -324,6 +329,7 @@ godot_console --headless --path . --script res://tests/khevsur_equipment_smoke.g
 godot_console --headless --path . --script res://tests/georgian_swords_smoke.gd
 godot_console --headless --path . --script res://tests/localization_smoke.gd
 godot_console --headless --path . --script res://tests/terrain_grid_smoke.gd
+godot_console --headless --path . --script res://tests/valley_bake_smoke.gd
 godot_console --headless --path . --script res://tests/cathedral_preview_smoke.gd
 godot_console --headless --path . --script res://tests/story_session_smoke.gd
 godot_console --headless --path . --script res://tests/story_progress_smoke.gd

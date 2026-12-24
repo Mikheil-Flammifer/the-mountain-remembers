@@ -2,11 +2,9 @@
 extends "res://world/terrain/region.gd"
 
 const Layout = preload("res://world/terrain/valley_layout.gd")
-const ValleyRelief = preload("res://world/terrain/valley_relief.gd")
-const RiverSurface = preload("res://world/terrain/river_surface.gd")
+const ValleyBake = preload("res://world/terrain/valley_bake.gd")
 const TimberBridge = preload("res://world/terrain/timber_bridge.gd")
 const GroundCover = preload("res://world/terrain/ground_cover.gd")
-const ValleyPlanting = preload("res://world/terrain/valley_planting.gd")
 
 const WATER := Layout.WATER
 const PATH := Layout.PATH
@@ -17,6 +15,7 @@ const ARAGVI := Layout.ARAGVI
 
 var _safe_bank := Vector3.ZERO
 var _overlook_weight := 0.0
+var _enabled_occlusion := false
 
 
 func _ready() -> void:
@@ -26,16 +25,44 @@ func _ready() -> void:
 	$Ground.transform = Transform3D.IDENTITY
 	$Ground/Collision.transform = Transform3D.IDENTITY
 	$MtkvariAndAragvi.transform = Transform3D.IDENTITY
-	var relief := ValleyRelief.new()
-	relief.shape($CathedralExterior.position, $Jvari.position)
-	grid = relief
-	_build_ground(true)
-	$MtkvariAndAragvi.mesh = RiverSurface.build(grid)
-	var grain := GroundCover.new().apply(self, PATH)
-	ValleyPlanting.new().plant(self, grain, grid)
+	var bake := load(ValleyBake.PATH) as ValleyBake
+	grid = bake.make_grid()
+	var grain := bake.install(self)
 	TimberBridge.build($Crossing, grain)
+	if not Engine.is_editor_hint():
+		_install_occluders()
 	_safe_bank = $Xizane.position
 	set_physics_process(not Engine.is_editor_hint())
+
+
+func _install_occluders() -> void:
+	# Keep the porch, gates, chapel, roofline and spaces between walls open.
+	# The boxes inherit the exterior's visibility during interior visits.
+	var complex := $CathedralExterior/Complex
+	_occlude(complex.get_node("Cathedral"), Vector3(0, 9, 0), Vector3(36, 14, 16))
+	var walls := complex.get_node("Fortifications/Collision")
+	for wall in walls.get_children():
+		if wall is CollisionShape3D and wall.name.match("Wall?_?") and wall.shape is BoxShape3D:
+			# Wall faces deviate up to 0.65 m from the centre of the 2.1 m
+			# footprint. Stay inside the lowest continuous stone band.
+			var size := Vector3(wall.shape.size.x - 1.0, 3.5, 0.5)
+			_occlude(wall, Vector3(0, 2.0 - wall.position.y, 0), size)
+	_enabled_occlusion = not get_viewport().use_occlusion_culling
+	get_viewport().use_occlusion_culling = true
+
+
+func _occlude(parent: Node3D, center: Vector3, size: Vector3) -> void:
+	var box := BoxOccluder3D.new()
+	box.size = size
+	var blocker := OccluderInstance3D.new()
+	blocker.position = center
+	blocker.occluder = box
+	parent.add_child(blocker)
+
+
+func _exit_tree() -> void:
+	if _enabled_occlusion:
+		get_viewport().use_occlusion_culling = false
 
 
 func _physics_process(_delta: float) -> void:
