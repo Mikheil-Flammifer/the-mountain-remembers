@@ -160,8 +160,15 @@ func _check_throne_and_donors(fresco: Mesh, murals: TriangleMesh) -> void:
 		_check(found, "Throne or donor painting aligned at %s" % sample[0])
 
 
+func _painting_texture(part: MeshInstance3D) -> Texture2D:
+	var material := part.material_override as ShaderMaterial
+	_check(material != null and material.get_shader_parameter("painted") == true,
+		"%s receives the room's painted surface lighting" % part.name)
+	return material.get_shader_parameter("stone_albedo") as Texture2D if material else null
+
+
 func _check_psalms_atlas(part: MeshInstance3D) -> void:
-	var artwork := (part.material_override as StandardMaterial3D).albedo_texture
+	var artwork := _painting_texture(part)
 	_check(artwork != null and artwork.resource_path.ends_with("psalms_and_pillar.webp")
 		and artwork.get_size() == Vector2(1536, 2048), "Psalms and Pillar paintings loaded")
 	var arrays := part.mesh.surface_get_arrays(0)
@@ -199,7 +206,7 @@ func _check_psalms_atlas(part: MeshInstance3D) -> void:
 
 
 func _check_sanctuary_registers(part: MeshInstance3D) -> void:
-	var texture := (part.material_override as StandardMaterial3D).albedo_texture
+	var texture := _painting_texture(part)
 	_check(texture != null and texture.resource_path.ends_with("sanctuary_registers.webp")
 		and texture.get_size() == Vector2(1536, 2048), "Apse and bema share the painted registers")
 	var paintings := part.mesh.generate_triangle_mesh()
@@ -298,7 +305,7 @@ func _run() -> void:
 		_check(room.get_node("Architecture").get_child_count() == 16, "Sixteen interior material meshes")
 		_check_sanctuary_registers(room.get_node("Architecture/Registers") as MeshInstance3D)
 		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
-		var atlas := (fresco.material_override as StandardMaterial3D).albedo_texture
+		var atlas := _painting_texture(fresco)
 		_check(atlas != null and atlas.resource_path.ends_with("period_frescoes.webp"),
 			"Period paintings use the shared fresco atlas")
 		if atlas != null:
@@ -309,7 +316,7 @@ func _run() -> void:
 		for part in ["BaptismalFont", "LifeGivingPillar", "JerusalemChapel", "NorthGalleryDeck", "SouthGalleryDeck", "NorthUpperGallery", "SouthUpperGallery"]:
 			_check(room.get_node_or_null("Collision/" + part) is CollisionShape3D, part + " has static collision")
 		var cycle := room.get_node("Architecture/Mural") as MeshInstance3D
-		var paintings := (cycle.material_override as StandardMaterial3D).albedo_texture
+		var paintings := _painting_texture(cycle)
 		_check(paintings != null and paintings.resource_path.ends_with("sanctuary_cycle.webp"), "Dome and sanctuary share the new cycle")
 		_check(paintings != null and paintings.get_size() == Vector2(2258,1254), "North arch fits the existing sanctuary atlas")
 		_check_north_arch(cycle.mesh)
@@ -325,7 +332,7 @@ func _run() -> void:
 		var stone := room.get_node("Architecture/Stone") as MeshInstance3D
 		_check_chapel_paint(murals, frescoes, history_mesh, stone.mesh.generate_triangle_mesh())
 		var apse := room.get_node("Architecture/Conch") as MeshInstance3D
-		var christ := (apse.material_override as StandardMaterial3D).albedo_texture
+		var christ := _painting_texture(apse)
 		_check(christ != null and christ.resource_path.ends_with("sanctuary_christ.webp")
 			and christ.get_size() == Vector2(1536, 1024), "The enthroned Christ uses the dedicated fresco")
 		var painted_apse := apse.mesh.generate_triangle_mesh()
@@ -343,11 +350,15 @@ func _run() -> void:
 		_check(not dome.is_empty() and absf(dome.position.y - 30.8) < .1, "Painted dome meets the lowered crown")
 		var lighting := room.get_node("Lighting")
 		_check(lighting.find_children("*", "OmniLight3D").size() == 8, "Eight localized fill or candle lights")
+		var fill := lighting.get_node("DrumFill") as DirectionalLight3D
+		_check(fill.shadow_enabled and fill.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL
+			and fill.directional_shadow_max_distance <= 10.0, "Character shadow uses one short-range pass")
 		for name in ["DrumSunEast", "DrumSunWest"]:
 			var spot := lighting.get_node_or_null(name) as SpotLight3D
 			var shaft := lighting.get_node_or_null(name + "Shaft") as MeshInstance3D
 			_check(spot != null and shaft != null, name + " has a spot and a visible shaft")
 			if spot != null and shaft != null:
+				_check(fill.basis.z.dot(spot.basis.z) > 0.99, "Character shadow follows " + name)
 				_check(spot.position.y > 21.0 and shaft.basis.z.dot(-spot.basis.z) > 0.99,
 					name + " follows the same path from the drum to the floor")
 		var probe := room.get_node("RoomReflections") as ReflectionProbe
@@ -360,17 +371,37 @@ func _run() -> void:
 		preferences.call("apply_graphics_profile", "performance")
 		var flags := room.get_node("Architecture/Floor") as MeshInstance3D
 		var stone_light := flags.material_override as ShaderMaterial
-		_check(stone_light.get_shader_parameter("indirect_lightmap") is Texture2D, "The indoor flagstones use a saved lightmap")
+		var lightmap := stone_light.get_shader_parameter("indirect_lightmap") as Texture2D
+		_check(lightmap != null and lightmap.get_size() == Vector2(1024, 1024),
+			"The room atlas holds 32 slices of 128 by 256 samples")
+		for surface in [stone, room.get_node("Architecture/Trim"), fresco, cycle, history, apse, room.get_node("Architecture/Registers")]:
+			var material := surface.material_override as ShaderMaterial
+			_check(material != null and material.get_shader_parameter("indirect_lightmap") == lightmap,
+				"%s shares the floor's lighting atlas" % surface.name)
 		for stand in ["WestVotiveSandTray", "EastVotiveSandTray", "AisleVotiveSandTray"]:
 			_check(room.get_node_or_null("Collision/" + stand) is CollisionShape3D, stand + " has a collision proxy")
 			_check(room.get_node_or_null("Lighting/" + stand) is OmniLight3D, stand + " casts local candlelight")
 		var sand := room.get_node("Architecture/Sand") as MeshInstance3D
 		_check((sand.material_override as StandardMaterial3D).albedo_texture != null, "Votive trays have textured sand")
+		var wax := room.get_node("Architecture/Wax") as MeshInstance3D
+		_check(wax.material_override is ShaderMaterial, "Tapers share one beeswax shader")
+		var wax_uvs: PackedVector2Array = wax.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		var lit := false
+		var spent := false
+		for uv in wax_uvs:
+			lit = lit or uv.x >= 0.0
+			spent = spent or uv.x < 0.0
+		_check(lit and spent, "Both lit and spent tapers are present")
 		var flame := room.get_node("Architecture/Flame") as MeshInstance3D
 		_check(flame.material_override is ShaderMaterial, "Beeswax flames use the shared flicker material")
+		var fire_uvs: PackedVector2Array = flame.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		var halo := false
+		for uv in fire_uvs:
+			halo = halo or uv.y < -0.5
+		_check(halo, "Wick halos are batched with the flames")
 		_check(_scene.get_node("Xizane") == _actor and equipment.call("get_equipped_item", &"right_hand") == sword, "Actor and equipment preserved")
 		_check(camera.environment != old_env and not sun.visible, "Interior lighting is active")
-		_check(camera.environment.ambient_light_energy < 0.26, "The nave retains low ambient fill")
+		_check(camera.environment.ambient_light_energy < 0.14, "The nave retains low ambient fill")
 		_check(_actor.is_on_floor() and _rig.call("is_control_active"), "Indoor arrival is grounded and playable")
 		var first := room.to_local(_actor.global_position)
 		_check(first.distance_to(Vector3(0, 0, 19.65)) < 0.3, "Arrival is inside the west door on the nave axis")

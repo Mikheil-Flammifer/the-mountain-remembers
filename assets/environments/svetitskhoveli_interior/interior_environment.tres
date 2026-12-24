@@ -4,13 +4,13 @@
 background_mode = 1
 background_color = Color(0.034, 0.030, 0.031, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.84, 0.81, 0.78, 1)
+ambient_light_color = Color(0.83, 0.82, 0.84, 1)
 ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.205
+ambient_light_energy = 0.10
 reflected_light_source = 1
 tonemap_mode = 4
-tonemap_exposure = 1.04
+tonemap_exposure = 0.79
 tonemap_agx_white = 6.0
-tonemap_agx_contrast = 1.14
+tonemap_agx_contrast = 1.13
 ssil_radius = 1.45
 ssil_intensity = 0.25

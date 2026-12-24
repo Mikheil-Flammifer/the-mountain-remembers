@@ -2,51 +2,61 @@ shader_type spatial;
 render_mode specular_disabled;
 
 uniform sampler2D stone_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D indirect_lightmap : filter_linear_mipmap, repeat_disable;
+uniform sampler2D indirect_lightmap : filter_linear, repeat_disable;
 uniform vec4 stone_tint : source_color = vec4(1.0);
 uniform float bounce_strength = 1.0;
 uniform bool receives_drum_sun = false;
 uniform vec2 drum_patch_a;
 uniform vec2 drum_patch_b;
 
-varying vec2 lightmap_uv;
-varying float floor_bounce;
-varying vec2 room_position;
+uniform bool painted = false;
+varying vec3 local_position;
+varying vec3 local_normal;
 
 void vertex() {
-	room_position = VERTEX.xz;
-	// Project the same baked lighting onto the flagstones and lower masonry.
-	// Local coordinates make it independent of the portal's room offset.
-	lightmap_uv = (VERTEX.xz + vec2(12.4, 25.2)) / vec2(24.8, 49.4);
-	floor_bounce = 1.0 - smoothstep(0.12, 4.2, VERTEX.y);
+	// The cathedral can be instanced away from the world origin.
+	local_position = VERTEX;
+	local_normal = NORMAL;
+}
+
+vec3 sample_layer(vec2 uv, float layer) {
+	vec2 tile = vec2(mod(layer, 8.0), floor(layer / 8.0));
+	return texture(indirect_lightmap, (tile + uv) / vec2(8.0, 4.0)).rgb;
+}
+
+vec3 room_light(vec3 pos) {
+	// Match build_cathedral_lightmap. Sample texel centres to avoid neighbouring tiles.
+	vec2 uv = clamp((pos.xz + vec2(12.4, 25.2)) / vec2(24.8, 49.4), 0.0, 1.0);
+	uv = (uv * vec2(127.0, 255.0) + 0.5) / vec2(128.0, 256.0);
+	float layer = sqrt(clamp(pos.y, 0.0, 31.0) * 31.0);
+	return mix(sample_layer(uv, floor(layer)), sample_layer(uv, ceil(layer)), fract(layer));
 }
 
 float window_cast(vec2 relative) {
-	// A soft, slightly elongated projection of the drum opening.
 	vec2 axis = vec2(0.86, 0.51);
 	vec2 shape = vec2(dot(relative, axis), dot(relative, vec2(-axis.y, axis.x)));
-	return 1.0 - smoothstep(0.44, 1.0, length(shape / vec2(1.44, 0.65)));
+	return 1.0 - smoothstep(0.28, 1.0, length(shape / vec2(1.75, 0.83)));
 }
 
 void fragment() {
-	vec3 surface = texture(stone_albedo, UV).rgb * stone_tint.rgb;
-	vec3 light = vec3(0.0);
-	// Unlit upper vaults receive no contribution from the lower-wall map.
-	if (floor_bounce > 0.0) {
-		light = texture(indirect_lightmap, lightmap_uv).rgb * floor_bounce;
-		// Mirrored pools beneath the chapel lamps. No additional dynamic lights.
-		vec2 vigil = vec2(abs(room_position.x), room_position.y) - vec2(9.06, -21.52);
-		float pool = max(0.0, 1.0 - dot(vigil, vigil) / 13.0);
-		light.rg += vec2(0.66, 1.45) * pool * pool * floor_bounce;
+	vec2 uv = painted ? clamp(UV, vec2(0.001), vec2(0.999)) : UV;
+	vec3 surface = texture(stone_albedo, uv).rgb * stone_tint.rgb;
+	vec3 light = room_light(local_position);
+	float visibility = 1.0 - 0.30 * light.b;
+	float facing = dot(local_normal, vec3(0.48, 0.72, -0.50));
+	// Keep spill close to each opening so the aisles stay in shadow.
+	float sky = (0.52 + 0.15 * facing) * light.r * light.r;
+	ALBEDO = surface * visibility;
+	vec3 bounce = sky * vec3(0.76, 0.89, 1.0) + light.g * vec3(0.82, 0.46, 0.19);
+	if (painted) {
+		bounce += vec3(0.125, 0.11, 0.09);
 	}
-	ALBEDO = surface * (1.0 - light.b * 0.22);
-	EMISSION = surface * bounce_strength * (
-		light.r * vec3(0.52, 0.41, 0.27) + light.g * vec3(0.39, 0.16, 0.058));
 	if (receives_drum_sun) {
-		float window_light = max(window_cast(room_position - drum_patch_a),
-			window_cast(room_position - drum_patch_b));
-		EMISSION += surface * vec3(0.28, 0.21, 0.13) * window_light;
+		float sun = max(window_cast(local_position.xz - drum_patch_a),
+			window_cast(local_position.xz - drum_patch_b));
+		bounce += vec3(1.08, 0.92, 0.65) * sun;
 	}
+	EMISSION = surface * visibility * bounce_strength * bounce;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.0;
 }

@@ -1,4 +1,4 @@
-[gd_scene load_steps=126 format=3]
+[gd_scene load_steps=127 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_icons.webp" id="icons"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_cycle.webp" id="cycle"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/votive_sand.webp" id="sand_tex"]
+[ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/beeswax.gdshader" id="wax_shader"]
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/beeswax_flame.gdshader" id="flame_shader"]
 [ext_resource type="Shader" path="res://assets/environments/svetitskhoveli_interior/baked_stone_light.gdshader" id="stone_light_shader"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/indirect_lightmap.webp" id="room_lightmap"]
@@ -37,46 +38,77 @@ shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("limestone")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(0.96, 0.935, 0.875, 1)
-shader_parameter/bounce_strength = 0.25
+shader_parameter/painted = false
+shader_parameter/bounce_strength = 0.92
 
 [sub_resource type="ShaderMaterial" id="Mat_trim"]
 shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("limestone")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(1, 0.976, 0.918, 1)
-shader_parameter/bounce_strength = 0.31
+shader_parameter/painted = false
+shader_parameter/bounce_strength = 1
 
 [sub_resource type="ShaderMaterial" id="Mat_floor"]
 shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("floor_tex")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(1, 1, 1, 1)
-shader_parameter/bounce_strength = 0.39
+shader_parameter/painted = false
+shader_parameter/bounce_strength = 1
 shader_parameter/receives_drum_sun = true
 shader_parameter/drum_patch_a = Vector2(-1.54775, -4.72925)
 shader_parameter/drum_patch_b = Vector2(-3.03596, -2.1516)
 
-[sub_resource type="StandardMaterial3D" id="Mat_registers"]
-roughness = 0.9
-specular_mode = 2
-albedo_texture = ExtResource("registers")
-texture_repeat = false
+[sub_resource type="ShaderMaterial" id="Mat_conch"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("christ")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 1, 1, 1)
+shader_parameter/painted = true
+shader_parameter/bounce_strength = 0.78
 
-[sub_resource type="StandardMaterial3D" id="Mat_conch"]
-roughness = 0.9
-specular_mode = 2
-albedo_texture = ExtResource("christ")
-texture_repeat = false
+[sub_resource type="ShaderMaterial" id="Mat_registers"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("registers")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 1, 1, 1)
+shader_parameter/painted = true
+shader_parameter/bounce_strength = 0.76
+
+[sub_resource type="ShaderMaterial" id="Mat_fresco"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("period_frescoes")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 1, 1, 1)
+shader_parameter/painted = true
+shader_parameter/bounce_strength = 0.94
+
+[sub_resource type="ShaderMaterial" id="Mat_history"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("history")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 1, 1, 1)
+shader_parameter/painted = true
+shader_parameter/bounce_strength = 0.93
+
+[sub_resource type="ShaderMaterial" id="Mat_mural"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("cycle")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 1, 1, 1)
+shader_parameter/painted = true
+shader_parameter/bounce_strength = 0.93
 
 [sub_resource type="StandardMaterial3D" id="Mat_dark"]
 roughness = 0.9
 albedo_color = Color(0.265, 0.183, 0.137, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_gold"]
-roughness = 0.9
+roughness = 0.43
 albedo_color = Color(0.56, 0.386, 0.192, 1)
-metallic = 0.21
-metallic_specular = 0.37
+metallic = 0.34
+metallic_specular = 0.55
 
 [sub_resource type="StandardMaterial3D" id="Mat_paint"]
 roughness = 0.9
@@ -90,49 +122,23 @@ depth_draw_mode = 2
 roughness = 0.9
 albedo_color = Color(0.81, 0.83, 0.76, 1)
 emission_enabled = true
-emission = Color(0.94, 0.92, 0.83, 1)
-emission_energy_multiplier = 0.61
+emission = Color(0.94, 0.93, 0.88, 1)
+emission_energy_multiplier = 1.14
 
 [sub_resource type="StandardMaterial3D" id="Mat_drumglazing"]
 roughness = 0.9
 albedo_color = Color(0.54, 0.59, 0.61, 1)
 emission_enabled = true
 emission = Color(0.67, 0.72, 0.77, 1)
-emission_energy_multiplier = 0.41
-
-[sub_resource type="StandardMaterial3D" id="Mat_fresco"]
-roughness = 0.9
-specular_mode = 2
-albedo_texture = ExtResource("period_frescoes")
-emission_enabled = true
-emission_texture = ExtResource("period_frescoes")
-emission_energy_multiplier = 0.15
-
-[sub_resource type="StandardMaterial3D" id="Mat_history"]
-roughness = 0.9
-specular_mode = 2
-albedo_texture = ExtResource("history")
-albedo_color = Color(0.94, 0.885, 0.78, 1)
-emission_enabled = true
-emission_texture = ExtResource("history")
-emission_energy_multiplier = 0.135
-
-[sub_resource type="StandardMaterial3D" id="Mat_mural"]
-roughness = 0.9
-specular_mode = 2
-albedo_texture = ExtResource("cycle")
-albedo_color = Color(0.94, 0.885, 0.78, 1)
-emission_enabled = true
-emission_texture = ExtResource("cycle")
-emission_energy_multiplier = 0.135
+emission_energy_multiplier = 1.24
 
 [sub_resource type="StandardMaterial3D" id="Mat_sand"]
 roughness = 0.9
 albedo_texture = ExtResource("sand_tex")
+albedo_color = Color(0.81, 0.73, 0.67, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_wax"]
-roughness = 0.9
-albedo_color = Color(0.90, 0.65, 0.30, 1)
+[sub_resource type="ShaderMaterial" id="Mat_wax"]
+shader = ExtResource("wax_shader")
 
 [sub_resource type="ShaderMaterial" id="Mat_flame"]
 shader = ExtResource("flame_shader")
@@ -790,10 +796,21 @@ shape = SubResource("Shape_75")
 
 [node name="Lighting" type="Node3D" parent="."]
 
+[node name="DrumFill" type="DirectionalLight3D" parent="Lighting"]
+transform = Transform3D(0.51061, -0.80834, 0.29304, 0, 0.34082, 0.94013, -0.85981, -0.48004, 0.17402, 5.53063, 22.72479, -0.52571)
+light_color = Color(0.9, 0.94, 1, 1)
+light_energy = 0.028
+light_specular = 0.18
+shadow_enabled = true
+shadow_blur = 3.0
+shadow_opacity = 0.94
+directional_shadow_mode = 0
+directional_shadow_max_distance = 10.0
+
 [node name="ApseWindow" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0, 6.2, -21.7)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 0.92
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 0.62
 omni_range = 11
 omni_attenuation = 0.8
 shadow_enabled = false
@@ -809,59 +826,59 @@ shadow_enabled = false
 [node name="PillarVigil" type="OmniLight3D" parent="Lighting"]
 position = Vector3(2.55, 3.05, 6.9)
 light_color = Color(1, 0.73, 0.47, 1)
-light_energy = 0.79
-omni_range = 5.5
+light_energy = 0.61
+omni_range = 5.2
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="JerusalemLamp" type="OmniLight3D" parent="Lighting"]
-position = Vector3(8.25, 2.29, 11.48)
+position = Vector3(7.76, 2.29, 11.48)
 light_color = Color(1, 0.68, 0.42, 1)
-light_energy = 0.51
-omni_range = 3.9
+light_energy = 0.53
+omni_range = 3.85
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="NaveChandelier" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0, 8.6, -1.5)
 light_color = Color(1, 0.69, 0.42, 1)
-light_energy = 0.72
-omni_range = 8
+light_energy = 0.43
+omni_range = 7.6
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="WestVotiveSandTray" type="OmniLight3D" parent="Lighting"]
 position = Vector3(-4.27, 1.36, 15.62)
 light_color = Color(1, 0.61, 0.29, 1)
-light_energy = 1.1
-omni_range = 3.7
+light_energy = 0.93
+omni_range = 3.56
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="EastVotiveSandTray" type="OmniLight3D" parent="Lighting"]
 position = Vector3(4.4, 1.36, -10.75)
 light_color = Color(1, 0.61, 0.29, 1)
-light_energy = 1.1
-omni_range = 3.7
+light_energy = 0.93
+omni_range = 3.56
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="AisleVotiveSandTray" type="OmniLight3D" parent="Lighting"]
 position = Vector3(8.13, 1.36, 5.2)
 light_color = Color(1, 0.61, 0.29, 1)
-light_energy = 1.1
-omni_range = 3.7
+light_energy = 0.93
+omni_range = 3.56
 omni_attenuation = 0.8
 shadow_enabled = false
 
 [node name="DrumSunEast" type="SpotLight3D" parent="Lighting"]
 transform = Transform3D(0.51061, -0.80834, 0.29304, 0, 0.34082, 0.94013, -0.85981, -0.48004, 0.17402, 5.53063, 22.72479, -0.52571)
 light_color = Color(1, 0.926, 0.81, 1)
-light_energy = 1.30
+light_energy = 1.22
 spot_range = 29.2
 spot_angle = 10.5
 spot_angle_attenuation = 0.8
-spot_attenuation = 0.50
+spot_attenuation = 0.40
 
 [node name="DrumSunEastShaft" type="MeshInstance3D" parent="Lighting"]
 transform = Transform3D(-0.51061, -0.80834, -0.29304, 0, 0.34082, -0.94013, 0.85981, -0.48004, -0.17402, 1.97898, 11.33042, -2.63488)
@@ -872,11 +889,11 @@ cast_shadow = 0
 [node name="DrumSunWest" type="SpotLight3D" parent="Lighting"]
 transform = Transform3D(0.51061, -0.80834, 0.29304, 0, 0.34082, 0.94013, -0.85981, -0.48004, 0.17402, 4.04242, 22.72479, 2.05194)
 light_color = Color(1, 0.926, 0.81, 1)
-light_energy = 1.30
+light_energy = 1.22
 spot_range = 29.2
 spot_angle = 10.5
 spot_angle_attenuation = 0.8
-spot_attenuation = 0.50
+spot_attenuation = 0.40
 
 [node name="DrumSunWestShaft" type="MeshInstance3D" parent="Lighting"]
 transform = Transform3D(-0.51061, -0.80834, -0.29304, 0, 0.34082, -0.94013, 0.85981, -0.48004, -0.17402, 0.49077, 11.33042, -0.05723)

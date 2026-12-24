@@ -52,42 +52,57 @@ function build(){
  function candle(x, y, z, height, radius, lit, lean, phase) {
   const sides = 6;
   const topX = x + lean;
-  const wax = [
-   [radius * 1.17, y, x], [radius, y + height * .13, x + lean * .13],
-   [radius * .84, y + height - .003, topX], [radius * .46, y + height, topX]
-  ];
-  const point = ([r, h, center], i) => {
-   const a = i * 2 * PI / sides;
-   return [center + r * Math.cos(a), h, z + r * Math.sin(a)];
+  // Uneven rolled wax around a shallow hollow. UV.y carries height for the
+  // translucent warm tip, with negative UV.x reserved for spent tapers.
+  const wax = [[1.11, 0], [.97, .17], [.89, .85], [1.02, 1], [.51, .98]];
+  const point = (ring, i) => {
+   const [r, t] = wax[ring], angle = i * 2 * PI / sides;
+   const ridge = ring === 3 ? radius * (.16 + .28 * Math.sin(phase * 27 + angle * 2)) : 0;
+   return [x + lean*t + radius*r*Math.cos(angle), y + height*t + ridge, z + radius*r*Math.sin(angle)];
   };
+  const uv = ring => [lit ? Math.abs(phase) : -1, wax[ring][1]];
   for (let j = 0; j < wax.length - 1; j++) {
    for (let i = 0; i < sides; i++) {
-    face("wax", [point(wax[j], i + 1), point(wax[j], i),
-     point(wax[j + 1], i), point(wax[j + 1], i + 1)]);
+    face("wax", [point(j, i+1), point(j, i), point(j+1, i), point(j+1, i+1)],
+     [uv(j), uv(j), uv(j+1), uv(j+1)]);
    }
   }
-  face("wax", Array.from({length: sides}, (_, i) => point(wax.at(-1), i)), null, [0, 1, 0]);
-  cylinder("dark", topX, y + height + .005, z, .0025, .002, .016, 4);
-  if (lit) flame(topX, y + height + .01, z, .048 + radius * .95, lean * .5, phase);
+  const top = wax.length - 1;
+  face("wax", Array.from({length: sides}, (_, i) => point(top, i)),
+   Array(sides).fill(uv(top)), [0, 1, 0]);
+  cylinder("dark", topX, y + height + .003, z, .0025, .002, .017, 4);
+  if (lit) flame(topX, y + height + .009, z, .042 + radius * .8, lean * .27, phase);
  }
  function flame(x, y, z, height, lean, phase) {
-  const width = height * .23, sides = 5;
-  const point = (r, h, i) => [
-   x + lean * h + r * width * Math.cos(i * 2 * PI / sides),
-   y + height * h, z + r * width * Math.sin(i * 2 * PI / sides)
+  // A solid teardrop in the round. Each wick keeps its own flicker phase.
+  const width = height * .175, sides = 5;
+  const point = ([r, h], i) => [
+   x + lean*h + r*width*Math.cos(i*2*PI/sides),
+   y + height*h, z + r*width*Math.sin(i*2*PI/sides)
   ];
+  const rings = [[.24, 0], [1, .24], [.65, .58]];
   for (let i = 0; i < sides; i++) {
-   const base = point(.19, 0, i), nextBase = point(.19, 0, i + 1);
-   const belly = point(1, .32, i), nextBelly = point(1, .32, i + 1);
-   face("flame", [nextBase, base, belly, nextBelly], [[phase, 0], [phase, 0], [phase, .32], [phase, .32]]);
-   face("flame", [nextBelly, belly, point(0, 1, 0)], [[phase, .32], [phase, .32], [phase, 1]]);
+   for (let j = 1; j < rings.length; j++) {
+    const a = rings[j-1], b = rings[j];
+    face("flame", [point(a,i+1), point(a,i), point(b,i), point(b,i+1)],
+     [[phase,a[1]], [phase,a[1]], [phase,b[1]], [phase,b[1]]]);
+   }
+   face("flame", [point(rings[2],i+1), point(rings[2],i), point([0,1],0)],
+    [[phase,.58], [phase,.58], [phase,1]]);
   }
+  // One depth-tested halo per flame, batched together with the fire mesh.
+  // Match the .115 m radius in beeswax_flame.gdshader.
+  // V in [2,3] distinguishes these corners from the flame's V in [0,1].
+  const size = .115, cy = y + .38*height;
+  face("flame", [[x-size,cy-size,z], [x+size,cy-size,z], [x+size,cy+size,z], [x-size,cy+size,z]],
+   [[0,2], [1,2], [1,3], [0,3]]);
  }
  function votiveStand(name, x, z, oval, yaw, count) {
   profile("dark", x, z, [[.30, .015], [.30, .06], [.23, .14], [.13, .16], [.09, .23]]);
   profile("gold", x, z, [[.088, .15], [.063, .31], [.049, .81], [.09, .86],
-   [.18, .92], [.50, .93], [.53, .95], [.53, 1.07], [.55, 1.078],
-   [.55, 1.093], [.514, 1.093], [.512, 1.025]], 24, oval);
+   [.18, .92], [.47, .93], [.51, .944], [.535, .96], [.53, .974], [.53, 1.057],
+   [.554, 1.074], [.555, 1.087], [.543, 1.095], [.522, 1.095], [.512, 1.086],
+   [.512, 1.025]], 32, oval);
   // Visible sand below the lip. An off-centre fan avoids a perfectly flat disc.
   const sandPoint = (angle) => [
    x + .511 * oval * Math.cos(angle), 1.049 + .004 * Math.sin(3 * angle), z + .511 * Math.sin(angle)
@@ -100,9 +115,9 @@ function build(){
   for (let i = 0; i < count; i++) {
    const angle = i * 2.399963 + yaw;
    const radius = .405 * Math.sqrt((i + .52) / count);
-   const height = .09 + (i * 37 % 23) * .009;
+   const height = .105 + (i * 37 % 23) * .010;
    const lit = i % 7 !== 4;
-   candle(x + oval * radius * Math.cos(angle), 1.054, z + radius * Math.sin(angle),
+   candle(x + oval * radius * Math.cos(angle), 1.045, z + radius * Math.sin(angle),
     lit ? height : height * .35, .0095 + i % 3 * .0017, lit, (i % 5 - 2) * .007, (i + 2 * yaw) * .07);
   }
   // Raised cross studs are modeled into the bronze fascia where visitors see it.
@@ -113,7 +128,7 @@ function build(){
    }
   }
   collision.push({name, pos: [x, .55, z], size: [1.10 * oval, 1.10, 1.10]});
-  votiveLights.push([name, [x, 1.36, z], [1, .61, .29], 1.10, 3.7]);
+  votiveLights.push([name, [x, 1.36, z], [1, .61, .29], .93, 3.56]);
  }
  function arch(k,cx,cz,spring,r,t,d,axis="x",n=16){
   const P=(rad,a,v)=>axis==="x"?[cx+rad*Math.cos(a),spring+rad*Math.sin(a),cz+v]:[cx+v,spring+rad*Math.sin(a),cz+rad*Math.cos(a)];
@@ -487,29 +502,23 @@ function makeScene(b,dir){
  // TSCN writes the three rows before the translation.
  const transform = array => `Transform3D(${numbers([0,3,6,1,4,7,2,5,8,9,10,11].map(i => array[i]))})`;
  const mats = {
-  registers:'specular_mode = 2\nalbedo_texture = ExtResource("registers")\ntexture_repeat = false',
-  conch:'specular_mode = 2\nalbedo_texture = ExtResource("christ")\ntexture_repeat = false',
   dark:'albedo_color = Color(0.265, 0.183, 0.137, 1)',
-  gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.21\nmetallic_specular = 0.37',
+  gold:'albedo_color = Color(0.56, 0.386, 0.192, 1)\nmetallic = 0.34\nmetallic_specular = 0.55',
   paint:'specular_mode = 2\nalbedo_texture = ExtResource("icons")\nalbedo_color = Color(1, 0.976, 0.93, 1)\ntransparency = 1\ndepth_draw_mode = 2',
-  window:'albedo_color = Color(0.81, 0.83, 0.76, 1)\nemission_enabled = true\nemission = Color(0.94, 0.92, 0.83, 1)\nemission_energy_multiplier = 0.61',
-  drumglazing:'albedo_color = Color(0.54, 0.59, 0.61, 1)\nemission_enabled = true\nemission = Color(0.67, 0.72, 0.77, 1)\nemission_energy_multiplier = 0.41',
-  fresco:'specular_mode = 2\nalbedo_texture = ExtResource("period_frescoes")\nemission_enabled = true\nemission_texture = ExtResource("period_frescoes")\nemission_energy_multiplier = 0.15',
-  history:'specular_mode = 2\nalbedo_texture = ExtResource("history")\nalbedo_color = Color(0.94, 0.885, 0.78, 1)\nemission_enabled = true\nemission_texture = ExtResource("history")\nemission_energy_multiplier = 0.135',
-  mural:'specular_mode = 2\nalbedo_texture = ExtResource("cycle")\nalbedo_color = Color(0.94, 0.885, 0.78, 1)\nemission_enabled = true\nemission_texture = ExtResource("cycle")\nemission_energy_multiplier = 0.135',
-  sand:'albedo_texture = ExtResource("sand_tex")',
-  wax:'albedo_color = Color(0.90, 0.65, 0.30, 1)'
+  window:'albedo_color = Color(0.81, 0.83, 0.76, 1)\nemission_enabled = true\nemission = Color(0.94, 0.93, 0.88, 1)\nemission_energy_multiplier = 1.14',
+  drumglazing:'albedo_color = Color(0.54, 0.59, 0.61, 1)\nemission_enabled = true\nemission = Color(0.67, 0.72, 0.77, 1)\nemission_energy_multiplier = 1.24',
+  sand:'albedo_texture = ExtResource("sand_tex")\nalbedo_color = Color(0.81, 0.73, 0.67, 1)'
  };
  const ext = b.categories.map(k => `[ext_resource type="ArrayMesh" path="res://${dir}/${k}.obj" id="mesh_${k}"]`).join("\n");
  const lights = [
-  ["ApseWindow", [0, 6.2, -21.7], [1,.95,.86], .92, 11.0],
+  ["ApseWindow", [0, 6.2, -21.7], [.92,.96,1], .62, 11.0],
   ["SanctuaryVigil", [0, 2.06, -17.9], [1,.68,.42], .60, 5.4],
-  ["PillarVigil", [2.55, 3.05, 6.9], [1,.73,.47], .79, 5.5],
-  ["JerusalemLamp", [8.25, 2.29, JERUSALEM_Z+.13], [1,.68,.42], .51, 3.9],
-  ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .72, 8.0],
+  ["PillarVigil", [2.55, 3.05, 6.9], [1,.73,.47], .61, 5.2],
+  ["JerusalemLamp", [7.76, 2.29, JERUSALEM_Z+.13], [1,.68,.42], .53, 3.85],
+  ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .43, 7.6],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 18} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 19} format=3]
 
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/nave_limestone.webp" id="limestone"]
@@ -517,6 +526,7 @@ ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_icons.webp" id="icons"]
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_cycle.webp" id="cycle"]
 [ext_resource type="Texture2D" path="res://${dir}/votive_sand.webp" id="sand_tex"]
+[ext_resource type="Shader" path="res://${dir}/beeswax.gdshader" id="wax_shader"]
 [ext_resource type="Shader" path="res://${dir}/beeswax_flame.gdshader" id="flame_shader"]
 [ext_resource type="Shader" path="res://${dir}/baked_stone_light.gdshader" id="stone_light_shader"]
 [ext_resource type="Texture2D" path="res://${dir}/indirect_lightmap.webp" id="room_lightmap"]
@@ -529,22 +539,31 @@ ${ext}
 [ext_resource type="ArrayMesh" path="res://${dir}/beam.obj" id="mesh_beam"]
 
 ${[
- ["stone", "limestone", "0.96, 0.935, 0.875", .25],
- ["trim", "limestone", "1, 0.976, 0.918", .31],
- ["floor", "floor_tex", "1, 1, 1", .39]
-].map(([name, texture, tint, weight]) =>
+ ["stone", "limestone", "0.96, 0.935, 0.875", .92],
+ ["trim", "limestone", "1, 0.976, 0.918", 1],
+ ["floor", "floor_tex", "1, 1, 1", 1],
+ ["conch", "christ", "1, 1, 1", .78, true],
+ ["registers", "registers", "1, 1, 1", .76, true],
+ ["fresco", "period_frescoes", "1, 1, 1", .94, true],
+ ["history", "history", "1, 1, 1", .93, true],
+ ["mural", "cycle", "1, 1, 1", .93, true]
+].map(([name, texture, tint, weight, painted = false]) =>
 `[sub_resource type="ShaderMaterial" id="Mat_${name}"]
 shader = ExtResource("stone_light_shader")
 shader_parameter/stone_albedo = ExtResource("${texture}")
 shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(${tint}, 1)
+shader_parameter/painted = ${painted}
 shader_parameter/bounce_strength = ${weight}${name === "floor" ? `
 shader_parameter/receives_drum_sun = true
 shader_parameter/drum_patch_a = Vector2(${numbers([drumSun[0].floor[0], drumSun[0].floor[2]])})
 shader_parameter/drum_patch_b = Vector2(${numbers([drumSun[1].floor[0], drumSun[1].floor[2]])})` : ""}`).join("\n\n")}
 
 ${Object.entries(mats).map(([k, mat]) =>
- `[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\nroughness = 0.9\n${mat}`).join("\n\n")}
+ `[sub_resource type="StandardMaterial3D" id="Mat_${k}"]\nroughness = ${k === "gold" ? 0.43 : 0.9}\n${mat}`).join("\n\n")}
+
+[sub_resource type="ShaderMaterial" id="Mat_wax"]
+shader = ExtResource("wax_shader")
 
 [sub_resource type="ShaderMaterial" id="Mat_flame"]
 shader = ExtResource("flame_shader")
@@ -572,16 +591,27 @@ ${b.collision.map((c,i)=>`[node name="${c.name}" type="CollisionShape3D" parent=
 
 [node name="Lighting" type="Node3D" parent="."]
 
+[node name="DrumFill" type="DirectionalLight3D" parent="Lighting"]
+transform = ${transform(drumSun[0].spot)}
+light_color = Color(0.9, 0.94, 1, 1)
+light_energy = 0.028
+light_specular = 0.18
+shadow_enabled = true
+shadow_blur = 3.0
+shadow_opacity = 0.94
+directional_shadow_mode = 0
+directional_shadow_max_distance = 10.0
+
 ${lights.map(([name,pos,c,energy,range])=>`[node name="${name}" type="OmniLight3D" parent="Lighting"]\nposition = ${v(pos)}\nlight_color = Color(${c.join(", ")}, 1)\nlight_energy = ${energy}\nomni_range = ${range}\nomni_attenuation = 0.8\nshadow_enabled = false`).join("\n\n")}
 
 ${drumSun.map(sun => `[node name="${sun.name}" type="SpotLight3D" parent="Lighting"]
 transform = ${transform(sun.spot)}
 light_color = Color(1, 0.926, 0.81, 1)
-light_energy = 1.30
+light_energy = 1.22
 spot_range = 29.2
 spot_angle = 10.5
 spot_angle_attenuation = 0.8
-spot_attenuation = 0.50
+spot_attenuation = 0.40
 
 [node name="${sun.name}Shaft" type="MeshInstance3D" parent="Lighting"]
 transform = ${transform(sun.shaft)}

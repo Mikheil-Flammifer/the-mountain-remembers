@@ -56,41 +56,78 @@ def build_sky():
     save_rgb(sky, SKY / "kartli_clouds.webp", quality=93)
 
 
-def ellipsoid(x, z, cx, cz, rx, rz, angle=0.0):
-    dx, dz = x - cx, z - cz
-    c, s = np.cos(angle), np.sin(angle)
-    return np.exp(-2.2 * (((c * dx + s * dz) / rx) ** 2 + ((c * dz - s * dx) / rz) ** 2))
+def cathedral_slice(x, y, z):
+    """Hand-placed falloffs in metres, matching the interior builder's local axes."""
+    day = np.zeros_like(x)
+    wax = np.zeros_like(x)
+    shade = np.zeros_like(x)
+
+    def pool(cx, cy, cz, rx, ry, rz):
+        distance = ((x-cx)/rx)**2 + ((y-cy)/ry)**2 + ((z-cz)/rz)**2
+        return np.maximum(1 - distance, 0)**2
+
+    def foot(cx, cz, width, depth, reach):
+        dx = np.maximum(abs(x-cx) - width/2, 0)
+        dz = np.maximum(abs(z-cz) - depth/2, 0)
+        return np.exp(-(dx*dx + dz*dz + y*y) / reach**2)
+
+    # Diffuse sky below the drum and light spilling from the east and west windows.
+    day += .36 * pool(0, 19, -2, 13, 28, 19)
+    day += .38 * pool(0, 24, -2, 11, 14, 11)
+    day += .55 * pool(0, 5.6, -24, 6, 8, 7)
+    day += .35 * pool(0, 13.8, -20.8, 8, 9, 8)
+    day += .19 * pool(0, 6.5, -14, 9, 10, 6)
+    day += .85 * pool(0, 8, 23.75, 5, 10, 6)
+    day += .36 * pool(0, 0, 18, 3.8, 5, 7)
+    for side in (-1, 1):
+        for cz in (-18, -11, 7, 16, 21, *([-2] if side < 0 else [-3.7, -.3])):
+            day += .88 * pool(side*11.75, 8.45, cz, 4, 6, 3.4)
+            day += .29 * pool(side*9.8, 4, cz, 5, 9, 3.2)
+            day += .36 * pool(side*8.1, 0, cz-1, 4.5, 3.7, 2.4)
+        for cz in (-13, 9, 17):
+            day += .82 * pool(side*6.13, 11.4, cz, 5, 6, 4)
+            day += .24 * pool(side*3, 5, cz, 6, 10, 4.7)
+        day += .72 * pool(side*11.65, 14, -2, 6, 6, 5)
+        wax += .62 * pool(side*9.06, 1.85, -21.52, 3.6, 4.6, 4)
+        wax += .54 * pool(side*9.06, 3.2, -23.7, 3, 4.1, 3)
+        wax += .20 * pool(side*6, 3, 4, 3, 4.8, 4)
+        shade += foot(side*9.06, -21.7, 1.32, .96, .46)
+        for cz in (-8, 4, 14):
+            shade += foot(side*6, cz, 2.05, 2.05, .73)
+            shade += .32 * foot(side*6, cz, 2.05, 2.05, 1.8)
+
+    for cx, cz in [(-4.27, 15.62), (4.4, -10.75), (8.13, 5.2)]:
+        wax += .65 * pool(cx, 1.36, cz, 2.8, 3.2, 2.8)
+        shade += foot(cx, cz, .32, .32, .34)
+    wax += .42 * pool(0, 1.8, -19.03, 4, 4, 4)
+    wax += .28 * pool(-2.35, 4.98, -12.4, 4.8, 5, 4.8)
+    wax += .40 * pool(4.65, 2, 8.4, 4.7, 5, 5)
+    wax += .52 * pool(8, 2, 11.35, 3, 4, 3)
+    wax += .26 * pool(0, 7.4, 17.2, 6, 7, 6)
+    wax += .20 * pool(0, 9, -1.5, 7, 7, 7)
+
+    # Contact at the shrine, throne, chapel, well, font, sanctuary and perimeter.
+    for base in [(4.65, 8.4, 3, 3, .7), (3.87, 5.56, 2.24, 2.14, .53),
+                 (10.01, 11.35, 3.72, 4.44, .74), (9.06, -17.2, 1.2, 1.2, .52),
+                 (3.38, 21.88, 1.32, 1.32, .56), (0, -19.6, 2.2, 1.45, .58)]:
+        shade += foot(*base)
+    edge = np.minimum(11.75 - abs(x), np.minimum(z + 24, 23.75 - z))
+    shade += .81 * np.exp(-(np.maximum(0, edge)**2 + y*y) / .60**2)
+    gallery = smoothstep(6, 9, abs(x)) * smoothstep(np.where(x < 0, 9.56, 13.76), 16, z)
+    shade += .60 * gallery * (1 - smoothstep(4.8, 5.4, y))
+    return np.stack([day, wax, shade], axis=2)
 
 
 def build_cathedral_lightmap():
-    # Match the shader's local-space footprint: x from -12.4 to 12.4 and
-    # z from -25.2 to 24.2. The same texture lights the floor and lower walls.
-    z, x = np.mgrid[-25.2:24.2:768j, -12.4:12.4:384j]
-    daylight = np.zeros_like(x)
-    wax = np.zeros_like(x)
-    contact = np.zeros_like(x)
-    for (cx, cz, rx, rz, angle, strength) in [
-        (-1.0, -18.8, 1.25, 4.0, .22, .65),
-        (-2.7, -14.2, 1.58, 5.4, .38, .42),
-        (1.55, .5, 3.8, 5.8, -.38, .49),
-        (-2.4, 7.5, 2.45, 6.2, .32, .38),
-        (5.7, 15.8, 2.8, 4.0, .48, .25),
-    ]:
-        daylight += strength * ellipsoid(x, z, cx, cz, rx, rz, angle)
-    for cx, cz in [(-4.27, 15.62), (4.4, -10.75), (8.13, 5.2)]:
-        wax += ellipsoid(x, z, cx, cz, 2.55, 2.7) * .72
-        contact += ellipsoid(x, z, cx, cz, .48, .48) * .51
-    for cz in [-8, 4, 14]:
-        for cx in [-6, 6]:
-            contact += ellipsoid(x, z, cx, cz, 1.56, 1.56) * .74
-    # The plinth grounds the painted shrine in the south nave.
-    contact += .60 * np.exp(-((x-4.65)/1.78)**4 - ((z-8.4)/1.78)**4)
-    edge = np.clip((abs(x) - 10.7) / 1.45, 0, 1)
-    contact = np.maximum(contact, .4 * edge)
-    # R is daylight, G is wax bounce, B is contact occlusion. Keep them data
-    # channels rather than applying an sRGB conversion in the room shader.
-    data = np.stack([daylight, wax, contact], axis=2) * 255
-    save_rgb(data, INTERIOR / "indirect_lightmap.webp", quality=97)
+    # 8 by 4 slices. Quadratic height spacing keeps the finest detail at floor level.
+    # Match baked_stone_light.gdshader and keep all three data channels independent.
+    z, x = np.mgrid[-25.2:24.2:256j, -12.4:12.4:128j]
+    atlas = np.empty((1024, 1024, 3), dtype=np.uint8)
+    for index in range(32):
+        row, col = divmod(index, 8)
+        data = cathedral_slice(x, index**2 / 31, z)
+        atlas[row*256:(row+1)*256, col*128:(col+1)*128] = np.rint(np.clip(data, 0, 1)*255)
+    Image.fromarray(atlas).save(INTERIOR / "indirect_lightmap.webp", lossless=True)
 
 
 if __name__ == "__main__":
