@@ -103,6 +103,32 @@ function pierPainting(face, material, uv, x, z, nx, nz, width, bottom, height) {
  }
 }
 
+// Three pairs inspired by Georgian church painting. Their positions here
+// are game choices, recorded separately from the cathedral's surviving art.
+export function naveSaints(face) {
+ const panels = [
+  ["george",   "Western north pier, west",    -6,14, 0,1],
+  ["theodore", "Western south pier, west",     6,14, 0,1],
+  ["michael",  "Western north pier, south",   -6,14, 1,0],
+  ["gabriel",  "Western south pier, north",    6,14,-1,0],
+  ["peter",    "Northeast crossing pier, south",-6,-8, 1,0],
+  ["paul",     "Southeast crossing pier, north", 6,-8,-1,0]
+ ];
+ // Measured red dividers in nave_saints.webp. Inset the UVs into the borders.
+ const edges = [0,295,591,886,1182,1478,1774];
+ const placements = {};
+ panels.forEach(([name,location,x,z,nx,nz],i)=>{
+  // Turn Theodore toward George and both apostles toward the sanctuary.
+  let left = edges[i]+3, right = edges[i+1]-3;
+  if (name==="theodore" || name==="paul") [left,right] = [right,left];
+  const uv = (u,v)=>[(left+u*(right-left))/1774,1-(884-881*v)/887];
+  // Lift the eastern pair clear of the canopy above the reserved seat.
+  pierPainting(face,"saints",uv,x,z,nx,nz,1.40,z===-8 ? 3.18 : 1.23,4.24);
+  placements[name] = location;
+ });
+ return placements;
+}
+
 function crossingPaintings(face) {
  // Pixel edges in crossing_piers.webp. Keep the earlier donor portraits
  // below the north and east paintings on the southwest pier.

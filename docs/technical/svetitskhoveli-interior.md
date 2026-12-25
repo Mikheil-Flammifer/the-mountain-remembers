@@ -118,6 +118,12 @@ Step back into the nave and look up. Solomon and David face each other across a 
 
 The two columns follow the curve of the vault in the game. Read downward from Christ among the Teachers through the Healing of the Paralytic and the Unsleeping Eye to Constantine and Helena. On the right, the Annunciation sits above the Hospitality of Abraham, Council of the Apostles and Trinity. See the [Orthodox Encyclopedia on the western arm](https://www.pravenc.ru/text/2662044.html). The preview combines two views from the floor with two elevated inspection views.
 
+### Saints along the nave
+
+![View from the west door between the two warrior saints](../previews/svetitskhoveli_saints_entrance.webp)
+
+George and Theodore frame the approach. Michael and Gabriel face each other across the nave. Look up at the two eastern supports of the dome for Peter and Paul. These placements draw on other Georgian churches. See [all six views and their precedents](../art/svetitskhoveli-saints.md).
+
 ### Southern crossing piers
 
 ![The angel and Christ on the southwest pier beside the Life-Giving Pillar](../previews/svetitskhoveli_crossing_angel.webp)
@@ -178,9 +184,11 @@ The largest pauses fell, with more frames carrying some upload cost. Some still 
 
 With the crossing paintings added, the same approach test recorded peak frame times of 20.85, 19.07 and 18.82 ms and 95th percentiles of 18.04, 14.73 and 15.90 ms. The renderer reported 24.55 MiB of additional memory in each trial, about 1 MiB more than before the new paintings. The cache expired between trials.
 
+With the six additional saints, peak frame times in the same check were 17.78, 19.57 and 18.75 ms. The corresponding 95th percentiles were 14.57, 13.51 and 15.31 ms. Renderer memory increased by 25.56 MiB during each load, 1.01 MiB above the previous measurement. The cache expired between trials.
+
 ### Room assets
 
-The room uses twenty-one architectural meshes and 82 simple box collision proxies. The generated geometry totals 48,066 triangles including the light shafts. The frescoes, stone and floor share a baked lighting atlas from floor to dome. The chapel lamps cast pools of warm light against the darker aisles. Eight localized omni lights and two spots serve the window and candle pools. The two compact beam meshes share a depth-tested transparency shader for the Compatibility renderer. A dim directional light aligned with the shafts gives Xizane a shadow within 10 m of the camera. Full quality adds one static room reflection capture. The shared wax shader uses the taper height and lit state from its UVs. The three-dimensional flames and their depth-tested halos share one mesh and shader. Each tray has one light.
+The room uses twenty-two architectural meshes and 82 simple box collision proxies. The generated geometry totals 48,126 triangles including the light shafts. The frescoes, stone and floor share a baked lighting atlas from floor to dome. The chapel lamps cast pools of warm light against the darker aisles. Eight localized omni lights and two spots serve the window and candle pools. The two compact beam meshes share a depth-tested transparency shader for the Compatibility renderer. A dim directional light aligned with the shafts gives Xizane a shadow within 10 m of the camera. Full quality adds one static room reflection capture. The shared wax shader uses the taper height and lit state from its UVs. The three-dimensional flames and their depth-tested halos share one mesh and shader. Each tray has one light.
 
 The room starts loading in the background within 18 m of the western doorway. The valley camera's 2,600 m range reaches outdoor scenery from inside the room. After a successful load, the portal hides the scene's visible top-level 3D nodes except Xizane, then adds the interior and overrides the camera environment. This covers the sun, landscape, towns and generated scenery batches in one pass at entry. The player, camera range, UI and audio remain active. Exiting, resetting or recovering from a fall frees the room and restores only the nodes the portal hid.
 

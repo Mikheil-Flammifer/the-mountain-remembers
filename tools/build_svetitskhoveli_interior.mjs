@@ -1,7 +1,7 @@
 // Original static interior; no runtime generation. Node.js standard library only.
 // Run at the project root: node tools/build_svetitskhoveli_interior.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
-import { carveDrum, drumSun, Fresco, JERUSALEM_Z, periodDecor, paintedCover } from "./svetitskhoveli_period_art.mjs";
+import { carveDrum, drumSun, Fresco, JERUSALEM_Z, naveSaints, periodDecor, paintedCover } from "./svetitskhoveli_period_art.mjs";
 
 import { sanctuaryArt, pillarCycle, furnishSanctuary } from "./svetitskhoveli_sanctuary.mjs";
 
@@ -10,7 +10,7 @@ import { furnishChurch } from "./svetitskhoveli_furnishings.mjs";
 const WEST_DOOR_Z = 23.65;
 
 function build(){
- const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","conch","registers","sand","wax","flame","fresco","drumglazing","kankeli","wood","silver","embroidery","piers"], votiveLights=[];
+ const PI=Math.PI, meshes={}, collision=[], categories=["stone","trim","floor","dark","gold","paint","window","mural","history","conch","registers","sand","wax","flame","fresco","drumglazing","kankeli","wood","silver","embroidery","piers","saints"], votiveLights=[];
  const frescoPlacements = {};
  function recordFresco(subject, place) {
   if (!Object.hasOwn(Fresco, subject) || subject === "ornament") throw Error("Unknown figure: " + subject);
@@ -484,6 +484,7 @@ function build(){
    quad.map(([u,v]) => iconUV(37,u,v)), [nx,0,nz]);
  }
  const crossing = periodDecor({face, box, arch, cylinder, profile, candle, flame, collision, recordFresco, art});
+ const interpretive_saints = naveSaints(face);
  const sanctuary = furnishSanctuary({face,box,arch,profile,flame,panel,collision,art},az,ar,
   {windowHalf,windowBottom,windowSpring,paintingBase});
  furnishChurch({face, box, profile, cylinder, flame, candle, collision});
@@ -494,7 +495,7 @@ function build(){
   face("beam", [point(-.51, -12.20), point(.51, -12.20), point(1.29, 12.20), point(-1.29, 12.20)],
    [[0, 0], [1, 0], [1, 1], [0, 1]]);
  }
- const out={},report={scope:"Late-17th-century Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length,drum_daylight_shafts:drumSun.length, figurative_registers:frescoPlacements, crossing, sanctuary};
+ const out={},report={scope:"Late-17th-century Living Fresco interior",triangles:{},collision_shapes:collision.length,votive_trays:votiveLights.length,drum_daylight_shafts:drumSun.length, figurative_registers:frescoPlacements, crossing, interpretive_saints, sanctuary};
  for(const k of meshKeys){const m=meshes[k];out[k+".obj"]=["# The Mountain Remembers, original interior: "+k,...m.v.map(s=>"v "+s),...m.uv.map(s=>"vt "+s),...m.n.map(s=>"vn "+s),"s off",...m.f].join("\n")+"\n";report.triangles[k]=m.tri}
  if (Object.keys(frescoPlacements).length !== Object.keys(Fresco).length - 1) throw Error("Unmapped fresco artwork");
  report.total_triangles=Object.values(report.triangles).reduce((a,b)=>a+b,0);return {out,collision,report,categories,votiveLights}
@@ -523,7 +524,7 @@ function makeScene(b,dir){
   ["NaveChandelier", [0, 8.6, -1.5], [1,.69,.42], .43, 7.6],
   ...b.votiveLights
  ];
- return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 22} format=3]
+ return `[gd_scene load_steps=${b.categories.length * 2 + b.collision.length + 23} format=3]
 
 ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/embroidery.webp" id="silk"]
@@ -544,6 +545,7 @@ ${ext}
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_christ.webp" id="christ"]
 [ext_resource type="Texture2D" path="res://${dir}/sanctuary_registers.webp" id="registers"]
 [ext_resource type="Texture2D" path="res://${dir}/crossing_piers.webp" id="pier_paint"]
+[ext_resource type="Texture2D" path="res://${dir}/nave_saints.webp" id="saint_paint"]
 [ext_resource type="ArrayMesh" path="res://${dir}/beam.obj" id="mesh_beam"]
 
 ${[
@@ -555,6 +557,7 @@ ${[
  ["conch", "christ", "1, 1, 1", .78, true],
  ["registers", "registers", "1, 1, 1", .76, true],
  ["piers", "pier_paint", "1, 1, 1", .94, true],
+ ["saints", "saint_paint", "1, 1, 1", .94, true],
  ["fresco", "period_frescoes", "1, 1, 1", .94, true],
  ["history", "history", "1, 1, 1", .93, true],
  ["mural", "cycle", "1, 1, 1", .93, true]

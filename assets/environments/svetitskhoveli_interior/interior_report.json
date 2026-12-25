@@ -22,6 +22,7 @@
     "silver": 788,
     "embroidery": 152,
     "piers": 84,
+    "saints": 60,
     "beam": 6
   },
   "collision_shapes": 82,
@@ -49,6 +50,14 @@
     "virginAndChild": "Southwest pier, east",
     "seraphMedallionsAndChurch": "Southeast pier, west",
     "vine": "Southwest nave arch, soffit and trim"
+  },
+  "interpretive_saints": {
+    "george": "Western north pier, west",
+    "theodore": "Western south pier, west",
+    "michael": "Western north pier, south",
+    "gabriel": "Western south pier, north",
+    "peter": "Northeast crossing pier, south",
+    "paul": "Southeast crossing pier, north"
   },
   "sanctuary": {
     "seats": 17,
@@ -88,5 +97,5 @@
       "samaritan": "West wall, south of window"
     }
   },
-  "total_triangles": 48066
+  "total_triangles": 48126
 }
