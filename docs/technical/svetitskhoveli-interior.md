@@ -116,7 +116,13 @@ Walk across the nave from the Pillar. Between the two north piers, look back tow
 
 Step back into the nave and look up. Solomon and David face each other across a band of martyr medallions. The [cathedral guide](https://orthodoxy.ge/eklesiebi/svetitskhoveli/svetitskhoveli.htm) describes the kings, the martyrs and the four scenes on the west support. The [Georgian account of the north arch](https://turebi.ucoz.com/blog/svet_39_itskhoveli/2010-09-14-5) places Solomon to the west and David to the east and describes Mary, the archangel and Isaiah around the reclining Christ. The sixteen portraits, their order, the height of the kings and the fit to the game’s stonework are artistic choices. No names or scroll text have been supplied.
 
-The two columns follow the curve of the vault in the game. Read downward from Christ among the Teachers through the Healing of the Paralytic and the Unsleeping Eye to Constantine and Helena. On the right, the Annunciation sits above the Hospitality of Abraham, Council of the Apostles and Trinity. See the [Orthodox Encyclopedia on the western arm](https://www.pravenc.ru/text/2662044.html). The preview combines two views from the floor with two elevated inspection views. Other documented fragments, including medallions and a six-winged figure on the southeast pier, remain outside this pass.
+The two columns follow the curve of the vault in the game. Read downward from Christ among the Teachers through the Healing of the Paralytic and the Unsleeping Eye to Constantine and Helena. On the right, the Annunciation sits above the Hospitality of Abraham, Council of the Apostles and Trinity. See the [Orthodox Encyclopedia on the western arm](https://www.pravenc.ru/text/2662044.html). The preview combines two views from the floor with two elevated inspection views.
+
+### Southern crossing piers
+
+![The angel and Christ on the southwest pier beside the Life-Giving Pillar](../previews/svetitskhoveli_crossing_angel.webp)
+
+Walk past the Life-Giving Pillar on the right of the nave. Look up for the painted vine on the arch. The angel faces the entrance, the saints with the chalice face the nave and the Virgin and Child appear above Queen Mariam and Otia. Continue toward the sanctuary to see the six-winged figure, two medallions and church on the southeast pier. See the [five Godot views, historical sources and placement decisions](../art/svetitskhoveli-crossing.md).
 
 ### Chapel frescoes
 
@@ -162,7 +168,7 @@ On a cold approach the portal reads the room's direct WebP dependencies. The loa
 
 Godot 4.7.2 Compatibility, Windows 10, i7-1065G7, GeForce MX330 driver 511.69, 8 GB RAM, 1280 × 720 Performance. These were uncapped project runs with VSync disabled. A stationary F5 camera at the west porch approach faced the cathedral. The test enabled the preload area with Xizane at (-29, 61.1, 10), timed process frames until 12 frames after completion and expired the room cache between trials.
 
-| Three loads per version | Before (`71bdfcf`) | Staged and compressed |
+| Three loads per version | Before (`71bdfcf`) | Staged and compressed (`826f75c`) |
 | --- | --- | --- |
 | Longest frame in each trial (ms) | 57.42, 71.70, 71.70 | 21.46, 18.10, 26.06 |
 | 95th percentile in each trial (ms) | 9.51, 14.66, 8.27 | 18.96, 17.81, 13.97 |
@@ -170,9 +176,11 @@ Godot 4.7.2 Compatibility, Windows 10, i7-1065G7, GeForce MX330 driver 511.69, 8
 
 The largest pauses fell, with more frames carrying some upload cost. Some still exceeded 16.7 ms. A separate 3.5-second sample in the working project recorded a 69.65 ms peak before and 21.70 ms after. These checks cover approach loading only. They exclude doorway fade, first indoor draw and exported-build performance.
 
+With the crossing paintings added, the same approach test recorded peak frame times of 20.85, 19.07 and 18.82 ms and 95th percentiles of 18.04, 14.73 and 15.90 ms. The renderer reported 24.55 MiB of additional memory in each trial, about 1 MiB more than before the new paintings. The cache expired between trials.
+
 ### Room assets
 
-The room uses twenty architectural meshes and 82 simple box collision proxies. The generated geometry totals 47,982 triangles including the light shafts. The frescoes, stone and floor share a baked lighting atlas from floor to dome. The chapel lamps cast pools of warm light against the darker aisles. Eight localized omni lights and two spots serve the window and candle pools. The two compact beam meshes share a depth-tested transparency shader for the Compatibility renderer. A dim directional light aligned with the shafts gives Xizane a shadow within 10 m of the camera. Full quality adds one static room reflection capture. The shared wax shader uses the taper height and lit state from its UVs. The three-dimensional flames and their depth-tested halos share one mesh and shader. Each tray has one light.
+The room uses twenty-one architectural meshes and 82 simple box collision proxies. The generated geometry totals 48,066 triangles including the light shafts. The frescoes, stone and floor share a baked lighting atlas from floor to dome. The chapel lamps cast pools of warm light against the darker aisles. Eight localized omni lights and two spots serve the window and candle pools. The two compact beam meshes share a depth-tested transparency shader for the Compatibility renderer. A dim directional light aligned with the shafts gives Xizane a shadow within 10 m of the camera. Full quality adds one static room reflection capture. The shared wax shader uses the taper height and lit state from its UVs. The three-dimensional flames and their depth-tested halos share one mesh and shader. Each tray has one light.
 
 The room starts loading in the background within 18 m of the western doorway. The valley camera's 2,600 m range reaches outdoor scenery from inside the room. After a successful load, the portal hides the scene's visible top-level 3D nodes except Xizane, then adds the interior and overrides the camera environment. This covers the sun, landscape, towns and generated scenery batches in one pass at entry. The player, camera range, UI and audio remain active. Exiting, resetting or recovering from a fall frees the room and restores only the nodes the portal hid.
 

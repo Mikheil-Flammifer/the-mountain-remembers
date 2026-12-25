@@ -1,4 +1,4 @@
-[gd_scene load_steps=143 format=3]
+[gd_scene load_steps=146 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/stone.obj" id="mesh_stone"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/trim.obj" id="mesh_trim"]
@@ -20,6 +20,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/wood.obj" id="mesh_wood"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/silver.obj" id="mesh_silver"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/embroidery.obj" id="mesh_embroidery"]
+[ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/piers.obj" id="mesh_piers"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/embroidery.webp" id="silk"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/kankeli.webp" id="furnishings"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/nave_limestone.webp" id="limestone"]
@@ -37,6 +38,7 @@
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/psalms_and_pillar.webp" id="history"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_christ.webp" id="christ"]
 [ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/sanctuary_registers.webp" id="registers"]
+[ext_resource type="Texture2D" path="res://assets/environments/svetitskhoveli_interior/crossing_piers.webp" id="pier_paint"]
 [ext_resource type="ArrayMesh" path="res://assets/environments/svetitskhoveli_interior/beam.obj" id="mesh_beam"]
 
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
@@ -97,6 +99,14 @@ shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
 shader_parameter/stone_tint = Color(1, 1, 1, 1)
 shader_parameter/painted = true
 shader_parameter/bounce_strength = 0.76
+
+[sub_resource type="ShaderMaterial" id="Mat_piers"]
+shader = ExtResource("stone_light_shader")
+shader_parameter/stone_albedo = ExtResource("pier_paint")
+shader_parameter/indirect_lightmap = ExtResource("room_lightmap")
+shader_parameter/stone_tint = Color(1, 1, 1, 1)
+shader_parameter/painted = true
+shader_parameter/bounce_strength = 0.94
 
 [sub_resource type="ShaderMaterial" id="Mat_fresco"]
 shader = ExtResource("stone_light_shader")
@@ -539,6 +549,11 @@ cast_shadow = 0
 [node name="Embroidery" type="MeshInstance3D" parent="Architecture"]
 mesh = ExtResource("mesh_embroidery")
 material_override = SubResource("Mat_embroidery")
+cast_shadow = 0
+
+[node name="Piers" type="MeshInstance3D" parent="Architecture"]
+mesh = ExtResource("mesh_piers")
+material_override = SubResource("Mat_piers")
 cast_shadow = 0
 
 [node name="Collision" type="StaticBody3D" parent="."]

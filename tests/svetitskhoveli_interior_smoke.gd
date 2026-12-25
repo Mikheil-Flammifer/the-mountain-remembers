@@ -167,6 +167,34 @@ func _painting_texture(part: MeshInstance3D) -> Texture2D:
 	return material.get_shader_parameter("stone_albedo") as Texture2D if material else null
 
 
+func _check_crossing_paintings(part: MeshInstance3D) -> void:
+	var atlas := _painting_texture(part)
+	_check(atlas != null and atlas.resource_path.ends_with("crossing_piers.webp")
+		and atlas.get_size() == Vector2(1536, 1024), "Crossing paintings share one atlas")
+	var arrays := part.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	# Lower left of each full-height strip in west, north, east, southeast order.
+	for sample in [
+		[Vector3(5.3, 2.89, 4.76744), 3],
+		[Vector3(5.23256, 4.60, 3.3), 383],
+		[Vector3(6.7, 3.78, 3.23256), 773],
+		[Vector3(5.3, 1.28, -7.23256), 1162],
+	]:
+		var found := false
+		for i in points.size():
+			var pixel := uvs[i] * Vector2(1536, 1024)
+			if points[i].distance_to(sample[0]) < .004 and pixel.distance_to(Vector2(sample[1], 1021)) < 1.5:
+				found = true
+				break
+		_check(found, "Crossing fresco strip at %s" % sample[0])
+	var mesh := part.mesh.generate_triangle_mesh()
+	_check(not mesh.intersect_segment(Vector3(5.8,11.7,9.1), Vector3(5.8,12,9.1)).is_empty(),
+		"Foliage follows the underside of the southwest arch")
+	for start in [Vector3(4,3,4), Vector3(6,3,2)]:
+		_check(mesh.intersect_segment(start, Vector3(6,3,4)).is_empty(), "Donor portrait remains clear")
+
+
 func _check_furnishings(room: Node3D) -> void:
 	var icons := room.get_node("Architecture/Kankeli") as MeshInstance3D
 	var cloth := room.get_node("Architecture/Embroidery") as MeshInstance3D
@@ -313,6 +341,7 @@ func _run() -> void:
 	var entrance := _portal.get_node("Entrance") as Node3D
 	var textures: PackedStringArray = _portal.call("_interior_textures")
 	_check(textures.has(INTERIOR_PATH.get_base_dir().path_join("sanctuary_cycle.webp"))
+		and textures.has(INTERIOR_PATH.get_base_dir().path_join("crossing_piers.webp"))
 		and textures.has(INTERIOR_PATH.get_base_dir().path_join("indirect_lightmap.webp")),
 		"Approach stages both the mural and the baked lighting before loading the room")
 	var approach := (_portal.get_node("OutsideReturn") as Marker3D).global_position
@@ -343,7 +372,8 @@ func _run() -> void:
 	else:
 		_check(room.scene_file_path == INTERIOR_PATH, "Intended interior scene is loaded")
 		_check(room.is_visible_in_tree(), "The room stays visible independently of the exterior")
-		_check(room.get_node("Architecture").get_child_count() == 20, "Twenty interior material meshes")
+		_check(room.get_node("Architecture").get_child_count() == 21, "Twenty-one interior material meshes")
+		_check_crossing_paintings(room.get_node("Architecture/Piers") as MeshInstance3D)
 		_check_furnishings(room)
 		_check_sanctuary_registers(room.get_node("Architecture/Registers") as MeshInstance3D)
 		var fresco := room.get_node("Architecture/Fresco") as MeshInstance3D
@@ -416,7 +446,8 @@ func _run() -> void:
 		var lightmap := stone_light.get_shader_parameter("indirect_lightmap") as Texture2D
 		_check(lightmap != null and lightmap.get_size() == Vector2(1024, 1024),
 			"The room atlas holds 32 slices of 128 by 256 samples")
-		for surface in [stone, room.get_node("Architecture/Trim"), fresco, cycle, history, apse, room.get_node("Architecture/Registers")]:
+		for surface in [stone, room.get_node("Architecture/Trim"), fresco, cycle, history, apse,
+				room.get_node("Architecture/Registers"), room.get_node("Architecture/Piers")]:
 			var material := surface.material_override as ShaderMaterial
 			_check(material != null and material.get_shader_parameter("indirect_lightmap") == lightmap,
 				"%s shares the floor's lighting atlas" % surface.name)

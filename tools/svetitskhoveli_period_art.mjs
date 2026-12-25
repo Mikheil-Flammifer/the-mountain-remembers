@@ -103,6 +103,47 @@ function pierPainting(face, material, uv, x, z, nx, nz, width, bottom, height) {
  }
 }
 
+function crossingPaintings(face) {
+ // Pixel edges in crossing_piers.webp. Keep the earlier donor portraits
+ // below the north and east paintings on the southwest pier.
+ const panels = [
+  ["angelAndChrist", "Southwest pier, west", 3,376, 4,0,1, 2.89],
+  ["chaliceSaints", "Southwest pier, north", 383,766, 4,-1,0, 4.60],
+  ["virginAndChild", "Southwest pier, east", 773,1155, 4,0,-1, 3.78],
+  ["seraphMedallionsAndChurch", "Southeast pier, west", 1162,1533, -8,0,1, 1.28]
+ ];
+ const pixel = (x,y) => [x/1536,1-y/1024];
+ const placements = {};
+ for (const [subject,location,left,right,z,nx,nz,bottom] of panels) {
+  const width = 1.40;
+  pierPainting(face,"piers",(u,v)=>pixel(left+u*(right-left),1021-1018*v),
+   6,z,nx,nz,width,bottom,width*1018/(right-left));
+  placements[subject] = location;
+ }
+
+ // The underside and the projecting trim have different facet counts.
+ // Reuse the chalice panel's upper vine, turning it back at each repeat.
+ for (const [segments,skip,repeat] of [[16,2,3],[12,1,2]]) {
+  const trim = segments === 12;
+  for (let i=skip; i<segments-skip; i++) {
+   const mid = (i+.5)*Math.PI/segments;
+   const points = QUAD.map(([u,v])=>{
+    const a = (i+u)*Math.PI/segments;
+    const r = trim ? 5.002+.156*v : 4.987;
+    // End before the projecting window jamb at x = 5.905.
+    return [trim ? 5.523 : 5.69+.20*v,6.9+r*Math.sin(a),9+r*Math.cos(a)];
+   });
+   const uv = QUAD.map(([u,v])=>{
+    const t = (i-skip+u)/repeat;
+    return pixel(409+328*(1-Math.abs(t%2-1)),27-24*v);
+   });
+   face("piers",points,uv,trim ? [-1,0,0] : [0,-Math.sin(mid),-Math.cos(mid)]);
+  }
+ }
+ placements.vine = "Southwest nave arch, soffit and trim";
+ return placements;
+}
+
 function northArch(face, art) {
  // Opposite the Pillar, the two inner faces look across the open bay.
  pierPainting(face,"mural",art.register("christopher","Western north pier, east face"),
@@ -261,6 +302,7 @@ export function periodDecor({face, box, arch, cylinder, profile, candle, flame, 
   profile("gold", x, -19.03, [[.07, 1.68], [.10, 1.70], [.073, 1.76], [.056, 1.86]], 8);
   flame(x, 1.84, -19.03, .087, .007, x);
  }
+ return crossingPaintings(face);
 }
 
 
