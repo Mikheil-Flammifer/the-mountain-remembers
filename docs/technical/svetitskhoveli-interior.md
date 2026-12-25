@@ -156,6 +156,22 @@ The main game saves the west porch checkpoint once entry completes. Restarting r
 
 The portal uses `SceneLoader.request_scene()` on approach and at the doorway. The loader shares pending requests for the same path. The portal holds the result while Xizane is near the door, inside, or in transition. After Xizane leaves the area, one recently released scene stays available for up to 12 seconds. The cache then drops its reference, so Godot can reclaim resources that have no other users. If a load fails, the fade clears and controls return outdoors. The next interaction can retry.
 
+On a cold approach the portal reads the room's direct WebP dependencies. The loader starts one threaded texture request at a time and holds each result until the packed scene loads. This spreads GPU uploads across frames. A cached room skips staging. Closing the game drains the active read without starting the rest of the queue. The sanctuary cycle uses GPU compression and mipmaps at its original dimensions. The baked lighting atlas stays lossless without mipmaps.
+
+### Courtyard loading check
+
+Godot 4.7.2 Compatibility, Windows 10, i7-1065G7, GeForce MX330 driver 511.69, 8 GB RAM, 1280 × 720 Performance. These were uncapped project runs with VSync disabled. A stationary F5 camera at the west porch approach faced the cathedral. The test enabled the preload area with Xizane at (-29, 61.1, 10), timed process frames until 12 frames after completion and expired the room cache between trials.
+
+| Three loads per version | Before (`71bdfcf`) | Staged and compressed |
+| --- | --- | --- |
+| Longest frame in each trial (ms) | 57.42, 71.70, 71.70 | 21.46, 18.10, 26.06 |
+| 95th percentile in each trial (ms) | 9.51, 14.66, 8.27 | 18.96, 17.81, 13.97 |
+| Additional renderer memory on repeat loads | 32.54 MiB | 23.55 MiB |
+
+The largest pauses fell, with more frames carrying some upload cost. Some still exceeded 16.7 ms. A separate 3.5-second sample in the working project recorded a 69.65 ms peak before and 21.70 ms after. These checks cover approach loading only. They exclude doorway fade, first indoor draw and exported-build performance.
+
+### Room assets
+
 The room uses twenty architectural meshes and 82 simple box collision proxies. The generated geometry totals 47,982 triangles including the light shafts. The frescoes, stone and floor share a baked lighting atlas from floor to dome. The chapel lamps cast pools of warm light against the darker aisles. Eight localized omni lights and two spots serve the window and candle pools. The two compact beam meshes share a depth-tested transparency shader for the Compatibility renderer. A dim directional light aligned with the shafts gives Xizane a shadow within 10 m of the camera. Full quality adds one static room reflection capture. The shared wax shader uses the taper height and lit state from its UVs. The three-dimensional flames and their depth-tested halos share one mesh and shader. Each tray has one light.
 
 The room starts loading in the background within 18 m of the western doorway. The valley camera's 2,600 m range reaches outdoor scenery from inside the room. After a successful load, the portal hides the scene's visible top-level 3D nodes except Xizane, then adds the interior and overrides the camera environment. This covers the sun, landscape, towns and generated scenery batches in one pass at entry. The player, camera range, UI and audio remain active. Exiting, resetting or recovering from a fall frees the room and restores only the nodes the portal hid.

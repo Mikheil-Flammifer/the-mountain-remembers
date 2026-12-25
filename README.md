@@ -295,7 +295,8 @@ Core scripts depend only on Godot types and built-ins. Callers preload them wher
 | `localization/` | English/Georgian catalogs, language settings, anatomy IDs, and bundled font |
 | `ui/weapon_details.tscn` | Read-only F7 weapon-parts overlay |
 | `actors/player/third_person_camera.gd` | Mouse capture, orbit, zoom, soft follow zone, and collision safety |
-| `scenes/main/main.tscn` | Authored courtyard, ramps, collision, lighting, and player instance |
+| `scenes/main/gameplay_base.tscn` | Player, gameplay systems, HUD and course geometry shared by the F5 and F6 scenes |
+| `scenes/main/main.tscn` | F6 development course with its own lighting |
 | `ui/prototype_hud.tscn` | Controls and sampled FPS display |
 | `ui/camera_dead_zone_overlay.gd` | Optional F3 framing aid; no frame processing while hidden |
 | `tests/movement_smoke.gd` | Headless integration checks using the actual player and course |

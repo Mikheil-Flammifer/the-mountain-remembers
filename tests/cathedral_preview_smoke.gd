@@ -34,7 +34,11 @@ func _run() -> void:
 		event.pressed = pressed
 		Input.parse_input_event(event)
 		await _ticks(3)
-	await _ticks(65)
+	# Fixed-FPS runs can advance many ticks before a background read finishes.
+	var deadline := Time.get_ticks_msec() + 5000
+	while player.get_node("CameraRig").is_modal_blocked() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await _ticks(3)
 	if not portal.call("is_inside_cathedral") or prompt.visible:
 		push_error("Preview entry failed or left the prompt visible")
 		quit(1)

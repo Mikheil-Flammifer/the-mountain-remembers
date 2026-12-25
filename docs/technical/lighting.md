@@ -33,6 +33,8 @@ The reusable `world/mountains/high_mountain_lighting.tscn` scene enables volumet
 
 ## Authoring a region environment
 
+The F5 valley and F6 course both inherit `scenes/main/gameplay_base.tscn`. Each assigns its own environment. Keep the shared WorldEnvironment node empty so the valley never allocates an unused course sky. Loading and replacing that sky produced two 21,844-byte texture warnings at Compatibility shutdown on the MX330.
+
 Open a resource under `data/regions/` in the Inspector to edit its sky, ambient light, tonemapping, or depth haze. Each `RegionDefinition` extends Godot's `Environment` directly, so it can be assigned to the `Environment` field of a `WorldEnvironment` node and previewed in the editor. The main courtyard and the standalone Svetitskhoveli preview share the Mtskheta resource. Jvari and the high-mountain lighting scene each use their own.
 
 Duplicate an existing definition to tune another outdoor area. With `region_lighting.gd` attached to the `WorldEnvironment` node, enable `enable_forward_plus_volumetric_fog` to use the authored volumetric mist on Forward+. Compatibility uses the definition's depth haze. Each scene's `Sun` node controls direct light and shadows.

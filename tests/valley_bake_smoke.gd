@@ -9,6 +9,8 @@ var failed := false
 
 func _initialize() -> void:
 	var region := (load("res://scenes/main/mtskheta.tscn") as PackedScene).instantiate()
+	_check(not ResourceLoader.has_cached("res://world/lighting/kartli_sky.tres"),
+		"The valley must not load the unused development course sky")
 	var bake := load(Bake.PATH) as Bake
 	var grid := Relief.new()
 	grid.shape(region.get_node("CathedralExterior").position, region.get_node("Jvari").position)

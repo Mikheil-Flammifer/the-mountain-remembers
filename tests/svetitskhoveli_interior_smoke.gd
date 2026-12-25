@@ -311,6 +311,10 @@ func _run() -> void:
 	await _tap(KEY_E)
 	_check(not _portal.call("is_inside_cathedral"), "The south side door no longer opens the interior")
 	var entrance := _portal.get_node("Entrance") as Node3D
+	var textures: PackedStringArray = _portal.call("_interior_textures")
+	_check(textures.has(INTERIOR_PATH.get_base_dir().path_join("sanctuary_cycle.webp"))
+		and textures.has(INTERIOR_PATH.get_base_dir().path_join("indirect_lightmap.webp")),
+		"Approach stages both the mural and the baked lighting before loading the room")
 	var approach := (_portal.get_node("OutsideReturn") as Marker3D).global_position
 	var direction := entrance.global_position - approach
 	_actor.call("place_at", _portal.to_global(Vector3(0, 0.08, 8.75)), atan2(-direction.x, -direction.z))

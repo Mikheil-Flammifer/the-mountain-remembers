@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/main/main.tscn" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/main/gameplay_base.tscn" id="1_game"]
 [ext_resource type="Script" path="res://world/terrain/valley.gd" id="2_land"]
 [ext_resource type="PackedScene" path="res://assets/environments/jvari/jvari.tscn" id="3_jvari"]
 [ext_resource type="Texture2D" path="res://world/terrain/jvari_ridges.webp" id="4_sky"]

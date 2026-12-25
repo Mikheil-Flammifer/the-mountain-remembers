@@ -129,7 +129,19 @@ func _on_preload_range_exited(body: Node3D) -> void:
 
 func _request_interior() -> void:
 	if _interior_request == null or _interior_request.has_failed():
-		_interior_request = _scene_loader.request_scene(INTERIOR_PATH)
+		_interior_request = _scene_loader.request_scene(INTERIOR_PATH, _interior_textures())
+
+
+func _interior_textures() -> PackedStringArray:
+	var textures := PackedStringArray()
+	if ResourceLoader.has_cached(INTERIOR_PATH):
+		return textures
+	# Read the generated room's own references, including UID fallback paths.
+	for dependency in ResourceLoader.get_dependencies(INTERIOR_PATH):
+		var path := dependency.split("::")[-1]
+		if path.ends_with(".webp"):
+			textures.append(path)
+	return textures
 
 
 func _release_unused_request() -> void:

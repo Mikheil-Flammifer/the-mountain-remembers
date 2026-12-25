@@ -3,6 +3,9 @@ extends SceneTree
 const SceneLoading = preload("res://infrastructure/scene_loader.gd")
 const SHARED_SCENE := "res://actors/npc/wayfarer.tscn"
 const ABANDONED_SCENE := "res://scenes/story/story_corner.tscn"
+const ROOM := "res://assets/environments/svetitskhoveli_interior/interior.tscn"
+const MURAL := "res://assets/environments/svetitskhoveli_interior/sanctuary_cycle.webp"
+const ICONS := "res://assets/environments/svetitskhoveli_interior/sanctuary_icons.webp"
 
 var _loader: SceneLoading
 var _failures: Array[String] = []
@@ -22,10 +25,12 @@ func _run() -> void:
 	await _test_failed_load_and_retry()
 	await _test_abandoned_request()
 	await _test_recent_scene_expiry()
+	await _test_staged_load()
+	_test_shutdown_during_load()
 	for failure in _failures:
 		push_error("FAIL: " + failure)
 	if _failures.is_empty():
-		print("PASS: scene loader (shared requests, cached scenes, failure and retry, abandoned requests, warm-cache expiry).")
+		print("PASS: scene loader (sharing, retries, abandonment, expiry, staged textures and shutdown).")
 	quit(0 if _failures.is_empty() else 1)
 
 
@@ -95,6 +100,33 @@ func _test_recent_scene_expiry() -> void:
 	await process_frame
 	_check(scene_ref.get_ref() == null and not ResourceLoader.has_cached(SHARED_SCENE),
 		"An unused resource should be released once the retention window expires.")
+
+
+func _test_staged_load() -> void:
+	var dependencies := PackedStringArray([MURAL, ICONS])
+	var request := _loader.request_scene(ROOM, dependencies)
+	_check(request == _loader.request_scene(ROOM), "Entry joins a staged approach load.")
+	_check(ResourceLoader.load_threaded_get_status(ICONS) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE,
+		"The second upload waits for the first one.")
+	var scene := await request.wait_for_scene()
+	_check(scene != null and ResourceLoader.has_cached(MURAL) and ResourceLoader.has_cached(ICONS),
+		"The packed scene owns both staged textures.")
+	_check(dependencies.size() == 2, "Staging preserves the caller's dependency list.")
+	scene = null
+	request = null
+	await process_frame
+	_check(not ResourceLoader.has_cached(ROOM) and not ResourceLoader.has_cached(MURAL)
+		and not ResourceLoader.has_cached(ICONS), "Releasing the room releases its staged textures.")
+
+
+func _test_shutdown_during_load() -> void:
+	var temporary := SceneLoading.new()
+	root.add_child(temporary)
+	temporary.request_scene(ROOM, [MURAL, ICONS])
+	temporary.free()
+	for path in [MURAL, ICONS, ROOM]:
+		_check(ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE,
+			"Shutdown drains active loads and leaves no pending request for " + path)
 
 
 func _check(condition: bool, message: String) -> void:
